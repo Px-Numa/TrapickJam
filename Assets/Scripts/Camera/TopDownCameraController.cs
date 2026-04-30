@@ -1,0 +1,97 @@
+using UnityEngine;
+
+public class TopDownCameraController : MonoBehaviour
+{
+    public enum CameraMode
+    {
+        FollowTarget,
+        FixedArea
+    }
+
+    [Header("Mode")]
+    [SerializeField] private CameraMode _cameraMode = CameraMode.FollowTarget;
+
+    [Header("Follow Target")]
+    [SerializeField] private Transform _followTarget;
+    [SerializeField] private Vector3 _followOffset = new Vector3(0.0f, 10.0f, -8.0f);
+    [SerializeField] private Vector3 _followEulerAngles = new Vector3(50.0f, 0.0f, 0.0f);
+
+    [Header("Fixed Area")]
+    [SerializeField] private Vector3 _fixedAreaCenter;
+    [SerializeField] private Vector3 _fixedAreaOffset = new Vector3(0.0f, 10.0f, -8.0f);
+    [SerializeField] private Vector3 _fixedAreaEulerAngles = new Vector3(50.0f, 0.0f, 0.0f);
+
+    [Header("Movement")]
+    [SerializeField] private float _moveSmoothTime = 0.12f;
+    [SerializeField] private float _rotationSmoothSpeed = 12.0f;
+
+    private Vector3 _currentVelocity;
+
+    private void LateUpdate()
+    {
+        switch (_cameraMode)
+        {
+            case CameraMode.FollowTarget:
+                UpdateFollowCamera();
+                break;
+
+            case CameraMode.FixedArea:
+                UpdateFixedAreaCamera();
+                break;
+        }
+    }
+
+    private void UpdateFollowCamera()
+    {
+        if (_followTarget == null)
+        {
+            return;
+        }
+
+        Vector3 targetPosition = _followTarget.position + _followOffset;
+        Quaternion targetRotation = Quaternion.Euler(_followEulerAngles);
+
+        MoveCamera(targetPosition, targetRotation);
+    }
+
+    private void UpdateFixedAreaCamera()
+    {
+        Vector3 targetPosition = _fixedAreaCenter + _fixedAreaOffset;
+        Quaternion targetRotation = Quaternion.Euler(_fixedAreaEulerAngles);
+
+        MoveCamera(targetPosition, targetRotation);
+    }
+
+    private void MoveCamera(Vector3 targetPosition, Quaternion targetRotation)
+    {
+        transform.position = Vector3.SmoothDamp(
+            transform.position,
+            targetPosition,
+            ref _currentVelocity,
+            _moveSmoothTime
+        );
+
+        transform.rotation = Quaternion.Slerp(
+            transform.rotation,
+            targetRotation,
+            _rotationSmoothSpeed * Time.deltaTime
+        );
+    }
+
+    public void SetFollowTarget(Transform target)
+    {
+        _followTarget = target;
+        _cameraMode = CameraMode.FollowTarget;
+    }
+
+    public void SetFixedArea(Vector3 areaCenter)
+    {
+        _fixedAreaCenter = areaCenter;
+        _cameraMode = CameraMode.FixedArea;
+    }
+
+    public void ReturnToFollowTarget()
+    {
+        _cameraMode = CameraMode.FollowTarget;
+    }
+}
