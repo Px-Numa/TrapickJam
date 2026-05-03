@@ -1,0 +1,297 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class TrapPlacementController : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private PlayerMovement _playerMovement;
+    [SerializeField] private TrapDefinition _selectedTrapDefinition;
+    [SerializeField] private Transform _previewParent;
+
+    private GameObject _currentPreviewObject;
+    private Transform _previewTransform;
+    private Renderer[] _previewRenderers;
+    private TrapDefinition _currentPreviewDefinition;
+
+    [Header("Preview Materials")]
+    [SerializeField] private Material _validPreviewMaterial;
+    [SerializeField] private Material _invalidPreviewMaterial;
+
+    [Header("Placement")]
+    [SerializeField] private float _placementDistance = 1.5f;
+    [SerializeField] private float _groundCheckStartHeight = 5.0f;
+    [SerializeField] private float _groundCheckDistance = 10.0f;
+    [SerializeField] private string _placedTrapLayerName = "Trap";
+
+    [Header("Layer Masks")]
+    [SerializeField] private LayerMask _groundLayerMask;
+    [SerializeField] private LayerMask _blockingLayerMask;
+
+    [Header("Input")]
+    [SerializeField] private bool _inputEnabled = true;
+
+    private bool _canPlace;
+    private Vector3 _placementPosition;
+    private Quaternion _placementRotation = Quaternion.identity;
+
+    private void UpdatePreviewObject()
+    {
+        if (_selectedTrapDefinition == _currentPreviewDefinition)
+        {
+            return;
+        }
+
+        if (_currentPreviewObject != null)
+        {
+            Destroy(_currentPreviewObject);
+        }
+
+        _currentPreviewDefinition = _selectedTrapDefinition;
+
+        if (_selectedTrapDefinition == null || _selectedTrapDefinition.PreviewPrefab == null)
+        {
+            _currentPreviewObject = null;
+            _previewTransform = null;
+            _previewRenderers = null;
+            return;
+        }
+
+        Transform parent = _previewParent != null ? _previewParent : transform;
+
+        _currentPreviewObject = Instantiate(
+            _selectedTrapDefinition.PreviewPrefab,
+            parent
+        );
+
+        _currentPreviewObject.name = "TrapPlacementPreview";
+
+        _previewTransform = _currentPreviewObject.transform;
+        _previewRenderers = _currentPreviewObject.GetComponentsInChildren<Renderer>();
+
+        SetPreviewActive(false);
+    }
+
+    private Vector3 CurrentHalfExtents
+    {
+        get
+        {
+            if (_selectedTrapDefinition == null)
+            {
+                return new Vector3(0.5f, 0.15f, 0.5f);
+            }
+
+            return _selectedTrapDefinition.HalfExtents;
+        }
+    }
+
+    private void Update()
+    {
+        UpdatePreviewObject();
+        UpdatePlacementPreview();
+
+        if (!_inputEnabled)
+        {
+            return;
+        }
+
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null)
+        {
+            return;
+        }
+
+        if (mouse.leftButton.wasPressedThisFrame)
+        {
+            TryPlaceTrap();
+        }
+    }
+
+    private void UpdatePlacementPreview()
+    {
+        if (_playerMovement == null || _previewTransform == null || _selectedTrapDefinition == null)
+        {
+            _canPlace = false;
+            SetPreviewActive(false);
+            return;
+        }
+
+        Vector3 direction = _playerMovement.LastMoveDirection;
+        direction.y = 0.0f;
+
+        if (direction.sqrMagnitude <= 0.001f)
+        {
+            direction = Vector3.forward;
+        }
+
+        direction.Normalize();
+
+        Vector3 candidatePosition = _playerMovement.transform.position + direction * _placementDistance;
+
+        if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
+        {
+            _canPlace = false;
+            SetPreviewActive(false);
+            return;
+        }
+
+        Vector3 halfExtents = CurrentHalfExtents;
+
+        _placementPosition = groundPoint + Vector3.up * halfExtents.y;
+        _placementRotation = Quaternion.LookRotation(direction, Vector3.up);
+
+        _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents);
+
+        SetPreviewActive(true);
+        UpdatePreviewTransform(halfExtents);
+        UpdatePreviewMaterial();
+    }
+
+    private bool TryFindGroundPoint(Vector3 candidatePosition, out Vector3 groundPoint)
+    {
+        Vector3 rayOrigin = candidatePosition + Vector3.up * _groundCheckStartHeight;
+        Ray ray = new Ray(rayOrigin, Vector3.down);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, _groundCheckDistance, _groundLayerMask, QueryTriggerInteraction.Ignore))
+        {
+            groundPoint = hit.point;
+            return true;
+        }
+
+        groundPoint = Vector3.zero;
+        return false;
+    }
+
+    private bool IsPlacementAreaFree(Vector3 center, Quaternion rotation, Vector3 halfExtents)
+    {
+        Collider[] hits = Physics.OverlapBox(
+            center,
+            halfExtents,
+            rotation,
+            _blockingLayerMask,
+            QueryTriggerInteraction.Collide
+        );
+
+        foreach (Collider hit in hits)
+        {
+            if (_previewTransform != null && hit.transform.IsChildOf(_previewTransform))
+            {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private void UpdatePreviewTransform(Vector3 halfExtents)
+    {
+        _previewTransform.position = _placementPosition;
+        _previewTransform.rotation = _placementRotation;
+        _previewTransform.localScale = halfExtents * 2.0f;
+    }
+
+    private void UpdatePreviewMaterial()
+    {
+        if (_previewRenderers == null)
+        {
+            return;
+        }
+
+        Material previewMaterial = _canPlace
+            ? _validPreviewMaterial
+            : _invalidPreviewMaterial;
+
+        foreach (Renderer previewRenderer in _previewRenderers)
+        {
+            previewRenderer.sharedMaterial = previewMaterial;
+        }
+    }
+
+    private void SetPreviewActive(bool active)
+    {
+        if (_currentPreviewObject == null)
+        {
+            return;
+        }
+
+        if (_currentPreviewObject.activeSelf != active)
+        {
+            _currentPreviewObject.SetActive(active);
+        }
+    }
+
+    private void TryPlaceTrap()
+    {
+        if (!_canPlace)
+        {
+            return;
+        }
+
+        if (_selectedTrapDefinition == null || _selectedTrapDefinition.Prefab == null)
+        {
+            Debug.LogWarning("Selected trap definition or prefab is not assigned.");
+            return;
+        }
+
+        GameObject trapObject = Instantiate(
+            _selectedTrapDefinition.Prefab,
+            _placementPosition,
+            _placementRotation
+        );
+
+        int trapLayer = LayerMask.NameToLayer(_placedTrapLayerName);
+
+        if (trapLayer >= 0)
+        {
+            SetLayerRecursively(trapObject, trapLayer);
+        }
+
+        TrapInstance trapInstance = trapObject.GetComponent<TrapInstance>();
+
+        if (trapInstance != null)
+        {
+            trapInstance.Initialize(_selectedTrapDefinition);
+        }
+    }
+
+    private void SetLayerRecursively(GameObject target, int layer)
+    {
+        target.layer = layer;
+
+        foreach (Transform child in target.transform)
+        {
+            SetLayerRecursively(child.gameObject, layer);
+        }
+    }
+
+    public void SetSelectedTrapDefinition(TrapDefinition trapDefinition)
+    {
+        _selectedTrapDefinition = trapDefinition;
+        UpdatePreviewObject();
+    }
+
+    public void SetInputEnabled(bool enabled)
+    {
+        _inputEnabled = enabled;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (_placementRotation.x == 0.0f &&
+            _placementRotation.y == 0.0f &&
+            _placementRotation.z == 0.0f &&
+            _placementRotation.w == 0.0f)
+        {
+            return;
+        }
+
+        Gizmos.color = _canPlace ? Color.cyan : Color.red;
+
+        Matrix4x4 oldMatrix = Gizmos.matrix;
+        Gizmos.matrix = Matrix4x4.TRS(_placementPosition, _placementRotation, Vector3.one);
+        Gizmos.DrawWireCube(Vector3.zero, CurrentHalfExtents * 2.0f);
+        Gizmos.matrix = oldMatrix;
+    }
+}
