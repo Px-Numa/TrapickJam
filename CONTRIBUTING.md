@@ -149,15 +149,16 @@ chore/作業内容
 ### 例
 
 ```text
-feature/プレイヤの動作の追加
-feature/トラップの追加
-fix/ボタンが反応しないバグの修正
-docs/READMEの追記
-chore/LFSのセッティング
+feature/add_player_motion
+feature/add_trap
+fix/config_button_bug
+docs/add_readme
+chore/setting_LFS
 ```
 
 内容に関しては，体言止めにしてください．
 例えば，「～する」「～しました」は禁止とします．
+また，**ブランチ名は英語**にしてください．
 
 ### 種類の目安
 
