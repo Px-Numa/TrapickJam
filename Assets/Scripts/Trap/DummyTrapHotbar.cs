@@ -12,8 +12,27 @@ public class DummyTrapHotbar : MonoBehaviour
     [Header("Input")]
     [SerializeField] private bool _inputEnabled = true;
 
-    private int _selectedIndex;
+    private int _selectedIndex = -1;
 
+    public int SelectedIndex => _selectedIndex;
+    public TrapDefinition SelectedTrapDefinition
+    {
+        get
+        {
+            if (_trapDefinitions == null)
+            {
+                return null;
+            }
+
+            if (_selectedIndex < 0 || _selectedIndex >= _trapDefinitions.Length)
+            {
+                return null;
+            }
+
+            return _trapDefinitions[_selectedIndex];
+        }
+    }
+    
     private void Start()
     {
         SelectTrap(0);

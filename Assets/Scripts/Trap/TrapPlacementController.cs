@@ -66,15 +66,18 @@ public class TrapPlacementController : MonoBehaviour
 
     private void Update()
     {
-        UpdatePreviewObject();
-        UpdatePlacementPreview();
-        UpdatePickupTarget();
-
         if (!_inputEnabled)
         {
+            SetPreviewActive(false);
+            _hasPlacementPosition = false;
+            ClearPickupTarget();
             CancelPickup();
             return;
         }
+
+        UpdatePreviewObject();
+        UpdatePlacementPreview();
+        UpdatePickupTarget();
 
         Mouse mouse = Mouse.current;
 
@@ -111,6 +114,16 @@ public class TrapPlacementController : MonoBehaviour
         {
             CancelPickup();
         }
+    }
+
+    private void ClearPickupTarget()
+    {
+        if (_currentPickupTarget != null)
+        {
+            _currentPickupTarget.SetPickupHighlighted(false, null);
+        }
+
+        _currentPickupTarget = null;
     }
 
     private void UpdatePreviewObject()
@@ -468,16 +481,16 @@ public class TrapPlacementController : MonoBehaviour
 
         if (!_inputEnabled)
         {
+            SetPreviewActive(false);
+            _hasPlacementPosition = false;
+            ClearPickupTarget();
             CancelPickup();
         }
     }
 
     private void OnDrawGizmosSelected()
     {
-        if (_placementRotation.x == 0.0f &&
-            _placementRotation.y == 0.0f &&
-            _placementRotation.z == 0.0f &&
-            _placementRotation.w == 0.0f)
+        if (!Application.isPlaying || !_hasPlacementPosition)
         {
             return;
         }
@@ -486,6 +499,7 @@ public class TrapPlacementController : MonoBehaviour
 
         Matrix4x4 oldMatrix = Gizmos.matrix;
         Gizmos.matrix = Matrix4x4.TRS(_placementPosition, _placementRotation, Vector3.one);
+
         Gizmos.DrawWireCube(Vector3.zero, CurrentHalfExtents * 2.0f);
 
         Gizmos.color = Color.yellow;
