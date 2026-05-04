@@ -14,6 +14,9 @@ public class PlayerMovement : MonoBehaviour
     private const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
 
+    public Vector3 MoveDirection { get; private set; }
+    public Vector3 LastMoveDirection { get; private set; } = Vector3.forward;
+
     private void Awake()
     {
         _characterController = GetComponent<CharacterController>();
@@ -21,10 +24,15 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        Vector3 moveDirection = GetMoveDirection();
+        MoveDirection = GetMoveDirection();
 
-        Move(moveDirection);
-        RotateVisual(moveDirection);
+        if (MoveDirection.sqrMagnitude > 0.001f)
+        {
+            LastMoveDirection = MoveDirection.normalized;
+        }
+
+        Move(MoveDirection);
+        RotateVisual(MoveDirection);
     }
 
     private Vector3 GetMoveDirection()
