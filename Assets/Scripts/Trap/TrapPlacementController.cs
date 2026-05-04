@@ -20,6 +20,7 @@ public class TrapPlacementController : MonoBehaviour
 
     [Header("Pickup")]
     [SerializeField] private float _pickupDuration = 1.2f;
+    [SerializeField] private float _pickupDetectionDistance = 1.3f;
     [SerializeField] private Vector3 _pickupDetectionHalfExtents = new Vector3(0.7f, 0.7f, 0.7f);
     [SerializeField] private Material _pickupTargetMaterial;
 
@@ -45,6 +46,10 @@ public class TrapPlacementController : MonoBehaviour
     private TrapInstance _activePickupTarget;
     private float _pickupTimer;
     private bool _isPickingUp;
+
+    private readonly Collider[] _placementOverlapResults = new Collider[32];
+    private readonly Collider[] _pickupOverlapResults = new Collider[32];
+    private Material _currentPreviewMaterial;
 
     private Vector3 CurrentHalfExtents
     {
@@ -141,6 +146,7 @@ public class TrapPlacementController : MonoBehaviour
 
         _previewTransform = _currentPreviewObject.transform;
         _previewRenderers = _currentPreviewObject.GetComponentsInChildren<Renderer>();
+        _currentPreviewMaterial = null;
 
         SetPreviewActive(false);
     }
@@ -155,15 +161,7 @@ public class TrapPlacementController : MonoBehaviour
             return;
         }
 
-        Vector3 direction = _playerMovement.LastMoveDirection;
-        direction.y = 0.0f;
-
-        if (direction.sqrMagnitude <= 0.001f)
-        {
-            direction = Vector3.forward;
-        }
-
-        direction.Normalize();
+        Vector3 direction = GetPlayerForwardDirection();
 
         Vector3 candidatePosition = _playerMovement.transform.position + direction * _placementDistance;
 
@@ -190,12 +188,7 @@ public class TrapPlacementController : MonoBehaviour
 
     private void UpdatePickupTarget()
     {
-        TrapInstance newTarget = null;
-
-        if (_hasPlacementPosition)
-        {
-            newTarget = FindPickupTarget();
-        }
+        TrapInstance newTarget = FindPickupTarget();
 
         if (_currentPickupTarget == newTarget)
         {
@@ -223,10 +216,25 @@ public class TrapPlacementController : MonoBehaviour
 
     private TrapInstance FindPickupTarget()
     {
-        Collider[] hits = Physics.OverlapBox(
-            _placementPosition,
+        if (_playerMovement == null)
+        {
+            return null;
+        }
+
+        Vector3 direction = GetPlayerForwardDirection();
+
+        Vector3 detectionCenter =
+            _playerMovement.transform.position
+            + direction * _pickupDetectionDistance
+            + Vector3.up * _pickupDetectionHalfExtents.y;
+
+        Quaternion detectionRotation = Quaternion.LookRotation(direction, Vector3.up);
+
+        int hitCount = Physics.OverlapBoxNonAlloc(
+            detectionCenter,
             _pickupDetectionHalfExtents,
-            _placementRotation,
+            _pickupOverlapResults,
+            detectionRotation,
             _trapLayerMask,
             QueryTriggerInteraction.Collide
         );
@@ -234,8 +242,15 @@ public class TrapPlacementController : MonoBehaviour
         TrapInstance nearestTrap = null;
         float nearestDistanceSqr = float.MaxValue;
 
-        foreach (Collider hit in hits)
+        for (int i = 0; i < hitCount; i++)
         {
+            Collider hit = _pickupOverlapResults[i];
+
+            if (hit == null)
+            {
+                continue;
+            }
+
             TrapInstance trapInstance = hit.GetComponentInParent<TrapInstance>();
 
             if (trapInstance == null)
@@ -243,7 +258,7 @@ public class TrapPlacementController : MonoBehaviour
                 continue;
             }
 
-            float distanceSqr = (trapInstance.transform.position - _placementPosition).sqrMagnitude;
+            float distanceSqr = (trapInstance.transform.position - detectionCenter).sqrMagnitude;
 
             if (distanceSqr < nearestDistanceSqr)
             {
@@ -272,16 +287,24 @@ public class TrapPlacementController : MonoBehaviour
 
     private bool IsPlacementAreaFree(Vector3 center, Quaternion rotation, Vector3 halfExtents)
     {
-        Collider[] hits = Physics.OverlapBox(
+        int hitCount = Physics.OverlapBoxNonAlloc(
             center,
             halfExtents,
+            _placementOverlapResults,
             rotation,
             _blockingLayerMask,
             QueryTriggerInteraction.Collide
         );
 
-        foreach (Collider hit in hits)
+        for (int i = 0; i < hitCount; i++)
         {
+            Collider hit = _placementOverlapResults[i];
+
+            if (hit == null)
+            {
+                continue;
+            }
+
             if (_previewTransform != null && hit.transform.IsChildOf(_previewTransform))
             {
                 continue;
@@ -307,13 +330,25 @@ public class TrapPlacementController : MonoBehaviour
             return;
         }
 
-        Material previewMaterial = _canPlace
+        Material nextMaterial = _canPlace
             ? _validPreviewMaterial
             : _invalidPreviewMaterial;
 
+        if (_currentPreviewMaterial == nextMaterial)
+        {
+            return;
+        }
+
+        _currentPreviewMaterial = nextMaterial;
+
         foreach (Renderer previewRenderer in _previewRenderers)
         {
-            previewRenderer.sharedMaterial = previewMaterial;
+            if (previewRenderer == null)
+            {
+                continue;
+            }
+
+            previewRenderer.sharedMaterial = nextMaterial;
         }
     }
 
@@ -457,5 +492,23 @@ public class TrapPlacementController : MonoBehaviour
         Gizmos.DrawWireCube(Vector3.zero, _pickupDetectionHalfExtents * 2.0f);
 
         Gizmos.matrix = oldMatrix;
+    }
+
+    private Vector3 GetPlayerForwardDirection()
+    {
+        if (_playerMovement == null)
+        {
+            return Vector3.forward;
+        }
+
+        Vector3 direction = _playerMovement.LastMoveDirection;
+        direction.y = 0.0f;
+
+        if (direction.sqrMagnitude <= 0.001f)
+        {
+            return Vector3.forward;
+        }
+
+        return direction.normalized;
     }
 }
