@@ -8,11 +8,6 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private TrapDefinition _selectedTrapDefinition;
     [SerializeField] private Transform _previewParent;
 
-    private GameObject _currentPreviewObject;
-    private Transform _previewTransform;
-    private Renderer[] _previewRenderers;
-    private TrapDefinition _currentPreviewDefinition;
-
     [Header("Preview Materials")]
     [SerializeField] private Material _validPreviewMaterial;
     [SerializeField] private Material _invalidPreviewMaterial;
@@ -23,16 +18,95 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private float _groundCheckDistance = 10.0f;
     [SerializeField] private string _placedTrapLayerName = "Trap";
 
+    [Header("Pickup")]
+    [SerializeField] private float _pickupDuration = 1.2f;
+    [SerializeField] private Vector3 _pickupDetectionHalfExtents = new Vector3(0.7f, 0.7f, 0.7f);
+    [SerializeField] private Material _pickupTargetMaterial;
+
     [Header("Layer Masks")]
     [SerializeField] private LayerMask _groundLayerMask;
     [SerializeField] private LayerMask _blockingLayerMask;
+    [SerializeField] private LayerMask _trapLayerMask;
 
     [Header("Input")]
     [SerializeField] private bool _inputEnabled = true;
 
+    private GameObject _currentPreviewObject;
+    private Transform _previewTransform;
+    private Renderer[] _previewRenderers;
+    private TrapDefinition _currentPreviewDefinition;
+
     private bool _canPlace;
+    private bool _hasPlacementPosition;
     private Vector3 _placementPosition;
     private Quaternion _placementRotation = Quaternion.identity;
+
+    private TrapInstance _currentPickupTarget;
+    private TrapInstance _activePickupTarget;
+    private float _pickupTimer;
+    private bool _isPickingUp;
+
+    private Vector3 CurrentHalfExtents
+    {
+        get
+        {
+            if (_selectedTrapDefinition == null)
+            {
+                return new Vector3(0.5f, 0.15f, 0.5f);
+            }
+
+            return _selectedTrapDefinition.HalfExtents;
+        }
+    }
+
+    private void Update()
+    {
+        UpdatePreviewObject();
+        UpdatePlacementPreview();
+        UpdatePickupTarget();
+
+        if (!_inputEnabled)
+        {
+            CancelPickup();
+            return;
+        }
+
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null)
+        {
+            return;
+        }
+
+        if (mouse.leftButton.wasPressedThisFrame)
+        {
+            if (_currentPickupTarget != null)
+            {
+                StartPickup(_currentPickupTarget);
+            }
+            else
+            {
+                TryPlaceTrap();
+            }
+        }
+
+        if (_isPickingUp && mouse.leftButton.isPressed)
+        {
+            if (_currentPickupTarget != _activePickupTarget)
+            {
+                CancelPickup();
+            }
+            else
+            {
+                UpdatePickup();
+            }
+        }
+
+        if (_isPickingUp && mouse.leftButton.wasReleasedThisFrame)
+        {
+            CancelPickup();
+        }
+    }
 
     private void UpdatePreviewObject()
     {
@@ -71,47 +145,12 @@ public class TrapPlacementController : MonoBehaviour
         SetPreviewActive(false);
     }
 
-    private Vector3 CurrentHalfExtents
-    {
-        get
-        {
-            if (_selectedTrapDefinition == null)
-            {
-                return new Vector3(0.5f, 0.15f, 0.5f);
-            }
-
-            return _selectedTrapDefinition.HalfExtents;
-        }
-    }
-
-    private void Update()
-    {
-        UpdatePreviewObject();
-        UpdatePlacementPreview();
-
-        if (!_inputEnabled)
-        {
-            return;
-        }
-
-        Mouse mouse = Mouse.current;
-
-        if (mouse == null)
-        {
-            return;
-        }
-
-        if (mouse.leftButton.wasPressedThisFrame)
-        {
-            TryPlaceTrap();
-        }
-    }
-
     private void UpdatePlacementPreview()
     {
         if (_playerMovement == null || _previewTransform == null || _selectedTrapDefinition == null)
         {
             _canPlace = false;
+            _hasPlacementPosition = false;
             SetPreviewActive(false);
             return;
         }
@@ -131,6 +170,7 @@ public class TrapPlacementController : MonoBehaviour
         if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
         {
             _canPlace = false;
+            _hasPlacementPosition = false;
             SetPreviewActive(false);
             return;
         }
@@ -139,12 +179,80 @@ public class TrapPlacementController : MonoBehaviour
 
         _placementPosition = groundPoint + Vector3.up * halfExtents.y;
         _placementRotation = Quaternion.LookRotation(direction, Vector3.up);
+        _hasPlacementPosition = true;
 
         _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents);
 
         SetPreviewActive(true);
         UpdatePreviewTransform(halfExtents);
         UpdatePreviewMaterial();
+    }
+
+    private void UpdatePickupTarget()
+    {
+        TrapInstance newTarget = null;
+
+        if (_hasPlacementPosition)
+        {
+            newTarget = FindPickupTarget();
+        }
+
+        if (_currentPickupTarget == newTarget)
+        {
+            if (_currentPickupTarget != null)
+            {
+                SetPreviewActive(false);
+            }
+
+            return;
+        }
+
+        if (_currentPickupTarget != null)
+        {
+            _currentPickupTarget.SetPickupHighlighted(false, null);
+        }
+
+        _currentPickupTarget = newTarget;
+
+        if (_currentPickupTarget != null)
+        {
+            _currentPickupTarget.SetPickupHighlighted(true, _pickupTargetMaterial);
+            SetPreviewActive(false);
+        }
+    }
+
+    private TrapInstance FindPickupTarget()
+    {
+        Collider[] hits = Physics.OverlapBox(
+            _placementPosition,
+            _pickupDetectionHalfExtents,
+            _placementRotation,
+            _trapLayerMask,
+            QueryTriggerInteraction.Collide
+        );
+
+        TrapInstance nearestTrap = null;
+        float nearestDistanceSqr = float.MaxValue;
+
+        foreach (Collider hit in hits)
+        {
+            TrapInstance trapInstance = hit.GetComponentInParent<TrapInstance>();
+
+            if (trapInstance == null)
+            {
+                continue;
+            }
+
+            float distanceSqr = (trapInstance.transform.position - _placementPosition).sqrMagnitude;
+
+            if (distanceSqr < nearestDistanceSqr)
+            {
+                nearestDistanceSqr = distanceSqr;
+                nearestTrap = trapInstance;
+            }
+        }
+
+        return nearestTrap;
     }
 
     private bool TryFindGroundPoint(Vector3 candidatePosition, out Vector3 groundPoint)
@@ -256,6 +364,53 @@ public class TrapPlacementController : MonoBehaviour
         }
     }
 
+    private void StartPickup(TrapInstance pickupTarget)
+    {
+        _activePickupTarget = pickupTarget;
+        _pickupTimer = 0.0f;
+        _isPickingUp = true;
+
+        SetPreviewActive(false);
+    }
+
+    private void UpdatePickup()
+    {
+        if (_activePickupTarget == null)
+        {
+            CancelPickup();
+            return;
+        }
+
+        _pickupTimer += Time.deltaTime;
+
+        if (_pickupTimer >= _pickupDuration)
+        {
+            CompletePickup();
+        }
+    }
+
+    private void CompletePickup()
+    {
+        TrapInstance collectedTarget = _activePickupTarget;
+
+        _activePickupTarget = null;
+        _currentPickupTarget = null;
+        _pickupTimer = 0.0f;
+        _isPickingUp = false;
+
+        if (collectedTarget != null)
+        {
+            collectedTarget.Collect();
+        }
+    }
+
+    private void CancelPickup()
+    {
+        _activePickupTarget = null;
+        _pickupTimer = 0.0f;
+        _isPickingUp = false;
+    }
+
     private void SetLayerRecursively(GameObject target, int layer)
     {
         target.layer = layer;
@@ -275,6 +430,11 @@ public class TrapPlacementController : MonoBehaviour
     public void SetInputEnabled(bool enabled)
     {
         _inputEnabled = enabled;
+
+        if (!_inputEnabled)
+        {
+            CancelPickup();
+        }
     }
 
     private void OnDrawGizmosSelected()
@@ -292,6 +452,10 @@ public class TrapPlacementController : MonoBehaviour
         Matrix4x4 oldMatrix = Gizmos.matrix;
         Gizmos.matrix = Matrix4x4.TRS(_placementPosition, _placementRotation, Vector3.one);
         Gizmos.DrawWireCube(Vector3.zero, CurrentHalfExtents * 2.0f);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireCube(Vector3.zero, _pickupDetectionHalfExtents * 2.0f);
+
         Gizmos.matrix = oldMatrix;
     }
 }
