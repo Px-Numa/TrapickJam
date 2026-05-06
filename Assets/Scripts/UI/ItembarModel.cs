@@ -1,0 +1,6 @@
+using UnityEngine;
+[CreateAssetMenu(menuName = "Game/ItembarModel")]
+public class ItembarModel: ScriptableObject
+{
+    public Sprite[] itembarItems = new Sprite[9]; 
+}

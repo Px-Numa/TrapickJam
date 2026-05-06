@@ -1,0 +1,47 @@
+{
+    "version": 1,
+    "name": "Wheel_Actions",
+    "maps": [
+        {
+            "name": "New action map",
+            "id": "407baabe-c8ed-49e0-bd3f-d495850d4fca",
+            "actions": [
+                {
+                    "name": "Wheel",
+                    "type": "Value",
+                    "id": "a7fc256d-31c0-413a-9b2a-50913df2b309",
+                    "expectedControlType": "Delta",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "04fd1863-8da8-4eb6-849a-0cdc0d9b74d3",
+                    "path": "<Mouse>/scroll",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Wheel",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": [
+        {
+            "name": "New Control Scheme",
+            "bindingGroup": "New Control Scheme",
+            "devices": [
+                {
+                    "devicePath": "<Mouse>",
+                    "isOptional": false,
+                    "isOR": false
+                }
+            ]
+        }
+    ]
+}
