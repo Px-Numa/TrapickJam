@@ -15,7 +15,7 @@ public class UIController: MonoBehaviour
             // Keyboard.currentがnullになる
             return;
         }
-        Debug.Log("a");
+        //Debug.Log("a");
         // Eキーが押された瞬間かどうか
         if (current.eKey.wasPressedThisFrame)
         {   
