@@ -11,6 +11,15 @@ public class InventoryController: MonoBehaviour
     InventorySlot[] _inventorySlots;
     InventorySlot[] _itembarSlots;
 
+    void OnEnable()
+    {
+        if (_model != null) _model.OnItemChanged += OnModelItemChanged;
+    }
+    void OnDisable()
+    {
+        if (_model != null) _model.OnItemChanged -= OnModelItemChanged;
+    }
+
     void Start()
     {
         // --- インベントリスロット生成 ---
@@ -20,6 +29,7 @@ public class InventoryController: MonoBehaviour
             // Slotをアタッチした状態でスロットオブジェクトを生成
             InventorySlot slot = Instantiate(_slotPrefab, _gridParentInventory).GetComponent<InventorySlot>();
             slot.SetInfo(_model, i, false);
+            slot.Refresh();
             _inventorySlots[i] = slot;
         }
 
@@ -30,15 +40,21 @@ public class InventoryController: MonoBehaviour
             // Slotをアタッチした状態でスロットオブジェクトを生成
             InventorySlot slot = Instantiate(_slotPrefab, _gridParentItembar).GetComponent<InventorySlot>();
             slot.SetInfo(_model, i, true);
+            slot.Refresh();
             _itembarSlots[i] = slot;
         }
-
-        Refresh();
     }
 
-    void Refresh()
+    //特定のスロットを更新
+    void OnModelItemChanged(bool isItembar, int index)
     {
-        foreach (var slot in _inventorySlots) slot.Refresh();
-        foreach (var slot in _itembarSlots) slot.Refresh();
+        if (isItembar)
+        {
+            if (index >= 0 && index < _itembarSlotCount) _itembarSlots[index].Refresh();
+        }
+        else
+        {
+            if (index >= 0 && index < _inventorySlotCount) _inventorySlots[index].Refresh();
+        }
     }
 }

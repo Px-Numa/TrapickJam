@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 [CreateAssetMenu(menuName = "Game/InventoryModel")]
 public class InventoryModel: ScriptableObject
@@ -6,15 +7,50 @@ public class InventoryModel: ScriptableObject
     [SerializeField] Sprite[] _itembarItems = new Sprite[9]; 
     [SerializeField] Sprite[] _inventoryItems = new Sprite[27];
 
-    public Sprite[] ItembarItems
+    public event Action<bool, int> OnItemChanged; // bool = isItembar, int = index
+
+    //配列は読み取り専用
+    public Sprite[] ItembarItems => _itembarItems;
+    public Sprite[] InventoryItems => _inventoryItems;
+
+    //インデックスを指定して特定のアイテムを読み取る
+    public Sprite GetItembarItem(int index) => _itembarItems[index];
+    public Sprite GetInventoryItem(int index) => _inventoryItems[index];
+
+    //インデックスとアイテム画像を指定して特定のスロット情報を書き換える
+    public void SetItembarItem(int index, Sprite sprite)
     {
-        get => _itembarItems;
-        set => _itembarItems = value;
+        _itembarItems[index] = sprite;
+        OnItemChanged?.Invoke(true, index);
+    }
+    public void SetInventoryItem(int index, Sprite sprite)
+    {
+        _inventoryItems[index] = sprite;
+        OnItemChanged?.Invoke(false, index);
     }
 
-    public Sprite[] InventoryItems
+    //スロット間のアイテムを入れ替える
+    public void SwapItems(bool fromIsItembar, int fromIndex, bool toIsItembar, int toIndex)
     {
-        get => _inventoryItems;
-        set => _inventoryItems = value;
+        Sprite fromItem = fromIsItembar
+            ? _itembarItems[fromIndex]
+            : _inventoryItems[fromIndex];
+
+        Sprite toItem = toIsItembar
+            ? _itembarItems[toIndex]
+            : _inventoryItems[toIndex];
+
+        if (fromIsItembar)
+            _itembarItems[fromIndex] = toItem;
+        else
+            _inventoryItems[fromIndex] = toItem;
+
+        if (toIsItembar)
+            _itembarItems[toIndex] = fromItem;
+        else
+            _inventoryItems[toIndex] = fromItem;
+
+        OnItemChanged?.Invoke(fromIsItembar, fromIndex);
+        OnItemChanged?.Invoke(toIsItembar, toIndex);
     }
 }

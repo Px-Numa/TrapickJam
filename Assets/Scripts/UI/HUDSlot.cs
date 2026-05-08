@@ -5,8 +5,9 @@ public class HUDSlot : MonoBehaviour
 {
     InventoryModel _model;
     int _index;
-    bool _isItembar;
     Image _slotImage; //スロットイメージ
+    Color _originalColor; //スロットのデフォルトカラー
+    Color _focusColor = Color.green; //スロットのフォーカス時のカラー
     Image _itemImage; //アイテムイメージ
     bool _isFocused; //自身が選択されているかどうか
 
@@ -14,13 +15,14 @@ public class HUDSlot : MonoBehaviour
     {
         _isFocused = false; //選択はされていない状態
         _slotImage = GetComponent<Image>(); //スロットイメージを取得
+        _originalColor = _slotImage.color; //デフォルトカラーを取得
         _itemImage = transform.Find("ItemImage").GetComponent<Image>(); //アイテムイメージを取得
     }
 
-    public void SetInfo(InventoryModel m, int i)
+    public void SetInfo(InventoryModel model, int index)
     {
-        _model = m;
-        _index = i;
+        _model = model;
+        _index = index;
     }
 
     public void Refresh()
@@ -34,8 +36,8 @@ public class HUDSlot : MonoBehaviour
     public void SwitchFocus()
     {
         //スロットの選択状態を切り替える
-        if (_isFocused) _slotImage.color = Color.red;  //選択解除
-        else            _slotImage.color = Color.green; //選択
+        if (_isFocused) _slotImage.color = _originalColor;  //選択解除
+        else            _slotImage.color = _focusColor; //選択
         _isFocused = !_isFocused;
     }
 }

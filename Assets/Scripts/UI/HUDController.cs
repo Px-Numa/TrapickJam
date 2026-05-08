@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 public class HUDController: MonoBehaviour
 {
@@ -11,6 +10,15 @@ public class HUDController: MonoBehaviour
     [SerializeField] int _currentSlot;  // 現在のスロット
     HUDSlot[] _slots;
 
+    void OnEnable()
+    {
+        if (_model != null) _model.OnItemChanged += OnModelItemChanged;
+    }
+    void OnDisable()
+    {
+        if (_model != null) _model.OnItemChanged -= OnModelItemChanged;
+    }
+
     void Awake()
     {
         _slots = new HUDSlot[_slotCount];
@@ -18,10 +26,9 @@ public class HUDController: MonoBehaviour
         {
             HUDSlot slot = Instantiate(_slotPrefab, _gridParent).GetComponent<HUDSlot>();
             slot.SetInfo(_model, i);
+            slot.Refresh();
             _slots[i] = slot;
         }
-
-        Refresh(); //アイテムバーを更新
         _slots[_currentSlot-1].SwitchFocus(); //一つのスロットをフォーカス
     }
 
@@ -46,56 +53,36 @@ public class HUDController: MonoBehaviour
         }   
 
         //数字キー操作
-        var keyboard = Keyboard.current;//キーボードの現在の状態を取得
-        if (keyboard.digit1Key.wasPressedThisFrame){
-            _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 1;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
-        else if (keyboard.digit2Key.wasPressedThisFrame){
-            _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 2;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
-        else if (keyboard.digit3Key.wasPressedThisFrame){
-            _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 3;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
-        else if (keyboard.digit4Key.wasPressedThisFrame){
-           _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 4;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
-        else if (keyboard.digit5Key.wasPressedThisFrame){
-            _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 5;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
-        else if (keyboard.digit6Key.wasPressedThisFrame){
-            _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 6;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
-        else if (keyboard.digit7Key.wasPressedThisFrame){
-            _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 7;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
-        else if (keyboard.digit8Key.wasPressedThisFrame){
-            _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 8;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
-        else if (keyboard.digit9Key.wasPressedThisFrame){
-            _slots[_currentSlot-1].SwitchFocus();
-            _currentSlot = 9;
-            _slots[_currentSlot-1].SwitchFocus();
-        }
+        var keyboard = Keyboard.current;
+        if (keyboard.digit1Key.wasPressedThisFrame) SwitchTo(1);
+        else if (keyboard.digit2Key.wasPressedThisFrame) SwitchTo(2);
+        else if (keyboard.digit3Key.wasPressedThisFrame) SwitchTo(3);
+        else if (keyboard.digit4Key.wasPressedThisFrame) SwitchTo(4);
+        else if (keyboard.digit5Key.wasPressedThisFrame) SwitchTo(5);
+        else if (keyboard.digit6Key.wasPressedThisFrame) SwitchTo(6);
+        else if (keyboard.digit7Key.wasPressedThisFrame) SwitchTo(7);
+        else if (keyboard.digit8Key.wasPressedThisFrame) SwitchTo(8);
+        else if (keyboard.digit9Key.wasPressedThisFrame) SwitchTo(9);
     }
 
-    public void Refresh()
+    //特定のスロットを更新
+    void OnModelItemChanged(bool isItembar, int index)
+    {
+        if (!isItembar) return; // HUD以外の変更ならスキップ
+        if (index >= 0 && index < _slotCount) _slots[index].Refresh();
+    }
+
+    /*public void Refresh()
     {
         foreach (var slot in _slots) slot.Refresh();
+    }*/
+
+    void SwitchTo(int slotIndex)
+    {
+        if (slotIndex < 1 || slotIndex > _slotCount) return;
+
+        _slots[_currentSlot - 1].SwitchFocus();
+        _currentSlot = slotIndex;
+        _slots[_currentSlot - 1].SwitchFocus();
     }
 }
