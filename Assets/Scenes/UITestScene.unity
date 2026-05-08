@@ -173,7 +173,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6911214184627465290, guid: da1a16512ff04c046a8e89f2c89632df, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 833.4708
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6911214184627465290, guid: da1a16512ff04c046a8e89f2c89632df, type: 3}
       propertyPath: m_LocalRotation.w
@@ -460,7 +460,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48525f22ce8e0954c85b99c3c698c157, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIController
-  inventoryPanel: {fileID: 717554855}
+  _inventoryPanel: {fileID: 717554855}
 --- !u!1 &717554855
 GameObject:
   m_ObjectHideFlags: 0
@@ -479,7 +479,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &717554856
 RectTransform:
   m_ObjectHideFlags: 0
@@ -551,12 +551,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 339896d60f65cdc479eeb81e62d2bb46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryController
-  slotPrefab: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
-  model: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
-  gridParentInventory: {fileID: 1501301855}
-  gridParentItembar: {fileID: 1974308439}
-  inventorySlotCount: 27
-  itembarSlotCount: 9
+  _slotPrefab: {fileID: 7044526059298618802, guid: fd9028f3b8199ec4e8f8edcceab5f198, type: 3}
+  _model: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
+  _gridParentInventory: {fileID: 1501301855}
+  _gridParentItembar: {fileID: 1974308439}
+  _inventorySlotCount: 27
+  _itembarSlotCount: 9
 --- !u!1 &1271615254
 GameObject:
   m_ObjectHideFlags: 0
@@ -963,11 +963,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81d505c72ad5d2b4fa8789e58280f4d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUDController
-  slotPrefab: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
-  model: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
-  gridParent: {fileID: 1402113168}
-  slotCount: 9
-  currentSlot: 1
+  _slotPrefab: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
+  _model: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
+  _gridParent: {fileID: 1402113168}
+  _slotCount: 9
+  _currentSlot: 1
 --- !u!114 &2113498633
 MonoBehaviour:
   m_ObjectHideFlags: 0

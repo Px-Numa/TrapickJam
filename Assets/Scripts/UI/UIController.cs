@@ -3,23 +3,18 @@ using UnityEngine.InputSystem;
 
 public class UIController: MonoBehaviour
 {
-    [SerializeField] GameObject inventoryPanel;
+    [SerializeField] GameObject _inventoryPanel;
     void Update()
     {
         var current = Keyboard.current;
 
         // キーボード接続チェック
-        if (current == null)
-        {
-            // キーボードが接続されていないと
-            // Keyboard.currentがnullになる
-            return;
-        }
-        //Debug.Log("a");
-        // Eキーが押された瞬間かどうか
+        if (current == null) return;
+        
+        // Eキーが押されたらインベントリ画面を切り替える
         if (current.eKey.wasPressedThisFrame)
         {   
-            inventoryPanel.SetActive(!inventoryPanel.activeSelf);
+            _inventoryPanel.SetActive(!_inventoryPanel.activeSelf);
             Debug.Log("Eキーが押された！");
         }
 
