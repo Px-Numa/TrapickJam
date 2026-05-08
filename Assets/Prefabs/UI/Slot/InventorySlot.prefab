@@ -92,20 +92,21 @@ PrefabInstance:
       propertyPath: m_Name
       value: SlotInventory
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 4341751462431112549, guid: 016f4ca7bae382549b3d316098627124, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1448472570551931734}
+      addedObject: {fileID: -7909916434472406700}
   m_SourcePrefab: {fileID: 100100000, guid: 016f4ca7bae382549b3d316098627124, type: 3}
 --- !u!1 &7044526059298618802 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
   m_PrefabInstance: {fileID: 6862309985932712}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1448472570551931734
+--- !u!114 &-7909916434472406700
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -114,6 +115,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 7044526059298618802}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64cf09384b1f3404bbf510fe68dbba5d, type: 3}
+  m_Script: {fileID: 11500000, guid: bc90822bf5ab4a74a889a0e1f579540d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HoverSlot
+  m_EditorClassIdentifier: Assembly-CSharp::InventorySlot

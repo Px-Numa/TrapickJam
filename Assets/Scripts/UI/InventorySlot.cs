@@ -2,20 +2,23 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-public class Slot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
+public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
 {
     InventoryModel _model;
     int _index;
     bool _isItembar;
-    public Image _image;
+    Image _slotImage; //スロットイメージ
+    Color _originalColor; //スロットのデフォルトカラー
+    Image _itemImage; //アイテムイメージ
     Transform _dragParent;
     GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
 
     void Awake()
     {
-        _image = transform.Find("ItemImage").GetComponent<Image>(); //スロット中のアイテムイメージを取得
+        _slotImage = GetComponent<Image>(); //スロットイメージを取得
+        _originalColor = _slotImage.color; //デフォルトカラーを取得
+        _itemImage = transform.Find("ItemImage").GetComponent<Image>(); //スロット中のアイテムイメージを取得
         _dragParent = GameObject.Find("Canvas").transform; // ドラッグ中のアイコンの親としてCanvasを取得
-        Debug.Log(_image.gameObject.name); //ItemImageと出る
     }
 
     public void SetInfo(InventoryModel m, int i, bool a)
@@ -23,7 +26,6 @@ public class Slot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         _model = m;
         _index = i;
         _isItembar = a;
-        Debug.Log(_image);
     }
 
     public void Refresh()
@@ -31,9 +33,13 @@ public class Slot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         //自身の位置に応じたアイテムの格納状態を取得・更新
         Sprite item = _isItembar ? _model.ItembarItems[_index] : _model.InventoryItems[_index]; 
         //Debug.Log(image);
-        _image.sprite = item;
-        _image.enabled = (item != null);
+        _itemImage.sprite = item;
+        _itemImage.enabled = (item != null);
     }
+
+    // フォーカス時にスロットを強調
+    public void OnPointerEnter(PointerEventData eventData) => _slotImage.color = Color.yellow;
+    public void OnPointerExit(PointerEventData eventData) => _slotImage.color = _originalColor;
 
     // --- ドラッグ開始 ---
     public void OnBeginDrag(PointerEventData eventData)
@@ -62,7 +68,7 @@ public class Slot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     // --- 自身の上にアイテム画像がドロップされたとき ---
     public void OnDrop(PointerEventData eventData)
     {
-        Slot from = eventData.pointerDrag?.GetComponent<Slot>(); //ドロップされたスロット
+        InventorySlot from = eventData.pointerDrag?.GetComponent<InventorySlot>(); //ドロップされたスロット
         if (from == null) return;
 
         // データを入れ替える
