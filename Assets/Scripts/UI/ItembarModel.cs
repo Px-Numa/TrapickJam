@@ -4,4 +4,5 @@ using UnityEngine;
 public class ItembarModel: ScriptableObject
 {
     public Sprite[] itembarItems = new Sprite[9]; 
+    public Sprite[] inventoryItems = new Sprite[27];
 }

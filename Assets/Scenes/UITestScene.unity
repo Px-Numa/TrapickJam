@@ -551,7 +551,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 339896d60f65cdc479eeb81e62d2bb46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryController
-  slotPrefab: {fileID: 7044526059298618802, guid: fd9028f3b8199ec4e8f8edcceab5f198, type: 3}
+  slotPrefab: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
+  model: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
   gridParentInventory: {fileID: 1501301855}
   gridParentItembar: {fileID: 1974308439}
   inventorySlotCount: 27
@@ -963,7 +964,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUDController
   slotPrefab: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
-  itemImagePrefab: {fileID: 7051315526201845786, guid: 52eed861f30b5734fbf08e0880e942ed, type: 3}
+  model: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
   gridParent: {fileID: 1402113168}
   slotCount: 9
   currentSlot: 1
