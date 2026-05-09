@@ -4,22 +4,22 @@ using UnityEngine.EventSystems;
 
 public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
 {
-    InventoryModel _model;
-    int _index;
-    bool _isItembar;
-    Image _slotImage; //スロットイメージ
-    Color _originalColor; //スロットのデフォルトカラー
-    Color _focusColor = Color.yellow; //スロットのフォーカス時のカラー
-    Image _itemImage; //アイテムイメージ
-    Transform _dragParent;
-    GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
+    private InventoryModel _model;
+    private int _index;
+    private bool _isItembar;
+    private Image _slotImage; //スロットイメージ
+    private Color _originalColor; //スロットのデフォルトカラー
+    private Color _focusColor = Color.yellow; //スロットのフォーカス時のカラー
+    private Image _itemImage; //アイテムイメージ
+    private Transform _dragParent;
+    private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
 
-    void Awake()
+    private void Awake()
     {
         _slotImage = GetComponent<Image>(); //スロットイメージを取得
         _originalColor = _slotImage.color; //デフォルトカラーを取得
         _itemImage = transform.Find("ItemImage").GetComponent<Image>(); //スロット中のアイテムイメージを取得
-        _dragParent = GameObject.Find("Canvas").transform; // ドラッグ中のアイコンの親としてCanvasを取得
+        _dragParent = transform.root; // ドラッグ中のアイコンの親としてCanvasを取得
     }
 
     public void SetInfo(InventoryModel model, int index, bool isItembar)

@@ -4,12 +4,12 @@ using System;
 [CreateAssetMenu(menuName = "Game/InventoryModel")]
 public class InventoryModel: ScriptableObject
 {
-    [SerializeField] Sprite[] _itembarItems = new Sprite[9]; 
-    [SerializeField] Sprite[] _inventoryItems = new Sprite[27];
+    [SerializeField] private Sprite[] _itembarItems = new Sprite[9]; 
+    [SerializeField] private Sprite[] _inventoryItems = new Sprite[27];
 
     public event Action<bool, int> OnItemChanged; // bool = isItembar, int = index
 
-    //配列は読み取り専用
+    //配列を読み取る
     public Sprite[] ItembarItems => _itembarItems;
     public Sprite[] InventoryItems => _inventoryItems;
 

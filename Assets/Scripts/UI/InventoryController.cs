@@ -1,28 +1,30 @@
+using UnityEditor;
 using UnityEngine;
 
 public class InventoryController: MonoBehaviour
 {
-    [SerializeField] GameObject _slotPrefab;
-    [SerializeField] InventoryModel _model;
-    [SerializeField] Transform _gridParentInventory;
-    [SerializeField] Transform _gridParentItembar;
-    [SerializeField] int _inventorySlotCount; //9×3 
-    [SerializeField] int _itembarSlotCount; 
-    InventorySlot[] _inventorySlots;
-    InventorySlot[] _itembarSlots;
+    [SerializeField] private GameObject _slotPrefab;
+    [SerializeField] private InventoryModel _model;
+    [SerializeField] private Transform _gridParentInventory;
+    [SerializeField] private Transform _gridParentItembar;
+    private int _inventorySlotCount; //9×3 
+    private int _itembarSlotCount; 
+    private InventorySlot[] _inventorySlots;
+    private InventorySlot[] _itembarSlots;
 
-    void OnEnable()
+    private void OnEnable()
     {
         if (_model != null) _model.OnItemChanged += OnModelItemChanged;
     }
-    void OnDisable()
+    private void OnDisable()
     {
         if (_model != null) _model.OnItemChanged -= OnModelItemChanged;
     }
 
-    void Start()
+    private void Start()
     {
         // --- インベントリスロット生成 ---
+        _inventorySlotCount = _model.InventoryItems.Length;
         _inventorySlots = new InventorySlot[_inventorySlotCount]; //空のスロット
         for (int i = 0; i < _inventorySlotCount; i++)
         {
@@ -34,6 +36,7 @@ public class InventoryController: MonoBehaviour
         }
 
         // --- アイテムバースロット生成 ---
+        _itembarSlotCount = _model.ItembarItems.Length;
         _itembarSlots = new InventorySlot[_itembarSlotCount];
         for (int i = 0; i < _itembarSlotCount; i++)
         {
@@ -46,7 +49,7 @@ public class InventoryController: MonoBehaviour
     }
 
     //特定のスロットを更新
-    void OnModelItemChanged(bool isItembar, int index)
+    private void OnModelItemChanged(bool isItembar, int index)
     {
         if (isItembar)
         {

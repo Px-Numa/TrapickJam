@@ -90,7 +90,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
       propertyPath: m_Name
-      value: SlotInventory
+      value: InventorySlot
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4341751462431112549, guid: 016f4ca7bae382549b3d316098627124, type: 3}
@@ -118,3 +118,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc90822bf5ab4a74a889a0e1f579540d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
+  _dragParent: {fileID: 0}

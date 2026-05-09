@@ -3,8 +3,13 @@ using UnityEngine.InputSystem;
 
 public class UIController: MonoBehaviour
 {
-    [SerializeField] GameObject _inventoryPanel;
-    void Update()
+    [SerializeField] private GameObject _inventoryPanel;
+
+    private void Awake()
+    {
+        if (_inventoryPanel == null) Debug.LogError("inventoryPanelが未設定です。", this);
+    }
+    private void Update()
     {
         var current = Keyboard.current;
 

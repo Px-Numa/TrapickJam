@@ -3,15 +3,15 @@ using UnityEngine.UI;
 
 public class HUDSlot : MonoBehaviour
 {
-    InventoryModel _model;
-    int _index;
-    Image _slotImage; //スロットイメージ
-    Color _originalColor; //スロットのデフォルトカラー
-    Color _focusColor = Color.green; //スロットのフォーカス時のカラー
-    Image _itemImage; //アイテムイメージ
-    bool _isFocused; //自身が選択されているかどうか
+    private InventoryModel _model;
+    private int _index;
+    private Image _slotImage; //スロットイメージ
+    private Color _originalColor; //スロットのデフォルトカラー
+    private Color _focusColor = Color.green; //スロットのフォーカス時のカラー
+    private Image _itemImage; //アイテムイメージ
+    private bool _isFocused; //自身が選択されているかどうか
 
-    void Awake()
+    private void Awake()
     {
         _isFocused = false; //選択はされていない状態
         _slotImage = GetComponent<Image>(); //スロットイメージを取得

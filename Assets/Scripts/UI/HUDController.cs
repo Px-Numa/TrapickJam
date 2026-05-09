@@ -3,24 +3,29 @@ using UnityEngine.InputSystem;
 
 public class HUDController: MonoBehaviour
 {
-    [SerializeField] GameObject _slotPrefab;
-    [SerializeField] InventoryModel _model;
-    [SerializeField] Transform _gridParent;
-    [SerializeField] int _slotCount;   // スロット数
-    [SerializeField] int _currentSlot;  // 現在のスロット
-    HUDSlot[] _slots;
+    [SerializeField] private GameObject _slotPrefab;
+    [SerializeField] private InventoryModel _model;
+    [SerializeField] private Transform _gridParent;
+    private int _slotCount;   // スロット数
+    private int _currentSlot = 1;  // 現在のスロット
+    private HUDSlot[] _slots;
 
-    void OnEnable()
+    private void OnEnable()
     {
         if (_model != null) _model.OnItemChanged += OnModelItemChanged;
     }
-    void OnDisable()
+    private void OnDisable()
     {
         if (_model != null) _model.OnItemChanged -= OnModelItemChanged;
     }
 
-    void Awake()
+    private void Awake()
     {
+        if (_slotPrefab == null) Debug.LogError("スロットを設定してください。", this);
+        if (_model == null) Debug.LogError("InventoryModelを設定してください。", this);
+        if (_gridParent == null) Debug.LogError("スロット配置用のPanelを設定してください。", this);
+
+        _slotCount = _model.ItembarItems.Length;
         _slots = new HUDSlot[_slotCount];
         for (int i = 0; i < _slotCount; i++)
         {
@@ -32,7 +37,7 @@ public class HUDController: MonoBehaviour
         _slots[_currentSlot-1].SwitchFocus(); //一つのスロットをフォーカス
     }
 
-    void Update()
+    private void Update()
     {
         // スクロール操作
         Vector2 scroll = Mouse.current.scroll.ReadValue();// スクロール量を取得
@@ -66,7 +71,7 @@ public class HUDController: MonoBehaviour
     }
 
     //特定のスロットを更新
-    void OnModelItemChanged(bool isItembar, int index)
+    private void OnModelItemChanged(bool isItembar, int index)
     {
         if (!isItembar) return; // HUD以外の変更ならスキップ
         if (index >= 0 && index < _slotCount) _slots[index].Refresh();
@@ -77,7 +82,7 @@ public class HUDController: MonoBehaviour
         foreach (var slot in _slots) slot.Refresh();
     }*/
 
-    void SwitchTo(int slotIndex)
+    private void SwitchTo(int slotIndex)
     {
         if (slotIndex < 1 || slotIndex > _slotCount) return;
 
