@@ -8,6 +8,7 @@ public class HUDController: MonoBehaviour
     [SerializeField] private Transform _gridParent;
     private int _slotCount;   // スロット数
     private int _currentSlot = 1;  // 現在のスロット
+    private bool _logicPaused = false; //インベントリの開閉状態に応じてロジックを止める
     private HUDSlot[] _slots;
 
     private void OnEnable()
@@ -39,6 +40,7 @@ public class HUDController: MonoBehaviour
 
     private void Update()
     {
+        if (_logicPaused) return; //インベントリを開いている間は停止
         // スクロール操作
         Vector2 scroll = Mouse.current.scroll.ReadValue();// スクロール量を取得
         if (scroll.y != 0)
@@ -77,11 +79,6 @@ public class HUDController: MonoBehaviour
         if (index >= 0 && index < _slotCount) _slots[index].Refresh();
     }
 
-    /*public void Refresh()
-    {
-        foreach (var slot in _slots) slot.Refresh();
-    }*/
-
     private void SwitchTo(int slotIndex)
     {
         if (slotIndex < 1 || slotIndex > _slotCount) return;
@@ -90,4 +87,8 @@ public class HUDController: MonoBehaviour
         _currentSlot = slotIndex;
         _slots[_currentSlot - 1].SwitchFocus();
     }
+
+    //インベントリの開閉状態を取得
+    public void SetLogicPaused(bool paused) => _logicPaused = paused;
+    
 }

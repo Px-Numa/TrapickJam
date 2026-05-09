@@ -4,10 +4,12 @@ using UnityEngine.InputSystem;
 public class UIController: MonoBehaviour
 {
     [SerializeField] private GameObject _inventoryPanel;
+    [SerializeField] private HUDController _hudLogic;
 
     private void Awake()
     {
         if (_inventoryPanel == null) Debug.LogError("inventoryPanelが未設定です。", this);
+        if (_hudLogic == null) Debug.LogError("HUDControllerが未設定です。", this);
     }
     private void Update()
     {
@@ -19,8 +21,10 @@ public class UIController: MonoBehaviour
         // Eキーが押されたらインベントリ画面を切り替える
         if (current.eKey.wasPressedThisFrame)
         {   
-            _inventoryPanel.SetActive(!_inventoryPanel.activeSelf);
             Debug.Log("Eキーが押された！");
+            bool isOpen = !_inventoryPanel.activeSelf;
+            _inventoryPanel.SetActive(isOpen); // インベントリ画面の ON/OFF
+            _hudLogic.SetLogicPaused(isOpen); // HUD処理の ON/OFF
         }
 
     }
