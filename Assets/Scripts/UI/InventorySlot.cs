@@ -47,10 +47,16 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         Sprite item = _isItembar ? _model.ItembarItems[_index] : _model.InventoryItems[_index];
         if (item == null) return; //空ならスキップ
 
+        _itemImage.enabled = false; // 元のスロットの画像を非表示にする
+
         _dragIcon = new GameObject("DragIcon"); 
-        _dragIcon.transform.SetParent(_dragParent);
-        _dragIcon.AddComponent<Image>().sprite = item;
-        _dragIcon.GetComponent<Image>().raycastTarget = false;
+        _dragIcon.transform.SetParent(_dragParent, false);
+        var img = _dragIcon.AddComponent<Image>();
+        img.sprite = item;
+        img.raycastTarget = false;
+
+        // ドラッグ時のアイコンサイズを元画像に合わせる
+        _dragIcon.GetComponent<RectTransform>().sizeDelta = _itemImage.rectTransform.sizeDelta;
     }
 
     // --- ドラッグ中 ---
@@ -63,6 +69,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnEndDrag(PointerEventData eventData)
     {
         if (_dragIcon != null) Destroy(_dragIcon);
+        Refresh(); // ドラッグ終了後に元のスロット画像を再表示
     }
 
     // --- 自身の上にアイテムがドロップされたとき ---
