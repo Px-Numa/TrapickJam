@@ -11,14 +11,8 @@ public class HUDController: MonoBehaviour
     private bool _logicPaused = false; //インベントリの開閉状態に応じてロジックを止める
     private HUDSlot[] _slots;
 
-    private void OnEnable()
-    {
-        if (_model != null) _model.OnItemChanged += OnModelItemChanged;
-    }
-    private void OnDisable()
-    {
-        if (_model != null) _model.OnItemChanged -= OnModelItemChanged;
-    }
+    private void OnEnable() => _model.OnItemChanged += OnModelItemChanged;
+    private void OnDisable() => _model.OnItemChanged -= OnModelItemChanged;
 
     private void Awake()
     {

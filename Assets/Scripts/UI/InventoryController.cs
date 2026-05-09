@@ -12,17 +12,16 @@ public class InventoryController: MonoBehaviour
     private InventorySlot[] _inventorySlots;
     private InventorySlot[] _itembarSlots;
 
-    private void OnEnable()
-    {
-        if (_model != null) _model.OnItemChanged += OnModelItemChanged;
-    }
-    private void OnDisable()
-    {
-        if (_model != null) _model.OnItemChanged -= OnModelItemChanged;
-    }
+    private void OnEnable() => _model.OnItemChanged += OnModelItemChanged;
+    private void OnDisable() => _model.OnItemChanged -= OnModelItemChanged;
 
-    private void Start()
+    private void Awake()
     {
+        if (_slotPrefab == null) Debug.LogError("スロットを設定してください。", this);
+        if (_model == null) Debug.LogError("InventoryModelを設定してください。", this);
+        if (_gridParentInventory == null) Debug.LogError("インベントリのスロット配置用のPanelを設定してください。", this);
+        if (_gridParentItembar == null) Debug.LogError("アイテムバーのスロット配置用のPanelを設定してください。", this);
+
         // --- インベントリスロット生成 ---
         _inventorySlotCount = _model.InventoryItems.Length;
         _inventorySlots = new InventorySlot[_inventorySlotCount]; //空のスロット
