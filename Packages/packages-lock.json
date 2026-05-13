@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.coplaydev.unity-mcp": {
-      "version": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity",
+      "version": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#a2a5edf8d8e3f715881c0db4589c18feff7c379f",
       "depth": 0,
       "source": "git",
       "dependencies": {
