@@ -18,7 +18,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float _windupRetreatSpeed = 1.7f;   // 溜め中の後退速度（プレイヤーと逆方向へ）
     [SerializeField] private float _chargeSpeed = 15.0f;         // 突進速度
     [SerializeField] private float _chargeDuration = 1.2f;       // 突進の最大持続時間
-    [SerializeField] private float _brakeDuration = 1.2f;        // 突進後のブレーキ時間
+    [Min(0.01f)][SerializeField] private float _brakeDuration = 1.2f;  // 突進後のブレーキ時間
     [SerializeField] private float _discoveryHopForce = 5.0f;    // プレイヤーを発見した瞬間のジャンプ力
     [SerializeField] private float _hopMinDuration = 0.2f;       // ジャンプ後に着地判定を始めるまでの最低待機時間
     [SerializeField] private float _turnSpeed = 10.0f;           // プレイヤー方向への回転速度
@@ -84,7 +84,9 @@ public class EnemyController : MonoBehaviour
 
         if (_playerTransform == null) return;
 
-        float distanceToPlayer = Vector3.Distance(transform.position, _playerTransform.position);
+        Vector3 toPlayer = _playerTransform.position - transform.position;
+        toPlayer.y = 0.0f;
+        float distanceToPlayer = toPlayer.magnitude;
 
         switch (_currentState)
         {
@@ -167,6 +169,12 @@ public class EnemyController : MonoBehaviour
                 _chargeHitWall = false;
                 break;
 
+            case EnemyState.Charge:
+                _currentChargeSpeed = _chargeSpeed;
+                _stateTimer = _chargeDuration;
+                _chargeHitWall = false;
+                break;
+
             case EnemyState.Idle:
                 _currentChargeSpeed = 0.0f;
                 _comboTracker?.ResetCombo();  // Idleに戻ったらコンボリセット
@@ -174,7 +182,7 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    // 溜めが完了した瞬間のプレイヤー方向を突進方向として固定する。
+    // 溜めが完了した瞬間のプレイヤー方向を突進方向として固定してからChargeへ遷移する。
     private void BeginCharge()
     {
         Vector3 dir = _playerTransform.position - transform.position;
@@ -186,11 +194,8 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
-        _chargeDirection = dir.normalized;
-        _currentChargeSpeed = _chargeSpeed;
-        _stateTimer = _chargeDuration;
-        _chargeHitWall = false;
-        _currentState = EnemyState.Charge;
+        _chargeDirection = dir.normalized;  // 方向確定はChangeState前に行う
+        ChangeState(EnemyState.Charge);
     }
 
     private void ExecuteState()
