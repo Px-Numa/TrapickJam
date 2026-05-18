@@ -83,6 +83,7 @@ MonoBehaviour:
   _visualRoot: {fileID: 6159252859252202040}
   _knockbackDeceleration: 18
   _knockbackUpForce: 4
+  _maxHp: 150
 --- !u!1 &265106946927293595
 GameObject:
   m_ObjectHideFlags: 0

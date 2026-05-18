@@ -104,7 +104,7 @@ GameObject:
   - component: {fileID: 3960287976578727258}
   m_Layer: 0
   m_Name: ArrowTrap
-  m_TagString: Untagged
+  m_TagString: Trap
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -172,3 +172,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
   _launchForce: 12
+  _damage: 30

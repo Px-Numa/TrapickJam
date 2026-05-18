@@ -1,7 +1,7 @@
 using UnityEngine;
 using System;
 
-// 敵にアタッチし、ArrowTrapコンボ数を追跡する。
+// 敵にアタッチし、トラップによるコンボ数を追跡する。
 public class ComboTracker : MonoBehaviour
 {
     public static event Action<int> OnAnyComboChanged;  // 全敵から発火する静的イベント

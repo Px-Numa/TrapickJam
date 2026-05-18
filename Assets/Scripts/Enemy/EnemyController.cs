@@ -25,7 +25,9 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private Transform _visualRoot;               // 見た目のルートTransform（回転はこちらに適用する）
     [SerializeField] private float _knockbackDeceleration = 18.0f; // 吹っ飛び時の水平減速度
     [SerializeField] private float _knockbackUpForce = 4.0f;       // 吹っ飛び開始時に加える上方向の初速
+    [SerializeField] private int _maxHp = 1;                        // 最大HP
 
+    private int _currentHp;
     private EnemyState _currentState = EnemyState.Idle;
     private CharacterController _characterController;
     private Transform _playerTransform;
@@ -44,6 +46,7 @@ public class EnemyController : MonoBehaviour
     {
         _characterController = GetComponent<CharacterController>();
         _comboTracker = GetComponent<ComboTracker>();
+        _currentHp = _maxHp;
     }
 
     private void Start()
@@ -283,6 +286,20 @@ public class EnemyController : MonoBehaviour
         _characterController.Move(velocity * Time.deltaTime);
     }
 
+    public void TakeDamage(int amount)
+    {
+        _currentHp -= amount;
+        if (_currentHp <= 0)
+        {
+            Die();
+        }
+    }
+
+    private void Die()
+    {
+        Destroy(gameObject);
+    }
+
     // ArrowTrapから呼ばれる。指定方向・力で吹っ飛ばし、Knockback状態に強制遷移する。
     public void ApplyKnockback(Vector3 direction, float force)
     {
@@ -329,10 +346,10 @@ public class EnemyController : MonoBehaviour
     // CharacterController のトリガーイベントは CC 側スクリプトで受け取る必要がある
     private void OnTriggerEnter(Collider other)
     {
-        ArrowTrap arrowTrap = other.GetComponentInParent<ArrowTrap>();
-        if (arrowTrap == null) return;
+        ITrapBehavior trap = other.GetComponentInParent<ITrapBehavior>();
+        if (trap == null) return;
 
-        arrowTrap.Activate(this, _comboTracker);
+        trap.Activate(this, _comboTracker);
     }
 
     private void OnDrawGizmosSelected()
