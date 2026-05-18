@@ -11,7 +11,7 @@ public class EnemyController : MonoBehaviour
         Windup,  // 溜め：プレイヤーの方を向きながら後退し突進の予備動作を行う
         Charge,  // 突進：突進開始時の方向に固定して直線高速移動する
         Rest,      // 休憩：突進後に徐々に減速して静止する
-        Knockback, // 吹っ飛び：ArrowTrapに弾かれた際の強制移動状態
+        Knockback, // 吹っ飛び：トラップに弾かれた際の強制移動状態
     }
 
     [SerializeField] private float _detectionRange = 10.0f;      // プレイヤーを検知する半径距離
