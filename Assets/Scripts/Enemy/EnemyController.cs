@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -27,6 +28,9 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float _knockbackUpForce = 4.0f;       // 吹っ飛び開始時に加える上方向の初速
     [SerializeField] private int _maxHp = 1;                        // 最大HP
 
+    public event Action OnDamaged;
+    public event Action OnDied;
+
     private int _currentHp;
     private EnemyState _currentState = EnemyState.Idle;
     private CharacterController _characterController;
@@ -51,7 +55,7 @@ public class EnemyController : MonoBehaviour
 
     private void Start()
     {
-        PlayerMovement playerMovement = Object.FindFirstObjectByType<PlayerMovement>();
+        PlayerMovement playerMovement = UnityEngine.Object.FindFirstObjectByType<PlayerMovement>();
         if (playerMovement != null)
         {
             _playerTransform = playerMovement.transform;
@@ -289,6 +293,7 @@ public class EnemyController : MonoBehaviour
     public void TakeDamage(int amount)
     {
         _currentHp -= amount;
+        OnDamaged?.Invoke();
         if (_currentHp <= 0)
         {
             Die();
@@ -297,6 +302,7 @@ public class EnemyController : MonoBehaviour
 
     private void Die()
     {
+        OnDied?.Invoke();
         Destroy(gameObject);
     }
 

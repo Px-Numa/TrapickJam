@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 6919027233314708934}
   - component: {fileID: 1524416218202419074}
   - component: {fileID: 943368151555619868}
+  - component: {fileID: 4617503102988613603}
+  - component: {fileID: 2482754854140428430}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -84,6 +86,33 @@ MonoBehaviour:
   _knockbackDeceleration: 18
   _knockbackUpForce: 4
   _maxHp: 150
+--- !u!114 &4617503102988613603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46350547155754139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61997aa820c0f3145bcf91f89d3453dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyVFX
+  _deathEffect: {fileID: 19845180, guid: ba31194ef34f22e49a0a0b1f178dc13c, type: 3}
+  _flashMaterial: {fileID: 2100000, guid: 39eb16028ebfeba4e99c881aaf4ff557, type: 2}
+  _flashDuration: 0.08
+--- !u!114 &2482754854140428430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46350547155754139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1764916d8e293014fac81fb589789dd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComboTracker
 --- !u!1 &265106946927293595
 GameObject:
   m_ObjectHideFlags: 0
