@@ -1,12 +1,15 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class StartButton : MonoBehaviour
 {
     [SerializeField] private string sceneName;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [SerializeField] private SceneFader sceneFader;
+
     public void OnClick()
     {
-        SceneManager.LoadScene(sceneName);
+        if (sceneFader != null && !string.IsNullOrEmpty(sceneName))
+        {
+            sceneFader.FadeOutAndLoadScene(sceneName);
+        }
     }
 }
