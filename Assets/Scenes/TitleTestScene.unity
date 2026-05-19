@@ -1159,6 +1159,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1924951513702057703, guid: d119bf2ec1368fe48992bc4e7ef93d22, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5518353012588485235, guid: d119bf2ec1368fe48992bc4e7ef93d22, type: 3}
       propertyPath: m_Name
       value: FadePanel

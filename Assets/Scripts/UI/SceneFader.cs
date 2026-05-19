@@ -5,10 +5,10 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(CanvasGroup))]
 public class SceneFader : MonoBehaviour
 {
-    [SerializeField] private float fadeDuration = 1.0f;
+    [SerializeField] private float fadeDuration;
 
     private CanvasGroup canvasGroup;
-    private bool isFading;
+    private bool isFading; //フェード処理が進行中かどうか
 
     private void Awake()
     {
@@ -29,7 +29,7 @@ public class SceneFader : MonoBehaviour
 
     private IEnumerator FadeOutAndLoadSceneCoroutine(string sceneName)
     {
-        isFading = true;
+        isFading = true; //フェード開始
 
         // 画面をフェードアウト
         yield return Fade(0.0f, 1.0f);
@@ -40,7 +40,7 @@ public class SceneFader : MonoBehaviour
 
     private IEnumerator Fade(float from, float to)
     {
-        float elapsed = 0.0f;
+        float elapsed = 0.0f; //経過時間
 
         while (elapsed < fadeDuration)
         {
@@ -51,6 +51,6 @@ public class SceneFader : MonoBehaviour
         }
 
         canvasGroup.alpha = to;
-        isFading = false;
+        isFading = false; //フェード処理終了
     }
 }
