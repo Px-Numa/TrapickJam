@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public class SceneFader : MonoBehaviour
 {
     [SerializeField] private float fadeDuration;
+    [SerializeField] private AudioSource bgmSource;
 
     private CanvasGroup canvasGroup;
     private bool isFading; //フェード処理が進行中かどうか
@@ -18,6 +19,8 @@ public class SceneFader : MonoBehaviour
     private void Start()
     {
         canvasGroup.alpha = 1.0f; //シーンロード時のアルファ値
+        if (bgmSource!=null)
+            bgmSource.volume = 1.0f;  //シーンロード時の音量
         StartCoroutine(Fade(1.0f, 0.0f)); //フェードイン
     }
 
@@ -47,10 +50,14 @@ public class SceneFader : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / fadeDuration);
             canvasGroup.alpha = Mathf.Lerp(from, to, t);
+            if (bgmSource != null)
+                bgmSource.volume = 1.0f-canvasGroup.alpha;
             yield return null;
         }
 
         canvasGroup.alpha = to;
+        if (bgmSource != null)
+            bgmSource.volume = from;
         isFading = false; //フェード処理終了
     }
 }

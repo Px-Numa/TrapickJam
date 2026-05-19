@@ -1167,6 +1167,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: FadePanel
       objectReference: {fileID: 0}
+    - target: {fileID: 8509096802637626030, guid: d119bf2ec1368fe48992bc4e7ef93d22, type: 3}
+      propertyPath: bgmSource
+      value: 
+      objectReference: {fileID: 1501142132}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
