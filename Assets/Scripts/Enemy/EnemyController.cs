@@ -28,6 +28,8 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float _knockbackUpForce = 4.0f;       // 吹っ飛び開始時に加える上方向の初速
     [SerializeField] private int _maxHp = 1;                        // 最大HP
 
+    public float HpRatio => _maxHp > 0 ? (float)_currentHp / _maxHp : 0f;
+
     public event Action OnDamaged;
     public event Action OnDied;
 
