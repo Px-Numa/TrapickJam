@@ -77,3 +77,7 @@ crashlytics-build.properties
 
 # Claude Code local settings (personal environment / permissions)
 .claude/*.local.json
+
+# Epic Toon FX (Asset Store) - reinstall from Unity Asset Store
+/Assets/Epic Toon FX/
+/Assets/Epic Toon FX.meta
