@@ -81,3 +81,7 @@ crashlytics-build.properties
 # Epic Toon FX (Asset Store) - reinstall from Unity Asset Store
 /Assets/Epic Toon FX/
 /Assets/Epic Toon FX.meta
+
+# DOTween / HOTween v2 (Asset Store) - reinstall from Unity Asset Store
+/Assets/Plugins/Demigiant/
+/Assets/Plugins/Demigiant.meta
