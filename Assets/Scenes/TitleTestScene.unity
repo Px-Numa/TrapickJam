@@ -469,8 +469,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b391eac26cf818a4c97660b7aeb9a9d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  sceneName: UITestScene
-  sceneFader: {fileID: 251366486}
+  _sceneName: UITestScene
+  _sceneFader: {fileID: 251366486}
 --- !u!114 &1462962048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -595,7 +595,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 5e039064ed6acbf489fd11ee3b9c4b3f, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -1169,6 +1169,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8509096802637626030, guid: d119bf2ec1368fe48992bc4e7ef93d22, type: 3}
       propertyPath: bgmSource
+      value: 
+      objectReference: {fileID: 1501142132}
+    - target: {fileID: 8509096802637626030, guid: d119bf2ec1368fe48992bc4e7ef93d22, type: 3}
+      propertyPath: _bgmSource
       value: 
       objectReference: {fileID: 1501142132}
     m_RemovedComponents: []
