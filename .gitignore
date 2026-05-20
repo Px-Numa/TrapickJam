@@ -85,3 +85,5 @@ crashlytics-build.properties
 # DOTween / HOTween v2 (Asset Store) - reinstall from Unity Asset Store
 /Assets/Plugins/Demigiant/
 /Assets/Plugins/Demigiant.meta
+/Assets/Resources/DOTweenSettings.asset
+/Assets/Resources/DOTweenSettings.asset.meta
