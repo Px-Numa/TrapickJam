@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -9,7 +10,8 @@ public class EnemyController : MonoBehaviour
         Hop,     // 発見ジャンプ：プレイヤーを見つけた瞬間にその場で跳ねる
         Windup,  // 溜め：プレイヤーの方を向きながら後退し突進の予備動作を行う
         Charge,  // 突進：突進開始時の方向に固定して直線高速移動する
-        Rest,    // 休憩：突進後に徐々に減速して静止する
+        Rest,      // 休憩：突進後に徐々に減速して静止する
+        Knockback, // 吹っ飛び：トラップに弾かれた際の強制移動状態
     }
 
     [SerializeField] private float _detectionRange = 10.0f;      // プレイヤーを検知する半径距離
@@ -21,16 +23,27 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float _discoveryHopForce = 5.0f;    // プレイヤーを発見した瞬間のジャンプ力
     [SerializeField] private float _hopMinDuration = 0.2f;       // ジャンプ後に着地判定を始めるまでの最低待機時間
     [SerializeField] private float _turnSpeed = 10.0f;           // プレイヤー方向への回転速度
-    [SerializeField] private Transform _visualRoot;              // 見た目のルートTransform（回転はこちらに適用する）
+    [SerializeField] private Transform _visualRoot;               // 見た目のルートTransform（回転はこちらに適用する）
+    [SerializeField] private float _knockbackDeceleration = 18.0f; // 吹っ飛び時の水平減速度
+    [SerializeField] private float _knockbackUpForce = 4.0f;       // 吹っ飛び開始時に加える上方向の初速
+    [SerializeField] private int _maxHp = 1;                        // 最大HP
 
+    public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
+
+    public event Action OnDamaged;
+    public event Action OnDied;
+
+    private int _currentHp;
     private EnemyState _currentState = EnemyState.Idle;
     private CharacterController _characterController;
     private Transform _playerTransform;
+    private ComboTracker _comboTracker;
     private Vector3 _verticalVelocity;
     private float _stateTimer;
     private Vector3 _chargeDirection;    // 突進開始時に確定した進行方向（途中で変化しない）
     private float _currentChargeSpeed;  // 突進中の現在速度（ブレーキ時に0へ向けて減衰させる）
     private bool _chargeHitWall;        // 突進中に壁へ衝突したことを示すフラグ
+    private Vector3 _knockbackVelocity; // 吹っ飛び中の水平速度
 
     private const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
@@ -38,11 +51,13 @@ public class EnemyController : MonoBehaviour
     private void Awake()
     {
         _characterController = GetComponent<CharacterController>();
+        _comboTracker = GetComponent<ComboTracker>();
+        _currentHp = _maxHp;
     }
 
     private void Start()
     {
-        PlayerMovement playerMovement = Object.FindFirstObjectByType<PlayerMovement>();
+        PlayerMovement playerMovement = UnityEngine.Object.FindFirstObjectByType<PlayerMovement>();
         if (playerMovement != null)
         {
             _playerTransform = playerMovement.transform;
@@ -69,7 +84,9 @@ public class EnemyController : MonoBehaviour
         _verticalVelocity.y += Gravity * Time.deltaTime;
     }
 
-    // 条件に応じて状態を切り替える。タイマーはここで毎フレーム減算する。
+    // 毎フレーム呼ばれ、現在の状態に応じた遷移条件を評価して状態を切り替える。
+    // _stateTimer はここで一括して減算する（各状態が「持続時間を使い切ったか」の判定に使う）。
+    // プレイヤーへの参照がない場合は遷移を行わず早期リターンする。
     private void UpdateState()
     {
         _stateTimer -= Time.deltaTime;
@@ -83,6 +100,8 @@ public class EnemyController : MonoBehaviour
         switch (_currentState)
         {
             case EnemyState.Idle:
+                // プレイヤーが検知範囲内に入ったら発見ジャンプへ遷移する。
+                // 範囲外にいる間はこの状態に留まり続ける。
                 if (distanceToPlayer <= _detectionRange)
                 {
                     ChangeState(EnemyState.Hop);
@@ -90,6 +109,9 @@ public class EnemyController : MonoBehaviour
                 break;
 
             case EnemyState.Hop:
+                // _hopMinDuration が経過した後、かつ着地済みであれば溜めへ遷移する。
+                // タイマーだけでなく isGrounded の両方を要求するのは、ジャンプ直後に
+                // 「まだ地面から離れていないフレーム」で即座に遷移してしまうのを防ぐため。
                 if (_stateTimer <= 0.0f && _characterController.isGrounded)
                 {
                     ChangeState(EnemyState.Windup);
@@ -97,6 +119,10 @@ public class EnemyController : MonoBehaviour
                 break;
 
             case EnemyState.Windup:
+                // _windupDuration 経過後、突進を開始する。
+                // 遷移先は ChangeState ではなく BeginCharge を直接呼ぶ。
+                // BeginCharge 内で突進方向を確定してから状態を Charge に変えるため、
+                // 方向確定と状態遷移を一か所にまとめている。
                 if (_stateTimer <= 0.0f)
                 {
                     BeginCharge();
@@ -104,6 +130,9 @@ public class EnemyController : MonoBehaviour
                 break;
 
             case EnemyState.Charge:
+                // 突進の最大持続時間（_chargeDuration）を使い切るか、
+                // 壁への衝突（_chargeHitWall）を検知したら休憩へ遷移して減速を開始する。
+                // _chargeHitWall は OnControllerColliderHit で真になり、Rest 遷移時にリセットされる。
                 if (_stateTimer <= 0.0f || _chargeHitWall)
                 {
                     ChangeState(EnemyState.Rest);
@@ -111,7 +140,16 @@ public class EnemyController : MonoBehaviour
                 break;
 
             case EnemyState.Rest:
+                // _brakeDuration かけて減速が完了したら Idle に戻り、次の検知を待つ。
                 if (_stateTimer <= 0.0f)
+                {
+                    ChangeState(EnemyState.Idle);
+                }
+                break;
+
+            case EnemyState.Knockback:
+                // 水平速度がほぼゼロになったらIdleへ戻る
+                if (_knockbackVelocity.sqrMagnitude < 0.01f)
                 {
                     ChangeState(EnemyState.Idle);
                 }
@@ -146,8 +184,14 @@ public class EnemyController : MonoBehaviour
                 _chargeHitWall = false;
                 break;
 
+            case EnemyState.Knockback:
+                _currentChargeSpeed = 0.0f;
+                _chargeHitWall = false;
+                break;
+
             case EnemyState.Idle:
                 _currentChargeSpeed = 0.0f;
+                _comboTracker?.ResetCombo();  // Idleに戻ったらコンボリセット
                 break;
         }
     }
@@ -190,6 +234,10 @@ public class EnemyController : MonoBehaviour
 
             case EnemyState.Rest:
                 DoRest();
+                break;
+
+            case EnemyState.Knockback:
+                DoKnockback();
                 break;
         }
     }
@@ -249,6 +297,43 @@ public class EnemyController : MonoBehaviour
         _characterController.Move(velocity * Time.deltaTime);
     }
 
+    public void TakeDamage(int amount)
+    {
+        _currentHp -= amount;
+        OnDamaged?.Invoke();
+        if (_currentHp <= 0)
+        {
+            Die();
+        }
+    }
+
+    private void Die()
+    {
+        OnDied?.Invoke();
+        Destroy(gameObject);
+    }
+
+    // ArrowTrapから呼ばれる。指定方向・力で吹っ飛ばし、Knockback状態に強制遷移する。
+    public void ApplyKnockback(Vector3 direction, float force)
+    {
+        _knockbackVelocity = direction * force;
+        _verticalVelocity.y = _knockbackUpForce;
+        ChangeState(EnemyState.Knockback);
+    }
+
+    // 吹っ飛び処理。水平速度を減速しながら移動し、速度が十分落ちたらIdleへ戻る。
+    private void DoKnockback()
+    {
+        _knockbackVelocity = Vector3.MoveTowards(
+            _knockbackVelocity,
+            Vector3.zero,
+            _knockbackDeceleration * Time.deltaTime
+        );
+
+        Vector3 velocity = _knockbackVelocity + _verticalVelocity;
+        _characterController.Move(velocity * Time.deltaTime);
+    }
+
     private void RotateVisualToward(Vector3 direction)
     {
         Transform target = _visualRoot != null ? _visualRoot : transform;
@@ -269,6 +354,15 @@ public class EnemyController : MonoBehaviour
         {
             _chargeHitWall = true;
         }
+    }
+
+    // CharacterController のトリガーイベントは CC 側スクリプトで受け取る必要がある
+    private void OnTriggerEnter(Collider other)
+    {
+        ITrapBehavior trap = other.GetComponentInParent<ITrapBehavior>();
+        if (trap == null) return;
+
+        trap.Activate(this, _comboTracker);
     }
 
     private void OnDrawGizmosSelected()
