@@ -28,7 +28,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float _knockbackUpForce = 4.0f;       // 吹っ飛び開始時に加える上方向の初速
     [SerializeField] private int _maxHp = 1;                        // 最大HP
 
-    public float HpRatio => _maxHp > 0 ? (float)_currentHp / _maxHp : 0f;
+    public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
 
     public event Action OnDamaged;
     public event Action OnDied;
@@ -184,6 +184,11 @@ public class EnemyController : MonoBehaviour
                 _chargeHitWall = false;
                 break;
 
+            case EnemyState.Knockback:
+                _currentChargeSpeed = 0.0f;
+                _chargeHitWall = false;
+                break;
+
             case EnemyState.Idle:
                 _currentChargeSpeed = 0.0f;
                 _comboTracker?.ResetCombo();  // Idleに戻ったらコンボリセット
@@ -313,7 +318,7 @@ public class EnemyController : MonoBehaviour
     {
         _knockbackVelocity = direction * force;
         _verticalVelocity.y = _knockbackUpForce;
-        _currentState = EnemyState.Knockback;
+        ChangeState(EnemyState.Knockback);
     }
 
     // 吹っ飛び処理。水平速度を減速しながら移動し、速度が十分落ちたらIdleへ戻る。

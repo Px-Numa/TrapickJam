@@ -21,6 +21,12 @@ public class ComboDisplay : MonoBehaviour
 
     private void Start()
     {
+        if (_comboText == null)
+        {
+            Debug.LogError($"{nameof(ComboDisplay)}: _comboText が未設定です。", this);
+            enabled = false;
+            return;
+        }
         SetVisible(false);
     }
 
