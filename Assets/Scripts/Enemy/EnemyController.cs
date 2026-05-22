@@ -27,6 +27,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float _knockbackDeceleration = 18.0f; // 吹っ飛び時の水平減速度
     [SerializeField] private float _knockbackUpForce = 4.0f;       // 吹っ飛び開始時に加える上方向の初速
     [SerializeField] private int _maxHp = 1;                        // 最大HP
+    [SerializeField] private ElementDefinition[] _weaknesses = {}; // 弱点属性リスト
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
 
@@ -297,14 +298,22 @@ public class EnemyController : MonoBehaviour
         _characterController.Move(velocity * Time.deltaTime);
     }
 
-    public void TakeDamage(int amount)
+    public void TakeDamage(int amount, ElementDefinition element = null)
     {
-        _currentHp -= amount;
+        int finalDamage = IsWeakTo(element) ? amount * 2 : amount;
+        _currentHp -= finalDamage;
         OnDamaged?.Invoke();
         if (_currentHp <= 0)
         {
             Die();
         }
+    }
+
+    private bool IsWeakTo(ElementDefinition element)
+    {
+        if (element == null) return false;
+        foreach (var w in _weaknesses) if (w == element) return true;
+        return false;
     }
 
     private void Die()

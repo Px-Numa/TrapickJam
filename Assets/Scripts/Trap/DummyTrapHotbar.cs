@@ -66,6 +66,16 @@ public class DummyTrapHotbar : MonoBehaviour
         {
             SelectTrap(2);
         }
+
+        if (keyboard.digit4Key.wasPressedThisFrame)
+        {
+            SelectTrap(3);
+        }
+
+        if (keyboard.digit5Key.wasPressedThisFrame)
+        {
+            SelectTrap(4);
+        }
     }
 
     private void SelectTrap(int index)
