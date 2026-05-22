@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4473957268125061663
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4152508079431723387}
+  - component: {fileID: 7127476355326040147}
+  - component: {fileID: 5496918367398833826}
+  m_Layer: 0
+  m_Name: TrapSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4152508079431723387
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4473957268125061663}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7127476355326040147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4473957268125061663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 947f75adacda65b49b71eda345119dee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapPlacementController
+  _playerMovement: {fileID: 0}
+  _selectedTrapDefinition: {fileID: 11400000, guid: e9f9ce7350c30894488ef052533c76f0, type: 2}
+  _previewParent: {fileID: 4152508079431723387}
+  _validPreviewMaterial: {fileID: 2100000, guid: a880f5292f8a01744934f10e68be0b72, type: 2}
+  _invalidPreviewMaterial: {fileID: 2100000, guid: 99db1ec5342dddf4691fc2a40200ea73, type: 2}
+  _placementDistance: 1.2
+  _groundCheckStartHeight: 5
+  _groundCheckDistance: 10
+  _placedTrapLayerName: Trap
+  _pickupDuration: 1.2
+  _pickupDetectionDistance: 1.3
+  _pickupDetectionHalfExtents: {x: 0.7, y: 0.7, z: 0.7}
+  _pickupTargetMaterial: {fileID: 2100000, guid: 6f63dfbe51a18f847a5114cdb52d378a, type: 2}
+  _groundLayerMask:
+    serializedVersion: 2
+    m_Bits: 64
+  _blockingLayerMask:
+    serializedVersion: 2
+    m_Bits: 392
+  _trapLayerMask:
+    serializedVersion: 2
+    m_Bits: 128
+  _inputEnabled: 1
+--- !u!114 &5496918367398833826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4473957268125061663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46cce24a284076249b1f65650b49878c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DummyTrapHotbar
+  _trapPlacementController: {fileID: 7127476355326040147}
+  _trapDefinitions:
+  - {fileID: 11400000, guid: e9f9ce7350c30894488ef052533c76f0, type: 2}
+  - {fileID: 11400000, guid: 3352c313b6cbdd2478d983d6e6a86544, type: 2}
+  - {fileID: 11400000, guid: b49642775c6f76942a899bd141ac2b1e, type: 2}
+  _inputEnabled: 1

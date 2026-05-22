@@ -41,6 +41,7 @@ public class TrapPlacementController : MonoBehaviour
     private bool _hasPlacementPosition;
     private Vector3 _placementPosition;
     private Quaternion _placementRotation = Quaternion.identity;
+    private float _rotationOffsetDeg = 0f;
 
     private TrapInstance _currentPickupTarget;
     private TrapInstance _activePickupTarget;
@@ -50,6 +51,18 @@ public class TrapPlacementController : MonoBehaviour
     private readonly Collider[] _placementOverlapResults = new Collider[32];
     private readonly Collider[] _pickupOverlapResults = new Collider[32];
     private Material _currentPreviewMaterial;
+
+    private void Start()
+    {
+        if (_playerMovement == null)
+        {
+            _playerMovement = Object.FindFirstObjectByType<PlayerMovement>();
+            if (_playerMovement == null)
+            {
+                Debug.LogWarning($"{nameof(TrapPlacementController)}: PlayerMovement が見つかりませんでした。");
+            }
+        }
+    }
 
     private Vector3 CurrentHalfExtents
     {
@@ -76,6 +89,12 @@ public class TrapPlacementController : MonoBehaviour
         }
 
         UpdatePreviewObject();
+
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && _previewTransform != null)
+        {
+            _rotationOffsetDeg = (_rotationOffsetDeg + 90f) % 360f;
+        }
+
         UpdatePlacementPreview();
         UpdatePickupTarget();
 
@@ -189,7 +208,7 @@ public class TrapPlacementController : MonoBehaviour
         Vector3 halfExtents = CurrentHalfExtents;
 
         _placementPosition = groundPoint + Vector3.up * halfExtents.y;
-        _placementRotation = Quaternion.LookRotation(direction, Vector3.up);
+        _placementRotation = Quaternion.LookRotation(direction, Vector3.up) * Quaternion.Euler(0f, _rotationOffsetDeg, 0f);
         _hasPlacementPosition = true;
 
         _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents);
@@ -410,6 +429,8 @@ public class TrapPlacementController : MonoBehaviour
         {
             trapInstance.Initialize(_selectedTrapDefinition);
         }
+
+        _rotationOffsetDeg = 0f;
     }
 
     private void StartPickup(TrapInstance pickupTarget)
