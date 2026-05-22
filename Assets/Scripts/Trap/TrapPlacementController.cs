@@ -52,6 +52,18 @@ public class TrapPlacementController : MonoBehaviour
     private readonly Collider[] _pickupOverlapResults = new Collider[32];
     private Material _currentPreviewMaterial;
 
+    private void Start()
+    {
+        if (_playerMovement == null)
+        {
+            _playerMovement = Object.FindFirstObjectByType<PlayerMovement>();
+            if (_playerMovement == null)
+            {
+                Debug.LogWarning($"{nameof(TrapPlacementController)}: PlayerMovement が見つかりませんでした。");
+            }
+        }
+    }
+
     private Vector3 CurrentHalfExtents
     {
         get
@@ -77,6 +89,12 @@ public class TrapPlacementController : MonoBehaviour
         }
 
         UpdatePreviewObject();
+
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && _previewTransform != null)
+        {
+            _rotationOffsetDeg = (_rotationOffsetDeg + 90f) % 360f;
+        }
+
         UpdatePlacementPreview();
         UpdatePickupTarget();
 
@@ -114,11 +132,6 @@ public class TrapPlacementController : MonoBehaviour
         if (_isPickingUp && mouse.leftButton.wasReleasedThisFrame)
         {
             CancelPickup();
-        }
-
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && _previewTransform != null)
-        {
-            _rotationOffsetDeg = (_rotationOffsetDeg + 90f) % 360f;
         }
     }
 
