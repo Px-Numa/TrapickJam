@@ -14,7 +14,6 @@ GameObject:
   - component: {fileID: 4617503102988613603}
   - component: {fileID: 2482754854140428430}
   - component: {fileID: 7333392033794411725}
-  - component: {fileID: 2553756069958458164}
   m_Layer: 8
   m_Name: Enemy
   m_TagString: Untagged
@@ -138,28 +137,6 @@ MonoBehaviour:
   _delayBeforeDrain: 0.4
   _drainDuration: 0.3
   _colorHigh: {r: 0, g: 1, b: 0.3882353, a: 1}
-  _colorLow: {r: 0.61, g: 0.12, b: 0.12, a: 1}
-  _lowHpThreshold: 0.1
---- !u!114 &2553756069958458164
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 46350547155754139}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 576488c45d793334fbbe43975ab0ee6c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyHPBar
-  _canvas: {fileID: 0}
-  _hpFill: {fileID: 0}
-  _delayedFill: {fileID: 0}
-  _offset: {x: 0, y: 2.2, z: 0}
-  _fillAnimDuration: 0.12
-  _delayBeforeDrain: 0.4
-  _drainDuration: 0.3
-  _colorHigh: {r: 0, g: 1, b: 0.39, a: 1}
   _colorLow: {r: 0.61, g: 0.12, b: 0.12, a: 1}
   _lowHpThreshold: 0.1
 --- !u!1 &265106946927293595
