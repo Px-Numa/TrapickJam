@@ -298,9 +298,11 @@ public class EnemyController : MonoBehaviour
         _characterController.Move(velocity * Time.deltaTime);
     }
 
+    private const int WeaknessMultiplier = 2;
+
     public void TakeDamage(int amount, ElementDefinition element = null)
     {
-        int finalDamage = IsWeakTo(element) ? amount * 2 : amount;
+        int finalDamage = IsWeakTo(element) ? amount * WeaknessMultiplier : amount;
         _currentHp -= finalDamage;
         OnDamaged?.Invoke();
         if (_currentHp <= 0)

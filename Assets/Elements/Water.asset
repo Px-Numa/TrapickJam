@@ -12,5 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92cd6f4091fb9724baa8d0b98abaa5a4, type: 3}
   m_Name: Water
   m_EditorClassIdentifier: Assembly-CSharp::ElementDefinition
-  elementName: Water
-  color: {r: 0.1, g: 0.6, b: 1, a: 1}
+  _elementName: Water
