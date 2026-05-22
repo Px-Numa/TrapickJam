@@ -11,13 +11,13 @@ public class EnemyHPBar : MonoBehaviour
     [SerializeField] private Vector3 _offset = new Vector3(0f, 2.2f, 0f);
 
     [SerializeField] private float _fillAnimDuration = 0.12f;
-    [SerializeField] private float _delayBeforeDrain = 0.5f;
-    [SerializeField] private float _drainDuration = 0.4f;
+    [SerializeField] private float _delayBeforeDrain = 0.4f;
+    [SerializeField] private float _drainDuration = 0.3f;
 
-    [SerializeField] private Color _colorHigh = new Color(0.68f, 0.18f, 1.00f);
-    [SerializeField] private Color _colorLow  = new Color(1.00f, 0.18f, 0.18f);
+    [SerializeField] private Color _colorHigh = new Color(0.00f, 1.00f, 0.39f);
+    [SerializeField] private Color _colorLow  = new Color(0.61f, 0.12f, 0.12f);
     [Range(0f, 0.99f)]
-    [SerializeField] private float _lowHpThreshold = 0.4f;
+    [SerializeField] private float _lowHpThreshold = 0.1f;
 
     private EnemyController _enemy;
     private Camera _mainCamera;

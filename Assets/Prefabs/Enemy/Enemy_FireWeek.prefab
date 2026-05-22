@@ -35,7 +35,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6159252859252202040}
-  - {fileID: 8730001249890827674}
+  - {fileID: 3558010092953773287}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &1524416218202419074
@@ -129,15 +129,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 576488c45d793334fbbe43975ab0ee6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHPBar
-  _canvas: {fileID: 6725607768056579768}
-  _hpFill: {fileID: 3296454603555264946}
-  _delayedFill: {fileID: 3901083631698167529}
+  _canvas: {fileID: 0}
+  _hpFill: {fileID: 0}
+  _delayedFill: {fileID: 0}
   _offset: {x: 0, y: 2.2, z: 0}
   _fillAnimDuration: 0.12
-  _delayBeforeDrain: 0.5
-  _drainDuration: 0.4
-  _colorHigh: {r: 0.68, g: 0.18, b: 1, a: 1}
-  _colorLow: {r: 1, g: 0.18, b: 0.18, a: 1}
+  _delayBeforeDrain: 0.4
+  _drainDuration: 0.3
+  _colorHigh: {r: 0, g: 1, b: 0.3882353, a: 1}
+  _colorLow: {r: 0.6117647, g: 0.12156863, b: 0.12156863, a: 1}
   _lowHpThreshold: 0.4
 --- !u!1 &265106946927293595
 GameObject:
@@ -261,7 +261,7 @@ Transform:
   - {fileID: 1339615389941798377}
   m_Father: {fileID: 6919027233314708934}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1635854629135286026
+--- !u!1001 &6842128541178373751
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -358,35 +358,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: af26637fa0d205e4d930e7cb2d7d223c, type: 3}
---- !u!114 &3296454603555264946 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4255025204605331128, guid: af26637fa0d205e4d930e7cb2d7d223c, type: 3}
-  m_PrefabInstance: {fileID: 1635854629135286026}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
---- !u!114 &3901083631698167529 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2346612878154185187, guid: af26637fa0d205e4d930e7cb2d7d223c, type: 3}
-  m_PrefabInstance: {fileID: 1635854629135286026}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
---- !u!223 &6725607768056579768 stripped
-Canvas:
-  m_CorrespondingSourceObject: {fileID: 5468937574726220210, guid: af26637fa0d205e4d930e7cb2d7d223c, type: 3}
-  m_PrefabInstance: {fileID: 1635854629135286026}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &8730001249890827674 stripped
+--- !u!224 &3558010092953773287 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8040201851309392528, guid: af26637fa0d205e4d930e7cb2d7d223c, type: 3}
-  m_PrefabInstance: {fileID: 1635854629135286026}
+  m_PrefabInstance: {fileID: 6842128541178373751}
   m_PrefabAsset: {fileID: 0}
