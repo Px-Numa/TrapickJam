@@ -1057,7 +1057,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 63fa145ba6514ce498ecbb0af05d6da9, type: 2}
     - target: {fileID: 1616287914809053943, guid: 1ad76d7dd89096140baf7da0b2bc391c, type: 3}
       propertyPath: m_Name
-      value: Enemy_WaterWeek_1
+      value: Enemy_WaterWeak_1
       objectReference: {fileID: 0}
     - target: {fileID: 8561286009123525546, guid: 1ad76d7dd89096140baf7da0b2bc391c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1354,7 +1354,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5263468020701955840, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
       propertyPath: m_Name
-      value: Enemy_FireWeek_1
+      value: Enemy_FireWeak_1
       objectReference: {fileID: 0}
     - target: {fileID: 5836744094131793594, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'

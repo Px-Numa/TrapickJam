@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 46350547155754139, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
       propertyPath: m_Name
-      value: Enemy_FireWeek
+      value: Enemy_FireWeak
       objectReference: {fileID: 0}
     - target: {fileID: 943368151555619868, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
       propertyPath: _weaknesses.Array.size
