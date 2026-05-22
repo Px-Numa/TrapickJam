@@ -11,11 +11,13 @@ public class ArrowTrap : MonoBehaviour, ITrapBehavior
     [SerializeField] private ParticleSystem _hitEffect;    // 被弾時に生成するエフェクト
 
     private TrapInstance _trapInstance;
+    private ElementComponent _elementComponent;
 
     private void Awake()
     {
         GetComponent<Collider>().isTrigger = true;
         _trapInstance = GetComponentInParent<TrapInstance>();
+        _elementComponent = GetComponent<ElementComponent>();
     }
 
     // EnemyController.OnTriggerEnter から呼ばれる
@@ -23,7 +25,7 @@ public class ArrowTrap : MonoBehaviour, ITrapBehavior
     {
         enemy.ApplyKnockback(transform.forward, _launchForce);
         combo?.IncrementCombo();
-        enemy.TakeDamage(_damage);
+        enemy.TakeDamage(_damage, _elementComponent?.Element);
         if (_hitEffect != null)
         {
             ParticleSystem effect = Instantiate(_hitEffect, enemy.transform.position, Quaternion.LookRotation(transform.forward));

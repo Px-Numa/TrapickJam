@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1990676288532891683}
   - component: {fileID: 6169327222758035685}
   - component: {fileID: 3924355590099452064}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: TopHighlight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 6952627581287497663}
   - component: {fileID: 6083043305723672557}
   - component: {fileID: 4255025204605331128}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: HPFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -133,7 +133,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 1, b: 0.39, a: 1}
+  m_Color: {r: 0, g: 1, b: 0.3882353, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -161,7 +161,7 @@ GameObject:
   - component: {fileID: 8040201851309392528}
   - component: {fileID: 5468937574726220210}
   - component: {fileID: 7768452261254144327}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: EnemyHPBarCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -238,7 +238,7 @@ GameObject:
   - component: {fileID: 7791451455502828990}
   - component: {fileID: 5442170198931333944}
   - component: {fileID: 2346612878154185187}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: DelayedFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -285,7 +285,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.86, g: 0.12, b: 0.71, a: 0.86}
+  m_Color: {r: 0.8584906, g: 0.11743506, b: 0.71264607, a: 0.85882354}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -313,7 +313,7 @@ GameObject:
   - component: {fileID: 8414438408425537118}
   - component: {fileID: 6951828112509385499}
   - component: {fileID: 4974616306187082845}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Frame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -360,7 +360,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.64, g: 0.41, b: 0.87, a: 1}
+  m_Color: {r: 0.63661444, g: 0.40530434, b: 0.8679245, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -388,7 +388,7 @@ GameObject:
   - component: {fileID: 5136246748730107010}
   - component: {fileID: 6374600976281811058}
   - component: {fileID: 2591575844081820855}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -435,7 +435,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.14, b: 0.14, a: 1}
+  m_Color: {r: 0.1509434, g: 0.14026344, b: 0.14026344, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
