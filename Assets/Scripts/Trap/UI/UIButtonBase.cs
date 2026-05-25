@@ -28,11 +28,10 @@ public class UIButtonBase : MonoBehaviour,
     protected ButtonState CurrentState { get; private set; } = ButtonState.Normal;
 
     [SerializeField]
-    private bool _interactable = true; // Inspector で設定可能な有効/無効フラグ
+    private bool _interactable = true; 
 
     /// <summary>
     /// ボタンが押せるかどうか。
-    /// 外部から変更可能だが、内部状態は保護される。
     /// </summary>
     public bool Interactable
     {
@@ -46,7 +45,6 @@ public class UIButtonBase : MonoBehaviour,
 
     /// <summary>
     /// クリック時に呼ばれるイベント。
-    /// UnityEvent は Inspector で設定可能なイベントシステム。
     /// </summary>
     [SerializeField]
     private UnityEvent _onClick = new UnityEvent();
@@ -85,7 +83,7 @@ public class UIButtonBase : MonoBehaviour,
     // ============================
 
     /// <summary>
-    /// 状態を変更し、見た目更新フックを呼ぶ。
+    /// 状態を変更し、見た目更新処理を呼ぶ。
     /// </summary>
     protected void SetState(ButtonState newState)
     {
@@ -95,7 +93,7 @@ public class UIButtonBase : MonoBehaviour,
 
     /// <summary>
     /// 状態に応じた見た目更新処理。
-    /// 派生クラスやモジュールが override して使用する。
+    /// overrideして使用。
     /// </summary>
     protected virtual void UpdateVisual(ButtonState state) { }
 
