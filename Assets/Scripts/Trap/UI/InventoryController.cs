@@ -68,11 +68,6 @@ public class InventoryController : MonoBehaviour
 
     private void OnValidate() => ApplyLayout();
 
-    private void Update()
-    {
-        if (!Application.isPlaying) ApplyLayout();
-    }
-
     private void ApplyLayout()
     {
         if (_gridParentInventory is RectTransform rtInv)

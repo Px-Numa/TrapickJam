@@ -54,7 +54,7 @@ public class HUDController : MonoBehaviour
 
     private void Update()
     {
-        if (!Application.isPlaying) { ApplyLayout(); return; }
+        if (!Application.isPlaying) return;
 
         if (_logicPaused) return; //インベントリを開いている間は停止
 
