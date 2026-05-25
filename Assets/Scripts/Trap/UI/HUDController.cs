@@ -71,7 +71,7 @@ public class HUDController : MonoBehaviour
             //範囲修正
             if (_currentSlot < 1) _currentSlot = _slotCount;
             else if (_currentSlot > _slotCount) _currentSlot = 1;
-            Debug.Log("Current Slot: " + _currentSlot);
+
 
             _slots[_currentSlot - 1].SwitchFocus(); //新しいスロットをフォーカス
         }
