@@ -28,7 +28,8 @@ public class HUDSlot : MonoBehaviour
     public void Refresh()
     {
         //自身の位置に応じたアイテムの格納状態を取得・更新
-        Sprite item = _model.ItembarItems[_index]; 
+        TrapDefinition def = _model.ItembarItems[_index];
+        Sprite item = def != null ? def.Icon : null;
         _itemImage.sprite = item;
         _itemImage.enabled = (item != null);
     }

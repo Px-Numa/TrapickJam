@@ -1,22 +1,41 @@
-using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class InventoryController: MonoBehaviour
+[ExecuteAlways]
+public class InventoryController : MonoBehaviour
 {
     [SerializeField] private GameObject _slotPrefab;
     [SerializeField] private InventoryModel _model;
     [SerializeField] private Transform _gridParentInventory;
     [SerializeField] private Transform _gridParentItembar;
-    private int _inventorySlotCount; //9×3 
-    private int _itembarSlotCount; 
+    private int _inventorySlotCount; //9×3
+    private int _itembarSlotCount;
     private InventorySlot[] _inventorySlots;
     private InventorySlot[] _itembarSlots;
 
-    private void OnEnable() => _model.OnItemChanged += OnModelItemChanged;
-    private void OnDisable() => _model.OnItemChanged -= OnModelItemChanged;
+    [Header("--- Layout ---")]
+    [SerializeField] private Vector2 _inventoryPosition  = new Vector2(0f, 30f);
+    [SerializeField] private Vector2 _inventorySizeDelta = new Vector2(0f, -60f);
+    [SerializeField] private Vector2 _inventoryCellSize  = new Vector2(58f, 58f);
+    [SerializeField] private Vector2 _inventorySpacing   = new Vector2(2f, 2f);
+    [SerializeField] private Vector2 _itembarPosition    = new Vector2(0f, 0f);
+    [SerializeField] private Vector2 _itembarSizeDelta   = new Vector2(0f, 60f);
+
+    private void OnEnable()
+    {
+        if (Application.isPlaying && _model != null) _model.OnItemChanged += OnModelItemChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (Application.isPlaying && _model != null) _model.OnItemChanged -= OnModelItemChanged;
+    }
 
     private void Awake()
     {
+        ApplyLayout();
+        if (!Application.isPlaying) return;
+
         if (_slotPrefab == null) Debug.LogError("スロットを設定してください。", this);
         if (_model == null) Debug.LogError("InventoryModelを設定してください。", this);
         if (_gridParentInventory == null) Debug.LogError("インベントリのスロット配置用のPanelを設定してください。", this);
@@ -44,6 +63,24 @@ public class InventoryController: MonoBehaviour
             slot.SetInfo(_model, i, true);
             slot.Refresh();
             _itembarSlots[i] = slot;
+        }
+    }
+
+    private void OnValidate() => ApplyLayout();
+
+    private void ApplyLayout()
+    {
+        if (_gridParentInventory is RectTransform rtInv)
+        {
+            rtInv.anchoredPosition = _inventoryPosition;
+            rtInv.sizeDelta        = _inventorySizeDelta;
+            var grid = rtInv.GetComponent<GridLayoutGroup>();
+            if (grid != null) { grid.cellSize = _inventoryCellSize; grid.spacing = _inventorySpacing; }
+        }
+        if (_gridParentItembar is RectTransform rtBar)
+        {
+            rtBar.anchoredPosition = _itembarPosition;
+            rtBar.sizeDelta        = _itembarSizeDelta;
         }
     }
 

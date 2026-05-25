@@ -5,6 +5,7 @@ public class UIController: MonoBehaviour
 {
     [SerializeField] private GameObject _inventoryPanel;
     [SerializeField] private HUDController _hudLogic;
+    [SerializeField] private TrapPlacementController _trapPlacementController;
 
     private void Awake()
     {
@@ -17,14 +18,14 @@ public class UIController: MonoBehaviour
 
         // キーボード接続チェック
         if (current == null) return;
-        
+
         // Eキーが押されたらインベントリ画面を切り替える
         if (current.eKey.wasPressedThisFrame)
-        {   
-            Debug.Log("Eキーが押された！");
+        {
             bool isOpen = !_inventoryPanel.activeSelf;
             _inventoryPanel.SetActive(isOpen); // インベントリ画面の ON/OFF
             _hudLogic.SetLogicPaused(isOpen); // HUD処理の ON/OFF
+            if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(!isOpen);
         }
 
     }
