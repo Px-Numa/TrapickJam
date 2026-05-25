@@ -59,7 +59,8 @@ public class HUDController : MonoBehaviour
         if (_logicPaused) return; //インベントリを開いている間は停止
 
         // スクロール操作
-        Vector2 scroll = Mouse.current.scroll.ReadValue(); // スクロール量を取得
+        var mouse = Mouse.current;
+        Vector2 scroll = mouse != null ? mouse.scroll.ReadValue() : Vector2.zero;
         if (scroll.y != 0)
         {
             _slots[_currentSlot - 1].SwitchFocus(); //古いスロットのフォーカス解除
