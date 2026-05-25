@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: InventoryModel
   m_EditorClassIdentifier: Assembly-CSharp::ItembarModel
   _itembarItems:
-  - {fileID: 0}
-  - {fileID: 21300000, guid: 52436b7f5b5a4394dbc5890113062737, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 21300000, guid: 52436b7f5b5a4394dbc5890113062737, type: 3}
+  - {fileID: 11400000, guid: b49642775c6f76942a899bd141ac2b1e, type: 2}
+  - {fileID: 11400000, guid: 970a6ae1d1f842649bc510d9b0f1b53e, type: 2}
+  - {fileID: 11400000, guid: 37fd229103029384391aa4def9cb0950, type: 2}
   - {fileID: 0}
   - {fileID: 0}
-  - {fileID: 21300000, guid: 52436b7f5b5a4394dbc5890113062737, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   - {fileID: 0}
   _inventoryItems:
   - {fileID: 21300000, guid: 880221fb75de2aa409ec50c425927722, type: 3}

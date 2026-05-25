@@ -32,7 +32,16 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void Refresh()
     {
         //自身の位置に応じたアイテムの格納状態を取得・更新
-        Sprite item = _isItembar ? _model.ItembarItems[_index] : _model.InventoryItems[_index]; 
+        Sprite item;
+        if (_isItembar)
+        {
+            TrapDefinition def = _model.ItembarItems[_index];
+            item = def != null ? def.Icon : null;
+        }
+        else
+        {
+            item = _model.InventoryItems[_index];
+        }
         _itemImage.sprite = item;
         _itemImage.enabled = (item != null);
     }
@@ -44,7 +53,16 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     // --- ドラッグ開始 ---
     public void OnBeginDrag(PointerEventData eventData)
     {
-        Sprite item = _isItembar ? _model.ItembarItems[_index] : _model.InventoryItems[_index];
+        Sprite item;
+        if (_isItembar)
+        {
+            TrapDefinition def = _model.ItembarItems[_index];
+            item = def != null ? def.Icon : null;
+        }
+        else
+        {
+            item = _model.InventoryItems[_index];
+        }
         if (item == null) return; //空ならスキップ
 
         _itemImage.enabled = false; // 元のスロットの画像を非表示にする

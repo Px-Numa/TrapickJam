@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: TD_TestTrapSphere
   m_EditorClassIdentifier: Assembly-CSharp::TrapDefinition
   _displayName: Test Trap Sphere
+  _icon: {fileID: 21300000, guid: cab2440130de3934ebce4853e04ef548, type: 3}
   _prefab: {fileID: 3613022609038843063, guid: 8fbb8b69c70193648962b83f875e6f66, type: 3}
   _previewPrefab: {fileID: 7464268218561999759, guid: 04ec2428b60768649aec4d471f627294, type: 3}
   _halfExtents: {x: 0.5, y: 0.5, z: 0.5}
