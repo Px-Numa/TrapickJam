@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 450cb5378584ba04ca9931d4068aa365, type: 3}
   m_Name: InventoryModel
-  m_EditorClassIdentifier: Assembly-CSharp::ItembarModel
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryModel
   _itembarItems:
   - {fileID: 11400000, guid: b49642775c6f76942a899bd141ac2b1e, type: 2}
   - {fileID: 11400000, guid: 970a6ae1d1f842649bc510d9b0f1b53e, type: 2}
