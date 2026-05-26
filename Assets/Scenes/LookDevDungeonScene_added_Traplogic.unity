@@ -13482,7 +13482,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapPlacementController
   _playerMovement: {fileID: 1427734976}
-  _selectedTrapDefinition: {fileID: 11400000, guid: e9f9ce7350c30894488ef052533c76f0, type: 2}
+  _selectedTrapDefinition: {fileID: 0}
   _previewParent: {fileID: 1336718445}
   _validPreviewMaterial: {fileID: 2100000, guid: a880f5292f8a01744934f10e68be0b72, type: 2}
   _invalidPreviewMaterial: {fileID: 2100000, guid: 99db1ec5342dddf4691fc2a40200ea73, type: 2}
@@ -13517,9 +13517,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DummyTrapHotbar
   _trapPlacementController: {fileID: 1336718446}
-  _trapDefinitions:
-  - {fileID: 11400000, guid: e9f9ce7350c30894488ef052533c76f0, type: 2}
-  - {fileID: 11400000, guid: 3352c313b6cbdd2478d983d6e6a86544, type: 2}
+  _trapDefinitions: []
   _inputEnabled: 0
 --- !u!114 &1336718448
 MonoBehaviour:

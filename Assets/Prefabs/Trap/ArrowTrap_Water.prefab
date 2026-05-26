@@ -174,7 +174,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
   _launchForce: 12
   _damage: 30
-  _hitEffect: {fileID: 2479002886104547809, guid: 8cd0c31849a67c54b9436603809804ec, type: 3}
+  _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
 --- !u!114 &6216944504654939125
 MonoBehaviour:
   m_ObjectHideFlags: 0

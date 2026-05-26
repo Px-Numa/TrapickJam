@@ -6,12 +6,12 @@ public class EnemyController : MonoBehaviour
 {
     private enum EnemyState
     {
-        Idle,    // 待機：プレイヤーを検知するまで静止
-        Hop,     // 発見ジャンプ：プレイヤーを見つけた瞬間にその場で跳ねる
-        Windup,  // 溜め：プレイヤーの方を向きながら後退し突進の予備動作を行う
-        Charge,  // 突進：突進開始時の方向に固定して直線高速移動する
-        Rest,      // 休憩：突進後に徐々に減速して静止する
-        Knockback, // 吹っ飛び：トラップに弾かれた際の強制移動状態
+        Idle,     // 待機：プレイヤーを検知するまで静止
+        Hop,      // 発見ジャンプ：プレイヤーを見つけた瞬間にその場で跳ねる
+        Windup,   // 溜め：プレイヤーの方を向きながら後退し突進の予備動作を行う
+        Charge,   // 突進：突進開始時の方向に固定して直線高速移動する
+        Rest,     // 休憩：突進後に徐々に減速して静止する
+        Launched, // 外部からの力による飛翔状態（トラップ等に弾かれた際）
     }
 
     [SerializeField] private float _detectionRange = 10.0f;      // プレイヤーを検知する半径距離
@@ -24,10 +24,11 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float _hopMinDuration = 0.2f;       // ジャンプ後に着地判定を始めるまでの最低待機時間
     [SerializeField] private float _turnSpeed = 10.0f;           // プレイヤー方向への回転速度
     [SerializeField] private Transform _visualRoot;               // 見た目のルートTransform（回転はこちらに適用する）
-    [SerializeField] private float _knockbackDeceleration = 18.0f; // 吹っ飛び時の水平減速度
-    [SerializeField] private float _knockbackUpForce = 4.0f;       // 吹っ飛び開始時に加える上方向の初速
+    [SerializeField] private float _knockbackDeceleration = 18.0f; // ApplyKnockback 時の水平減速度
+    [SerializeField] private float _knockbackUpForce = 4.0f;       // ApplyKnockback 時の上方向初速
     [SerializeField] private int _maxHp = 1;                        // 最大HP
     [SerializeField] private ElementDefinition[] _weaknesses = {}; // 弱点属性リスト
+    [SerializeField] private int _weaknessMultiplier = 2;           // 弱点属性のダメージ倍率
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
 
@@ -41,10 +42,11 @@ public class EnemyController : MonoBehaviour
     private ComboTracker _comboTracker;
     private Vector3 _verticalVelocity;
     private float _stateTimer;
-    private Vector3 _chargeDirection;    // 突進開始時に確定した進行方向（途中で変化しない）
+    private Vector3 _chargeDirection;   // 突進開始時に確定した進行方向（途中で変化しない）
     private float _currentChargeSpeed;  // 突進中の現在速度（ブレーキ時に0へ向けて減衰させる）
     private bool _chargeHitWall;        // 突進中に壁へ衝突したことを示すフラグ
-    private Vector3 _knockbackVelocity; // 吹っ飛び中の水平速度
+    private Vector3 _launchVelocity;    // Launched 状態中の水平速度
+    private float _launchDeceleration;  // Launched 状態中の水平減速度（0なら等速）
 
     private const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
@@ -148,11 +150,25 @@ public class EnemyController : MonoBehaviour
                 }
                 break;
 
-            case EnemyState.Knockback:
-                // 水平速度がほぼゼロになったらIdleへ戻る
-                if (_knockbackVelocity.sqrMagnitude < 0.01f)
+            case EnemyState.Launched:
+                // 減速あり（Knockback系）と減速なし（Bomb系）で終了条件を分ける。
+                // 両者を同一条件にすると、minAirTime=0 の Knockback が
+                // 移動前に即座に Idle へ戻ってしまうため。
+                if (_launchDeceleration > 0f)
                 {
-                    ChangeState(EnemyState.Idle);
+                    // 減速あり（Knockback系）: 水平速度がほぼゼロになったら Idle へ戻る
+                    if (_launchVelocity.sqrMagnitude < 0.01f)
+                    {
+                        ChangeState(EnemyState.Idle);
+                    }
+                }
+                else
+                {
+                    // 減速なし（Bomb系）: 最低滞空時間（_stateTimer）が経過し、かつ着地したら Idle へ戻る
+                    if (_stateTimer <= 0f && _characterController.isGrounded)
+                    {
+                        ChangeState(EnemyState.Idle);
+                    }
                 }
                 break;
         }
@@ -185,7 +201,9 @@ public class EnemyController : MonoBehaviour
                 _chargeHitWall = false;
                 break;
 
-            case EnemyState.Knockback:
+            case EnemyState.Launched:
+                // _launchVelocity・_launchDeceleration・_stateTimer は
+                // BeginLaunch 側で設定済みのためここでは変更しない
                 _currentChargeSpeed = 0.0f;
                 _chargeHitWall = false;
                 break;
@@ -237,8 +255,8 @@ public class EnemyController : MonoBehaviour
                 DoRest();
                 break;
 
-            case EnemyState.Knockback:
-                DoKnockback();
+            case EnemyState.Launched:
+                DoLaunch();
                 break;
         }
     }
@@ -298,7 +316,22 @@ public class EnemyController : MonoBehaviour
         _characterController.Move(velocity * Time.deltaTime);
     }
 
-    [SerializeField] private int _weaknessMultiplier = 2;
+    // 外部からの力による飛翔処理。
+    // _launchDeceleration が 0 なら水平速度一定（Bomb系）、非0なら徐々に減速（Knockback系）。
+    private void DoLaunch()
+    {
+        if (_launchDeceleration > 0f)
+        {
+            _launchVelocity = Vector3.MoveTowards(
+                _launchVelocity,
+                Vector3.zero,
+                _launchDeceleration * Time.deltaTime
+            );
+        }
+
+        Vector3 velocity = _launchVelocity + _verticalVelocity;
+        _characterController.Move(velocity * Time.deltaTime);
+    }
 
     public void TakeDamage(int amount, ElementDefinition element = null)
     {
@@ -314,7 +347,7 @@ public class EnemyController : MonoBehaviour
     private bool IsWeakTo(ElementDefinition element)
     {
         if (element == null) return false;
-        foreach (var w in _weaknesses) if (w == element) return true;
+        foreach (ElementDefinition w in _weaknesses) if (w == element) return true;
         return false;
     }
 
@@ -324,25 +357,46 @@ public class EnemyController : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // ArrowTrapから呼ばれる。指定方向・力で吹っ飛ばし、Knockback状態に強制遷移する。
+    // ArrowTrap から呼ばれる。既存の呼び出し元との互換性のためシグネチャは変更しない。
+    // 内部では BeginLaunch を経由して統一された Launched ステートへ遷移する。
     public void ApplyKnockback(Vector3 direction, float force)
     {
-        _knockbackVelocity = direction * force;
         _verticalVelocity.y = _knockbackUpForce;
-        ChangeState(EnemyState.Knockback);
+        BeginLaunch(direction * force, _knockbackDeceleration, minAirTime: 0f);
     }
 
-    // 吹っ飛び処理。水平速度を減速しながら移動し、速度が十分落ちたらIdleへ戻る。
-    private void DoKnockback()
+    // BombTrap から呼ばれる。着地目標位置と最高点の高さを受け取り、
+    // 放物線軌道の初速を計算して Launched 状態へ遷移する。
+    // 飛行時間の計算は平地（発射点と着地点が同じ高さ）を前提とする。
+    public void ApplyBombLaunch(Vector3 landingWorldPosition, float peakHeight)
     {
-        _knockbackVelocity = Vector3.MoveTowards(
-            _knockbackVelocity,
-            Vector3.zero,
-            _knockbackDeceleration * Time.deltaTime
-        );
+        float g = Mathf.Abs(Gravity);
+        // 最高点 peakHeight に到達するための垂直初速（v² = 2gh より）
+        float vy0 = Mathf.Sqrt(2f * g * peakHeight);
+        // 平地前提の飛行時間（上昇時間 = 下降時間）
+        float totalFlightTime = 2f * vy0 / g;
 
-        Vector3 velocity = _knockbackVelocity + _verticalVelocity;
-        _characterController.Move(velocity * Time.deltaTime);
+        Vector3 toTarget = landingWorldPosition - transform.position;
+        toTarget.y = 0f;
+        float horizontalDistance = toTarget.magnitude;
+        // 着地点がほぼ真上の場合は transform.forward にフォールバック
+        Vector3 horizontalDir = toTarget.sqrMagnitude > 0.001f ? toTarget.normalized : transform.forward;
+
+        _verticalVelocity.y = vy0;
+        BeginLaunch(horizontalDir * (horizontalDistance / totalFlightTime), deceleration: 0f, minAirTime: 0.3f);
+    }
+
+    // 外部からの力による飛翔を開始する共通処理。
+    // すべてのトラップ起因の飛翔はこのメソッドを経由することで、
+    // EnemyController に新しいステートを追加せずに挙動を拡張できる。
+    private void BeginLaunch(Vector3 horizontalVelocity, float deceleration, float minAirTime)
+    {
+        _launchVelocity = horizontalVelocity;
+        _launchDeceleration = deceleration;
+        ChangeState(EnemyState.Launched);
+        // ChangeState 内の初期化を上書きして最低滞空時間を設定する
+        // （離地直後に isGrounded を誤検知しないためのガード）
+        _stateTimer = minAirTime;
     }
 
     private void RotateVisualToward(Vector3 direction)
