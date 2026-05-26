@@ -66,6 +66,7 @@ sysinfo.txt
 *.app
 
 # Crashlytics generated file
+CLAUDE.md
 crashlytics-build.properties
 
 # Packed Addressables
@@ -76,7 +77,6 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
 # Claude Code local settings (personal environment / permissions)
-CLAUDE.md
 .claude/*.local.json
 
 # Unity自動リカバリフォルダ
