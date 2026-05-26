@@ -803,7 +803,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 100
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_LocalPosition.x
@@ -857,9 +857,21 @@ PrefabInstance:
       propertyPath: _clickClip
       value: 
       objectReference: {fileID: 8300000, guid: 49e51ca4e7a57a54a98340c2afd5c9e2, type: 3}
+    - target: {fileID: 5934200211024389600, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 100
+      objectReference: {fileID: 0}
     - target: {fileID: 6141758976339591517, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_text
       value: Test1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6141758976339591517, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6141758976339591517, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
+      propertyPath: m_fontSize
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 6141758976339591517, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_fontColor.b
@@ -874,12 +886,20 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6141758976339591517, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 6141758976339591517, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4278190335
       objectReference: {fileID: 0}
     - target: {fileID: 6141758976339591517, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 6991460026480972891, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
+      propertyPath: m_PreserveAspect
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
