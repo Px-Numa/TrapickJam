@@ -172,8 +172,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b793e1671df91044a8a23d947bb46cc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
-  _launchForce: 12
   _damage: 30
+  _launchAngleDeg: 20
+  _initialSpeed: 13
+  _deceleration: 18
+  _terminalSpeed: 0
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
 --- !u!114 &6216944504654939125
 MonoBehaviour:

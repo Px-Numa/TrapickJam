@@ -1,17 +1,17 @@
 using UnityEngine;
 
-// 敵が接触すると爆発し、トラップの forward 方向に _landingDistance だけずれた位置へ
-// 山なり軌道で吹っ飛ばすトラップ。
-// 着地位置はトラップ設置時の回転（R キー）で指定する。ArrowTrap と同じ方式。
-// CharacterController はトリガーイベントを自身側で受け取るため、
-// 実際の発動は EnemyController.OnTriggerEnter から Activate() を呼ぶ方式にしている。
+// 敵が接触すると爆発し、トラップの forward 方向へ山なり軌道で吹っ飛ばすトラップ。
+// 着地位置はトラップ設置時の回転（R キー）で指定する。
 [RequireComponent(typeof(Collider))]
 public class BombTrap : MonoBehaviour, ITrapBehavior
 {
-    [SerializeField] private int _damage = 100;                   // 与えるダメージ量
-    [SerializeField] private float _peakHeight = 10f;             // 飛翔の最高点（メートル）
-    [SerializeField] private float _landingDistance = 1f;         // トラップから着地点までの距離（Unity 単位）
-    [SerializeField] private ParticleSystem _explosionEffect;     // 爆発時に生成するパーティクルエフェクト
+    [SerializeField] private int _damage = 100;                      // 与えるダメージ量
+    [SerializeField] private float _launchAngleDeg = 88f;           // 縦方向角度（度）：88° ≒ほぼ真上
+    [SerializeField] private float _initialSpeed = 20f;             // 初速
+    [SerializeField] private float _deceleration = 0f;              // 水平減速度（0 = 等速、着地まで速度を保つ）
+    [SerializeField] private float _terminalSpeed = 0f;             // 終端速度（Deceleration=0 のときは無効）
+    [SerializeField] private float _minAirTime = 0.3f;              // 最低滞空時間（離地直後の isGrounded 誤検知を防ぐ）
+    [SerializeField] private ParticleSystem _explosionEffect;       // 爆発時に生成するパーティクルエフェクト
 
     private TrapInstance _trapInstance;
 
@@ -21,14 +21,27 @@ public class BombTrap : MonoBehaviour, ITrapBehavior
         _trapInstance = GetComponentInParent<TrapInstance>();
     }
 
-    // EnemyController.OnTriggerEnter から呼ばれる
+    // 敵がトリガーに入ったとき自身で検知して Activate を呼ぶ
+    private void OnTriggerEnter(Collider other)
+    {
+        EnemyController enemy = other.GetComponent<EnemyController>();
+        if (enemy == null) return;
+        Activate(enemy, enemy.ComboTracker);
+    }
+
     public void Activate(EnemyController enemy, ComboTracker combo)
     {
-        // 着地位置: トラップ位置から transform.forward 方向に _landingDistance（Y はトラップと同高）
-        Vector3 landingPosition = transform.position + transform.forward * _landingDistance;
-        landingPosition.y = transform.position.y;
+        // 水平方向（Y成分を除いた transform.forward）と縦方向角度から飛翔方向を計算する
+        Vector3 horizontal = new Vector3(transform.forward.x, 0f, transform.forward.z).normalized;
+        float angleRad = _launchAngleDeg * Mathf.Deg2Rad;
+        Vector3 launchDirection = Mathf.Cos(angleRad) * horizontal + Mathf.Sin(angleRad) * Vector3.up;
 
-        enemy.ApplyBombLaunch(landingPosition, _peakHeight);
+        LaunchMovement movement = new LaunchMovement(
+            launchDirection * _initialSpeed,
+            _deceleration,
+            _terminalSpeed
+        );
+        enemy.BeginExternalMovement(movement, _minAirTime);
         combo?.IncrementCombo();
         enemy.TakeDamage(_damage);
 
@@ -42,7 +55,7 @@ public class BombTrap : MonoBehaviour, ITrapBehavior
             Destroy(effect.gameObject, effect.main.duration + effect.main.startLifetime.constantMax);
         }
 
-        // 最初に触れた敵だけに効果を与えるため、発動後に自身を破棄する（ArrowTrap と同じ）
+        // 最初に触れた敵だけに効果を与えるため、発動後に自身を破棄する
         _trapInstance?.Collect();
     }
 }
