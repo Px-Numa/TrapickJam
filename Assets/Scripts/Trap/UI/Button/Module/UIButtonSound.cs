@@ -15,13 +15,17 @@ public class UIButtonSound : MonoBehaviour
     [SerializeField]
     private AudioClip _clickClip; // クリック音
 
+    private void Awake()
+    {
+        if (_audioSource == null) Debug.LogError("audioSourceが未設定です。", this);
+    }
+
     /// <summary>
     /// ホバー音を再生する。
     /// </summary>
     public void PlayHover()
     {
-        if (_hoverClip != null)
-            _audioSource.PlayOneShot(_hoverClip);
+        if (_hoverClip!=null) _audioSource.PlayOneShot(_hoverClip);
     }
 
     /// <summary>
@@ -29,7 +33,6 @@ public class UIButtonSound : MonoBehaviour
     /// </summary>
     public void PlayClick()
     {
-        if (_clickClip != null)
-            _audioSource.PlayOneShot(_clickClip);
+        if (_clickClip!=null) _audioSource.PlayOneShot(_clickClip);
     }
 }

@@ -125,7 +125,13 @@ public class UIButtonBase : MonoBehaviour,
     public void OnPointerUp(PointerEventData eventData)
     {
         if (!Interactable) return;
-        SetState(ButtonState.Hover);
+
+        // 現在のポインタ位置がこのボタン上かどうかを判定
+        bool isPointerOver =
+            eventData.pointerCurrentRaycast.gameObject == gameObject ||
+            eventData.pointerCurrentRaycast.gameObject?.transform.IsChildOf(transform) == true;
+
+        SetState(isPointerOver ? ButtonState.Hover : ButtonState.Normal);
         _onReleased.Invoke();
     }
 

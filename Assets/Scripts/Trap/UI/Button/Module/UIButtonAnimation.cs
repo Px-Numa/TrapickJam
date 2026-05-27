@@ -28,6 +28,7 @@ public class UIButtonAnimation : MonoBehaviour
     /// </summary>
     public void PlayHover()
     {
+        transform.DOKill();
         transform.DOScale(_defaultScale * _hoverScale, _duration);
     }
 
@@ -36,6 +37,7 @@ public class UIButtonAnimation : MonoBehaviour
     /// </summary>
     public void PlayPressed()
     {
+        transform.DOKill();
         transform.DOScale(_defaultScale * _pressedScale, _duration);
     }
 
@@ -44,6 +46,7 @@ public class UIButtonAnimation : MonoBehaviour
     /// </summary>
     public void PlayNormal()
     {
+        transform.DOKill();
         transform.DOScale(_defaultScale, _duration);
     }
 }
