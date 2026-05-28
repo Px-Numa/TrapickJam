@@ -7,7 +7,7 @@ public class DummyTrapHotbar : MonoBehaviour
     [SerializeField] private TrapPlacementController _trapPlacementController;
 
     [Header("Dummy Trap Slots")]
-    [SerializeField] private TrapDefinition[] _trapDefinitions;
+    [SerializeField] private TrapInstance[] _trapInstances;
 
     [Header("Input")]
     [SerializeField] private bool _inputEnabled = true;
@@ -15,21 +15,21 @@ public class DummyTrapHotbar : MonoBehaviour
     private int _selectedIndex = -1;
 
     public int SelectedIndex => _selectedIndex;
-    public TrapDefinition SelectedTrapDefinition
+    public TrapInstance SelectedTrapInstance
     {
         get
         {
-            if (_trapDefinitions == null)
+            if (_trapInstances == null)
             {
                 return null;
             }
 
-            if (_selectedIndex < 0 || _selectedIndex >= _trapDefinitions.Length)
+            if (_selectedIndex < 0 || _selectedIndex >= _trapInstances.Length)
             {
                 return null;
             }
 
-            return _trapDefinitions[_selectedIndex];
+            return _trapInstances[_selectedIndex];
         }
     }
     
@@ -86,28 +86,28 @@ public class DummyTrapHotbar : MonoBehaviour
             return;
         }
 
-        if (_trapDefinitions == null || _trapDefinitions.Length == 0)
+        if (_trapInstances == null || _trapInstances.Length == 0)
         {
-            Debug.LogWarning("TrapDefinitions are not assigned.");
+            Debug.LogWarning("[DummyTrapHotbar] トラップが設定されていません。");
             return;
         }
 
-        if (index < 0 || index >= _trapDefinitions.Length)
+        if (index < 0 || index >= _trapInstances.Length)
         {
             return;
         }
 
-        TrapDefinition trapDefinition = _trapDefinitions[index];
+        TrapInstance trapInstance = _trapInstances[index];
 
-        if (trapDefinition == null)
+        if (trapInstance == null)
         {
-            Debug.LogWarning($"TrapDefinition at index {index} is not assigned.");
+            Debug.LogWarning($"[DummyTrapHotbar] インデックス {index} のトラップが設定されていません。");
             return;
         }
 
         _selectedIndex = index;
-        _trapPlacementController.SetSelectedTrapDefinition(trapDefinition);
+        _trapPlacementController.SetSelectedTrap(trapInstance);
 
-        Debug.Log($"Selected trap: {trapDefinition.DisplayName}");
+        Debug.Log($"[DummyTrapHotbar] 選択されたトラップ: {trapInstance.DisplayName}");
     }
 }

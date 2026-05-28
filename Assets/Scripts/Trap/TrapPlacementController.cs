@@ -5,7 +5,7 @@ public class TrapPlacementController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerMovement _playerMovement;
-    [SerializeField] private TrapDefinition _selectedTrapDefinition;
+    [SerializeField] private TrapInstance _selectedTrap;
     [SerializeField] private Transform _previewParent;
 
     [Header("Preview Materials")]
@@ -35,7 +35,7 @@ public class TrapPlacementController : MonoBehaviour
     private GameObject _currentPreviewObject;
     private Transform _previewTransform;
     private Renderer[] _previewRenderers;
-    private TrapDefinition _currentPreviewDefinition;
+    private TrapInstance _currentPreviewTrap;
 
     private bool _canPlace;
     private bool _hasPlacementPosition;
@@ -68,12 +68,12 @@ public class TrapPlacementController : MonoBehaviour
     {
         get
         {
-            if (_selectedTrapDefinition == null)
+            if (_selectedTrap == null)
             {
                 return new Vector3(0.5f, 0.15f, 0.5f);
             }
 
-            return _selectedTrapDefinition.HalfExtents;
+            return _selectedTrap.HalfExtents;
         }
     }
 
@@ -147,7 +147,7 @@ public class TrapPlacementController : MonoBehaviour
 
     private void UpdatePreviewObject()
     {
-        if (_selectedTrapDefinition == _currentPreviewDefinition)
+        if (_selectedTrap == _currentPreviewTrap)
         {
             return;
         }
@@ -157,9 +157,9 @@ public class TrapPlacementController : MonoBehaviour
             Destroy(_currentPreviewObject);
         }
 
-        _currentPreviewDefinition = _selectedTrapDefinition;
+        _currentPreviewTrap = _selectedTrap;
 
-        if (_selectedTrapDefinition == null || _selectedTrapDefinition.PreviewPrefab == null)
+        if (_selectedTrap == null || _selectedTrap.PreviewPrefab == null)
         {
             _currentPreviewObject = null;
             _previewTransform = null;
@@ -170,7 +170,7 @@ public class TrapPlacementController : MonoBehaviour
         Transform parent = _previewParent != null ? _previewParent : transform;
 
         _currentPreviewObject = Instantiate(
-            _selectedTrapDefinition.PreviewPrefab,
+            _selectedTrap.PreviewPrefab,
             parent
         );
 
@@ -185,7 +185,7 @@ public class TrapPlacementController : MonoBehaviour
 
     private void UpdatePlacementPreview()
     {
-        if (_playerMovement == null || _previewTransform == null || _selectedTrapDefinition == null)
+        if (_playerMovement == null || _previewTransform == null || _selectedTrap == null)
         {
             _canPlace = false;
             _hasPlacementPosition = false;
@@ -404,14 +404,14 @@ public class TrapPlacementController : MonoBehaviour
             return;
         }
 
-        if (_selectedTrapDefinition == null || _selectedTrapDefinition.Prefab == null)
+        if (_selectedTrap == null)
         {
-            Debug.LogWarning("Selected trap definition or prefab is not assigned.");
+            Debug.LogWarning("[TrapPlacementController] 選択中のトラップが設定されていません。");
             return;
         }
 
         GameObject trapObject = Instantiate(
-            _selectedTrapDefinition.Prefab,
+            _selectedTrap.gameObject,
             _placementPosition,
             _placementRotation
         );
@@ -421,13 +421,6 @@ public class TrapPlacementController : MonoBehaviour
         if (trapLayer >= 0)
         {
             SetLayerRecursively(trapObject, trapLayer);
-        }
-
-        TrapInstance trapInstance = trapObject.GetComponent<TrapInstance>();
-
-        if (trapInstance != null)
-        {
-            trapInstance.Initialize(_selectedTrapDefinition);
         }
 
         _rotationOffsetDeg = 0f;
@@ -490,9 +483,9 @@ public class TrapPlacementController : MonoBehaviour
         }
     }
 
-    public void SetSelectedTrapDefinition(TrapDefinition trapDefinition)
+    public void SetSelectedTrap(TrapInstance trap)
     {
-        _selectedTrapDefinition = trapDefinition;
+        _selectedTrap = trap;
         UpdatePreviewObject();
     }
 

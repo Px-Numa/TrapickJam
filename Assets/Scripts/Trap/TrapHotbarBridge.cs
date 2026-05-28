@@ -1,11 +1,8 @@
 using UnityEngine;
 
-/// <summary>
-/// HUDController の選択スロットを監視し、対応する TrapDefinition を
-/// TrapPlacementController に渡すブリッジ。
-/// InventoryModel._itembarItems（TrapDefinition[]）が単一データソース。
-/// Inspector で InventoryModel の各スロットに TrapDefinition を直接セットする。
-/// </summary>
+// HUDController の選択スロットを監視し、対応する TrapInstance を
+// TrapPlacementController に渡すブリッジ。
+// InventoryModel._itembarItems（TrapInstance[]）が単一データソース。
 public class TrapHotbarBridge : MonoBehaviour
 {
     [SerializeField] private HUDController _hudController;
@@ -31,9 +28,9 @@ public class TrapHotbarBridge : MonoBehaviour
         if (_hudController == null || _trapPlacementController == null) return;
         int slot = _hudController.CurrentSlotIndex;
         _lastSlot = slot;
-        TrapDefinition def = (_inventoryModel != null && slot >= 0 && slot < _inventoryModel.ItembarItems.Length)
+        TrapInstance def = (_inventoryModel != null && slot >= 0 && slot < _inventoryModel.ItembarItems.Length)
             ? _inventoryModel.GetItembarItem(slot)
             : null;
-        _trapPlacementController.SetSelectedTrapDefinition(def);
+        _trapPlacementController.SetSelectedTrap(def);
     }
 }

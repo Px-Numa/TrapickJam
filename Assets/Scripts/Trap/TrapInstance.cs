@@ -2,9 +2,16 @@ using UnityEngine;
 
 public class TrapInstance : MonoBehaviour
 {
-    [SerializeField] private TrapDefinition _definition;
+    [Header("トラップ定義")]
+    [SerializeField] private string _displayName = "";
+    [SerializeField] private Sprite _icon;
+    [SerializeField] private GameObject _previewPrefab;
+    [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
 
-    public TrapDefinition Definition => _definition;
+    public string DisplayName => _displayName;
+    public Sprite Icon => _icon;
+    public GameObject PreviewPrefab => _previewPrefab;
+    public Vector3 HalfExtents => _halfExtents;
 
     private Renderer[] _renderers;
     private Material[][] _originalSharedMaterials;
@@ -12,11 +19,6 @@ public class TrapInstance : MonoBehaviour
     private void Awake()
     {
         CacheOriginalMaterials();
-    }
-
-    public void Initialize(TrapDefinition definition)
-    {
-        _definition = definition;
     }
 
     public void SetPickupHighlighted(bool highlighted, Material highlightMaterial)

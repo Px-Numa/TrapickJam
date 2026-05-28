@@ -4,21 +4,21 @@ using System;
 [CreateAssetMenu(menuName = "Game/InventoryModel")]
 public class InventoryModel: ScriptableObject
 {
-    [SerializeField] private TrapDefinition[] _itembarItems = new TrapDefinition[9];
+    [SerializeField] private TrapInstance[] _itembarItems = new TrapInstance[9];
     [SerializeField] private Sprite[] _inventoryItems = new Sprite[27];
 
     public event Action<bool, int> OnItemChanged; // bool = isItembar, int = index
 
     //配列を読み取る
-    public TrapDefinition[] ItembarItems => _itembarItems;
+    public TrapInstance[] ItembarItems => _itembarItems;
     public Sprite[] InventoryItems => _inventoryItems;
 
     //インデックスを指定して特定のアイテムを読み取る
-    public TrapDefinition GetItembarItem(int index) => _itembarItems[index];
+    public TrapInstance GetItembarItem(int index) => _itembarItems[index];
     public Sprite GetInventoryItem(int index) => _inventoryItems[index];
 
     //インデックスとアイテムを指定して特定のスロット情報を書き換える
-    public void SetItembarItem(int index, TrapDefinition def)
+    public void SetItembarItem(int index, TrapInstance def)
     {
         _itembarItems[index] = def;
         OnItemChanged?.Invoke(true, index);
@@ -34,7 +34,7 @@ public class InventoryModel: ScriptableObject
     {
         if (fromIsItembar && toIsItembar)
         {
-            TrapDefinition tmp = _itembarItems[fromIndex];
+            TrapInstance tmp = _itembarItems[fromIndex];
             _itembarItems[fromIndex] = _itembarItems[toIndex];
             _itembarItems[toIndex] = tmp;
         }
@@ -46,7 +46,7 @@ public class InventoryModel: ScriptableObject
         }
         else
         {
-            // itembar ↔ inventory はアイコン表示のみ（TrapDefinitionは移動しない）
+            // itembar ↔ inventory はアイコン表示のみ（TrapInstanceは移動しない）
             Sprite fromSprite = fromIsItembar
                 ? (_itembarItems[fromIndex] != null ? _itembarItems[fromIndex].Icon : null)
                 : _inventoryItems[fromIndex];

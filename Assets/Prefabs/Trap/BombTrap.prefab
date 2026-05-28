@@ -159,7 +159,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fc42406614951040a50e295a72ca315, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
-  _definition: {fileID: 0}
+  _displayName: "\u30C0\u30A4\u30CA\u30DE\u30A4\u30C8"
+  _icon: {fileID: 21300000, guid: 61db542a9faa09f44a6104f08c3bef9a, type: 3}
+  _previewPrefab: {fileID: 7464268218561999759, guid: 04ec2428b60768649aec4d471f627294, type: 3}
+  _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
 --- !u!114 &7573408871781746945
 MonoBehaviour:
   m_ObjectHideFlags: 0

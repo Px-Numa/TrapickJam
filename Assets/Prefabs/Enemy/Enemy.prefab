@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 7333392033794411725}
   m_Layer: 8
   m_Name: Enemy
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -85,10 +85,9 @@ MonoBehaviour:
   _hopMinDuration: 0.2
   _turnSpeed: 10
   _visualRoot: {fileID: 6159252859252202040}
-  _knockbackDeceleration: 18
-  _knockbackUpForce: 4
   _maxHp: 150
   _weaknesses: []
+  _weaknessMultiplier: 2
 --- !u!114 &4617503102988613603
 MonoBehaviour:
   m_ObjectHideFlags: 0
