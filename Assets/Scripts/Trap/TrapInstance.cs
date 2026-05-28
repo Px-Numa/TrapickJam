@@ -1,11 +1,21 @@
 using UnityEngine;
 
+// トラップ Prefab のルートに付けるコンポーネント。
+// ホットバー表示に必要なデータ（表示名・アイコン・プレビュー用 Prefab・設置判定サイズ）を
+// Prefab の Inspector 上で管理する。
+// トラップの発動後に自身を破棄する Collect() と、
+// プレイヤーが拾える状態を視覚的に示すハイライト切替も担う。
 public class TrapInstance : MonoBehaviour
 {
     [Header("トラップ定義")]
+    // ホットバーや UI に表示するトラップ名（例：「矢トラップ」「ダイナマイト」）
     [SerializeField] private string _displayName = "";
+    // ホットバースロットに表示するアイコン画像
     [SerializeField] private Sprite _icon;
+    // トラップ設置前にプレイヤーの前方へ表示する半透明プレビュー用 Prefab
     [SerializeField] private GameObject _previewPrefab;
+    // 設置可能判定に使う OverlapBox の半サイズ（XYZ）。
+    // トラップの実寸の半分を設定する。Y は地面からの高さの半分。
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
 
     public string DisplayName => _displayName;
@@ -13,21 +23,36 @@ public class TrapInstance : MonoBehaviour
     public GameObject PreviewPrefab => _previewPrefab;
     public Vector3 HalfExtents => _halfExtents;
 
+    // 子オブジェクトを含む全 Renderer のキャッシュ。
+    // ハイライト処理で毎フレーム GetComponentsInChildren を呼ばないようにするため Awake で取得する。
     private Renderer[] _renderers;
+    // 各 Renderer が持つ元のマテリアル配列を保存しておく二次元配列。
+    // Renderer ごとに複数マテリアルを持てるため [Renderer][マテリアル] の構造になっている。
+    // ハイライト解除時にここから元の状態を復元する。
     private Material[][] _originalSharedMaterials;
 
     private void Awake()
     {
+        // 起動時に Renderer と元マテリアルをキャッシュしておく。
+        // ハイライト処理が呼ばれた際に確実にキャッシュが存在するようにするため
+        // OnTriggerEnter などより先に実行される Awake で行う。
         CacheOriginalMaterials();
     }
 
+    // プレイヤーがトラップに近づいたとき、拾える状態であることを視覚的に伝えるハイライトを切り替える。
+    // highlighted が true のとき全マテリアルをハイライト用マテリアルで上書きし、
+    // false のとき元のマテリアルを復元する。
+    // TrapPlacementController から毎フレームではなく状態変化時のみ呼ばれる。
     public void SetPickupHighlighted(bool highlighted, Material highlightMaterial)
     {
+        // Awake 後に動的に子オブジェクトが追加された場合などキャッシュが無効になっていることがあるため
+        // null チェックを行い、必要であれば再取得する。
         if (_renderers == null || _originalSharedMaterials == null)
         {
             CacheOriginalMaterials();
         }
 
+        // Renderer が一つも存在しない場合は処理不要。
         if (_renderers == null)
         {
             return;
@@ -35,6 +60,7 @@ public class TrapInstance : MonoBehaviour
 
         for (int i = 0; i < _renderers.Length; i++)
         {
+            // 子オブジェクトの破棄などで Renderer が null になっている場合はスキップ。
             if (_renderers[i] == null)
             {
                 continue;
@@ -42,6 +68,9 @@ public class TrapInstance : MonoBehaviour
 
             if (highlighted && highlightMaterial != null)
             {
+                // 元の Renderer が持つマテリアル数と同じ長さの配列を作り、全スロットをハイライト用で埋める。
+                // materials（インスタンスコピー）ではなく sharedMaterials（アセット参照）を使うことで
+                // 不要なマテリアルインスタンスの生成（メモリリーク）を防ぐ。
                 Material[] highlightMaterials = new Material[_renderers[i].sharedMaterials.Length];
 
                 for (int j = 0; j < highlightMaterials.Length; j++)
@@ -53,25 +82,35 @@ public class TrapInstance : MonoBehaviour
             }
             else
             {
+                // キャッシュしておいた元のマテリアル配列をそのまま復元する。
                 _renderers[i].sharedMaterials = _originalSharedMaterials[i];
             }
         }
     }
 
+    // トラップが発動した、またはプレイヤーに回収されたときに呼ばれる。
+    // gameObject ごと破棄することでシーン上からトラップを取り除く。
+    // 各トラップスクリプト（ArrowTrap 等）の Activate 末尾から _trapInstance?.Collect() として呼ばれる。
     public void Collect()
     {
         Destroy(gameObject);
     }
 
+    // 自身および子オブジェクト全体の Renderer を取得し、
+    // 各 Renderer が現在持つ sharedMaterials をキャッシュする。
+    // GetComponentsInChildren は比較的重い処理のため、呼び出しを Awake の1回に限定している。
     private void CacheOriginalMaterials()
     {
         _renderers = GetComponentsInChildren<Renderer>();
 
+        // Renderer が存在しないトラップ（不可視トリガーのみの構成）の場合は早期リターン。
         if (_renderers == null)
         {
             return;
         }
 
+        // Renderer ごとに元のマテリアル配列を保存する。
+        // 各 Renderer は複数マテリアルを持てるため、ジャグ配列（配列の配列）で管理する。
         _originalSharedMaterials = new Material[_renderers.Length][];
 
         for (int i = 0; i < _renderers.Length; i++)
