@@ -90,7 +90,7 @@ public class TrapInstance : MonoBehaviour
 
     // トラップが発動した、またはプレイヤーに回収されたときに呼ばれる。
     // gameObject ごと破棄することでシーン上からトラップを取り除く。
-    // 各トラップスクリプト（ArrowTrap 等）の Activate 末尾から _trapInstance?.Collect() として呼ばれる。
+    // 各トラップスクリプト（ArrowTrap 等）の OnTriggerEnter 末尾から _trapInstance?.Collect() として呼ばれる。
     public void Collect()
     {
         Destroy(gameObject);
