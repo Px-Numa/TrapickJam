@@ -3,7 +3,7 @@ using UnityEngine;
 // 敵が接触すると爆発し、トラップの forward 方向へ山なり軌道で吹っ飛ばすトラップ。
 // 着地位置はトラップ設置時の回転（R キー）で指定する。
 [RequireComponent(typeof(Collider))]
-public class BombTrap : MonoBehaviour, ITrapBehavior
+public class BombTrap : MonoBehaviour
 {
     [SerializeField] private int _damage = 100;                      // 与えるダメージ量
     [SerializeField] private float _launchAngleDeg = 88f;           // 縦方向角度（度）：88° ≒ほぼ真上
@@ -21,16 +21,11 @@ public class BombTrap : MonoBehaviour, ITrapBehavior
         _trapInstance = GetComponentInParent<TrapInstance>();
     }
 
-    // 敵がトリガーに入ったとき自身で検知して Activate を呼ぶ
     private void OnTriggerEnter(Collider other)
     {
         EnemyController enemy = other.GetComponent<EnemyController>();
         if (enemy == null) return;
-        Activate(enemy, enemy.ComboTracker);
-    }
 
-    public void Activate(EnemyController enemy, ComboTracker combo)
-    {
         // 水平方向（Y成分を除いた transform.forward）と縦方向角度から飛翔方向を計算する
         Vector3 horizontal = new Vector3(transform.forward.x, 0f, transform.forward.z).normalized;
         float angleRad = _launchAngleDeg * Mathf.Deg2Rad;
@@ -42,7 +37,7 @@ public class BombTrap : MonoBehaviour, ITrapBehavior
             _terminalSpeed
         );
         enemy.BeginExternalMovement(movement, _minAirTime);
-        combo?.IncrementCombo();
+        enemy.ComboTracker?.IncrementCombo();
         enemy.TakeDamage(_damage);
 
         if (_explosionEffect != null)

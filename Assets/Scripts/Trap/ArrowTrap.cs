@@ -2,7 +2,7 @@ using UnityEngine;
 
 // トリガーに入った敵を transform.forward 方向に吹っ飛ばし、コンボを加算する。
 [RequireComponent(typeof(Collider))]
-public class ArrowTrap : MonoBehaviour, ITrapBehavior
+public class ArrowTrap : MonoBehaviour
 {
     [SerializeField] private int _damage = 1;                        // 与えるダメージ量
     [SerializeField] private float _launchAngleDeg = 20f;           // 縦方向角度（度）：0=水平、90=真上
@@ -21,16 +21,11 @@ public class ArrowTrap : MonoBehaviour, ITrapBehavior
         _elementComponent = GetComponent<ElementComponent>();
     }
 
-    // 敵がトリガーに入ったとき自身で検知して Activate を呼ぶ
     private void OnTriggerEnter(Collider other)
     {
         EnemyController enemy = other.GetComponent<EnemyController>();
         if (enemy == null) return;
-        Activate(enemy, enemy.ComboTracker);
-    }
 
-    public void Activate(EnemyController enemy, ComboTracker combo)
-    {
         // 水平方向（Y成分を除いた transform.forward）と縦方向角度から飛翔方向を計算する
         Vector3 horizontal = new Vector3(transform.forward.x, 0f, transform.forward.z).normalized;
         float angleRad = _launchAngleDeg * Mathf.Deg2Rad;
@@ -42,7 +37,7 @@ public class ArrowTrap : MonoBehaviour, ITrapBehavior
             _terminalSpeed
         );
         enemy.BeginExternalMovement(movement);
-        combo?.IncrementCombo();
+        enemy.ComboTracker?.IncrementCombo();
         enemy.TakeDamage(_damage, _elementComponent?.Element);
 
         if (_hitEffect != null)

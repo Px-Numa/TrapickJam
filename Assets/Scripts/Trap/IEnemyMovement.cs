@@ -1,12 +1,5 @@
 using UnityEngine;
 
-// トラップが発動時に実行する処理を定義するインターフェース。
-// 実装クラスは MonoBehaviour を継承し、OnTriggerEnter 内で Activate を呼ぶ。
-public interface ITrapBehavior
-{
-    void Activate(EnemyController enemy, ComboTracker combo);
-}
-
 // トラップが敵に与える外部移動処理を定義するインターフェース。
 // 純粋な C# クラスとして実装することで、トラップが破棄された後も
 // EnemyController が参照を保持し続けられる。
