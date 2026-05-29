@@ -20,6 +20,10 @@ PrefabInstance:
       propertyPath: '_weaknesses.Array.data[0]'
       value: 
       objectReference: {fileID: 11400000, guid: d7cb932e02011694cb1f8a340ec93784, type: 2}
+    - target: {fileID: 3378227167249867394, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d885defd7ce41d941869a4a2ccc9e7ce, type: 2}
     - target: {fileID: 6919027233314708934, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -60,7 +64,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 3378227167249867394, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

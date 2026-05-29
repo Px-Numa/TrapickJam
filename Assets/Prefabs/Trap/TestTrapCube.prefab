@@ -126,3 +126,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
   _definition: {fileID: 0}
+  _displayName: "テストトラップ（箱）"

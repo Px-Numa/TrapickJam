@@ -20,6 +20,10 @@ PrefabInstance:
       propertyPath: '_weaknesses.Array.data[0]'
       value: 
       objectReference: {fileID: 11400000, guid: c12b8bf52b21e874a88e952f8cb54e84, type: 2}
+    - target: {fileID: 3378227167249867394, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 63fa145ba6514ce498ecbb0af05d6da9, type: 2}
     - target: {fileID: 6919027233314708934, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

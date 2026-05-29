@@ -125,4 +125,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fc42406614951040a50e295a72ca315, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
-  _definition: {fileID: 0}
+  _displayName: "テストトラップ（球）"
+  _icon: {fileID: 21300000, guid: cab2440130de3934ebce4853e04ef548, type: 3}
+  _previewPrefab: {fileID: 3613022609038843063}
+  _halfExtents: {x: 0.5, y: 0.15, z: 0.5}

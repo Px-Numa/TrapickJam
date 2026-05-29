@@ -35,7 +35,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         Sprite item;
         if (_isItembar)
         {
-            TrapDefinition def = _model.ItembarItems[_index];
+            TrapInstance def = _model.ItembarItems[_index];
             item = def != null ? def.Icon : null;
         }
         else
@@ -56,7 +56,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         Sprite item;
         if (_isItembar)
         {
-            TrapDefinition def = _model.ItembarItems[_index];
+            TrapInstance def = _model.ItembarItems[_index];
             item = def != null ? def.Icon : null;
         }
         else

@@ -158,7 +158,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fc42406614951040a50e295a72ca315, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
-  _definition: {fileID: 0}
+  _displayName: "\u77E2\u5370\u30C8\u30E9\u30C3\u30D7"
+  _icon: {fileID: 21300000, guid: 1007fbb79af11324bb1dc89659362265, type: 3}
+  _previewPrefab: {fileID: 7897023300512336677}
+  _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -171,6 +174,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b793e1671df91044a8a23d947bb46cc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
-  _launchForce: 12
   _damage: 30
-  _hitEffect: {fileID: 2479002886104547809, guid: 8cd0c31849a67c54b9436603809804ec, type: 3}
+  _launchAngleDeg: 20
+  _initialSpeed: 13
+  _deceleration: 18
+  _terminalSpeed: 0
+  _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
