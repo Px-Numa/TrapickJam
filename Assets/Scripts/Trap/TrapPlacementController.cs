@@ -410,8 +410,15 @@ public class TrapPlacementController : MonoBehaviour
             return;
         }
 
+        // _selectedTrap.gameObject ではなく transform.root.gameObject を使う。
+        // TrapInstance は規約上トラップ Prefab のルートに付けることになっているが、
+        // 万一 TrapInstance が子オブジェクトに付いていた場合、
+        // _selectedTrap.gameObject はその子 GameObject を指してしまい、
+        // 子以下のヒエラルキーしか複製されず、親オブジェクトが欠落した不完全な生成物になってしまう。
+        // transform.root は常に階層の最上位 GameObject を返すため、
+        // TrapInstance がどの深さに付いていても Prefab 全体を正しく複製できる。
         GameObject trapObject = Instantiate(
-            _selectedTrap.gameObject,
+            _selectedTrap.transform.root.gameObject,
             _placementPosition,
             _placementRotation
         );
