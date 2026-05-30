@@ -7,7 +7,7 @@ public class HUDSlot : MonoBehaviour
     private int _index;
     private Image _slotImage; //スロットイメージ
     private Color _originalColor; //スロットのデフォルトカラー
-    private Color _focusColor = Color.green; //スロットのフォーカス時のカラー
+    [SerializeField] private Color _focusColor = Color.green; //スロットのフォーカス（選択）時の強調色。既定は緑。Inspectorで調整可
     private Image _itemImage; //アイテムイメージ
     [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
     private bool _isFocused; //自身が選択されているかどうか

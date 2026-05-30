@@ -9,7 +9,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private bool _isItembar;
     private Image _slotImage; //スロットイメージ
     private Color _originalColor; //スロットのデフォルトカラー
-    private Color _focusColor = Color.yellow; //スロットのフォーカス時のカラー
+    [SerializeField] private Color _focusColor = Color.yellow; //スロットのフォーカス（ホバー）時の強調色。既定は黄。Inspectorで調整可
     private Image _itemImage; //アイテムイメージ
     [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
     private Transform _dragParent;
