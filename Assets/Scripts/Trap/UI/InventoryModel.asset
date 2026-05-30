@@ -23,7 +23,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   _inventoryItems:
-  - {fileID: 21300000, guid: 880221fb75de2aa409ec50c425927722, type: 3}
+  - {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -32,11 +32,9 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  - {fileID: 21300000, guid: 880221fb75de2aa409ec50c425927722, type: 3}
+  - {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
   - {fileID: 0}
-  - {fileID: 21300000, guid: 52436b7f5b5a4394dbc5890113062737, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 3451622607055684007, guid: 773eb2ef2b69cab438c80e16ecb62102, type: 3}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -46,7 +44,11 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  - {fileID: 21300000, guid: 880221fb75de2aa409ec50c425927722, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 3451622607055684007, guid: c8700148983dbe94984a52a876363eda, type: 3}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  _finishBorderSprite: {fileID: 21300000, guid: c1e3ddf20be295e4cb3a38f57f18680a, type: 3}
+  _moveBorderSprite: {fileID: 21300000, guid: 52436b7f5b5a4394dbc5890113062737, type: 3}

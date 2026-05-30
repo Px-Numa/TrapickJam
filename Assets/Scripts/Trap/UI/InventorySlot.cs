@@ -11,6 +11,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Color _originalColor; //スロットのデフォルトカラー
     private Color _focusColor = Color.yellow; //スロットのフォーカス時のカラー
     private Image _itemImage; //アイテムイメージ
+    [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
     private Transform _dragParent;
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
 
@@ -32,18 +33,25 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void Refresh()
     {
         //自身の位置に応じたアイテムの格納状態を取得・更新
-        Sprite item;
-        if (_isItembar)
-        {
-            TrapInstance def = _model.ItembarItems[_index];
-            item = def != null ? def.Icon : null;
-        }
-        else
-        {
-            item = _model.InventoryItems[_index];
-        }
+        // itembar・inventory ともに TrapInstance を保持するため、どちらも同じ経路で取得できる。
+        TrapInstance def = _isItembar ? _model.ItembarItems[_index] : _model.InventoryItems[_index];
+        Sprite item = def != null ? def.Icon : null;
         _itemImage.sprite = item;
         _itemImage.enabled = (item != null);
+
+        // 分類枠の表示更新：トラップが入っていれば分類に応じた枠画像を表示し、空スロットなら枠を非表示にする
+        if (_categoryBorder != null)
+        {
+            if (def != null)
+            {
+                _categoryBorder.sprite = _model.GetCategoryBorderSprite(def.Category);
+                _categoryBorder.enabled = true;
+            }
+            else
+            {
+                _categoryBorder.enabled = false;
+            }
+        }
     }
 
     // フォーカス時にスロットを強調
@@ -53,16 +61,8 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     // --- ドラッグ開始 ---
     public void OnBeginDrag(PointerEventData eventData)
     {
-        Sprite item;
-        if (_isItembar)
-        {
-            TrapInstance def = _model.ItembarItems[_index];
-            item = def != null ? def.Icon : null;
-        }
-        else
-        {
-            item = _model.InventoryItems[_index];
-        }
+        TrapInstance def = _isItembar ? _model.ItembarItems[_index] : _model.InventoryItems[_index];
+        Sprite item = def != null ? def.Icon : null;
         if (item == null) return; //空ならスキップ
 
         _itemImage.enabled = false; // 元のスロットの画像を非表示にする

@@ -9,6 +9,7 @@ public class HUDSlot : MonoBehaviour
     private Color _originalColor; //スロットのデフォルトカラー
     private Color _focusColor = Color.green; //スロットのフォーカス時のカラー
     private Image _itemImage; //アイテムイメージ
+    [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
     private bool _isFocused; //自身が選択されているかどうか
 
     private void Awake()
@@ -32,6 +33,20 @@ public class HUDSlot : MonoBehaviour
         Sprite item = def != null ? def.Icon : null;
         _itemImage.sprite = item;
         _itemImage.enabled = (item != null);
+
+        // 分類枠の表示更新：トラップが入っていれば分類に応じた枠画像を表示し、空スロットなら枠を非表示にする
+        if (_categoryBorder != null)
+        {
+            if (def != null)
+            {
+                _categoryBorder.sprite = _model.GetCategoryBorderSprite(def.Category);
+                _categoryBorder.enabled = true;
+            }
+            else
+            {
+                _categoryBorder.enabled = false;
+            }
+        }
     }
 
     public void SwitchFocus()
