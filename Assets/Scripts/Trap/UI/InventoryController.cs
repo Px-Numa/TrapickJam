@@ -70,6 +70,9 @@ public class InventoryController : MonoBehaviour
             Debug.LogError("アイテムバーのスロット配置用のPanelを設定してください。", this);
         }
 
+        ClearExistingSlots(_gridParentInventory);
+        ClearExistingSlots(_gridParentItembar);
+
         _inventorySlotCount = model.InventorySlots.Length;
         _inventorySlots = new InventorySlot[_inventorySlotCount];
 
@@ -83,9 +86,6 @@ public class InventoryController : MonoBehaviour
 
         _hotbarSlotCount = model.HotbarSlots.Length;
         _hotbarSlots = new InventorySlot[_hotbarSlotCount];
-
-        ClearExistingSlots(_gridParentInventory);
-        ClearExistingSlots(_gridParentItembar);
 
         for (int i = 0; i < _hotbarSlotCount; i++)
         {
