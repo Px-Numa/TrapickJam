@@ -34,19 +34,8 @@ public class HUDSlot : MonoBehaviour
         _itemImage.sprite = item;
         _itemImage.enabled = (item != null);
 
-        // 分類枠の表示更新：トラップが入っていれば分類に応じた枠画像を表示し、空スロットなら枠を非表示にする
-        if (_categoryBorder != null)
-        {
-            if (def != null)
-            {
-                _categoryBorder.sprite = _model.GetCategoryBorderSprite(def.Category);
-                _categoryBorder.enabled = true;
-            }
-            else
-            {
-                _categoryBorder.enabled = false;
-            }
-        }
+        // 分類枠の表示更新（HUDSlot／InventorySlot 共通ロジックに委譲）
+        SlotCategoryBorder.Apply(_categoryBorder, def, _model);
     }
 
     public void SwitchFocus()
