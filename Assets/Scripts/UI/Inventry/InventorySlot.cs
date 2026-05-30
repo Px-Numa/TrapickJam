@@ -7,18 +7,15 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private InventoryModel _model;
     private int _index;
     private bool _isItembar;
-    private Image _slotImage; //スロットイメージ
-    private Color _originalColor; //スロットのデフォルトカラー
-    [SerializeField] private Color _focusColor = Color.yellow; //スロットのフォーカス（ホバー）時の強調色。既定は黄。Inspectorで調整可
+    [SerializeField] private Color _focusColor = Color.yellow; //フォーカス（ホバー）時の強調枠の色。既定は黄。Inspectorで調整可
     private Image _itemImage; //アイテムイメージ
     [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
+    [SerializeField] private Image _focusHighlight; //ホバー時にスロット外周へ表示する強調枠。CategoryBorderの外側・奥に配置し、色は_focusColorでtintする
     private Transform _dragParent;
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
 
     private void Awake()
     {
-        _slotImage = GetComponent<Image>(); //スロットイメージを取得
-        _originalColor = _slotImage.color; //デフォルトカラーを取得
         _itemImage = transform.Find("ItemImage").GetComponent<Image>(); //スロット中のアイテムイメージを取得
         _dragParent = transform.root; // ドラッグ中のアイコンの親としてCanvasを取得
     }
@@ -43,9 +40,15 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         SlotCategoryBorder.Apply(_categoryBorder, def, _model);
     }
 
-    // フォーカス時にスロットを強調
-    public void OnPointerEnter(PointerEventData eventData) => _slotImage.color = _focusColor;
-    public void OnPointerExit(PointerEventData eventData) => _slotImage.color = _originalColor;
+    // ホバー時にスロット外周の強調枠を表示／非表示する
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (_focusHighlight != null) { _focusHighlight.color = _focusColor; _focusHighlight.enabled = true; }
+    }
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (_focusHighlight != null) _focusHighlight.enabled = false;
+    }
 
     // --- ドラッグ開始 ---
     public void OnBeginDrag(PointerEventData eventData)

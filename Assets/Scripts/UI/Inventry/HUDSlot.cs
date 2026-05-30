@@ -5,18 +5,15 @@ public class HUDSlot : MonoBehaviour
 {
     private InventoryModel _model;
     private int _index;
-    private Image _slotImage; //スロットイメージ
-    private Color _originalColor; //スロットのデフォルトカラー
-    [SerializeField] private Color _focusColor = Color.green; //スロットのフォーカス（選択）時の強調色。既定は緑。Inspectorで調整可
+    [SerializeField] private Color _focusColor = Color.green; //フォーカス（選択）時の強調枠の色。既定は緑。Inspectorで調整可
     private Image _itemImage; //アイテムイメージ
     [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
+    [SerializeField] private Image _focusHighlight; //フォーカス（選択）時にスロット外周へ表示する強調枠。CategoryBorderの外側・奥に配置し、色は_focusColorでtintする
     private bool _isFocused; //自身が選択されているかどうか
 
     private void Awake()
     {
         _isFocused = false; //選択はされていない状態
-        _slotImage = GetComponent<Image>(); //スロットイメージを取得
-        _originalColor = _slotImage.color; //デフォルトカラーを取得
         _itemImage = transform.Find("ItemImage").GetComponent<Image>(); //アイテムイメージを取得
     }
 
@@ -40,9 +37,12 @@ public class HUDSlot : MonoBehaviour
 
     public void SwitchFocus()
     {
-        //スロットの選択状態を切り替える
-        if (_isFocused) _slotImage.color = _originalColor;  //選択解除
-        else            _slotImage.color = _focusColor; //選択
+        //スロットの選択状態を切り替え、外周の強調枠の表示をトグルする
         _isFocused = !_isFocused;
+        if (_focusHighlight != null)
+        {
+            _focusHighlight.color = _focusColor;  //強調色（緑）でtint
+            _focusHighlight.enabled = _isFocused; //選択中のみ表示
+        }
     }
 }
