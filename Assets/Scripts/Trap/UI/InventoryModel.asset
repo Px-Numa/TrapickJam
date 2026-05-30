@@ -12,41 +12,77 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 450cb5378584ba04ca9931d4068aa365, type: 3}
   m_Name: InventoryModel
   m_EditorClassIdentifier: Assembly-CSharp::InventoryModel
-  _itembarItems:
-  - {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
-  - {fileID: 3451622607055684007, guid: c8700148983dbe94984a52a876363eda, type: 3}
-  - {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  _inventoryItems:
-  - {fileID: 21300000, guid: 880221fb75de2aa409ec50c425927722, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 21300000, guid: 880221fb75de2aa409ec50c425927722, type: 3}
-  - {fileID: 0}
-  - {fileID: 21300000, guid: 52436b7f5b5a4394dbc5890113062737, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 21300000, guid: 880221fb75de2aa409ec50c425927722, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  _hotbarSlots:
+  - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
+    _count: 4
+  - _trapPrefab: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+    _count: 5
+  - _trapPrefab: {fileID: 3451622607055684007, guid: c8700148983dbe94984a52a876363eda, type: 3}
+    _count: 6
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  _inventorySlots:
+  - _trapPrefab: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+    _count: 5
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0

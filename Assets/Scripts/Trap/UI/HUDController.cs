@@ -1,126 +1,218 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
-[ExecuteAlways]
 public class HUDController : MonoBehaviour
 {
-    [SerializeField] private GameObject _slotPrefab;
-    [SerializeField] private InventoryModel _model;
-    [SerializeField] private Transform _gridParent;
-    private int _slotCount;   // スロット数
-    private int _currentSlot = 1;  // 現在のスロット
-    private bool _logicPaused = false; //インベントリの開閉状態に応じてロジックを止める
-    private HUDSlot[] _slots;
+    [SerializeField] private HUDSlot _slotPrefab; // HUDのスロットPrefab。HUDControllerはこのPrefabを複製してUIを構築する。
+    [SerializeField] private InventoryModelProvider _inventoryModelProvider;
+    private InventoryModel _subscribedModel;
 
-    [Header("--- Layout ---")]
-    [SerializeField] private Vector2 _itembarAnchorMin = new Vector2(0f, 0f);
-    [SerializeField] private Vector2 _itembarAnchorMax = new Vector2(1f, 0f);
-    [SerializeField] private Vector2 _itembarPivot     = new Vector2(0.5f, 0f);
-    [SerializeField] private Vector2 _itembarPosition  = new Vector2(0f, 0f);
-    [SerializeField] private Vector2 _itembarSize      = new Vector2(0f, 60f);
+    private InventoryModel Model => _inventoryModelProvider != null
+        ? _inventoryModelProvider.Model
+        : null;
+    [SerializeField] private RectTransform _gridParent; // HUDのスロット配置用のPanel。HUDControllerはこの子オブジェクトにHUDSlotを複製して配置する。
+    [SerializeField] private Vector2 _slotSize = new Vector2(96f, 96f); // HUDのスロットのサイズ。HUDControllerはこのサイズを元にHUDSlotを配置する。
+    [SerializeField] private Vector2 _spacing = new Vector2(8f, 0f); // HUDのスロットの間隔。HUDControllerはこの値を元にHUDSlotを配置する。
+
+    private HUDSlot[] _slots;
+    private int _slotCount;
+    private int _currentSlotIndex = 0;
+    private bool _logicPaused;
+
+    public int CurrentSlotIndex => _currentSlotIndex;
+    public event System.Action<int> OnCurrentSlotChanged;
+
 
     private void OnEnable()
     {
-        if (Application.isPlaying && _model != null) _model.OnItemChanged += OnModelItemChanged;
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        _subscribedModel = Model;
+
+        if (_subscribedModel != null)
+        {
+            _subscribedModel.OnSlotChanged += OnModelSlotChanged;
+        }
     }
 
     private void OnDisable()
     {
-        if (Application.isPlaying && _model != null) _model.OnItemChanged -= OnModelItemChanged;
+        if (_subscribedModel != null)
+        {
+            _subscribedModel.OnSlotChanged -= OnModelSlotChanged;
+            _subscribedModel = null;
+        }
     }
 
-    private void Awake()
+    private void Start()
     {
-        ApplyLayout();
-        if (!Application.isPlaying) return;
+        InventoryModel model = Model;
 
-        if (_slotPrefab == null) Debug.LogError("スロットを設定してください。", this);
-        if (_model == null) Debug.LogError("InventoryModelを設定してください。", this);
-        if (_gridParent == null) Debug.LogError("スロット配置用のPanelを設定してください。", this);
+        if (model == null)
+        {
+            Debug.LogError("InventoryModelProviderまたはInventoryModelが未設定です。", this);
+            return;
+        }
 
-        _slotCount = _model.ItembarItems.Length;
+        if (_slotPrefab == null)
+        {
+            Debug.LogError("HUDSlotのPrefabを設定してください。", this);
+            return;
+        }
+
+        if (_gridParent == null)
+        {
+            Debug.LogError("HUDスロット配置用のPanelを設定してください。", this);
+            return;
+        }
+
+        SetupGrid();
+
+        // GridParent配下に編集時生成や古いHUDSlotが残っている場合、
+        // 実行時に重複表示されるため、起動時に一度クリアしてから生成する。
+        ClearExistingSlots();
+
+        _slotCount = model.HotbarSlots.Length;
         _slots = new HUDSlot[_slotCount];
+
         for (int i = 0; i < _slotCount; i++)
         {
-            HUDSlot slot = Instantiate(_slotPrefab, _gridParent).GetComponent<HUDSlot>();
-            slot.SetInfo(_model, i);
+            HUDSlot slot = Instantiate(_slotPrefab, _gridParent);
+            slot.SetInfo(model, i);
             slot.Refresh();
             _slots[i] = slot;
         }
-        _slots[_currentSlot - 1].SwitchFocus(); //一つのスロットをフォーカス
-    }
 
-    private void OnValidate() => ApplyLayout();
+        if (_slots.Length > 0)
+        {
+            _slots[_currentSlotIndex].SwitchFocus();
+        }
+    }
 
     private void Update()
     {
-        if (!Application.isPlaying) return;
+        if (_logicPaused)
+        {
+            return;
+        }
 
-        if (_logicPaused) return; //インベントリを開いている間は停止
+        if (_slots == null || _slots.Length == 0)
+        {
+            return;
+        }
 
-        // スクロール操作
-        var mouse = Mouse.current;
+        HandleMouseScroll();
+        HandleNumberKeys();
+    }
+
+    private void HandleMouseScroll()
+    {
+        Mouse mouse = Mouse.current;
         Vector2 scroll = mouse != null ? mouse.scroll.ReadValue() : Vector2.zero;
-        if (scroll.y != 0)
+
+        if (scroll.y > 0f)
         {
-            _slots[_currentSlot - 1].SwitchFocus(); //古いスロットのフォーカス解除
-
-            //スロットを切り替える
-            if (scroll.y > 0)      _currentSlot--; //上スクロール
-            else if (scroll.y < 0) _currentSlot++; // 下スクロール
-
-            //範囲修正
-            if (_currentSlot < 1) _currentSlot = _slotCount;
-            else if (_currentSlot > _slotCount) _currentSlot = 1;
-
-
-            _slots[_currentSlot - 1].SwitchFocus(); //新しいスロットをフォーカス
+            ChangeSlot(GetPreviousSlotIndex());
         }
-
-        //数字キー操作
-        var keyboard = Keyboard.current;
-        if (keyboard.digit1Key.wasPressedThisFrame) SwitchTo(1);
-        else if (keyboard.digit2Key.wasPressedThisFrame) SwitchTo(2);
-        else if (keyboard.digit3Key.wasPressedThisFrame) SwitchTo(3);
-        else if (keyboard.digit4Key.wasPressedThisFrame) SwitchTo(4);
-        else if (keyboard.digit5Key.wasPressedThisFrame) SwitchTo(5);
-        else if (keyboard.digit6Key.wasPressedThisFrame) SwitchTo(6);
-        else if (keyboard.digit7Key.wasPressedThisFrame) SwitchTo(7);
-        else if (keyboard.digit8Key.wasPressedThisFrame) SwitchTo(8);
-        else if (keyboard.digit9Key.wasPressedThisFrame) SwitchTo(9);
-    }
-
-    private void ApplyLayout()
-    {
-        if (_gridParent is RectTransform rt)
+        else if (scroll.y < 0f)
         {
-            rt.anchorMin        = _itembarAnchorMin;
-            rt.anchorMax        = _itembarAnchorMax;
-            rt.pivot            = _itembarPivot;
-            rt.anchoredPosition = _itembarPosition;
-            rt.sizeDelta        = _itembarSize;
+            ChangeSlot(GetNextSlotIndex());
         }
     }
 
-    //特定のスロットを更新
-    private void OnModelItemChanged(bool isItembar, int index)
+    private void HandleNumberKeys()
     {
-        if (!isItembar) return; // HUD以外の変更ならスキップ
-        if (index >= 0 && index < _slotCount) _slots[index].Refresh();
+        Keyboard keyboard = Keyboard.current;
+
+        if (keyboard == null)
+        {
+            return;
+        }
+
+        if (keyboard.digit1Key.wasPressedThisFrame) ChangeSlot(0);
+        else if (keyboard.digit2Key.wasPressedThisFrame) ChangeSlot(1);
+        else if (keyboard.digit3Key.wasPressedThisFrame) ChangeSlot(2);
+        else if (keyboard.digit4Key.wasPressedThisFrame) ChangeSlot(3);
+        else if (keyboard.digit5Key.wasPressedThisFrame) ChangeSlot(4);
+        else if (keyboard.digit6Key.wasPressedThisFrame) ChangeSlot(5);
+        else if (keyboard.digit7Key.wasPressedThisFrame) ChangeSlot(6);
+        else if (keyboard.digit8Key.wasPressedThisFrame) ChangeSlot(7);
+        else if (keyboard.digit9Key.wasPressedThisFrame) ChangeSlot(8);
     }
 
-    private void SwitchTo(int slotIndex)
+    private void ChangeSlot(int index)
     {
-        if (slotIndex < 1 || slotIndex > _slotCount) return;
+        if (index < 0 || index >= _slotCount || index == _currentSlotIndex)
+        {
+            return;
+        }
 
-        _slots[_currentSlot - 1].SwitchFocus();
-        _currentSlot = slotIndex;
-        _slots[_currentSlot - 1].SwitchFocus();
+        // 選択状態はHUD表示だけの責務なので、モデルには保存せずHUDController内で管理する。
+        _slots[_currentSlotIndex].SwitchFocus();
+        _currentSlotIndex = index;
+        _slots[_currentSlotIndex].SwitchFocus();
+
+        // ホットバー選択を変更した瞬間に配置Controllerへ同期する。
+        // Update順序に依存すると、見た目と消費スロットが1フレームずれる可能性がある。
+        OnCurrentSlotChanged?.Invoke(_currentSlotIndex);
     }
 
-    //インベントリの開閉状態を取得
-    public void SetLogicPaused(bool paused) => _logicPaused = paused;
+    private int GetPreviousSlotIndex()
+    {
+        return _currentSlotIndex <= 0 ? _slotCount - 1 : _currentSlotIndex - 1;
+    }
 
-    // 現在選択中のスロットインデックス（0始まり）
-    public int CurrentSlotIndex => _currentSlot - 1;
+    private int GetNextSlotIndex()
+    {
+        return _currentSlotIndex >= _slotCount - 1 ? 0 : _currentSlotIndex + 1;
+    }
+
+    private void SetupGrid()
+    {
+        GridLayoutGroup gridLayout = _gridParent.GetComponent<GridLayoutGroup>();
+
+        if (gridLayout == null)
+        {
+            return;
+        }
+
+        gridLayout.cellSize = _slotSize;
+        gridLayout.spacing = _spacing;
+        gridLayout.constraint = GridLayoutGroup.Constraint.FixedRowCount;
+        gridLayout.constraintCount = 1;
+    }
+
+    private void ClearExistingSlots()
+    {
+        for (int i = _gridParent.childCount - 1; i >= 0; i--)
+        {
+            Destroy(_gridParent.GetChild(i).gameObject);
+        }
+    }
+
+    private void OnModelSlotChanged(bool isHotbar, int index)
+    {
+        if (!isHotbar)
+        {
+            return;
+        }
+
+        if (_slots == null || index < 0 || index >= _slots.Length)
+        {
+            return;
+        }
+
+        // HUDはホットバー表示のみ更新し、所持数や移動ルールには関与しない。
+        _slots[index].Refresh();
+    }
+
+    public void SetLogicPaused(bool paused)
+    {
+        // インベントリを開いている間は、数字キーとスクロールによるホットバー選択を止める。
+        _logicPaused = paused;
+    }
 }
