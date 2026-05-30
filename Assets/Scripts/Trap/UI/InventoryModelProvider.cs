@@ -37,4 +37,15 @@ public class InventoryModelProvider : MonoBehaviour
 
         _ = Model;
     }
+
+    private void OnDestroy()
+    {
+        if (_runtimeModel == null)
+        {
+            return;
+        }
+
+        Destroy(_runtimeModel);
+        _runtimeModel = null;
+    }
 }

@@ -8,7 +8,6 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private InventoryModel _model;
     private int _index;
     private bool _isHotbar;
-    private bool _isItembar;
     private Image _slotImage; //スロットイメージ
     private Color _originalColor; //スロットのデフォルトカラー
     private Color _focusColor = Color.yellow; //スロットのフォーカス時のカラー

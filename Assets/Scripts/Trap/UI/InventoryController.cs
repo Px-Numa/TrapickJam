@@ -58,16 +58,19 @@ public class InventoryController : MonoBehaviour
         if (_slotPrefab == null)
         {
             Debug.LogError("InventorySlotのPrefabを設定してください。", this);
+            return;
         }
 
         if (_gridParentInventory == null)
         {
             Debug.LogError("インベントリのスロット配置用のPanelを設定してください。", this);
+            return;
         }
 
         if (_gridParentItembar == null)
         {
             Debug.LogError("アイテムバーのスロット配置用のPanelを設定してください。", this);
+            return;
         }
 
         ClearExistingSlots(_gridParentInventory);

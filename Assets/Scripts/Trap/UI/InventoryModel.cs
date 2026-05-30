@@ -22,6 +22,8 @@ public class InventoryModel: ScriptableObject
     //インデックスとアイテムを指定して特定のスロット情報を書き換える
     public bool TryConsumeHotbarItem(int index)
     {
+        EnsureSlots();
+
         if (!IsValidIndex(_hotbarSlots, index))
         {
             return false;
