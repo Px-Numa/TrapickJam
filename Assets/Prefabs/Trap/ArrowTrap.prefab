@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2654093489028811436}
   - component: {fileID: 6344372546984600830}
   - component: {fileID: 4343294897371627196}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: ArrowVisual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 8942572629851526824}
   - component: {fileID: 3451622607055684007}
   - component: {fileID: 3960287976578727258}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: ArrowTrap
   m_TagString: Trap
   m_Icon: {fileID: 0}
@@ -162,6 +162,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 1007fbb79af11324bb1dc89659362265, type: 3}
   _previewPrefab: {fileID: 7897023300512336677}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
+  _sourcePrefab: {fileID: 3451622607055684007}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
   m_ObjectHideFlags: 0

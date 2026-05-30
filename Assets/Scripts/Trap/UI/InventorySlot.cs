@@ -1,105 +1,144 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using TMPro;
 
 public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
 {
     private InventoryModel _model;
     private int _index;
-    private bool _isItembar;
+    private bool _isHotbar;
     private Image _slotImage; //スロットイメージ
     private Color _originalColor; //スロットのデフォルトカラー
     private Color _focusColor = Color.yellow; //スロットのフォーカス時のカラー
     private Image _itemImage; //アイテムイメージ
+    private TextMeshProUGUI _countText; //所持数テキスト
     private Transform _dragParent;
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
 
     private void Awake()
     {
-        _slotImage = GetComponent<Image>(); //スロットイメージを取得
-        _originalColor = _slotImage.color; //デフォルトカラーを取得
-        _itemImage = transform.Find("ItemImage").GetComponent<Image>(); //スロット中のアイテムイメージを取得
-        _dragParent = transform.root; // ドラッグ中のアイコンの親としてCanvasを取得
+        _slotImage = GetComponent<Image>();
+        _originalColor = _slotImage.color;
+        _itemImage = transform.Find("ItemImage").GetComponent<Image>();
+        _dragParent = transform.root;
+
+        // CountTextはUI Prefabの追加が後でもコンパイル・実行できるよう任意参照にする。
+        Transform countTextTransform = transform.Find("CountText");
+        if (countTextTransform != null)
+        {
+            _countText = countTextTransform.GetComponent<TextMeshProUGUI>();
+        }
     }
 
-    public void SetInfo(InventoryModel model, int index, bool isItembar)
+    public void SetInfo(InventoryModel model, int index, bool isHotbar)
     {
         _model = model;
         _index = index;
-        _isItembar = isItembar;
+        _isHotbar = isHotbar;
     }
 
     public void Refresh()
     {
-        //自身の位置に応じたアイテムの格納状態を取得・更新
-        Sprite item;
-        if (_isItembar)
-        {
-            TrapInstance def = _model.ItembarItems[_index];
-            item = def != null ? def.Icon : null;
-        }
-        else
-        {
-            item = _model.InventoryItems[_index];
-        }
+        TrapSlot slot = GetSlot();
+        Sprite item = slot != null && !slot.IsEmpty ? slot.TrapPrefab.Icon : null;
+
         _itemImage.sprite = item;
-        _itemImage.enabled = (item != null);
+        _itemImage.enabled = item != null;
+
+        RefreshCount(slot);
     }
 
-    // フォーカス時にスロットを強調
-    public void OnPointerEnter(PointerEventData eventData) => _slotImage.color = _focusColor;
-    public void OnPointerExit(PointerEventData eventData) => _slotImage.color = _originalColor;
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        _slotImage.color = _focusColor;
+    }
 
-    // --- ドラッグ開始 ---
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        _slotImage.color = _originalColor;
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
-        Sprite item;
-        if (_isItembar)
-        {
-            TrapInstance def = _model.ItembarItems[_index];
-            item = def != null ? def.Icon : null;
-        }
-        else
-        {
-            item = _model.InventoryItems[_index];
-        }
-        if (item == null) return; //空ならスキップ
+        TrapSlot slot = GetSlot();
+        Sprite item = slot != null && !slot.IsEmpty ? slot.TrapPrefab.Icon : null;
 
-        _itemImage.enabled = false; // 元のスロットの画像を非表示にする
+        if (item == null)
+        {
+            return;
+        }
 
-        _dragIcon = new GameObject("DragIcon"); 
+        _itemImage.enabled = false;
+
+        _dragIcon = new GameObject("DragIcon");
         _dragIcon.transform.SetParent(_dragParent, false);
-        var img = _dragIcon.AddComponent<Image>();
-        img.sprite = item;
-        img.raycastTarget = false;
 
-        // ドラッグ時のアイコンサイズを元画像に合わせる
+        Image image = _dragIcon.AddComponent<Image>();
+        image.sprite = item;
+        image.raycastTarget = false;
+
         _dragIcon.GetComponent<RectTransform>().sizeDelta = _itemImage.rectTransform.sizeDelta;
     }
 
-    // --- ドラッグ中 ---
     public void OnDrag(PointerEventData eventData)
     {
-        if (_dragIcon != null) _dragIcon.transform.position = eventData.position;
+        if (_dragIcon != null)
+        {
+            _dragIcon.transform.position = eventData.position;
+        }
     }
 
-    // --- ドラッグ終了 ---
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (_dragIcon != null) Destroy(_dragIcon);
-        Refresh(); // ドラッグ終了後に元のスロット画像を再表示
+        if (_dragIcon != null)
+        {
+            Destroy(_dragIcon);
+        }
+
+        Refresh();
     }
 
-    // --- 自身の上にアイテムがドロップされたとき ---
     public void OnDrop(PointerEventData eventData)
     {
-        InventorySlot from = eventData.pointerDrag?.GetComponent<InventorySlot>(); //ドロップされたスロット
-        if (from == null) return;
+        InventorySlot from = eventData.pointerDrag?.GetComponent<InventorySlot>();
 
-        // データを入れ替える
-        _model.SwapItems(
-            from._isItembar, from._index,
-            _isItembar, _index
+        if (from == null)
+        {
+            return;
+        }
+
+        // 実装意図:
+        // UI側では移動ルールを判断せず、スロット交換はInventoryModelへ集約する。
+        _model.SwapSlots(
+            from._isHotbar,
+            from._index,
+            _isHotbar,
+            _index
         );
+    }
+
+    private TrapSlot GetSlot()
+    {
+        if (_model == null)
+        {
+            return null;
+        }
+
+        return _isHotbar
+            ? _model.GetHotbarSlot(_index)
+            : _model.GetInventorySlot(_index);
+    }
+
+    private void RefreshCount(TrapSlot slot)
+    {
+        if (_countText == null)
+        {
+            return;
+        }
+
+        bool shouldShow = slot != null && !slot.IsEmpty && slot.Count > 1;
+        _countText.gameObject.SetActive(shouldShow);
+        _countText.text = shouldShow ? slot.Count.ToString() : "";
     }
 }

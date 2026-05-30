@@ -1,99 +1,158 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-[ExecuteAlways]
 public class InventoryController : MonoBehaviour
 {
-    [SerializeField] private GameObject _slotPrefab;
-    [SerializeField] private InventoryModel _model;
-    [SerializeField] private Transform _gridParentInventory;
-    [SerializeField] private Transform _gridParentItembar;
-    private int _inventorySlotCount; //9×3
-    private int _itembarSlotCount;
-    private InventorySlot[] _inventorySlots;
-    private InventorySlot[] _itembarSlots;
+    [SerializeField] private InventorySlot _slotPrefab; // インベントリ・アイテムバー両方のスロットPrefab。InventoryControllerはこのPrefabを複製してUIを構築する。
+    [SerializeField] private InventoryModelProvider _inventoryModelProvider;
 
-    [Header("--- Layout ---")]
-    [SerializeField] private Vector2 _inventoryPosition  = new Vector2(0f, 30f);
-    [SerializeField] private Vector2 _inventorySizeDelta = new Vector2(0f, -60f);
-    [SerializeField] private Vector2 _inventoryCellSize  = new Vector2(58f, 58f);
-    [SerializeField] private Vector2 _inventorySpacing   = new Vector2(2f, 2f);
-    [SerializeField] private Vector2 _itembarPosition    = new Vector2(0f, 0f);
-    [SerializeField] private Vector2 _itembarSizeDelta   = new Vector2(0f, 60f);
+    private InventoryModel _subscribedModel;
+
+    private InventoryModel Model => _inventoryModelProvider != null
+        ? _inventoryModelProvider.Model
+        : null;
+    [SerializeField] private Transform _gridParentInventory; // インベントリのスロット配置用のPanel。InventoryControllerはこの子オブジェクトにInventorySlotを複製して配置する。
+    [SerializeField] private Transform _gridParentItembar; // アイテムバーのスロット配置用のPanel。InventoryControllerはこの子オブジェクトにInventorySlotを複製して配置する。
+    [SerializeField] private Vector2 _slotSize = new Vector2(96f, 96f); // インベントリ・アイテムバー両方のスロットのサイズ。InventoryControllerはこのサイズを元にInventorySlotを配置する。
+    [SerializeField] private Vector2 _spacing = new Vector2(8f, 8f); // インベントリ・アイテムバー両方のスロットの間隔。InventoryControllerはこの値を元にInventorySlotを配置する。
+
+    private InventorySlot[] _inventorySlots; // インベントリのスロット配列。InventoryControllerはこの配列を元にInventorySlotを管理する。
+    private InventorySlot[] _hotbarSlots; // アイテムバーのスロット配列。InventoryControllerはこの配列を元にInventorySlotを管理する。
+    private int _inventorySlotCount; // インベントリのスロット数。InventoryControllerはこの値を元にInventorySlotを管理する。
+    private int _hotbarSlotCount; // アイテムバーのスロット数。InventoryControllerはこの値を元にInventorySlotを管理する。
 
     private void OnEnable()
     {
-        if (Application.isPlaying && _model != null) _model.OnItemChanged += OnModelItemChanged;
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        _subscribedModel = Model;
+
+        if (_subscribedModel != null)
+        {
+            _subscribedModel.OnSlotChanged += OnModelSlotChanged;
+        }
     }
 
     private void OnDisable()
     {
-        if (Application.isPlaying && _model != null) _model.OnItemChanged -= OnModelItemChanged;
+        if (_subscribedModel != null)
+        {
+            _subscribedModel.OnSlotChanged -= OnModelSlotChanged;
+            _subscribedModel = null;
+        }
     }
 
-    private void Awake()
+    private void Start()
     {
-        ApplyLayout();
-        if (!Application.isPlaying) return;
+        InventoryModel model = Model;
 
-        if (_slotPrefab == null) Debug.LogError("スロットを設定してください。", this);
-        if (_model == null) Debug.LogError("InventoryModelを設定してください。", this);
-        if (_gridParentInventory == null) Debug.LogError("インベントリのスロット配置用のPanelを設定してください。", this);
-        if (_gridParentItembar == null) Debug.LogError("アイテムバーのスロット配置用のPanelを設定してください。", this);
+        if (model == null)
+        {
+            Debug.LogError("InventoryModelProviderまたはInventoryModelが未設定です。", this);
+            return;
+        }
 
-        // --- インベントリスロット生成 ---
-        _inventorySlotCount = _model.InventoryItems.Length;
-        _inventorySlots = new InventorySlot[_inventorySlotCount]; //空のスロット
+        if (_slotPrefab == null)
+        {
+            Debug.LogError("InventorySlotのPrefabを設定してください。", this);
+            return;
+        }
+
+        if (_gridParentInventory == null)
+        {
+            Debug.LogError("インベントリのスロット配置用のPanelを設定してください。", this);
+            return;
+        }
+
+        if (_gridParentItembar == null)
+        {
+            Debug.LogError("アイテムバーのスロット配置用のPanelを設定してください。", this);
+            return;
+        }
+
+        ClearExistingSlots(_gridParentInventory);
+        ClearExistingSlots(_gridParentItembar);
+
+        _inventorySlotCount = model.InventorySlots.Length;
+        _inventorySlots = new InventorySlot[_inventorySlotCount];
+
         for (int i = 0; i < _inventorySlotCount; i++)
         {
-            // Slotをアタッチした状態でスロットオブジェクトを生成
             InventorySlot slot = Instantiate(_slotPrefab, _gridParentInventory).GetComponent<InventorySlot>();
-            slot.SetInfo(_model, i, false);
+            slot.SetInfo(model, i, false);
             slot.Refresh();
             _inventorySlots[i] = slot;
         }
 
-        // --- アイテムバースロット生成 ---
-        _itembarSlotCount = _model.ItembarItems.Length;
-        _itembarSlots = new InventorySlot[_itembarSlotCount];
-        for (int i = 0; i < _itembarSlotCount; i++)
+        _hotbarSlotCount = model.HotbarSlots.Length;
+        _hotbarSlots = new InventorySlot[_hotbarSlotCount];
+
+        for (int i = 0; i < _hotbarSlotCount; i++)
         {
-            // Slotをアタッチした状態でスロットオブジェクトを生成
             InventorySlot slot = Instantiate(_slotPrefab, _gridParentItembar).GetComponent<InventorySlot>();
-            slot.SetInfo(_model, i, true);
+            slot.SetInfo(model, i, true);
             slot.Refresh();
-            _itembarSlots[i] = slot;
+            _hotbarSlots[i] = slot;
+        }
+
+        SetupGrid();
+    }
+
+    // InventoryControllerはこの関数を元にInventorySlotを配置する。
+    private void SetupGrid()
+    {
+        if (_gridParentInventory is RectTransform inventoryRectTransform)
+        {
+            GridLayoutGroup inventoryGridLayout = inventoryRectTransform.GetComponent<GridLayoutGroup>();
+
+            if (inventoryGridLayout != null)
+            {
+                inventoryGridLayout.cellSize = _slotSize;
+                inventoryGridLayout.spacing = _spacing;
+            }
+        }
+
+        if (_gridParentItembar is RectTransform hotbarRectTransform)
+        {
+            GridLayoutGroup hotbarGridLayout = hotbarRectTransform.GetComponent<GridLayoutGroup>();
+
+            if (hotbarGridLayout != null)
+            {
+                hotbarGridLayout.cellSize = _slotSize;
+                hotbarGridLayout.spacing = _spacing;
+            }
         }
     }
 
-    private void OnValidate() => ApplyLayout();
-
-    private void ApplyLayout()
+    private void OnModelSlotChanged(bool isHotbar, int index)
     {
-        if (_gridParentInventory is RectTransform rtInv)
+        InventorySlot[] targetSlots = isHotbar ? _hotbarSlots : _inventorySlots;
+
+        if (targetSlots == null || index < 0 || index >= targetSlots.Length)
         {
-            rtInv.anchoredPosition = _inventoryPosition;
-            rtInv.sizeDelta        = _inventorySizeDelta;
-            var grid = rtInv.GetComponent<GridLayoutGroup>();
-            if (grid != null) { grid.cellSize = _inventoryCellSize; grid.spacing = _inventorySpacing; }
+            return;
         }
-        if (_gridParentItembar is RectTransform rtBar)
-        {
-            rtBar.anchoredPosition = _itembarPosition;
-            rtBar.sizeDelta        = _itembarSizeDelta;
-        }
+
+        // InventoryControllerはモデル変更通知を受けて該当スロットだけ再描画する。
+        // 全スロット再描画を避け、Drag&Drop時の更新範囲を限定する。
+        targetSlots[index].Refresh();
     }
 
-    //特定のスロットを更新
-    private void OnModelItemChanged(bool isItembar, int index)
+    private void ClearExistingSlots(Transform parent)
     {
-        if (isItembar)
+        if (parent == null)
         {
-            if (index >= 0 && index < _itembarSlotCount) _itembarSlots[index].Refresh();
+            return;
         }
-        else
+        // Edit Modeや過去実行時に残ったSlot(Clone)があると、
+        // 古い表示と現在のInventoryModel表示が重なって数がズレて見える。
+        // 実行時生成前に必ず空にして、UI表示元を一つに限定する。
+        for (int i = parent.childCount - 1; i >= 0; i--)
         {
-            if (index >= 0 && index < _inventorySlotCount) _inventorySlots[index].Refresh();
+            Destroy(parent.GetChild(i).gameObject);
         }
     }
 }
