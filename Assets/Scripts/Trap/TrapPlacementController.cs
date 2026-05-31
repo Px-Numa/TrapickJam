@@ -32,6 +32,11 @@ public class TrapPlacementController : MonoBehaviour
     [Header("Input")]
     [SerializeField] private bool _inputEnabled = true;
 
+    [SerializeField] private InventoryModelProvider _inventoryModelProvider;
+
+    private InventoryModel Model => _inventoryModelProvider != null
+        ? _inventoryModelProvider.Model
+        : null;
     private GameObject _currentPreviewObject;
     private Transform _previewTransform;
     private Renderer[] _previewRenderers;
@@ -51,6 +56,8 @@ public class TrapPlacementController : MonoBehaviour
     private readonly Collider[] _placementOverlapResults = new Collider[32];
     private readonly Collider[] _pickupOverlapResults = new Collider[32];
     private Material _currentPreviewMaterial;
+    private int _selectedHotbarIndex = -1;
+
 
     private void Start()
     {
@@ -290,6 +297,14 @@ public class TrapPlacementController : MonoBehaviour
                 continue;
             }
 
+            if (_previewTransform != null && trapInstance.transform.IsChildOf(_previewTransform))
+            {
+                // 実装意図:
+                // 設置プレビューは見た目と設置可否表示のためだけに存在する。
+                // 回収対象として扱うと、左クリックが配置ではなく回収処理へ分岐してしまうため除外する。
+                continue;
+            }
+
             float distanceSqr = (trapInstance.transform.position - detectionCenter).sqrMagnitude;
 
             if (distanceSqr < nearestDistanceSqr)
@@ -406,22 +421,42 @@ public class TrapPlacementController : MonoBehaviour
 
         if (_selectedTrap == null)
         {
-            Debug.LogWarning("[TrapPlacementController] 選択中のトラップが設定されていません。");
+            Debug.LogWarning("[TrapPlacementController] 選択中の罠が設定されていません。", this);
             return;
         }
 
-        // _selectedTrap.gameObject ではなく transform.root.gameObject を使う。
-        // TrapInstance は規約上トラップ Prefab のルートに付けることになっているが、
-        // 万一 TrapInstance が子オブジェクトに付いていた場合、
-        // _selectedTrap.gameObject はその子 GameObject を指してしまい、
-        // 子以下のヒエラルキーしか複製されず、親オブジェクトが欠落した不完全な生成物になってしまう。
-        // transform.root は常に階層の最上位 GameObject を返すため、
-        // TrapInstance がどの深さに付いていても Prefab 全体を正しく複製できる。
+        TrapInstance trapPrefab = _selectedTrap;
+
+        InventoryModel model = Model;
+
+        if (model == null)
+        {
+            Debug.LogWarning("[TrapPlacementController] InventoryModelProviderまたはInventoryModelが未設定です。", this);
+            return;
+        }
+
+        if (!model.TryConsumeHotbarItem(_selectedHotbarIndex))
+        {
+            Debug.LogWarning($"[TrapPlacementController] ホットバースロット {_selectedHotbarIndex} の所持数が不足しています。", this);
+            return;
+        }
+
+        // 在庫消費時のOnSlotChangedによって_selectedTrapがnullに更新される可能性がある。
+        // そのため、消費前に退避したtrapPrefabを使って生成し、最後の1個でも正しく配置できるようにする。
         GameObject trapObject = Instantiate(
-            _selectedTrap.transform.root.gameObject,
+            trapPrefab.transform.root.gameObject,
             _placementPosition,
             _placementRotation
         );
+
+        TrapInstance placedTrap = trapObject.GetComponentInChildren<TrapInstance>();
+
+        if (placedTrap != null)
+        {
+            // Scene上の配置済み罠へ元Prefab参照を記録し、
+            // 回収時にScene実体ではなくPrefab種別として在庫へ戻せるようにする。
+            placedTrap.InitializeSourcePrefab(trapPrefab);
+        }
 
         int trapLayer = LayerMask.NameToLayer(_placedTrapLayerName);
 
@@ -467,7 +502,24 @@ public class TrapPlacementController : MonoBehaviour
         _pickupTimer = 0.0f;
         _isPickingUp = false;
 
-        if (collectedTarget != null)
+        if (collectedTarget == null)
+        {
+            return;
+        }
+
+        TrapInstance inventoryPrefab = collectedTarget.GetInventoryPrefab();
+
+        if (inventoryPrefab == null)
+        {
+            return;
+        }
+
+        // 回収したScene実体をそのまま在庫に入れず、
+        // 元になったPrefab参照としてInventoryModelへ戻す。
+        // これにより、次回配置時もPrefabから正しくInstantiateできる。
+        InventoryModel model = Model;
+
+        if (model != null && model.TryAddTrap(inventoryPrefab))
         {
             collectedTarget.Collect();
         }
@@ -545,5 +597,12 @@ public class TrapPlacementController : MonoBehaviour
         }
 
         return direction.normalized;
+    }
+
+    public void SetSelectedHotbarSlot(int index)
+    {
+        // 配置時にどのホットバースロットから所持数を消費するかを保持する。
+        // 選択中の罠Prefab自体はTrapHotbarBridgeからSetSelectedTrapで同期される。
+        _selectedHotbarIndex = index;
     }
 }

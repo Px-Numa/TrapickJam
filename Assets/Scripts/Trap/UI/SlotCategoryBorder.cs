@@ -9,7 +9,7 @@ public static class SlotCategoryBorder
     // 指定スロットの分類枠 Image を、格納トラップの分類に応じて更新する。
     // ・border が未割り当て（null）          → 何もしない（枠 Image を持たないスロット構成への保険）
     // ・トラップが入っていない（def == null） → 枠を非表示
-    // ・分類に対応する枠 Sprite が未割り当て   → 白い空枠が出るのを防ぐため枠を非表示（S1対応）
+    // ・分類に対応する枠 Sprite が未割り当て   → 白い空枠が出るのを防ぐため枠を非表示
     // ・それ以外                              → 分類に応じた枠 Sprite を設定して表示
     public static void Apply(Image border, TrapInstance def, InventoryModel model)
     {

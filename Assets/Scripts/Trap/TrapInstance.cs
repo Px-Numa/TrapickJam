@@ -37,6 +37,11 @@ public class TrapInstance : MonoBehaviour
     // Renderer ごとに複数マテリアルを持てるため [Renderer][マテリアル] の構造になっている。
     // ハイライト解除時にここから元の状態を復元する。
     private Material[][] _originalSharedMaterials;
+        // Scene上に生成された罠が、回収時にどのPrefabとして在庫へ戻るべきかを保持する。
+    // 在庫やホットバーにはScene実体ではなく、このSourcePrefab側のTrapInstanceを格納する。
+    [SerializeField] private TrapInstance _sourcePrefab;
+    public TrapInstance SourcePrefab => _sourcePrefab;
+
 
     private void Awake()
     {
@@ -93,6 +98,31 @@ public class TrapInstance : MonoBehaviour
                 _renderers[i].sharedMaterials = _originalSharedMaterials[i];
             }
         }
+    }
+
+    public void InitializeSourcePrefab(TrapInstance sourcePrefab)
+    {
+        // 配置時に生成されたScene実体へ、元になったPrefab参照を注入する。
+        // これにより、回収処理はScene実体ではなくPrefab種別として在庫へ戻せる。
+        _sourcePrefab = sourcePrefab;
+    }
+
+    public TrapInstance GetInventoryPrefab()
+    {
+        if (_sourcePrefab != null)
+        {
+            return _sourcePrefab;
+        }
+
+        // Scene手置き罠にSourcePrefabが設定されていない場合、
+        // Scene実体を在庫へ入れると次回配置時に不正な複製元になる。
+        // そのため警告を出し、呼び出し側で回収失敗として扱えるようnullを返す。
+        Debug.LogWarning(
+            $"[TrapInstance] {name} のSourcePrefabが未設定です。Scene配置罠には対応する罠Prefabを設定してください。",
+            this
+        );
+
+        return null;
     }
 
     // トラップが発動した、またはプレイヤーに回収されたときに呼ばれる。

@@ -1,0 +1,199 @@
+using UnityEngine;
+using System;
+
+[CreateAssetMenu(menuName = "Game/InventoryModel")]
+public class InventoryModel: ScriptableObject
+{
+    // ホットバー・インベントリを同じTrapSlot型に統一
+    // 罠Prefab参照と所持数を同じ経由で管理
+    [SerializeField] private TrapSlot[] _hotbarSlots = new TrapSlot[9];
+    [SerializeField] private TrapSlot[] _inventorySlots = new TrapSlot[27];
+
+    [Header("分類枠の画像")]
+    // フィニッシュトラップ用の枠画像。スロットの分類枠 Image に差し込まれる（赤系）。
+    [SerializeField] private Sprite _finishBorderSprite;
+    // ムーブトラップ用の枠画像（水色系）。
+    [SerializeField] private Sprite _moveBorderSprite;
+
+    public event Action<bool, int> OnSlotChanged; // bool = isHotbar, int = index
+
+    //配列を読み取る
+    public TrapSlot[] HotbarSlots => _hotbarSlots;
+    public TrapSlot[] InventorySlots => _inventorySlots;
+
+    //インデックスを指定して特定のアイテムを読み取る
+    public TrapSlot GetHotbarSlot(int index) => _hotbarSlots[index];
+    public TrapSlot GetInventorySlot(int index) => _inventorySlots[index];
+
+    // 分類に応じた枠画像を返す。UI スロット（HUDSlot／InventorySlot）が分類枠の表示に使用する。
+    // 枠画像を差し替えたい場合はこの SO の _finishBorderSprite／_moveBorderSprite を変更すれば全スロットへ反映される。
+    public Sprite GetCategoryBorderSprite(TrapInstance.TrapCategory category)
+    {
+        switch (category)
+        {
+            case TrapInstance.TrapCategory.Finish: return _finishBorderSprite;
+            case TrapInstance.TrapCategory.Move:   return _moveBorderSprite;
+            default:                               return null;
+        }
+    }
+
+    //インデックスとアイテムを指定して特定のスロット情報を書き換える
+    public bool TryConsumeHotbarItem(int index)
+    {
+        EnsureSlots();
+
+        if (!IsValidIndex(_hotbarSlots, index))
+        {
+            return false;
+        }
+
+        bool consumed = _hotbarSlots[index].TryConsume(1);
+        if (consumed)
+        {
+            OnSlotChanged?.Invoke(true, index);
+        }
+
+        return consumed;
+    }
+
+    // 罠を在庫に加える。まず同種の罠スロットへ加算し、なければ空スロットへ追加する。どちらもできない場合はfalseを返す。
+    public bool TryAddTrap(TrapInstance trapPrefab, int amount = 1)
+    {
+        if (trapPrefab == null || amount <= 0)
+        {
+            return false;
+        }
+
+        // まず同種の罠スロットへ加算し、なければ空スロットへ追加する。
+        // スタック上限が必要になったら、この関数内にだけ制約を追加する。
+        if (TryAddToSlots(_hotbarSlots, true, trapPrefab, amount))
+        {
+            return true;
+        }
+
+        return TryAddToSlots(_inventorySlots, false, trapPrefab, amount);
+    }
+
+    // ホットバーとインベントリのスロットを入れ替える。UIからの操作用。通常はドラッグ&ドロップで呼び出される。
+    public void SwapSlots(bool fromIsHotbar, int fromIndex, bool toIsHotbar, int toIndex)
+    {
+        EnsureSlots();
+
+        TrapSlot[] fromSlots = fromIsHotbar ? _hotbarSlots : _inventorySlots;
+        TrapSlot[] toSlots = toIsHotbar ? _hotbarSlots : _inventorySlots;
+
+        if (!IsValidIndex(fromSlots, fromIndex) || !IsValidIndex(toSlots, toIndex))
+        {
+            return;
+        }
+
+        TrapSlot temp = fromSlots[fromIndex];
+        fromSlots[fromIndex] = toSlots[toIndex];
+        toSlots[toIndex] = temp;
+
+        OnSlotChanged?.Invoke(fromIsHotbar, fromIndex);
+        OnSlotChanged?.Invoke(toIsHotbar, toIndex);
+    }
+
+    // スロットの内容を直接設定する。UIからの操作やデバッグ用。通常はTryAddTrapやTryConsumeHotbarItemを使うべき。
+    public void SetSlot(bool isHotbar, int index, TrapInstance trapPrefab, int count)
+    {
+        EnsureSlots();
+
+        TrapSlot[] slots = isHotbar ? _hotbarSlots : _inventorySlots;
+
+        if (!IsValidIndex(slots, index))
+        {
+            return;
+        }
+
+        slots[index].Set(trapPrefab, count);
+        OnSlotChanged?.Invoke(isHotbar, index);
+    }
+
+    // 罠をスタック可能かどうかをチェックし、可能なら加算する。スタックできない場合は空スロットに追加する。どちらもできない場合はfalseを返す。
+    private bool TryAddToSlots(TrapSlot[] slots, bool isHotbar, TrapInstance trapPrefab, int amount)
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].CanStack(trapPrefab))
+            {
+                slots[i].Add(amount);
+                OnSlotChanged?.Invoke(isHotbar, i);
+                return true;
+            }
+        }
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].IsEmpty)
+            {
+                slots[i].Set(trapPrefab, amount);
+                OnSlotChanged?.Invoke(isHotbar, i);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // スロット配列の初期化とサイズ保証を行う。必要に応じて呼び出す。
+    private void EnsureSlots()
+    {
+        EnsureSlotArray(ref _hotbarSlots, 9);
+        EnsureSlotArray(ref _inventorySlots, 27);
+    }
+
+    // スロット配列がnullまたはサイズ不一致の場合に新規作成するユーティリティ関数
+    private void EnsureSlotArray(ref TrapSlot[] slots, int size)
+    {
+        if (slots == null || slots.Length != size)
+        {
+            slots = new TrapSlot[size];
+        }
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] == null)
+            {
+                slots[i] = new TrapSlot();
+            }
+        }
+    }
+
+    // 配列とインデックスの有効性をチェックするユーティリティ関数
+    private bool IsValidIndex(TrapSlot[] slots, int index)
+    {
+        return slots != null && index >= 0 && index < slots.Length;
+    }
+
+    public InventoryModel CreateRuntimeCopy()
+    {
+        // ScriptableObject assetを直接消費・追加で変更しないため、
+        // Play開始時に同じ初期値を持つランタイム専用InventoryModelを作る。
+        InventoryModel clone = CreateInstance<InventoryModel>();
+        clone._hotbarSlots = CloneSlots(_hotbarSlots);
+        clone._inventorySlots = CloneSlots(_inventorySlots);
+        //上記ItemSlot複製と共にCategoryborderSprite複製
+        clone._finishBorderSprite = _finishBorderSprite;
+        clone._moveBorderSprite = _moveBorderSprite;
+        return clone;
+    }
+
+    private TrapSlot[] CloneSlots(TrapSlot[] source)
+    {
+        if (source == null)
+        {
+            return Array.Empty<TrapSlot>();
+        }
+
+        TrapSlot[] clone = new TrapSlot[source.Length];
+
+        for (int i = 0; i < source.Length; i++)
+        {
+            clone[i] = source[i] != null ? source[i].Clone() : new TrapSlot();
+        }
+
+        return clone;
+    }
+}
