@@ -1,12 +1,16 @@
 using UnityEngine;
 
 // トラップ Prefab のルートに付けるコンポーネント。
-// ホットバー表示に必要なデータ（表示名・アイコン・プレビュー用 Prefab・設置判定サイズ）を
-// Prefab の Inspector 上で管理する。
+// ホットバー表示に必要なデータ（表示名・アイコン・プレビュー用 Prefab・設置判定サイズ）を定義
 // トラップの発動後に自身を破棄する Collect() と、
 // プレイヤーが拾える状態を視覚的に示すハイライト切替も担う。
 public class TrapInstance : MonoBehaviour
 {
+    // トラップの分類。アイテムインベントリ・Hotbar のスロット枠（分類枠）の表示に使うほか、
+    // 将来的に HIT エフェクトやコンボ表示など挙動面の分岐にも参照できるよう public で公開する。
+    // Finish＝フィニッシュトラップ（高火力・吹っ飛ばし弱）／Move＝ムーブトラップ（低火力・吹っ飛ばし強）。
+    public enum TrapCategory { Finish, Move }
+
     [Header("トラップ定義")]
     // ホットバーや UI に表示するトラップ名（例：「矢トラップ」「ダイナマイト」）
     [SerializeField] private string _displayName = "";
@@ -17,11 +21,14 @@ public class TrapInstance : MonoBehaviour
     // 設置可能判定に使う OverlapBox の半サイズ（XYZ）。
     // トラップの実寸の半分を設定する。Y は地面からの高さの半分。
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
+    // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
+    [SerializeField] private TrapCategory _category = TrapCategory.Move;
 
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
     public GameObject PreviewPrefab => _previewPrefab;
     public Vector3 HalfExtents => _halfExtents;
+    public TrapCategory Category => _category;
 
     // 子オブジェクトを含む全 Renderer のキャッシュ。
     // ハイライト処理で毎フレーム GetComponentsInChildren を呼ばないようにするため Awake で取得する。
@@ -120,7 +127,7 @@ public class TrapInstance : MonoBehaviour
 
     // トラップが発動した、またはプレイヤーに回収されたときに呼ばれる。
     // gameObject ごと破棄することでシーン上からトラップを取り除く。
-    // 各トラップスクリプト（ArrowTrap 等）の Activate 末尾から _trapInstance?.Collect() として呼ばれる。
+    // 各トラップスクリプト（ArrowTrap 等）の OnTriggerEnter 末尾から _trapInstance?.Collect() として呼ばれる。
     public void Collect()
     {
         Destroy(gameObject);

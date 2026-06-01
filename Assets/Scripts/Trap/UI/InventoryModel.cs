@@ -9,6 +9,12 @@ public class InventoryModel: ScriptableObject
     [SerializeField] private TrapSlot[] _hotbarSlots = new TrapSlot[9];
     [SerializeField] private TrapSlot[] _inventorySlots = new TrapSlot[27];
 
+    [Header("分類枠の画像")]
+    // フィニッシュトラップ用の枠画像。スロットの分類枠 Image に差し込まれる（赤系）。
+    [SerializeField] private Sprite _finishBorderSprite;
+    // ムーブトラップ用の枠画像（水色系）。
+    [SerializeField] private Sprite _moveBorderSprite;
+
     public event Action<bool, int> OnSlotChanged; // bool = isHotbar, int = index
 
     //配列を読み取る
@@ -18,6 +24,18 @@ public class InventoryModel: ScriptableObject
     //インデックスを指定して特定のアイテムを読み取る
     public TrapSlot GetHotbarSlot(int index) => _hotbarSlots[index];
     public TrapSlot GetInventorySlot(int index) => _inventorySlots[index];
+
+    // 分類に応じた枠画像を返す。UI スロット（HUDSlot／InventorySlot）が分類枠の表示に使用する。
+    // 枠画像を差し替えたい場合はこの SO の _finishBorderSprite／_moveBorderSprite を変更すれば全スロットへ反映される。
+    public Sprite GetCategoryBorderSprite(TrapInstance.TrapCategory category)
+    {
+        switch (category)
+        {
+            case TrapInstance.TrapCategory.Finish: return _finishBorderSprite;
+            case TrapInstance.TrapCategory.Move:   return _moveBorderSprite;
+            default:                               return null;
+        }
+    }
 
     //インデックスとアイテムを指定して特定のスロット情報を書き換える
     public bool TryConsumeHotbarItem(int index)
@@ -156,6 +174,9 @@ public class InventoryModel: ScriptableObject
         InventoryModel clone = CreateInstance<InventoryModel>();
         clone._hotbarSlots = CloneSlots(_hotbarSlots);
         clone._inventorySlots = CloneSlots(_inventorySlots);
+        //上記ItemSlot複製と共にCategoryborderSprite複製
+        clone._finishBorderSprite = _finishBorderSprite;
+        clone._moveBorderSprite = _moveBorderSprite;
         return clone;
     }
 

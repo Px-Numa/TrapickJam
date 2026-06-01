@@ -101,6 +101,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: -7909916434472406700}
   m_SourcePrefab: {fileID: 100100000, guid: 016f4ca7bae382549b3d316098627124, type: 3}
+--- !u!114 &4684007783795056006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4690658987145168942, guid: 016f4ca7bae382549b3d316098627124, type: 3}
+  m_PrefabInstance: {fileID: 6862309985932712}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &7044526059298618802 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
@@ -118,4 +129,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc90822bf5ab4a74a889a0e1f579540d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
-  _dragParent: {fileID: 0}
+  _focusColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  _categoryBorder: {fileID: 4684007783795056006}
+  _focusHighlight: {fileID: 7693137759171433900}
+--- !u!114 &7693137759171433900 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7700000000000000004, guid: 016f4ca7bae382549b3d316098627124, type: 3}
+  m_PrefabInstance: {fileID: 6862309985932712}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image

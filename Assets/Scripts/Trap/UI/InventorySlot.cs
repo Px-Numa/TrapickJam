@@ -8,18 +8,16 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private InventoryModel _model;
     private int _index;
     private bool _isHotbar;
-    private Image _slotImage; //スロットイメージ
-    private Color _originalColor; //スロットのデフォルトカラー
-    private Color _focusColor = Color.yellow; //スロットのフォーカス時のカラー
+    private Color _focusColor = Color.yellow; //フォーカス（ホバー）時の強調枠の色
     private Image _itemImage; //アイテムイメージ
+    [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
+    [SerializeField] private Image _focusHighlight; //ホバー時にスロット外周へ表示する強調枠。CategoryBorderの外側・奥に配置し色は_focusColorでtint
     private TextMeshProUGUI _countText; //所持数テキスト
     private Transform _dragParent;
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
 
     private void Awake()
     {
-        _slotImage = GetComponent<Image>();
-        _originalColor = _slotImage.color;
         _itemImage = transform.Find("ItemImage").GetComponent<Image>();
         _dragParent = transform.root;
 
@@ -41,22 +39,33 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void Refresh()
     {
         TrapSlot slot = GetSlot();
-        Sprite item = slot != null && !slot.IsEmpty ? slot.TrapPrefab.Icon : null;
+        TrapInstance def = slot != null && !slot.IsEmpty ? slot.TrapPrefab : null;
+        Sprite item = def != null ? def.Icon : null;
 
         _itemImage.sprite = item;
         _itemImage.enabled = item != null;
+
+        // 分類枠の表示更新（HUDSlot／InventorySlot 共通ロジックに委譲）
+        SlotCategoryBorder.Apply(_categoryBorder, def, _model);
 
         RefreshCount(slot);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        _slotImage.color = _focusColor;
+        if (_focusHighlight != null)
+        {
+            _focusHighlight.color = _focusColor;
+            _focusHighlight.enabled = true;
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        _slotImage.color = _originalColor;
+        if (_focusHighlight != null)
+        {
+            _focusHighlight.enabled = false;
+        }
     }
 
     public void OnBeginDrag(PointerEventData eventData)
