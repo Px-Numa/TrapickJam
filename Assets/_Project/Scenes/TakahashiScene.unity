@@ -7284,15 +7284,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryController
   _slotPrefab: {fileID: 7044526059298618802, guid: fd9028f3b8199ec4e8f8edcceab5f198, type: 3}
-  _model: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
+  _inventoryModelProvider: {fileID: 0}
   _gridParentInventory: {fileID: 1501301855}
   _gridParentItembar: {fileID: 1974308439}
-  _inventoryPosition: {x: 0, y: 30}
-  _inventorySizeDelta: {x: 0, y: -60}
-  _inventoryCellSize: {x: 58, y: 58}
-  _inventorySpacing: {x: 2, y: 2}
-  _itembarPosition: {x: 0, y: 0}
-  _itembarSizeDelta: {x: 0, y: 60}
+  _slotSize: {x: 96, y: 96}
+  _spacing: {x: 8, y: 8}
 --- !u!1 &740806159
 GameObject:
   m_ObjectHideFlags: 0
@@ -13565,6 +13561,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _inputEnabled: 1
+  _inventoryModelProvider: {fileID: 0}
 --- !u!114 &1336718447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13594,7 +13591,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrapHotbarBridge
   _hudController: {fileID: 2113498632}
   _trapPlacementController: {fileID: 1336718446}
-  _inventoryModel: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
+  _inventoryModelProvider: {fileID: 0}
 --- !u!1 &1372285407
 GameObject:
   m_ObjectHideFlags: 0
@@ -21277,6 +21274,7 @@ GameObject:
   - component: {fileID: 2113498629}
   - component: {fileID: 2113498632}
   - component: {fileID: 2113498633}
+  - component: {fileID: 2113498634}
   m_Layer: 5
   m_Name: HUDPanel
   m_TagString: Untagged
@@ -21354,14 +21352,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81d505c72ad5d2b4fa8789e58280f4d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUDController
-  _slotPrefab: {fileID: 7051315526201845786, guid: 016f4ca7bae382549b3d316098627124, type: 3}
-  _model: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
+  _slotPrefab: {fileID: 4341751462431112549, guid: 016f4ca7bae382549b3d316098627124, type: 3}
+  _inventoryModelProvider: {fileID: 2113498634}
   _gridParent: {fileID: 1402113168}
-  _itembarAnchorMin: {x: 0, y: 0}
-  _itembarAnchorMax: {x: 1, y: 0}
-  _itembarPivot: {x: 0.5, y: 0}
-  _itembarPosition: {x: 0, y: 0}
-  _itembarSize: {x: 0, y: 60}
+  _slotSize: {x: 96, y: 96}
+  _spacing: {x: 8, y: 0}
 --- !u!114 &2113498633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21392,6 +21387,19 @@ MonoBehaviour:
   m_DefaultActionMap: New action map
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!114 &2113498634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113498627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34812b01d22abd7479703dc45478e504, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryModelProvider
+  _sourceModel: {fileID: 11400000, guid: f1c3496f65b52e940b4bef494bc7b285, type: 2}
 --- !u!1 &2136707120
 GameObject:
   m_ObjectHideFlags: 0
