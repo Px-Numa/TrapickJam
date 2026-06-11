@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// エディタ上のScriptableObjectからランタイム用のオブジェクトを生成するコンポーネント。
+/// </summary>
 public class InventoryModelProvider : MonoBehaviour
 {
     [SerializeField] private InventoryModel _sourceModel;

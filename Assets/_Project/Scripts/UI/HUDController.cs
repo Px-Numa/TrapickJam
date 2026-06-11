@@ -2,18 +2,37 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// HUDを制御するコンポーネント。
+/// HUDPanelにアタッチする。
+/// </summary>
 public class HUDController : MonoBehaviour
 {
-    [SerializeField] private HUDSlot _slotPrefab; // HUDのスロットPrefab。HUDControllerはこのPrefabを複製してUIを構築する。
+    /// <summary>
+    /// HUD用のスロットPrefab。
+    /// HUDControllerはこのPrefabを複製してUIを構築する。
+    /// </summary>
+    [SerializeField] private HUDSlot _slotPrefab;
     [SerializeField] private InventoryModelProvider _inventoryModelProvider;
     private InventoryModel _subscribedModel;
 
     private InventoryModel Model => _inventoryModelProvider != null
         ? _inventoryModelProvider.Model
         : null;
-    [SerializeField] private RectTransform _gridParent; // HUDのスロット配置用のPanel。HUDControllerはこの子オブジェクトにHUDSlotを複製して配置する。
-    [SerializeField] private Vector2 _slotSize = new Vector2(96f, 96f); // HUDのスロットのサイズ。HUDControllerはこのサイズを元にHUDSlotを配置する。
-    [SerializeField] private Vector2 _spacing = new Vector2(8f, 0f); // HUDのスロットの間隔。HUDControllerはこの値を元にHUDSlotを配置する。
+
+    /// <summary>
+    /// スロットを並べるためのPanel(アイテムバー)。
+    /// 複製したスロットをこの中に配置する。
+    /// </summary>
+    [SerializeField] private RectTransform _gridParent;
+    /// <summary>
+    /// HUDのスロットのサイズ。
+    /// </summary>
+    [SerializeField] private Vector2 _slotSize = new Vector2(96f, 96f);
+    /// <summary>
+    /// HUDのスロットの間隔。
+    /// </summary>
+    [SerializeField] private Vector2 _spacing = new Vector2(8f, 0f);
 
     private HUDSlot[] _slots;
     private int _slotCount;
@@ -26,10 +45,7 @@ public class HUDController : MonoBehaviour
 
     private void OnEnable()
     {
-        if (!Application.isPlaying)
-        {
-            return;
-        }
+        if (!Application.isPlaying) return;
 
         _subscribedModel = Model;
 
@@ -171,14 +187,14 @@ public class HUDController : MonoBehaviour
         return _currentSlotIndex >= _slotCount - 1 ? 0 : _currentSlotIndex + 1;
     }
 
+    /// <summary>
+    /// アイテムバーにスロットを配置する。
+    /// </summary>
     private void SetupGrid()
     {
         GridLayoutGroup gridLayout = _gridParent.GetComponent<GridLayoutGroup>();
 
-        if (gridLayout == null)
-        {
-            return;
-        }
+        if (gridLayout == null) return;
 
         gridLayout.cellSize = _slotSize;
         gridLayout.spacing = _spacing;

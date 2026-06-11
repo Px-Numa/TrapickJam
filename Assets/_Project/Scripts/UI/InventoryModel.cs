@@ -1,6 +1,9 @@
 using UnityEngine;
 using System;
 
+/// <summary>
+/// インベントリのアイテムを管理するためのScriptableObject。
+/// </summary>
 [CreateAssetMenu(menuName = "Game/InventoryModel")]
 public class InventoryModel: ScriptableObject
 {
@@ -9,10 +12,14 @@ public class InventoryModel: ScriptableObject
     [SerializeField] private TrapSlot[] _hotbarSlots = new TrapSlot[9];
     [SerializeField] private TrapSlot[] _inventorySlots = new TrapSlot[27];
 
+    ///<summary>
+    /// フィニッシュトラップ用の枠画像。スロットの分類枠 Image に差し込まれる（赤系）。
+    /// </summary>
     [Header("分類枠の画像")]
-    // フィニッシュトラップ用の枠画像。スロットの分類枠 Image に差し込まれる（赤系）。
     [SerializeField] private Sprite _finishBorderSprite;
-    // ムーブトラップ用の枠画像（水色系）。
+    /// <summary>
+    /// ムーブトラップ用の枠画像（水色系）。
+    /// </summary>
     [SerializeField] private Sprite _moveBorderSprite;
 
     public event Action<bool, int> OnSlotChanged; // bool = isHotbar, int = index
