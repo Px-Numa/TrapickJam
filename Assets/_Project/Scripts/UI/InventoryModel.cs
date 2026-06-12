@@ -32,8 +32,11 @@ public class InventoryModel: ScriptableObject
     public TrapSlot GetHotbarSlot(int index) => _hotbarSlots[index];
     public TrapSlot GetInventorySlot(int index) => _inventorySlots[index];
 
-    // 分類に応じた枠画像を返す。UI スロット（HUDSlot／InventorySlot）が分類枠の表示に使用する。
-    // 枠画像を差し替えたい場合はこの SO の _finishBorderSprite／_moveBorderSprite を変更すれば全スロットへ反映される。
+    /// <summary>
+    /// <returns></returns>
+    /// 罠の分類に応じた枠画像を返す。UI スロット（HUDSlot／InventorySlot）が分類枠の表示に使用する。
+    /// 枠画像を差し替えたい場合はこの SO の _finishBorderSprite／_moveBorderSprite を変更すれば全スロットへ反映される。
+    /// </summary>    
     public Sprite GetCategoryBorderSprite(TrapInstance.TrapCategory category)
     {
         switch (category)

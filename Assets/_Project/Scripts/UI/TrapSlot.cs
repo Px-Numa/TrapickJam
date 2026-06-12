@@ -6,11 +6,20 @@ public class TrapSlot
 {
     // 在庫・ホットバーの1スロットを罠Prefab参照+所持数で統一
     // Spriteだけを保存すると配置不可なため、必ずTrapInstanceを保持
+    /// <summary>
+    /// スロットが保持している罠
+    /// </summary>
     [SerializeField] private TrapInstance _trapPrefab;
+    /// <summary>
+    /// スロット中の罠の所持数
+    /// </summary>
     [SerializeField] private int _count;
 
     public TrapInstance TrapPrefab => _trapPrefab;
     public int Count => _count;
+    /// <summary>
+    /// スロットに罠があるかどうか。
+    /// </summary>
     public bool IsEmpty => _trapPrefab == null || _count <= 0;
 
     public void Set(TrapInstance trapPrefab, int count)

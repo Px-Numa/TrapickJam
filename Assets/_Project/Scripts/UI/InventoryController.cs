@@ -11,8 +11,14 @@ public class InventoryController : MonoBehaviour
     private InventoryModel Model => _inventoryModelProvider != null
         ? _inventoryModelProvider.Model
         : null;
-    [SerializeField] private Transform _gridParentInventory; // インベントリのスロット配置用のPanel。InventoryControllerはこの子オブジェクトにInventorySlotを複製して配置する。
-    [SerializeField] private Transform _gridParentItembar; // アイテムバーのスロット配置用のPanel。InventoryControllerはこの子オブジェクトにInventorySlotを複製して配置する。
+    /// <summary>
+    /// インベントリのスロットを配置するためのPanel。
+    /// </summary>
+    [SerializeField] private Transform _gridParentInventory;
+    /// <summary>
+    /// アイテムバーのスロットを配置するためのPanel。
+    /// </summary>
+    [SerializeField] private Transform _gridParentItembar;
     [SerializeField] private Vector2 _slotSize = new Vector2(96f, 96f); // インベントリ・アイテムバー両方のスロットのサイズ。InventoryControllerはこのサイズを元にInventorySlotを配置する。
     [SerializeField] private Vector2 _spacing = new Vector2(8f, 8f); // インベントリ・アイテムバー両方のスロットの間隔。InventoryControllerはこの値を元にInventorySlotを配置する。
 
@@ -23,11 +29,8 @@ public class InventoryController : MonoBehaviour
 
     private void OnEnable()
     {
-        if (!Application.isPlaying)
-        {
-            return;
-        }
-
+        if (!Application.isPlaying) return;
+        
         _subscribedModel = Model;
 
         if (_subscribedModel != null)
@@ -101,7 +104,9 @@ public class InventoryController : MonoBehaviour
         SetupGrid();
     }
 
-    // InventoryControllerはこの関数を元にInventorySlotを配置する。
+    /// <summary>
+    /// インベントリおよびアイテムバーにスロットを配置する。
+    /// </summary>
     private void SetupGrid()
     {
         if (_gridParentInventory is RectTransform inventoryRectTransform)
@@ -143,10 +148,8 @@ public class InventoryController : MonoBehaviour
 
     private void ClearExistingSlots(Transform parent)
     {
-        if (parent == null)
-        {
-            return;
-        }
+        if (parent == null) return;
+        
         // Edit Modeや過去実行時に残ったSlot(Clone)があると、
         // 古い表示と現在のInventoryModel表示が重なって数がズレて見える。
         // 実行時生成前に必ず空にして、UI表示元を一つに限定する。

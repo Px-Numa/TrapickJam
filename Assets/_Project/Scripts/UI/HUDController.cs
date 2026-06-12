@@ -34,8 +34,8 @@ public class HUDController : MonoBehaviour
     /// </summary>
     [SerializeField] private Vector2 _spacing = new Vector2(8f, 0f);
 
-    private HUDSlot[] _slots;
-    private int _slotCount;
+    private HUDSlot[] _slots; //アイテムバーのスロット群
+    private int _slotCount; //アイテムバーのスロットの数
     private int _currentSlotIndex = 0;
     private bool _logicPaused;
 
@@ -111,15 +111,9 @@ public class HUDController : MonoBehaviour
 
     private void Update()
     {
-        if (_logicPaused)
-        {
-            return;
-        }
-
-        if (_slots == null || _slots.Length == 0)
-        {
-            return;
-        }
+        if (_logicPaused) return; //インベントリを開いている間は処理をスキップ
+        
+        if (_slots == null || _slots.Length == 0) return;
 
         HandleMouseScroll();
         HandleNumberKeys();
@@ -130,25 +124,16 @@ public class HUDController : MonoBehaviour
         Mouse mouse = Mouse.current;
         Vector2 scroll = mouse != null ? mouse.scroll.ReadValue() : Vector2.zero;
 
-        if (scroll.y > 0f)
-        {
-            ChangeSlot(GetPreviousSlotIndex());
-        }
-        else if (scroll.y < 0f)
-        {
-            ChangeSlot(GetNextSlotIndex());
-        }
+        if (scroll.y > 0f)      ChangeSlot(GetPreviousSlotIndex());
+        else if (scroll.y < 0f) ChangeSlot(GetNextSlotIndex());
     }
 
     private void HandleNumberKeys()
     {
         Keyboard keyboard = Keyboard.current;
 
-        if (keyboard == null)
-        {
-            return;
-        }
-
+        if (keyboard == null) return;
+        
         if (keyboard.digit1Key.wasPressedThisFrame) ChangeSlot(0);
         else if (keyboard.digit2Key.wasPressedThisFrame) ChangeSlot(1);
         else if (keyboard.digit3Key.wasPressedThisFrame) ChangeSlot(2);
@@ -210,25 +195,27 @@ public class HUDController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// インベントリモデルの更新に応じて表示を更新するためのイベントハンドラ。
+    /// InventoryModelが発火させる。
+    /// </summary>
     private void OnModelSlotChanged(bool isHotbar, int index)
     {
-        if (!isHotbar)
-        {
-            return;
-        }
-
-        if (_slots == null || index < 0 || index >= _slots.Length)
-        {
-            return;
-        }
-
+        // アイテムバーのスロットじゃなければスキップ
+        if (!isHotbar) return;
+        
+        // 不正なスロットアクセスであればスキップ
+        if (_slots == null || index < 0 || index >= _slots.Length)　return;
+        
         // HUDはホットバー表示のみ更新し、所持数や移動ルールには関与しない。
         _slots[index].Refresh();
     }
 
+    /// <summary>
+    /// インベントリを開いている間は、数字キーとスクロールによるホットバー選択を止める。
+    /// </summary>
     public void SetLogicPaused(bool paused)
     {
-        // インベントリを開いている間は、数字キーとスクロールによるホットバー選択を止める。
         _logicPaused = paused;
     }
 }
