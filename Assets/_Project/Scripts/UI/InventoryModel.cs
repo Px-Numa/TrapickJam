@@ -9,8 +9,13 @@ public class InventoryModel: ScriptableObject
 {
     // ホットバー・インベントリを同じTrapSlot型に統一
     // 罠Prefab参照と所持数を同じ経由で管理
-    [SerializeField] private TrapSlot[] _hotbarSlots = new TrapSlot[9];
-    [SerializeField] private TrapSlot[] _inventorySlots = new TrapSlot[27];
+    [Header("インベントリのスロットの行列数")]
+    [SerializeField] private int _rows = 3;
+    [SerializeField] private int _columns = 9;
+    [Header("アイテムバーのスロットの数")]
+    [SerializeField] private int _counts = 9;
+    [SerializeField] private TrapSlot[] _hotbarSlots;
+    [SerializeField] private TrapSlot[] _inventorySlots;
 
     ///<summary>
     /// フィニッシュトラップ用の枠画像。スロットの分類枠 Image に差し込まれる（赤系）。
@@ -28,9 +33,51 @@ public class InventoryModel: ScriptableObject
     public TrapSlot[] HotbarSlots => _hotbarSlots;
     public TrapSlot[] InventorySlots => _inventorySlots;
 
+    //スロット数を返す
+    public int HotbarSlotCount => _counts;
+    public int InventorySlotCount => _rows*_columns;
+    public int InventorySlotRow => _rows;
+    public int InventorySlotColumn => _columns;
+
     //インデックスを指定して特定のアイテムを読み取る
     public TrapSlot GetHotbarSlot(int index) => _hotbarSlots[index];
     public TrapSlot GetInventorySlot(int index) => _inventorySlots[index];
+
+    /// <summary>
+    /// インスペクター上でサイズ変更があったときに呼ばれる。
+    /// </summary>
+    private void OnValidate()
+    {
+        int newSize = _rows * _columns;
+        if (_inventorySlots == null || _inventorySlots.Length != newSize)
+        {
+            TrapSlot[] old = _inventorySlots; //古い配列を保持
+            _inventorySlots = new TrapSlot[newSize]; //新しい配列を生成
+
+            if (old != null)
+            {
+                for (int i = 0; i < Mathf.Min(old.Length, newSize); i++)
+                {
+                    _inventorySlots[i] = old[i];
+                }
+            }
+        }
+
+        newSize = _counts;
+        if (_hotbarSlots == null || _hotbarSlots.Length != newSize)
+        {
+            TrapSlot[] old = _hotbarSlots;
+            _hotbarSlots = new TrapSlot[newSize];
+
+            if (old != null)
+            {
+                for (int i = 0; i < Mathf.Min(old.Length, newSize); i++)
+                {
+                    _hotbarSlots[i] = old[i];
+                }
+            }
+        }
+    }
 
     /// <summary>
     /// <returns></returns>
@@ -182,6 +229,9 @@ public class InventoryModel: ScriptableObject
         // ScriptableObject assetを直接消費・追加で変更しないため、
         // Play開始時に同じ初期値を持つランタイム専用InventoryModelを作る。
         InventoryModel clone = CreateInstance<InventoryModel>();
+        clone._rows = _rows;
+        clone._columns = _columns;
+        clone._counts = _counts;
         clone._hotbarSlots = CloneSlots(_hotbarSlots);
         clone._inventorySlots = CloneSlots(_inventorySlots);
         //上記ItemSlot複製と共にCategoryborderSprite複製

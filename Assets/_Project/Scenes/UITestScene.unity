@@ -669,8 +669,8 @@ MonoBehaviour:
   _inventoryModelProvider: {fileID: 2113498634}
   _gridParentInventory: {fileID: 1501301855}
   _gridParentItembar: {fileID: 1974308439}
-  _slotSize: {x: 96, y: 96}
-  _spacing: {x: 8, y: 8}
+  _slotSize: {x: 49, y: 49}
+  _spacing: {x: 1, y: 1}
 --- !u!1 &1271615254
 GameObject:
   m_ObjectHideFlags: 0
@@ -790,7 +790,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.007873535, y: -1.1049652}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 450, y: 210}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1501301856
@@ -1081,8 +1081,8 @@ MonoBehaviour:
   _slotPrefab: {fileID: 4341751462431112549, guid: 016f4ca7bae382549b3d316098627124, type: 3}
   _inventoryModelProvider: {fileID: 2113498634}
   _gridParent: {fileID: 1402113168}
-  _slotSize: {x: 96, y: 96}
-  _spacing: {x: 8, y: 0}
+  _slotSize: {x: 49, y: 49}
+  _spacing: {x: 1, y: 1}
 --- !u!114 &2113498633
 MonoBehaviour:
   m_ObjectHideFlags: 0

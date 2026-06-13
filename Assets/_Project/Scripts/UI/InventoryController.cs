@@ -24,8 +24,6 @@ public class InventoryController : MonoBehaviour
 
     private InventorySlot[] _inventorySlots; // インベントリのスロット配列。InventoryControllerはこの配列を元にInventorySlotを管理する。
     private InventorySlot[] _hotbarSlots; // アイテムバーのスロット配列。InventoryControllerはこの配列を元にInventorySlotを管理する。
-    private int _inventorySlotCount; // インベントリのスロット数。InventoryControllerはこの値を元にInventorySlotを管理する。
-    private int _hotbarSlotCount; // アイテムバーのスロット数。InventoryControllerはこの値を元にInventorySlotを管理する。
 
     private void OnEnable()
     {
@@ -79,10 +77,9 @@ public class InventoryController : MonoBehaviour
         ClearExistingSlots(_gridParentInventory);
         ClearExistingSlots(_gridParentItembar);
 
-        _inventorySlotCount = model.InventorySlots.Length;
-        _inventorySlots = new InventorySlot[_inventorySlotCount];
+        _inventorySlots = new InventorySlot[model.InventorySlotCount];
 
-        for (int i = 0; i < _inventorySlotCount; i++)
+        for (int i = 0; i < model.InventorySlotCount; i++)
         {
             InventorySlot slot = Instantiate(_slotPrefab, _gridParentInventory).GetComponent<InventorySlot>();
             slot.SetInfo(model, i, false);
@@ -90,10 +87,9 @@ public class InventoryController : MonoBehaviour
             _inventorySlots[i] = slot;
         }
 
-        _hotbarSlotCount = model.HotbarSlots.Length;
-        _hotbarSlots = new InventorySlot[_hotbarSlotCount];
+        _hotbarSlots = new InventorySlot[model.HotbarSlotCount];
 
-        for (int i = 0; i < _hotbarSlotCount; i++)
+        for (int i = 0; i < model.HotbarSlotCount; i++)
         {
             InventorySlot slot = Instantiate(_slotPrefab, _gridParentItembar).GetComponent<InventorySlot>();
             slot.SetInfo(model, i, true);
@@ -115,6 +111,8 @@ public class InventoryController : MonoBehaviour
 
             if (inventoryGridLayout != null)
             {
+                inventoryGridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+                inventoryGridLayout.constraintCount = Model.InventorySlotColumn;
                 inventoryGridLayout.cellSize = _slotSize;
                 inventoryGridLayout.spacing = _spacing;
             }
@@ -126,6 +124,8 @@ public class InventoryController : MonoBehaviour
 
             if (hotbarGridLayout != null)
             {
+                hotbarGridLayout.constraint = GridLayoutGroup.Constraint.FixedRowCount;
+                hotbarGridLayout.constraintCount = 1;
                 hotbarGridLayout.cellSize = _slotSize;
                 hotbarGridLayout.spacing = _spacing;
             }
