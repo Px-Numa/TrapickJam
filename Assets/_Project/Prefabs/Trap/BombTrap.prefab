@@ -119,7 +119,7 @@ Transform:
   m_GameObject: {fileID: 6195756141538954809}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8.16469, y: 1.446, z: 10.85643}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -161,7 +161,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
   _displayName: "\u30C0\u30A4\u30CA\u30DE\u30A4\u30C8"
   _icon: {fileID: 21300000, guid: 06e36e5972197c645b44d96bb4722285, type: 3}
-  _previewPrefab: {fileID: 7464268218561999759, guid: 04ec2428b60768649aec4d471f627294, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 0
   _sourcePrefab: {fileID: 2633297598211135446}
