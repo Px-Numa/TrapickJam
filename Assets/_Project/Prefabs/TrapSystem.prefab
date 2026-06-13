@@ -50,6 +50,7 @@ MonoBehaviour:
   _previewParent: {fileID: 4152508079431723387}
   _validPreviewMaterial: {fileID: 2100000, guid: a880f5292f8a01744934f10e68be0b72, type: 2}
   _invalidPreviewMaterial: {fileID: 2100000, guid: 99db1ec5342dddf4691fc2a40200ea73, type: 2}
+  _ghostTemplateMaterial: {fileID: 2100000, guid: d4a51351a0efbaa4fbcd3df6b787b6c7, type: 2}
   _placementDistance: 1.2
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10

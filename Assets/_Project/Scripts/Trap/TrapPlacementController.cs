@@ -8,9 +8,24 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private TrapInstance _selectedTrap;
     [SerializeField] private Transform _previewParent;
 
-    [Header("Preview Materials")]
-    [SerializeField] private Material _validPreviewMaterial;
-    [SerializeField] private Material _invalidPreviewMaterial;
+    [Header("Preview")]
+    // ゴーストプレビュー用のテンプレートマテリアル（M_TrapGhostPreview を設定）。
+    // 全トラップのプレビューは、このマテリアルの複製に元のテクスチャ・色をコピーして表示される。
+    // アセット参照として保持されるため、ゴーストシェーダーは確実にビルドに含まれる。
+    [Tooltip("ゴーストプレビュー用テンプレート（M_TrapGhostPreviewを設定）。未設定だとプレビューが表示されない。")]
+    [SerializeField] private Material _ghostTemplateMaterial;
+    // プレビュー（ゴースト）の不透明度。0で完全透明、1で本体と同じ不透明。
+    [SerializeField, Range(0f, 1f)] private float _previewAlpha = 0.4f;
+    // 設置不可のときにゴーストへ乗算する色。赤系を設定して「置けない」ことを伝える。
+    [SerializeField] private Color _invalidTintColor = new Color(1f, 0.3f, 0.3f, 1f);
+    // 設置可のときのリム発光色（ホログラム風の青白）。
+    [SerializeField] private Color _validRimColor = new Color(0.6f, 0.85f, 1f, 1f);
+    // 設置不可のときのリム発光色（警告の赤）。
+    [SerializeField] private Color _invalidRimColor = new Color(1f, 0.25f, 0.25f, 1f);
+    // ゴーストの縁発光（フレネル）の鋭さ。小さいほど縁の光る範囲が広がる。
+    [SerializeField, Range(0.5f, 8f)] private float _rimPower = 1.5f;
+    // 形状に依存しない全体発光の強さ。0で無効。平らなトラップ（矢印など）でも均一に光らせる。
+    [SerializeField, Range(0f, 1f)] private float _glowStrength = 0.3f;
 
     [Header("Placement")]
     [SerializeField] private float _placementDistance = 1.5f;
@@ -37,9 +52,9 @@ public class TrapPlacementController : MonoBehaviour
     private InventoryModel Model => _inventoryModelProvider != null
         ? _inventoryModelProvider.Model
         : null;
-    private GameObject _currentPreviewObject;
+    // 本体Prefabから自動生成した半透明プレビュー（ゴースト）。生成・可否切替・破棄を担う。
+    private TrapGhostPreview _ghostPreview;
     private Transform _previewTransform;
-    private Renderer[] _previewRenderers;
     private TrapInstance _currentPreviewTrap;
 
     private bool _canPlace;
@@ -55,7 +70,6 @@ public class TrapPlacementController : MonoBehaviour
 
     private readonly Collider[] _placementOverlapResults = new Collider[32];
     private readonly Collider[] _pickupOverlapResults = new Collider[32];
-    private Material _currentPreviewMaterial;
     private int _selectedHotbarIndex = -1;
 
 
@@ -68,6 +82,16 @@ public class TrapPlacementController : MonoBehaviour
             {
                 Debug.LogWarning($"{nameof(TrapPlacementController)}: PlayerMovement が見つかりませんでした。");
             }
+        }
+
+        if (_ghostTemplateMaterial == null)
+        {
+            // テンプレートが無いとゴーストプレビューを生成できないため、設定漏れを警告する。
+            Debug.LogWarning(
+                $"{nameof(TrapPlacementController)}: ゴーストテンプレートマテリアル（M_TrapGhostPreview）が未設定です。" +
+                "設置プレビューが表示されません。",
+                this
+            );
         }
     }
 
@@ -159,33 +183,45 @@ public class TrapPlacementController : MonoBehaviour
             return;
         }
 
-        if (_currentPreviewObject != null)
+        // 選択中の罠が切り替わったので、古いゴーストを（生成したマテリアルごと）破棄する。
+        if (_ghostPreview != null)
         {
-            Destroy(_currentPreviewObject);
+            _ghostPreview.Dispose();
+            _ghostPreview = null;
         }
 
         _currentPreviewTrap = _selectedTrap;
 
-        if (_selectedTrap == null || _selectedTrap.PreviewPrefab == null)
+        if (_selectedTrap == null)
         {
-            _currentPreviewObject = null;
             _previewTransform = null;
-            _previewRenderers = null;
             return;
         }
 
         Transform parent = _previewParent != null ? _previewParent : transform;
 
-        _currentPreviewObject = Instantiate(
-            _selectedTrap.PreviewPrefab,
-            parent
+        // 専用のプレビューPrefabではなく、トラップ本体Prefabからゴーストを自動生成する。
+        // マテリアルはゴーストシェーダーのテンプレートに総取り替えされ（テクスチャ・色は引き継ぎ）、
+        // 元のシェーダーが何であっても確実に半透明ホログラム風のプレビューになる。
+        _ghostPreview = TrapGhostPreview.Create(
+            _selectedTrap.transform.root.gameObject,
+            parent,
+            _ghostTemplateMaterial,
+            _previewAlpha,
+            _invalidTintColor,
+            _validRimColor,
+            _invalidRimColor,
+            _rimPower,
+            _glowStrength
         );
 
-        _currentPreviewObject.name = "TrapPlacementPreview";
+        if (_ghostPreview == null)
+        {
+            _previewTransform = null;
+            return;
+        }
 
-        _previewTransform = _currentPreviewObject.transform;
-        _previewRenderers = _currentPreviewObject.GetComponentsInChildren<Renderer>();
-        _currentPreviewMaterial = null;
+        _previewTransform = _ghostPreview.Root.transform;
 
         SetPreviewActive(false);
     }
@@ -221,8 +257,10 @@ public class TrapPlacementController : MonoBehaviour
         _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents);
 
         SetPreviewActive(true);
-        UpdatePreviewTransform(halfExtents);
-        UpdatePreviewMaterial();
+        UpdatePreviewTransform();
+
+        // 設置可否に応じてゴーストの見た目（素の半透明／赤ティント）を切り替える。
+        _ghostPreview.SetPlacementValid(_canPlace);
     }
 
     private void UpdatePickupTarget()
@@ -363,52 +401,25 @@ public class TrapPlacementController : MonoBehaviour
         return true;
     }
 
-    private void UpdatePreviewTransform(Vector3 halfExtents)
+    private void UpdatePreviewTransform()
     {
         _previewTransform.position = _placementPosition;
         _previewTransform.rotation = _placementRotation;
-        _previewTransform.localScale = halfExtents * 2.0f;
-    }
-
-    private void UpdatePreviewMaterial()
-    {
-        if (_previewRenderers == null)
-        {
-            return;
-        }
-
-        Material nextMaterial = _canPlace
-            ? _validPreviewMaterial
-            : _invalidPreviewMaterial;
-
-        if (_currentPreviewMaterial == nextMaterial)
-        {
-            return;
-        }
-
-        _currentPreviewMaterial = nextMaterial;
-
-        foreach (Renderer previewRenderer in _previewRenderers)
-        {
-            if (previewRenderer == null)
-            {
-                continue;
-            }
-
-            previewRenderer.sharedMaterial = nextMaterial;
-        }
+        // スケールは変更しない。
+        // ゴーストは本体Prefabの複製なので、本体の自然なサイズのまま表示することで
+        // 「設置されたときと同じ見た目」を保証する（旧実装はHalfExtents×2へ強制スケールしていた）。
     }
 
     private void SetPreviewActive(bool active)
     {
-        if (_currentPreviewObject == null)
+        if (_ghostPreview == null || _ghostPreview.Root == null)
         {
             return;
         }
 
-        if (_currentPreviewObject.activeSelf != active)
+        if (_ghostPreview.Root.activeSelf != active)
         {
-            _currentPreviewObject.SetActive(active);
+            _ghostPreview.Root.SetActive(active);
         }
     }
 
@@ -604,5 +615,16 @@ public class TrapPlacementController : MonoBehaviour
         // 配置時にどのホットバースロットから所持数を消費するかを保持する。
         // 選択中の罠Prefab自体はTrapHotbarBridgeからSetSelectedTrapで同期される。
         _selectedHotbarIndex = index;
+    }
+
+    private void OnDestroy()
+    {
+        // ゴーストが実行時に複製したマテリアルインスタンスを確実に破棄する。
+        // GameObject はシーン破棄で消えるが、マテリアルは明示的に破棄しないとリークする。
+        if (_ghostPreview != null)
+        {
+            _ghostPreview.Dispose();
+            _ghostPreview = null;
+        }
     }
 }
