@@ -1081,8 +1081,8 @@ MonoBehaviour:
   _slotPrefab: {fileID: 4341751462431112549, guid: 016f4ca7bae382549b3d316098627124, type: 3}
   _inventoryModelProvider: {fileID: 2113498634}
   _gridParent: {fileID: 1402113168}
-  _slotSize: {x: 49, y: 49}
-  _spacing: {x: 1, y: 1}
+  _slotSize: {x: 50, y: 50}
+  _spacing: {x: 0, y: 0}
 --- !u!114 &2113498633
 MonoBehaviour:
   m_ObjectHideFlags: 0

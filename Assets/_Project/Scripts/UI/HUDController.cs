@@ -29,10 +29,6 @@ public class HUDController : MonoBehaviour
     /// HUDのスロットのサイズ。
     /// </summary>
     [SerializeField] private Vector2 _slotSize = new Vector2(96f, 96f);
-    /// <summary>
-    /// HUDのスロットの間隔。
-    /// </summary>
-    [SerializeField] private Vector2 _spacing = new Vector2(8f, 0f);
 
     private HUDSlot[] _slots; //アイテムバーのスロット群
     private int _slotCount; //アイテムバーのスロットの数
@@ -182,7 +178,6 @@ public class HUDController : MonoBehaviour
         if (gridLayout == null) return;
 
         gridLayout.cellSize = _slotSize;
-        gridLayout.spacing = _spacing;
         gridLayout.constraint = GridLayoutGroup.Constraint.FixedRowCount;
         gridLayout.constraintCount = 1;
     }

@@ -20,7 +20,6 @@ public class InventoryController : MonoBehaviour
     /// </summary>
     [SerializeField] private Transform _gridParentItembar;
     [SerializeField] private Vector2 _slotSize = new Vector2(96f, 96f); // インベントリ・アイテムバー両方のスロットのサイズ。InventoryControllerはこのサイズを元にInventorySlotを配置する。
-    [SerializeField] private Vector2 _spacing = new Vector2(8f, 8f); // インベントリ・アイテムバー両方のスロットの間隔。InventoryControllerはこの値を元にInventorySlotを配置する。
 
     private InventorySlot[] _inventorySlots; // インベントリのスロット配列。InventoryControllerはこの配列を元にInventorySlotを管理する。
     private InventorySlot[] _hotbarSlots; // アイテムバーのスロット配列。InventoryControllerはこの配列を元にInventorySlotを管理する。
@@ -114,7 +113,6 @@ public class InventoryController : MonoBehaviour
                 inventoryGridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
                 inventoryGridLayout.constraintCount = Model.InventorySlotColumn;
                 inventoryGridLayout.cellSize = _slotSize;
-                inventoryGridLayout.spacing = _spacing;
             }
         }
 
@@ -127,7 +125,6 @@ public class InventoryController : MonoBehaviour
                 hotbarGridLayout.constraint = GridLayoutGroup.Constraint.FixedRowCount;
                 hotbarGridLayout.constraintCount = 1;
                 hotbarGridLayout.cellSize = _slotSize;
-                hotbarGridLayout.spacing = _spacing;
             }
         }
     }
