@@ -48,23 +48,13 @@ public class TrapGhostPreview
     /// <param name="trapPrefabRoot">複製元となるトラップ本体 Prefab のルート GameObject</param>
     /// <param name="parent">プレビューを配置する親 Transform</param>
     /// <param name="ghostTemplateMaterial">ゴーストシェーダーのテンプレートマテリアル（M_TrapGhostPreview）</param>
-    /// <param name="alpha">ゴーストの不透明度（0=完全透明、1=不透明）</param>
-    /// <param name="invalidTint">設置不可時にベースカラーへ乗算する色（赤系を想定）</param>
-    /// <param name="validRimColor">設置可時のリム発光色（青白を想定）</param>
-    /// <param name="invalidRimColor">設置不可時のリム発光色（赤を想定）</param>
-    /// <param name="rimPower">リム発光（フレネル）の鋭さ。小さいほど縁の光る範囲が広がる。</param>
-    /// <param name="glowStrength">形状非依存の全体発光の強さ。平らなトラップでも均一に光らせる。</param>
+    /// <param name="settings">ゴーストの見た目設定（不透明度・ティント・リム/全体発光）をまとめた値オブジェクト</param>
     /// <returns>生成されたゴーストプレビュー。複製元またはテンプレートが null の場合は null。</returns>
     public static TrapGhostPreview Create(
         GameObject trapPrefabRoot,
         Transform parent,
         Material ghostTemplateMaterial,
-        float alpha,
-        Color invalidTint,
-        Color validRimColor,
-        Color invalidRimColor,
-        float rimPower,
-        float glowStrength)
+        GhostPreviewSettings settings)
     {
         if (trapPrefabRoot == null)
         {
@@ -94,16 +84,7 @@ public class TrapGhostPreview
 
         // テンプレートから「設置可（青白リム）」「設置不可（赤ティント＋赤リム）」の
         // 2セットのゴーストマテリアルを生成する。毎フレームの生成を避けるため、ここで一度だけ作る。
-        preview.BuildGhostMaterials(
-            visualCopy,
-            ghostTemplateMaterial,
-            alpha,
-            invalidTint,
-            validRimColor,
-            invalidRimColor,
-            rimPower,
-            glowStrength
-        );
+        preview.BuildGhostMaterials(visualCopy, ghostTemplateMaterial, settings);
 
         return preview;
     }
@@ -195,12 +176,7 @@ public class TrapGhostPreview
     private void BuildGhostMaterials(
         GameObject visualCopy,
         Material ghostTemplateMaterial,
-        float alpha,
-        Color invalidTint,
-        Color validRimColor,
-        Color invalidRimColor,
-        float rimPower,
-        float glowStrength)
+        GhostPreviewSettings settings)
     {
         _renderers = visualCopy.GetComponentsInChildren<Renderer>(true);
         _validMaterials = new Material[_renderers.Length][];
@@ -219,12 +195,10 @@ public class TrapGhostPreview
 
             for (int j = 0; j < sourceMaterials.Length; j++)
             {
-                // 設置可: 元の色をそのまま引き継ぎ（ティントは白＝無変化）＋青白リム。
-                _validMaterials[i][j] = CreateGhostMaterial(
-                    sourceMaterials[j], ghostTemplateMaterial, alpha, Color.white, validRimColor, rimPower, glowStrength);
+                // 設置可: 元の色をそのまま引き継ぎ（ティント無し）＋青白リム。
+                _validMaterials[i][j] = CreateGhostMaterial(sourceMaterials[j], ghostTemplateMaterial, settings, true);
                 // 設置不可: 赤系ティントを乗算＋赤リムで「置けない」ことを視覚的に伝える。
-                _invalidMaterials[i][j] = CreateGhostMaterial(
-                    sourceMaterials[j], ghostTemplateMaterial, alpha, invalidTint, invalidRimColor, rimPower, glowStrength);
+                _invalidMaterials[i][j] = CreateGhostMaterial(sourceMaterials[j], ghostTemplateMaterial, settings, false);
             }
 
             // 初期状態は「設置可」の見た目で適用しておく。
@@ -241,25 +215,24 @@ public class TrapGhostPreview
     /// </summary>
     /// <param name="source">テクスチャ・色の引き継ぎ元マテリアル</param>
     /// <param name="ghostTemplateMaterial">複製元となるゴーストテンプレート</param>
-    /// <param name="alpha">適用する不透明度</param>
-    /// <param name="tint">ベースカラーへ乗算する色（白なら見た目変化なし）</param>
-    /// <param name="rimColor">リム発光の色</param>
-    /// <param name="rimPower">リム発光（フレネル）の鋭さ。小さいほど縁の光る範囲が広がる。</param>
-    /// <param name="glowStrength">形状非依存の全体発光の強さ。平らなトラップでも均一に光らせる。</param>
+    /// <param name="settings">不透明度・ティント・リム/全体発光をまとめた見た目設定</param>
+    /// <param name="isValid">設置可なら true（ティント無し＋設置可リム色）、不可なら false（赤ティント＋設置不可リム色）</param>
     private static Material CreateGhostMaterial(
         Material source,
         Material ghostTemplateMaterial,
-        float alpha,
-        Color tint,
-        Color rimColor,
-        float rimPower,
-        float glowStrength)
+        GhostPreviewSettings settings,
+        bool isValid)
     {
         // 引き継ぎ元が null（Renderer のマテリアル枠が空）の場合はそのまま null を返す。
         if (source == null)
         {
             return null;
         }
+
+        // 設置可否に応じて、ベースへ乗算するティント色とリム発光色を選ぶ。
+        // 設置可はティント無し（白＝無変化）、設置不可は赤系ティントで警告する。
+        Color tint = isValid ? Color.white : settings.InvalidTint;
+        Color rimColor = isValid ? settings.ValidRimColor : settings.InvalidRimColor;
 
         Material ghost = new Material(ghostTemplateMaterial);
         ghost.name = source.name + " (GhostPreview)";
@@ -271,21 +244,22 @@ public class TrapGhostPreview
         if (mainTexture != null)
         {
             ghost.SetTexture(BaseMapPropertyId, mainTexture);
+            // タイリング（スケール・オフセット）も引き継ぎ、元の見た目どおりに UV を再現する。
+            ghost.SetTextureScale(BaseMapPropertyId, source.mainTextureScale);
+            ghost.SetTextureOffset(BaseMapPropertyId, source.mainTextureOffset);
         }
 
         // 元マテリアルの色×ティントをベースカラーに設定し、αで全体の不透明度を決める。
         Color baseColor = FindMainColor(source) * tint;
-        baseColor.a = alpha;
+        baseColor.a = settings.Alpha;
         ghost.SetColor(BaseColorPropertyId, baseColor);
 
-        // リム発光色（設置可否で異なる色が渡される）。
+        // リム発光色（設置可否で異なる色）。
         ghost.SetColor(RimColorPropertyId, rimColor);
 
-        // リム発光の鋭さ。テンプレート任せにせず、コントローラ側の設定値で上書きする。
-        ghost.SetFloat(RimPowerPropertyId, rimPower);
-
-        // 全体発光の強さ。同じくコントローラ側の設定値で上書きする。
-        ghost.SetFloat(GlowStrengthPropertyId, glowStrength);
+        // リム発光の鋭さ・全体発光の強さ。テンプレート任せにせず設定値で上書きする。
+        ghost.SetFloat(RimPowerPropertyId, settings.RimPower);
+        ghost.SetFloat(GlowStrengthPropertyId, settings.GlowStrength);
 
         return ghost;
     }

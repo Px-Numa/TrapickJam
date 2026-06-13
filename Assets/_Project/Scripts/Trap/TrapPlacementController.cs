@@ -14,18 +14,9 @@ public class TrapPlacementController : MonoBehaviour
     // アセット参照として保持されるため、ゴーストシェーダーは確実にビルドに含まれる。
     [Tooltip("ゴーストプレビュー用テンプレート（M_TrapGhostPreviewを設定）。未設定だとプレビューが表示されない。")]
     [SerializeField] private Material _ghostTemplateMaterial;
-    // プレビュー（ゴースト）の不透明度。0で完全透明、1で本体と同じ不透明。
-    [SerializeField, Range(0f, 1f)] private float _previewAlpha = 0.4f;
-    // 設置不可のときにゴーストへ乗算する色。赤系を設定して「置けない」ことを伝える。
-    [SerializeField] private Color _invalidTintColor = new Color(1f, 0.3f, 0.3f, 1f);
-    // 設置可のときのリム発光色（ホログラム風の青白）。
-    [SerializeField] private Color _validRimColor = new Color(0.6f, 0.85f, 1f, 1f);
-    // 設置不可のときのリム発光色（警告の赤）。
-    [SerializeField] private Color _invalidRimColor = new Color(1f, 0.25f, 0.25f, 1f);
-    // ゴーストの縁発光（フレネル）の鋭さ。小さいほど縁の光る範囲が広がる。
-    [SerializeField, Range(0.5f, 8f)] private float _rimPower = 1.5f;
-    // 形状に依存しない全体発光の強さ。0で無効。平らなトラップ（矢印など）でも均一に光らせる。
-    [SerializeField, Range(0f, 1f)] private float _glowStrength = 0.3f;
+    // ゴーストの見た目設定（不透明度・ティント・リム/全体発光）。
+    // 演出パラメータを増やす際は GhostPreviewSettings 側にフィールドを追加するだけで済む。
+    [SerializeField] private GhostPreviewSettings _ghostSettings;
 
     [Header("Placement")]
     [SerializeField] private float _placementDistance = 1.5f;
@@ -207,12 +198,7 @@ public class TrapPlacementController : MonoBehaviour
             _selectedTrap.transform.root.gameObject,
             parent,
             _ghostTemplateMaterial,
-            _previewAlpha,
-            _invalidTintColor,
-            _validRimColor,
-            _invalidRimColor,
-            _rimPower,
-            _glowStrength
+            _ghostSettings
         );
 
         if (_ghostPreview == null)
