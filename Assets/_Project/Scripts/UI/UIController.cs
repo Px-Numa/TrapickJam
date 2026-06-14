@@ -11,6 +11,7 @@ public class UIController: MonoBehaviour
     {
         if (_inventoryPanel == null) Debug.LogError("inventoryPanelが未設定です。", this);
         if (_hudLogic == null) Debug.LogError("HUDControllerが未設定です。", this);
+        _inventoryPanel.SetActive(false); //インベントリ画面を非アクティブ化しておく
     }
     private void Update()
     {
