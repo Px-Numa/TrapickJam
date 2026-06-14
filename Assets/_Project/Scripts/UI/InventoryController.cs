@@ -133,7 +133,7 @@ public class InventoryController : MonoBehaviour
                 hotbarGridLayout.constraintCount = 1;
 
                 //セルサイズを計算
-                float cell = hotbarRectTransform.rect.width / Model.InventorySlotColumn;
+                float cell = hotbarRectTransform.rect.width / Model.HotbarSlotCount;
                 hotbarGridLayout.cellSize = new Vector2(cell, cell);
             }
         }

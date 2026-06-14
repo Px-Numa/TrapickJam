@@ -48,6 +48,11 @@ public class InventoryModel: ScriptableObject
     /// </summary>
     private void OnValidate()
     {
+        //不正な値を修正
+        _rows = Mathf.Max(1, _rows);
+        _columns = Mathf.Max(1, _columns);
+        _counts = Mathf.Max(1, _counts);
+
         int newSize = _rows * _columns;
         if (_inventorySlots == null || _inventorySlots.Length != newSize)
         {
@@ -80,7 +85,6 @@ public class InventoryModel: ScriptableObject
     }
 
     /// <summary>
-    /// <returns></returns>
     /// 罠の分類に応じた枠画像を返す。UI スロット（HUDSlot／InventorySlot）が分類枠の表示に使用する。
     /// 枠画像を差し替えたい場合はこの SO の _finishBorderSprite／_moveBorderSprite を変更すれば全スロットへ反映される。
     /// </summary>    
@@ -197,8 +201,8 @@ public class InventoryModel: ScriptableObject
     // スロット配列の初期化とサイズ保証を行う。必要に応じて呼び出す。
     private void EnsureSlots()
     {
-        EnsureSlotArray(ref _hotbarSlots, 9);
-        EnsureSlotArray(ref _inventorySlots, 27);
+        EnsureSlotArray(ref _hotbarSlots, _counts);
+        EnsureSlotArray(ref _inventorySlots, _rows*_columns);
     }
 
     // スロット配列がnullまたはサイズ不一致の場合に新規作成するユーティリティ関数
