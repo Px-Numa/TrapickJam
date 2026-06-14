@@ -87,7 +87,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         image.sprite = itemIcon;
         image.raycastTarget = false;
 
-        _dragIcon.GetComponent<RectTransform>().sizeDelta = _itemImage.rectTransform.sizeDelta;
+        _dragIcon.GetComponent<RectTransform>().sizeDelta = _itemImage.rectTransform.rect.size;
     }
 
     public void OnDrag(PointerEventData eventData)
