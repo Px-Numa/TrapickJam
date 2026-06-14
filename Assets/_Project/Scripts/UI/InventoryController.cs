@@ -112,7 +112,14 @@ public class InventoryController : MonoBehaviour
             {
                 inventoryGridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
                 inventoryGridLayout.constraintCount = Model.InventorySlotColumn;
-                inventoryGridLayout.cellSize = _slotSize;
+
+                //セルサイズを計算
+                float width = inventoryRectTransform.rect.width;
+                float height = inventoryRectTransform.rect.height;
+                float cellWidth = width / Model.InventorySlotColumn;
+                float cellHeight = height / Model.InventorySlotRow;
+                float cell = Mathf.Min(cellWidth, cellHeight); // はみ出ない方を基準にする
+                inventoryGridLayout.cellSize = new Vector2(cell, cell);
             }
         }
 
@@ -124,7 +131,10 @@ public class InventoryController : MonoBehaviour
             {
                 hotbarGridLayout.constraint = GridLayoutGroup.Constraint.FixedRowCount;
                 hotbarGridLayout.constraintCount = 1;
-                hotbarGridLayout.cellSize = _slotSize;
+
+                //セルサイズを計算
+                float cell = hotbarRectTransform.rect.width / Model.InventorySlotColumn;
+                hotbarGridLayout.cellSize = new Vector2(cell, cell);
             }
         }
     }
