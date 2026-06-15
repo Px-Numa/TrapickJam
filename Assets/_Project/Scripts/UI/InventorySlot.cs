@@ -2,23 +2,27 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
+using System;
 
-public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
+public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler
 {
     private InventoryModel _model;
     private int _index;
     private bool _isHotbar;
     private Color _focusColor = Color.yellow; //フォーカス（ホバー）時の強調枠の色
-    private Image _itemImage; //アイテムイメージ
+    [SerializeField] private Image _itemImage; //アイテムイメージ
     [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
     [SerializeField] private Image _focusHighlight; //ホバー時にスロット外周へ表示する強調枠。CategoryBorderの外側・奥に配置し色は_focusColorでtint
     private TextMeshProUGUI _countText; //所持数テキスト
     private Transform _dragParent;
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
+    private Image _statusItemImage;
+    private TMP_Text _statusItemName;
+    private TMP_Text _statusItemParameter;
+    private TMP_Text _statusItemExplanation;
 
     private void Awake()
     {
-        _itemImage = transform.Find("ItemImage").GetComponent<Image>();
         _dragParent = transform.root;
 
         // CountTextはUI Prefabの追加が後でもコンパイル・実行できるよう任意参照にする。
@@ -27,6 +31,15 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         {
             _countText = countTextTransform.GetComponent<TextMeshProUGUI>();
         }
+
+        // ステータス画面のオブジェクトを取得
+        _statusItemImage = GameObject.Find("StatusItemImage").GetComponent<Image>();
+        _statusItemName = GameObject.Find("ItemName").GetComponent<TMP_Text>();
+        _statusItemParameter = GameObject.Find("Parameter").GetComponent<TMP_Text>();
+        //_statusItemExplanation = GameObject.Find("Explanation").GetComponent<TMP_Text>();
+
+        _statusItemImage.sprite = null;
+        _statusItemImage.enabled = false;
     }
 
     /// <summary>
@@ -68,6 +81,21 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (_focusHighlight != null)
         {
             _focusHighlight.enabled = false;
+        }
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        TrapSlot slot = GetSlot();
+        if (slot!=null && !slot.IsEmpty)
+        {
+            TrapInstance trapInstance = slot.TrapPrefab;
+
+            _statusItemImage.sprite = trapInstance.Icon;
+            _statusItemImage.enabled = trapInstance.Icon != null;
+            _statusItemName.SetText(trapInstance.DisplayName);
+            _statusItemParameter.SetText("カテゴリ: "+trapInstance.Category.ToString());
+            //_statusItemExplanation.SetText(trapInstance.Explanation);
         }
     }
 

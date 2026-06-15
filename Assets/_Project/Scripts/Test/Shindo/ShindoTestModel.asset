@@ -24,7 +24,7 @@ MonoBehaviour:
     _count: 4
   - _trapPrefab: {fileID: 0}
     _count: 0
-  - _trapPrefab: {fileID: 6544865615616452198, guid: 29adda32792da1042b74494042df10f4, type: 3}
+  - _trapPrefab: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
     _count: 5
   - _trapPrefab: {fileID: 0}
     _count: 0
