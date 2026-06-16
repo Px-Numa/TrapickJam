@@ -7284,7 +7284,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryController
   _slotPrefab: {fileID: -7909916434472406700, guid: fd9028f3b8199ec4e8f8edcceab5f198, type: 3}
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 2113498634}
   _gridParentInventory: {fileID: 1501301855}
   _gridParentItembar: {fileID: 1974308439}
   _slotSize: {x: 96, y: 96}
@@ -13567,7 +13567,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _inputEnabled: 1
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 2113498634}
 --- !u!114 &1336718447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13597,7 +13597,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrapHotbarBridge
   _hudController: {fileID: 2113498632}
   _trapPlacementController: {fileID: 1336718446}
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 2113498634}
 --- !u!1 &1372285407
 GameObject:
   m_ObjectHideFlags: 0
