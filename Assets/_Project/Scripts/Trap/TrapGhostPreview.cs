@@ -71,8 +71,8 @@ public class TrapGhostPreview
         TrapGhostPreview preview = new TrapGhostPreview();
 
         // ルートを非アクティブ状態で先に作る。
-        // 非アクティブな親の下に Instantiate することで、複製直後に
-        // トラップ側スクリプト（ArrowTrap 等）の Awake が走るのを防ぐ。
+        // 非アクティブな親の下に Instantiate しておけば OnEnable / Start が走らないため、
+        // 生成直後にコンポーネントを除去しても副作用（入力・エフェクト開始等）が起きにくい。
         preview.Root = new GameObject("TrapPlacementPreview");
         preview.Root.transform.SetParent(parent, false);
         preview.Root.SetActive(false);
