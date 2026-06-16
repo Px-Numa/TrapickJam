@@ -462,8 +462,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HUDSlot
   _itemImage: {fileID: 3096395153819820175}
   _categoryBorder: {fileID: 4690658987145168942}
-  _focusHighlight: {fileID: 7700000000000000004}
   _countText: {fileID: 176668688142927567}
+  _focusHighlight: {fileID: 7700000000000000004}
+  _focusColor: {r: 0, g: 1, b: 0, a: 1}
 --- !u!1 &7700000000000000001
 GameObject:
   m_ObjectHideFlags: 0

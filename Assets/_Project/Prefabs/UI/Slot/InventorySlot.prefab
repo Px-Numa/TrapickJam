@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 176668688142927567, guid: 016f4ca7bae382549b3d316098627124, type: 3}
       propertyPath: m_fontSize
-      value: 18
+      value: 22.05
       objectReference: {fileID: 0}
     - target: {fileID: 4098083926761364121, guid: 016f4ca7bae382549b3d316098627124, type: 3}
       propertyPath: m_LocalPosition.x
@@ -165,8 +165,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   _itemImage: {fileID: 3089746149224428839}
   _categoryBorder: {fileID: 4684007783795056006}
-  _focusHighlight: {fileID: 7693137759171433900}
   _countText: {fileID: 174450715274335079}
+  _focusHighlight: {fileID: 7693137759171433900}
+  _focusColor: {r: 1, g: 1, b: 0, a: 1}
 --- !u!114 &7693137759171433900 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7700000000000000004, guid: 016f4ca7bae382549b3d316098627124, type: 3}

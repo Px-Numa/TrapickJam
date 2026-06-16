@@ -4,20 +4,11 @@ using UnityEngine.EventSystems;
 using TMPro;
 using System;
 
-public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IPointerClickHandler
+public class InventorySlot : BaseSlot, 
+    IPointerEnterHandler, IPointerExitHandler, 
+    IBeginDragHandler, IDragHandler, IEndDragHandler, 
+    IDropHandler, IPointerClickHandler
 {
-    private InventoryModel _model;
-    private int _index;
-    private bool _isHotbar;
-    private Color _focusColor = Color.yellow; //フォーカス（ホバー）時の強調枠の色
-    [SerializeField] private Image _itemImage; //アイテムイメージ
-    [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
-    /// <summary>
-    /// ホバー時にスロット外周へ表示する強調枠。
-    /// CategoryBorderの外側・奥に配置し色は_focusColorでtint
-    /// </summary>
-    [SerializeField] private Image _focusHighlight; 
-    [SerializeField] private TextMeshProUGUI _countText; //所持数テキスト
     private Transform _dragParent;
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
     private Image _statusItemImage;
@@ -25,8 +16,10 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private TMP_Text _statusItemParameter;
     private TMP_Text _statusItemExplanation;
 
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
+
         _dragParent = transform.root;
 
         // ステータス画面のオブジェクトを取得
@@ -39,46 +32,14 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         _statusItemImage.enabled = false;
     }
 
-    /// <summary>
-    /// インベントリモデル、自身の配置位置、自身がアイテムバーのスロットか否かを設定する。
-    /// </summary>
-    public void SetInfo(InventoryModel model, int index, bool isHotbar)
-    {
-        _model = model;
-        _index = index;
-        _isHotbar = isHotbar;
-    }
-
-    public void Refresh()
-    {
-        TrapSlot slot = GetSlot();
-        TrapInstance def = slot != null && !slot.IsEmpty ? slot.TrapPrefab : null;
-        Sprite item = def != null ? def.Icon : null;
-
-        _itemImage.sprite = item;
-        _itemImage.enabled = item != null;
-
-        // 分類枠の表示更新（HUDSlot／InventorySlot 共通ロジックに委譲）
-        SlotCategoryBorder.Apply(_categoryBorder, def, _model);
-
-        RefreshCount(slot);
-    }
-
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (_focusHighlight != null)
-        {
-            _focusHighlight.color = _focusColor;
-            _focusHighlight.enabled = true;
-        }
+        SetFocus(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (_focusHighlight != null)
-        {
-            _focusHighlight.enabled = false;
-        }
+       SetFocus(false);
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -152,22 +113,10 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     /// <summary>
     /// 自身の現在の情報を取得する。
     /// </summary>
-    private TrapSlot GetSlot()
-    {
-        if (_model == null) return null;
-        
+    protected override TrapSlot GetSlot()
+    {   
         return _isHotbar
-            ? _model.GetHotbarSlot(_index)
-            : _model.GetInventorySlot(_index);
-    }
-
-    private void RefreshCount(TrapSlot slot)
-    {
-        if (_countText == null) return;
-        
-
-        bool shouldShow = slot != null && !slot.IsEmpty && slot.Count > 1;
-        _countText.gameObject.SetActive(shouldShow);
-        _countText.text = shouldShow ? slot.Count.ToString() : "";
+            ? _model?.GetHotbarSlot(_index)
+            : _model?.GetInventorySlot(_index);
     }
 }

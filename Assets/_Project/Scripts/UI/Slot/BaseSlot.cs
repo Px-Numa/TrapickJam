@@ -53,6 +53,7 @@ public abstract class BaseSlot : MonoBehaviour
     /// </summary>
     /// <param name="model">インベントリモデル</param>
     /// <param name="index">自身が何番目のスロットか</param>
+    /// <param name="isHotbar">自身はアイテムバーのスロットか否か</param>
     public virtual void SetInfo(InventoryModel model, int index, bool isHotbar)
     {
         _model = model;
