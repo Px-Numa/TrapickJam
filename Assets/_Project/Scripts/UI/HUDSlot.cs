@@ -7,7 +7,7 @@ public class HUDSlot : MonoBehaviour
     private InventoryModel _model;
     private int _index;
     private Color _focusColor = Color.green; //フォーカス（選択）時の強調枠の色
-    private Image _itemImage; //アイテムイメージ
+    [SerializeField] private Image _itemImage; //アイテムイメージ
     /// <summary>
     /// 罠の分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
     /// </summary>
@@ -16,21 +16,12 @@ public class HUDSlot : MonoBehaviour
     /// フォーカス時にスロット外周へ表示する強調枠。CategoryBorderの外側・奥に配置し色は_focusColorでtint
     /// </summary>
     [SerializeField] private Image _focusHighlight; 
-    private TextMeshProUGUI _countText; //所持数テキスト
+    [SerializeField] private TextMeshProUGUI _countText; //所持数テキスト
     private bool _isFocused; //自身が選択されているかどうか
 
     private void Awake()
     {
         _isFocused = false;
-        _itemImage = transform.Find("ItemImage").GetComponent<Image>();
-
-        // 実装意図:
-        // CountTextは既存Prefabにまだ無い可能性があるため、存在する場合だけ所持数を表示する。
-        Transform countTextTransform = transform.Find("CountText");
-        if (countTextTransform != null)
-        {
-            _countText = countTextTransform.GetComponent<TextMeshProUGUI>();
-        }
     }
 
     /// <summary>

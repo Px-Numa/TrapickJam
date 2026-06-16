@@ -13,7 +13,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     [SerializeField] private Image _itemImage; //アイテムイメージ
     [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
     [SerializeField] private Image _focusHighlight; //ホバー時にスロット外周へ表示する強調枠。CategoryBorderの外側・奥に配置し色は_focusColorでtint
-    private TextMeshProUGUI _countText; //所持数テキスト
+    [SerializeField] private TextMeshProUGUI _countText; //所持数テキスト
     private Transform _dragParent;
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
     private Image _statusItemImage;
@@ -24,13 +24,6 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private void Awake()
     {
         _dragParent = transform.root;
-
-        // CountTextはUI Prefabの追加が後でもコンパイル・実行できるよう任意参照にする。
-        Transform countTextTransform = transform.Find("CountText");
-        if (countTextTransform != null)
-        {
-            _countText = countTextTransform.GetComponent<TextMeshProUGUI>();
-        }
 
         // ステータス画面のオブジェクトを取得
         _statusItemImage = GameObject.Find("StatusItemImage").GetComponent<Image>();
