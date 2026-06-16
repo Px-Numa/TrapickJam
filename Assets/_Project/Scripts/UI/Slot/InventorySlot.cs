@@ -9,8 +9,9 @@ public class InventorySlot : BaseSlot,
     IBeginDragHandler, IDragHandler, IEndDragHandler, 
     IDropHandler, IPointerClickHandler
 {
-    private Transform _dragParent;
+    private Transform _dragDomain; //ドラッグアイコンを描画するためのCanvas
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
+    [SerializeField] private RectTransform _itemInSlot; //ドラッグ時にマウスに追従するオブジェクト
     private Image _statusItemImage;
     private TMP_Text _statusItemName;
     private TMP_Text _statusItemParameter;
@@ -20,13 +21,14 @@ public class InventorySlot : BaseSlot,
     {
         base.Awake();
 
-        _dragParent = transform.root;
-
         // ステータス画面のオブジェクトを取得
         _statusItemImage = GameObject.Find("StatusItemImage").GetComponent<Image>();
         _statusItemName = GameObject.Find("ItemName").GetComponent<TMP_Text>();
         _statusItemParameter = GameObject.Find("Parameter").GetComponent<TMP_Text>();
         //_statusItemExplanation = GameObject.Find("Explanation").GetComponent<TMP_Text>();
+
+        //ドラッグアイコンの描画オブジェクトを取得
+        _dragDomain = GameObject.Find("DragDomain").transform;
 
         _statusItemImage.sprite = null;
         _statusItemImage.enabled = false;
@@ -60,20 +62,29 @@ public class InventorySlot : BaseSlot,
     public void OnBeginDrag(PointerEventData eventData)
     {
         TrapSlot slot = GetSlot();
-        Sprite itemIcon = slot != null && !slot.IsEmpty ? slot.TrapPrefab.Icon : null;
+        if (slot == null || slot.IsEmpty) return;
 
-        if (itemIcon == null) return;
+        // アイテムオブジェクトを複製し、元を非表示にする
+        _dragIcon = Instantiate(_itemInSlot.gameObject, _dragDomain);
+        _itemInSlot.gameObject.SetActive(false);
+        RectTransform dragRect = _dragIcon.GetComponent<RectTransform>();
+        RectTransform srcRect = _itemInSlot.GetComponent<RectTransform>();
 
-        _itemImage.enabled = false;
+        // アンカーを中央固定にしてストレッチの影響を受けないようにする
+        dragRect.anchorMin = new Vector2(0.5f, 0.5f);
+        dragRect.anchorMax = new Vector2(0.5f, 0.5f);
+        dragRect.pivot = srcRect.pivot;
 
-        _dragIcon = new GameObject("DragIcon");
-        _dragIcon.transform.SetParent(_dragParent, false);
-
-        Image image = _dragIcon.AddComponent<Image>();
-        image.sprite = itemIcon;
-        image.raycastTarget = false;
-
-        _dragIcon.GetComponent<RectTransform>().sizeDelta = _itemImage.rectTransform.rect.size;
+        // サイズを元と同じにする
+        dragRect.sizeDelta = srcRect.rect.size;
+        // マウス位置に移動
+        _dragIcon.transform.position = eventData.position;
+        
+        // RaycastTarget を無効化
+        foreach (var img in _dragIcon.GetComponentsInChildren<Image>())
+            img.raycastTarget = false;
+        foreach (var txt in _dragIcon.GetComponentsInChildren<TMP_Text>())
+            txt.raycastTarget = false;
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -91,6 +102,7 @@ public class InventorySlot : BaseSlot,
             Destroy(_dragIcon);
         }
 
+        _itemInSlot.gameObject.SetActive(true);
         Refresh();
     }
 
