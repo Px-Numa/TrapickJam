@@ -14,7 +14,7 @@ public class TrapPlacementController : MonoBehaviour
     // アセット参照として保持されるため、ゴーストシェーダーは確実にビルドに含まれる。
     [Tooltip("ゴーストプレビュー用テンプレート（M_TrapGhostPreviewを設定）。未設定だとプレビューが表示されない。")]
     [SerializeField] private Material _ghostTemplateMaterial;
-    // ゴーストの見た目設定（不透明度・ティント・リム/全体発光）。
+    // ゴーストの見た目設定（不透明度・Tint・リム/全体発光）。
     // 演出パラメータを増やす際は GhostPreviewSettings 側にフィールドを追加するだけで済む。
     [SerializeField] private GhostPreviewSettings _ghostSettings;
 
@@ -245,7 +245,7 @@ public class TrapPlacementController : MonoBehaviour
         SetPreviewActive(true);
         UpdatePreviewTransform();
 
-        // 設置可否に応じてゴーストの見た目（素の半透明／赤ティント）を切り替える。
+        // 設置可否に応じてゴーストの見た目（素の半透明／赤Tint）を切り替える。
         _ghostPreview.SetPlacementValid(_canPlace);
     }
 

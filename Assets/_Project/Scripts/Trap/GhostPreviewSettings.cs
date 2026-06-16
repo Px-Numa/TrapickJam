@@ -13,7 +13,8 @@ public struct GhostPreviewSettings
     [Header("Ghost Preview")]
     // プレビュー（ゴースト）の不透明度。0で完全透明、1で本体と同じ不透明。
     [SerializeField, Range(0f, 1f)] private float _alpha;
-    // 設置不可のときにゴーストのベースカラーへ乗算する色。赤系で「置けない」ことを伝える。
+    // 設置不可のときにゴーストのベースカラーを寄せる色（Invalid Tint）。赤系で「置けない」ことを伝える。
+    // 元色との Lerp 補間で適用し、α を補間強度として使う（1=完全にこの色、0=元色のまま）。
     [SerializeField] private Color _invalidTint;
     // 設置可のときのリム発光色（ホログラム風の青白）。
     [SerializeField] private Color _validRimColor;

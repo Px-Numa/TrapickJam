@@ -32,7 +32,7 @@ public class TrapGhostPreview
     private Renderer[] _renderers;
     // 設置可のときに適用するマテリアル配列（素の色＋青白リム発光）。[Renderer][マテリアル] のジャグ配列。
     private Material[][] _validMaterials;
-    // 設置不可のときに適用するマテリアル配列（赤ティント＋赤リム発光）。
+    // 設置不可のときに適用するマテリアル配列（赤Tint＋赤リム発光）。
     private Material[][] _invalidMaterials;
     // 直近で適用した可否状態。同じ状態の再適用（毎フレームのマテリアル差し替え）を避けるために保持する。
     private bool _appliedValidState;
@@ -48,7 +48,7 @@ public class TrapGhostPreview
     /// <param name="trapPrefabRoot">複製元となるトラップ本体 Prefab のルート GameObject</param>
     /// <param name="parent">プレビューを配置する親 Transform</param>
     /// <param name="ghostTemplateMaterial">ゴーストシェーダーのテンプレートマテリアル（M_TrapGhostPreview）</param>
-    /// <param name="settings">ゴーストの見た目設定（不透明度・ティント・リム/全体発光）をまとめた値オブジェクト</param>
+    /// <param name="settings">ゴーストの見た目設定（不透明度・Tint・リム/全体発光）をまとめた値オブジェクト</param>
     /// <returns>生成されたゴーストプレビュー。複製元またはテンプレートが null の場合は null。</returns>
     public static TrapGhostPreview Create(
         GameObject trapPrefabRoot,
@@ -82,7 +82,7 @@ public class TrapGhostPreview
         // ゲームロジックと物理判定を取り除き、「見た目だけ」の複製にする。
         StripNonVisualComponents(visualCopy);
 
-        // テンプレートから「設置可（青白リム）」「設置不可（赤ティント＋赤リム）」の
+        // テンプレートから「設置可（青白リム）」「設置不可（赤Tint＋赤リム）」の
         // 2セットのゴーストマテリアルを生成する。毎フレームの生成を避けるため、ここで一度だけ作る。
         preview.BuildGhostMaterials(visualCopy, ghostTemplateMaterial, settings);
 
@@ -91,7 +91,7 @@ public class TrapGhostPreview
 
     /// <summary>
     /// 設置可否に応じてゴーストの見た目を切り替える。
-    /// 設置可なら素の色＋青白リム、不可なら赤ティント＋赤リムになる。
+    /// 設置可なら素の色＋青白リム、不可なら赤Tint＋赤リムになる。
     /// 同じ状態が連続する場合は何もしない（毎フレームのマテリアル差し替えを避ける）。
     /// </summary>
     public void SetPlacementValid(bool isValid)
@@ -171,7 +171,7 @@ public class TrapGhostPreview
 
     /// <summary>
     /// ゴースト内の全 Renderer をキャッシュし、テンプレートマテリアルから
-    /// 「設置可（青白リム）」「設置不可（赤ティント＋赤リム）」の2セットを生成して適用する。
+    /// 「設置可（青白リム）」「設置不可（赤Tint＋赤リム）」の2セットを生成して適用する。
     /// </summary>
     private void BuildGhostMaterials(
         GameObject visualCopy,
@@ -195,9 +195,9 @@ public class TrapGhostPreview
 
             for (int j = 0; j < sourceMaterials.Length; j++)
             {
-                // 設置可: 元の色をそのまま引き継ぎ（ティント無し）＋青白リム。
+                // 設置可: 元の色をそのまま引き継ぎ（Tint無し）＋青白リム。
                 _validMaterials[i][j] = CreateGhostMaterial(sourceMaterials[j], ghostTemplateMaterial, settings, true);
-                // 設置不可: 赤系ティントを乗算＋赤リムで「置けない」ことを視覚的に伝える。
+                // 設置不可: 赤系Tintを乗算＋赤リムで「置けない」ことを視覚的に伝える。
                 _invalidMaterials[i][j] = CreateGhostMaterial(sourceMaterials[j], ghostTemplateMaterial, settings, false);
             }
 
@@ -215,8 +215,8 @@ public class TrapGhostPreview
     /// </summary>
     /// <param name="source">テクスチャ・色の引き継ぎ元マテリアル</param>
     /// <param name="ghostTemplateMaterial">複製元となるゴーストテンプレート</param>
-    /// <param name="settings">不透明度・ティント・リム/全体発光をまとめた見た目設定</param>
-    /// <param name="isValid">設置可なら true（ティント無し＋設置可リム色）、不可なら false（赤ティント＋設置不可リム色）</param>
+    /// <param name="settings">不透明度・Tint・リム/全体発光をまとめた見た目設定</param>
+    /// <param name="isValid">設置可なら true（Tint無し＋設置可リム色）、不可なら false（赤Tint＋設置不可リム色）</param>
     private static Material CreateGhostMaterial(
         Material source,
         Material ghostTemplateMaterial,
@@ -229,9 +229,7 @@ public class TrapGhostPreview
             return null;
         }
 
-        // 設置可否に応じて、ベースへ乗算するティント色とリム発光色を選ぶ。
-        // 設置可はティント無し（白＝無変化）、設置不可は赤系ティントで警告する。
-        Color tint = isValid ? Color.white : settings.InvalidTint;
+        // 設置可否に応じてリム発光色を選ぶ。設置可は青白、設置不可は赤。
         Color rimColor = isValid ? settings.ValidRimColor : settings.InvalidRimColor;
 
         Material ghost = new Material(ghostTemplateMaterial);
@@ -249,8 +247,14 @@ public class TrapGhostPreview
             ghost.SetTextureOffset(BaseMapPropertyId, source.mainTextureOffset);
         }
 
-        // 元マテリアルの色×ティントをベースカラーに設定し、αで全体の不透明度を決める。
-        Color baseColor = FindMainColor(source) * tint;
+        // ベースカラーを決める。設置可は元の色そのまま、設置不可は赤(Invalid Tint)へ寄せる。
+        // 乗算（元色×赤）では元色に赤成分が無い罠（水罠など）が赤くならず暗く濁るだけになるため、
+        // 元色と Invalid Tint を Lerp で補間して確実に赤を乗せる。
+        // Invalid Tint の α を補間強度として使う（1=完全に赤、0=元色のまま）。
+        Color sourceColor = FindMainColor(source);
+        Color baseColor = isValid
+            ? sourceColor
+            : Color.Lerp(sourceColor, settings.InvalidTint, settings.InvalidTint.a);
         baseColor.a = settings.Alpha;
         ghost.SetColor(BaseColorPropertyId, baseColor);
 
