@@ -15,7 +15,7 @@ public class InventorySlot : BaseSlot,
     private Image _statusItemImage;
     private TMP_Text _statusItemName;
     private TMP_Text _statusItemParameter;
-    private TMP_Text _statusItemExplanation;
+    private TMP_Text _statusItemOverview;
 
     protected override void Awake()
     {
@@ -25,7 +25,7 @@ public class InventorySlot : BaseSlot,
         _statusItemImage = GameObject.Find("StatusItemImage").GetComponent<Image>();
         _statusItemName = GameObject.Find("ItemName").GetComponent<TMP_Text>();
         _statusItemParameter = GameObject.Find("Parameter").GetComponent<TMP_Text>();
-        //_statusItemExplanation = GameObject.Find("Explanation").GetComponent<TMP_Text>();
+        _statusItemOverview = GameObject.Find("Overview").GetComponent<TMP_Text>();
 
         //ドラッグアイコンの描画オブジェクトを取得
         _dragDomain = GameObject.Find("DragDomain").transform;
@@ -55,7 +55,7 @@ public class InventorySlot : BaseSlot,
             _statusItemImage.enabled = trapInstance.Icon != null;
             _statusItemName.SetText(trapInstance.DisplayName);
             _statusItemParameter.SetText("カテゴリ: "+trapInstance.Category.ToString());
-            //_statusItemExplanation.SetText(trapInstance.Explanation);
+            _statusItemOverview.SetText(trapInstance.Overview);
         }
     }
 

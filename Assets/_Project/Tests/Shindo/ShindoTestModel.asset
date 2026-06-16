@@ -16,15 +16,15 @@ MonoBehaviour:
   _columns: 9
   _counts: 9
   _hotbarSlots:
-  - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
+  - _trapPrefab: {fileID: 3451622607055684007, guid: 295f406dc02dce54481b5292f23f2f16, type: 3}
     _count: 2
-  - _trapPrefab: {fileID: 3451622607055684007, guid: c8700148983dbe94984a52a876363eda, type: 3}
+  - _trapPrefab: {fileID: 3451622607055684007, guid: 07d7ba002b9c7ac49bbbd92b357263b0, type: 3}
     _count: 3
-  - _trapPrefab: {fileID: 3451622607055684007, guid: 773eb2ef2b69cab438c80e16ecb62102, type: 3}
+  - _trapPrefab: {fileID: 3451622607055684007, guid: 3baf2ebafbb02be4797b1cecaa646ef7, type: 3}
     _count: 4
   - _trapPrefab: {fileID: 0}
     _count: 0
-  - _trapPrefab: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+  - _trapPrefab: {fileID: 2633297598211135446, guid: 46085541a74dfc540a1178b276be8c24, type: 3}
     _count: 5
   - _trapPrefab: {fileID: 0}
     _count: 0
