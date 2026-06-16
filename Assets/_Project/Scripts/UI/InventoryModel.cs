@@ -135,7 +135,10 @@ public class InventoryModel: ScriptableObject
         return TryAddToSlots(_inventorySlots, false, trapPrefab, amount);
     }
 
-    // ホットバーとインベントリのスロットを入れ替える。UIからの操作用。通常はドラッグ&ドロップで呼び出される。
+    /// <summary>
+    /// 2スロット間のアイテムを入れ替える。
+    /// 今のところドラッグアンドドロップでのみよばれる。
+    /// </summary>
     public void SwapSlots(bool fromIsHotbar, int fromIndex, bool toIsHotbar, int toIndex)
     {
         EnsureSlots();
@@ -143,12 +146,10 @@ public class InventoryModel: ScriptableObject
         TrapSlot[] fromSlots = fromIsHotbar ? _hotbarSlots : _inventorySlots;
         TrapSlot[] toSlots = toIsHotbar ? _hotbarSlots : _inventorySlots;
 
-        if (!IsValidIndex(fromSlots, fromIndex) || !IsValidIndex(toSlots, toIndex))
-        {
-            return;
-        }
-
+        if (!IsValidIndex(fromSlots, fromIndex) || !IsValidIndex(toSlots, toIndex)) return;
+        
         TrapSlot temp = fromSlots[fromIndex];
+        if(temp.Count==0) return; //ドラッグしてきたものが空であれば交換を中止する。
         fromSlots[fromIndex] = toSlots[toIndex];
         toSlots[toIndex] = temp;
 
