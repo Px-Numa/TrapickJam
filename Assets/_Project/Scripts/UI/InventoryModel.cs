@@ -147,12 +147,23 @@ public class InventoryModel: ScriptableObject
         TrapSlot[] toSlots = toIsHotbar ? _hotbarSlots : _inventorySlots;
 
         if (!IsValidIndex(fromSlots, fromIndex) || !IsValidIndex(toSlots, toIndex)) return;
-        
-        TrapSlot temp = fromSlots[fromIndex];
-        if(temp.Count==0) return; //ドラッグしてきたものが空であれば交換を中止する。
-        fromSlots[fromIndex] = toSlots[toIndex];
-        toSlots[toIndex] = temp;
 
+        TrapSlot from = fromSlots[fromIndex];
+        TrapSlot to = toSlots[toIndex];
+        if(from.Count==0) return; //ドラッグされてきたものが空であれば交換を中止
+
+        //両スロットのアイテムが同種の場合は合算
+        if (to.CanStack(from.TrapPrefab))
+        {
+            to.Add(from.Count); // 合算
+            from.Set(null, 0);  // 元スロットを空にする
+        }
+        //それ以外の場合は普通に入れ替える
+        else
+        {
+            fromSlots[fromIndex] = to;
+            toSlots[toIndex] = from;
+        }
         OnSlotChanged?.Invoke(fromIsHotbar, fromIndex);
         OnSlotChanged?.Invoke(toIsHotbar, toIndex);
     }
