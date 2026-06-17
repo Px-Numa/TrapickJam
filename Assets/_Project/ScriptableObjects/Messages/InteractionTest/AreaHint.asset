@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4234380f20421934ca4192265900846c, type: 3}
+  m_Name: AreaHint
+  m_EditorClassIdentifier: Assembly-CSharp::MessageSequence
+  _displayMode: 1
+  _charactersPerSecond: 40
+  _hintDisplaySeconds: 3
+  _characterImage: {fileID: 2800000, guid: 9e11aabe6478d8e4ca822ba25be51c54, type: 3}
+  _pages:
+  - _speaker: 
+    _text: "\u30D2\u30F3\u30C8\uFF1A\u9752\u3044\u7403\u4F53\u3078\u8FD1\u3065\u3044\u3066\u5DE6\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u4F1A\u8A71\u3067\u304D\u307E\u3059\u3002"
+    _characterImageOverride: {fileID: 0}
+  - _speaker: 
+    _text: "\u30D2\u30F3\u30C8\u8868\u793A\u4E2D\u3082\u30D7\u30EC\u30A4\u30E4\u30FC\u306F\u79FB\u52D5\u3067\u304D\u307E\u3059\u3002"
+    _characterImageOverride: {fileID: 0}

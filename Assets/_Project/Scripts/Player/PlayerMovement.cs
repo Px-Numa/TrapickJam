@@ -27,6 +27,13 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayLock.IsLocked)
+        {
+            MoveDirection = Vector3.zero;
+            Move(Vector3.zero);
+            return;
+        }
+
         MoveDirection = GetMoveDirection();
 
         // ストレイフ（Shift押下）中は向きを固定する。

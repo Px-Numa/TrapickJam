@@ -107,7 +107,7 @@ public class HUDController : MonoBehaviour
 
     private void Update()
     {
-        if (_logicPaused) return; //インベントリを開いている間は処理をスキップ
+        if (_logicPaused || GameplayLock.IsLocked) return; //インベントリまたは会話中は処理をスキップ
         
         if (_slots == null || _slots.Length == 0) return;
 
