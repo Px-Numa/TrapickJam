@@ -24,6 +24,13 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayLock.IsLocked)
+        {
+            MoveDirection = Vector3.zero;
+            Move(Vector3.zero);
+            return;
+        }
+
         MoveDirection = GetMoveDirection();
 
         if (MoveDirection.sqrMagnitude > 0.001f)

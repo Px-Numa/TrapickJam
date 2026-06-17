@@ -86,7 +86,7 @@ public class TrapPlacementController : MonoBehaviour
 
     private void Update()
     {
-        if (!_inputEnabled)
+        if (!_inputEnabled || GameplayLock.IsLocked || MessageClickTarget.IsPlayerNearAnyTarget(_playerMovement))
         {
             SetPreviewActive(false);
             _hasPlacementPosition = false;
