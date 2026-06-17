@@ -7,7 +7,8 @@ public sealed class MessageClickTarget : MonoBehaviour
 {
     // 罠配置側から「会話できる相手が近くにいるか」を調べるために保持する。
     // MessageTriggerは対象外なので、強制会話・ヒントの範囲では罠配置を止めない。
-    private static readonly HashSet<MessageClickTarget> ActiveTargets = new();
+    private static readonly HashSet<MessageClickTarget> _activeTargets = new();
+    private static HashSet<MessageClickTarget> ActiveTargets => _activeTargets;
 
     [SerializeField] private MessageSequence _sequence;
     [Min(0.0f)]
