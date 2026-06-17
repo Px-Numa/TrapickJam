@@ -12608,7 +12608,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MessageSequencePlayer
   _sequence: {fileID: 11400000, guid: fa32782e1f287264284c4c4435703442, type: 2}
-  _playOnStart: 1
+  _playOnStart: 0
 --- !u!4 &951390046
 Transform:
   m_ObjectHideFlags: 0
