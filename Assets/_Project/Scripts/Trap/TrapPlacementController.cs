@@ -86,6 +86,8 @@ public class TrapPlacementController : MonoBehaviour
 
     private void Update()
     {
+        // 会話可能なNPCの近くでは、左クリックを会話入力として扱いたいので罠プレビューも消す。
+        // 強制会話・ヒントのTrigger範囲は対象外。
         if (!_inputEnabled || GameplayLock.IsLocked || MessageClickTarget.IsPlayerNearAnyTarget(_playerMovement))
         {
             SetPreviewActive(false);

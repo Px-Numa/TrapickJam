@@ -3,6 +3,7 @@ using UnityEngine;
 
 public static class GameplayLock
 {
+    // 会話、メニュー、演出など複数理由でロックしても、片方の解除で誤解除しないためカウント式にする。
     private static int _lockCount;
 
     public static bool IsLocked => _lockCount > 0;
@@ -33,6 +34,7 @@ public static class GameplayLock
 
         public void Dispose()
         {
+            // using/Disposeの二重呼び出しでロック数が崩れないようにする。
             if (_isDisposed)
             {
                 return;

@@ -4,6 +4,8 @@ using UnityEngine.UI;
 
 public sealed class MessageRuntimeView : MonoBehaviour
 {
+    // 現段階では正式Prefabではなく、動作確認用の仮UIを実行時に生成している。
+    // 本番UIが決まったら、このクラスをPrefab参照方式へ差し替える想定。
     private GameObject _conversationPanel;
     private GameObject _conversationImageFrame;
     private RawImage _conversationImage;
@@ -69,6 +71,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
 
         if (hasImage && fitter != null)
         {
+            // 縦横比を保ったまま、仮の画像枠内に収める。
             fitter.aspectRatio = (float)texture.width / texture.height;
         }
     }
@@ -94,6 +97,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
             new Vector2(0.92f, 0.30f),
             new Color(0.04f, 0.05f, 0.08f, 0.90f)
         );
+        // 会話・強制イベントでは、キャラクター画像をテキストボックス左側に置く。
         _conversationImageFrame = CreatePanel(
             "CharacterImageFrame",
             _conversationPanel.transform,
@@ -131,6 +135,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
             new Vector2(0.96f, 0.95f),
             new Color(0.04f, 0.05f, 0.08f, 0.82f)
         );
+        // ヒントでは、本文を左に残してキャラクター画像を右側に置く。
         _hintImageFrame = CreatePanel(
             "CharacterImageFrame",
             _hintPanel.transform,

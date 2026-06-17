@@ -10,6 +10,7 @@ public sealed class MessageTrigger : MonoBehaviour
 
     private void Reset()
     {
+        // 侵入イベントとして使う前提なので、追加時にTriggerへ寄せておく。
         Collider trigger = GetComponent<Collider>();
 
         if (trigger != null)

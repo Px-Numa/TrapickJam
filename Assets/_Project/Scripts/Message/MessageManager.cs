@@ -5,7 +5,9 @@ using UnityEngine.InputSystem;
 
 public sealed class MessageManager : MonoBehaviour
 {
+    // 会話はゲーム進行を止めるため、ヒントより優先して処理する。
     private readonly Queue<MessageSequence> _conversationQueue = new();
+    // ヒントはゲーム進行を止めず、表示中のヒントが終わったら次を出す。
     private readonly Queue<MessageSequence> _hintQueue = new();
 
     private MessageRuntimeView _view;
@@ -95,6 +97,7 @@ public sealed class MessageManager : MonoBehaviour
 
         if (sequence.DisplayMode == MessageDisplayMode.Conversation)
         {
+            // 会話は入力ロックをすぐ有効にしたいので、待ちがなければ即開始する。
             if (_activeConversation == null && _conversationQueue.Count == 0)
             {
                 StartConversation(sequence);
@@ -135,6 +138,7 @@ public sealed class MessageManager : MonoBehaviour
 
         if (_visibleConversationCharacters < textLength)
         {
+            // 文章表示中の決定入力はページ送りではなく全文表示に使う。
             _visibleConversationCharacters = textLength;
             _conversationCharacterProgress = 0.0f;
             _view.ShowConversation(
@@ -205,6 +209,7 @@ public sealed class MessageManager : MonoBehaviour
     {
         if (_activeHint != null)
         {
+            // 会話中はヒントを隠す。状態は保持して、会話終了後に続きから再表示する。
             _view.HideHint();
         }
 
@@ -273,6 +278,7 @@ public sealed class MessageManager : MonoBehaviour
             return;
         }
 
+        // 会話でGameplayLockが有効でも文字送りは止めない。
         characterProgress += charactersPerSecond * Time.unscaledDeltaTime;
         int charactersToReveal = Mathf.FloorToInt(characterProgress);
 
