@@ -11,6 +11,8 @@ public class InventoryController : MonoBehaviour
     private InventoryModel Model => _inventoryModelProvider != null
         ? _inventoryModelProvider.Model
         : null;
+    public static InventoryController Instance { get; private set; }
+    public bool IsDraggingItem { get; set; }
     /// <summary>
     /// インベントリのスロットを配置するためのPanel。
     /// </summary>
@@ -44,6 +46,8 @@ public class InventoryController : MonoBehaviour
             _subscribedModel = null;
         }
     }
+
+    void Awake() => Instance = this;
 
     private void Start()
     {

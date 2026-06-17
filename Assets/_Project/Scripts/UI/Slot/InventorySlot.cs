@@ -57,32 +57,33 @@ public class InventorySlot : BaseSlot,
     public void OnPointerEnter(PointerEventData eventData)
     {
         SetFocus(true);
+
+        // ステータスを表示
+        if (InventoryController.Instance.IsDraggingItem) return; //ドラッグ中はステータスを更新しない
+        ShowStatus();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
        SetFocus(false);
+
+       // ステータス非表示
+       if (InventoryController.Instance.IsDraggingItem) return; //ドラッグ中はステータスを消さない
+       if (Input.GetMouseButton(0)) return; //マウスボタンを押している間は消さない(ドラッグ発動が遅れる場合の対策)
+        EraseStatus();
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        TrapSlot slot = GetSlot();
-        if (slot!=null && !slot.IsEmpty)
-        {
-            TrapInstance trapInstance = slot.TrapPrefab;
-
-            _statusItemImage.sprite = trapInstance.Icon;
-            _statusItemImage.enabled = trapInstance.Icon != null;
-            _statusItemName.SetText(trapInstance.DisplayName);
-            _statusItemParameter.SetText("カテゴリ: "+trapInstance.Category.ToString());
-            _statusItemOverview.SetText(trapInstance.Overview);
-        }
+        
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
         TrapSlot slot = GetSlot();
         if (slot == null || slot.IsEmpty) return;
+
+        InventoryController.Instance.IsDraggingItem = true; //ドラッグ開始
 
         // アイテムオブジェクトを複製し、元を非表示にする
         _dragIcon = Instantiate(_itemInSlot.gameObject, _dragDomain);
@@ -117,6 +118,8 @@ public class InventorySlot : BaseSlot,
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        InventoryController.Instance.IsDraggingItem = false; //ドラッグ終了
+
         if (_dragIcon != null)
         {
             Destroy(_dragIcon);
@@ -124,6 +127,13 @@ public class InventorySlot : BaseSlot,
 
         _itemInSlot.gameObject.SetActive(true);
         Refresh();
+
+        // ドラッグ終了時にマウスが乗っているUIを取得し、
+        // そのUIがInventorySlotを持っているかを判定する
+        GameObject hovered = eventData.pointerEnter;
+        InventorySlot hoveredSlot = hovered ? hovered.GetComponentInParent<InventorySlot>() : null;
+        if (hoveredSlot == null) EraseStatus(); // どのスロット上にもいない場合だけステータスを消す
+        
     }
 
     public void OnDrop(PointerEventData eventData)
@@ -150,5 +160,35 @@ public class InventorySlot : BaseSlot,
         return _isHotbar
             ? _model?.GetHotbarSlot(_index)
             : _model?.GetInventorySlot(_index);
+    }
+
+    /// <summary>
+    /// 自身に格納されているアイテムのステータスを表示する
+    /// </summary>
+    private void ShowStatus()
+    {
+        TrapSlot slot = GetSlot();
+        if (slot!=null && !slot.IsEmpty)
+        {
+            TrapInstance trapInstance = slot.TrapPrefab;
+
+            _statusItemImage.sprite = trapInstance.Icon;
+            _statusItemImage.enabled = trapInstance.Icon != null;
+            _statusItemName.SetText(trapInstance.DisplayName);
+            _statusItemParameter.SetText("カテゴリ: "+trapInstance.Category.ToString());
+            _statusItemOverview.SetText(trapInstance.Overview);
+        }
+    }
+
+    /// <summary>
+    /// 表示されているステータスを消す
+    /// </summary>
+    private void EraseStatus()
+    {
+        _statusItemImage.sprite = null;
+        _statusItemImage.enabled = false;
+        _statusItemName.SetText("");
+        _statusItemParameter.SetText("");
+        _statusItemOverview.SetText("");
     }
 }
