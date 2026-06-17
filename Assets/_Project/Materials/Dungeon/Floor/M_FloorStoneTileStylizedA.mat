@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_FloorStoneTileStylizedA
-  m_Shader: {fileID: -6465566751694194690, guid: 14d5df68d4ac5574da4aeda19927400d, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: 422db25ea4f24774881c7e44d2ccfc09, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
