@@ -46,10 +46,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapPlacementController
   _playerMovement: {fileID: 0}
-  _selectedTrapDefinition: {fileID: 11400000, guid: e9f9ce7350c30894488ef052533c76f0, type: 2}
   _previewParent: {fileID: 4152508079431723387}
-  _validPreviewMaterial: {fileID: 2100000, guid: a880f5292f8a01744934f10e68be0b72, type: 2}
-  _invalidPreviewMaterial: {fileID: 2100000, guid: 99db1ec5342dddf4691fc2a40200ea73, type: 2}
+  _ghostTemplateMaterial: {fileID: 2100000, guid: d4a51351a0efbaa4fbcd3df6b787b6c7, type: 2}
+  _ghostSettings:
+    _alpha: 0.4
+    _invalidTint: {r: 1, g: 0.3, b: 0.3, a: 1}
+    _validRimColor: {r: 0.6, g: 0.85, b: 1, a: 1}
+    _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+    _rimPower: 1.5
+    _glowStrength: 0.3
   _placementDistance: 1.2
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
