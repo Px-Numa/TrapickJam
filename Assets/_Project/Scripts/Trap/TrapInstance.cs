@@ -22,11 +22,13 @@ public class TrapInstance : MonoBehaviour
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
+    [SerializeField] private string _overview;
 
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
     public Vector3 HalfExtents => _halfExtents;
     public TrapCategory Category => _category;
+    public string Overview => _overview;
 
     // 子オブジェクトを含む全 Renderer のキャッシュ。
     // ハイライト処理で毎フレーム GetComponentsInChildren を呼ばないようにするため Awake で取得する。

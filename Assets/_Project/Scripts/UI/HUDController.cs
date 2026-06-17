@@ -94,7 +94,7 @@ public class HUDController : MonoBehaviour
         for (int i = 0; i < _slotCount; i++)
         {
             HUDSlot slot = Instantiate(_slotPrefab, _gridParent);
-            slot.SetInfo(model, i);
+            slot.SetInfo(model, i, true);
             slot.Refresh();
             _slots[i] = slot;
         }

@@ -135,7 +135,10 @@ public class InventoryModel: ScriptableObject
         return TryAddToSlots(_inventorySlots, false, trapPrefab, amount);
     }
 
-    // ホットバーとインベントリのスロットを入れ替える。UIからの操作用。通常はドラッグ&ドロップで呼び出される。
+    /// <summary>
+    /// 2スロット間のアイテムを入れ替える。
+    /// 今のところドラッグアンドドロップでのみよばれる。
+    /// </summary>
     public void SwapSlots(bool fromIsHotbar, int fromIndex, bool toIsHotbar, int toIndex)
     {
         EnsureSlots();
@@ -143,15 +146,25 @@ public class InventoryModel: ScriptableObject
         TrapSlot[] fromSlots = fromIsHotbar ? _hotbarSlots : _inventorySlots;
         TrapSlot[] toSlots = toIsHotbar ? _hotbarSlots : _inventorySlots;
 
-        if (!IsValidIndex(fromSlots, fromIndex) || !IsValidIndex(toSlots, toIndex))
+        if (!IsValidIndex(fromSlots, fromIndex) || !IsValidIndex(toSlots, toIndex)) return;
+
+        TrapSlot from = fromSlots[fromIndex];
+        TrapSlot to = toSlots[toIndex];
+        if (fromSlots == toSlots && fromIndex == toIndex) return; //入れ替え先と元が同じなら中止
+        if (from.IsEmpty) return; //ドラッグされてきたものが空であれば交換を中止
+
+        //両スロットのアイテムが同種の場合は合算
+        if (to.CanStack(from.TrapPrefab))
         {
-            return;
+            to.Add(from.Count); // 合算
+            from.Set(null, 0);  // 元スロットを空にする
         }
-
-        TrapSlot temp = fromSlots[fromIndex];
-        fromSlots[fromIndex] = toSlots[toIndex];
-        toSlots[toIndex] = temp;
-
+        //それ以外の場合は普通に入れ替える
+        else
+        {
+            fromSlots[fromIndex] = to;
+            toSlots[toIndex] = from;
+        }
         OnSlotChanged?.Invoke(fromIsHotbar, fromIndex);
         OnSlotChanged?.Invoke(toIsHotbar, toIndex);
     }
