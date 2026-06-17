@@ -150,7 +150,8 @@ public class InventoryModel: ScriptableObject
 
         TrapSlot from = fromSlots[fromIndex];
         TrapSlot to = toSlots[toIndex];
-        if(from.Count==0) return; //ドラッグされてきたものが空であれば交換を中止
+        if (fromSlots == toSlots && fromIndex == toIndex) return; //入れ替え先と元が同じなら中止
+        if (from.IsEmpty) return; //ドラッグされてきたものが空であれば交換を中止
 
         //両スロットのアイテムが同種の場合は合算
         if (to.CanStack(from.TrapPrefab))

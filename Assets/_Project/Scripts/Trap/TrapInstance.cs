@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 
 // トラップ Prefab のルートに付けるコンポーネント。

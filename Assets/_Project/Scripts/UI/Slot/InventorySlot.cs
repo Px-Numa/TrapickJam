@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
-using System;
 
 public class InventorySlot : BaseSlot, 
     IPointerEnterHandler, IPointerExitHandler, 
@@ -26,6 +25,27 @@ public class InventorySlot : BaseSlot,
         _statusItemName = GameObject.Find("ItemName").GetComponent<TMP_Text>();
         _statusItemParameter = GameObject.Find("Parameter").GetComponent<TMP_Text>();
         _statusItemOverview = GameObject.Find("Overview").GetComponent<TMP_Text>();
+
+        if (_statusItemImage == null)
+        {
+            Debug.LogError("StatusItemImageが未設定です。", this);
+            return;
+        }
+        if (_statusItemName == null)
+        {
+            Debug.LogError("StatusItemNameが未設定です。", this);
+            return;
+        }
+        if (_statusItemParameter == null)
+        {
+            Debug.LogError("StatusItemParameterが未設定です。", this);
+            return;
+        }
+        if (_statusItemOverview == null)
+        {
+            Debug.LogError("StatusItemOverviewが未設定です。", this);
+            return;
+        }
 
         //ドラッグアイコンの描画オブジェクトを取得
         _dragDomain = GameObject.Find("DragDomain").transform;
