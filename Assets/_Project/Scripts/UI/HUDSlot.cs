@@ -8,8 +8,14 @@ public class HUDSlot : MonoBehaviour
     private int _index;
     private Color _focusColor = Color.green; //フォーカス（選択）時の強調枠の色
     private Image _itemImage; //アイテムイメージ
-    [SerializeField] private Image _categoryBorder; //分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
-    [SerializeField] private Image _focusHighlight; //フォーカス時にスロット外周へ表示する強調枠。CategoryBorderの外側・奥に配置し色は_focusColorでtint
+    /// <summary>
+    /// 罠の分類枠イメージ（フィニッシュ／ムーブで画像が切り替わる）
+    /// </summary>
+    [SerializeField] private Image _categoryBorder;
+    /// <summary>
+    /// フォーカス時にスロット外周へ表示する強調枠。CategoryBorderの外側・奥に配置し色は_focusColorでtint
+    /// </summary>
+    [SerializeField] private Image _focusHighlight; 
     private TextMeshProUGUI _countText; //所持数テキスト
     private bool _isFocused; //自身が選択されているかどうか
 
@@ -27,20 +33,27 @@ public class HUDSlot : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// アイテムバー上の自身の位置とInventoryModelProviderが生成するインベントリモデルを設定する。
+    /// </summary>
     public void SetInfo(InventoryModel model, int index)
     {
         _model = model;
         _index = index;
     }
 
+    /// <summary>
+    /// インベントリモデルから自身の情報を取得し、表示を更新する。
+    /// </summary>
     public void Refresh()
     {
-        TrapSlot slot = _model.GetHotbarSlot(_index);
-        TrapInstance def = slot != null && !slot.IsEmpty ? slot.TrapPrefab : null;
-        Sprite item = def != null ? def.Icon : null;
+        TrapSlot slot = _model.GetHotbarSlot(_index); //自分のスロットデータを取得
+        //null(スロットが空)でないかぎり...
+        TrapInstance def = slot != null && !slot.IsEmpty ? slot.TrapPrefab : null; //スロット中の罠情報を取得
+        Sprite itemIcon = def != null ? def.Icon : null; //罠情報から罠のアイコンを取得
 
-        _itemImage.sprite = item;
-        _itemImage.enabled = item != null;
+        _itemImage.sprite = itemIcon; //アイコンをセットし、
+        _itemImage.enabled = itemIcon != null; //表示する。
 
         // 分類枠の表示更新（HUDSlot／InventorySlot 共通ロジックに委譲）
         SlotCategoryBorder.Apply(_categoryBorder, def, _model);
@@ -48,6 +61,9 @@ public class HUDSlot : MonoBehaviour
         RefreshCount(slot);
     }
 
+    /// <summary>
+    /// スロットの選択状態を切り替える。
+    /// </summary>
     public void SwitchFocus()
     {
         // 選択状態をトグルし、外周の強調枠の表示を切り替える（全面tintは廃止し外周フレーム方式へ）
@@ -59,13 +75,13 @@ public class HUDSlot : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 罠の所持数表示を更新する。
+    /// </summary>
     private void RefreshCount(TrapSlot slot)
     {
-        if (_countText == null)
-        {
-            return;
-        }
-
+        if (_countText == null) return;
+        
         bool shouldShow = slot != null && !slot.IsEmpty && slot.Count > 1;
         _countText.gameObject.SetActive(shouldShow);
         _countText.text = shouldShow ? slot.Count.ToString() : "";

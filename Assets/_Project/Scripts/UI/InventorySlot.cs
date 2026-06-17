@@ -29,6 +29,9 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
     }
 
+    /// <summary>
+    /// インベントリモデル、自身の配置位置、自身がアイテムバーのスロットか否かを設定する。
+    /// </summary>
     public void SetInfo(InventoryModel model, int index, bool isHotbar)
     {
         _model = model;
@@ -71,12 +74,9 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnBeginDrag(PointerEventData eventData)
     {
         TrapSlot slot = GetSlot();
-        Sprite item = slot != null && !slot.IsEmpty ? slot.TrapPrefab.Icon : null;
+        Sprite itemIcon = slot != null && !slot.IsEmpty ? slot.TrapPrefab.Icon : null;
 
-        if (item == null)
-        {
-            return;
-        }
+        if (itemIcon == null) return;
 
         _itemImage.enabled = false;
 
@@ -84,10 +84,10 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         _dragIcon.transform.SetParent(_dragParent, false);
 
         Image image = _dragIcon.AddComponent<Image>();
-        image.sprite = item;
+        image.sprite = itemIcon;
         image.raycastTarget = false;
 
-        _dragIcon.GetComponent<RectTransform>().sizeDelta = _itemImage.rectTransform.sizeDelta;
+        _dragIcon.GetComponent<RectTransform>().sizeDelta = _itemImage.rectTransform.rect.size;
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -112,10 +112,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         InventorySlot from = eventData.pointerDrag?.GetComponent<InventorySlot>();
 
-        if (from == null)
-        {
-            return;
-        }
+        if (from == null) return;
 
         // 実装意図:
         // UI側では移動ルールを判断せず、スロット交換はInventoryModelへ集約する。
@@ -127,13 +124,13 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         );
     }
 
+    /// <summary>
+    /// 自身の現在の情報を取得する。
+    /// </summary>
     private TrapSlot GetSlot()
     {
-        if (_model == null)
-        {
-            return null;
-        }
-
+        if (_model == null) return null;
+        
         return _isHotbar
             ? _model.GetHotbarSlot(_index)
             : _model.GetInventorySlot(_index);
@@ -141,10 +138,8 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     private void RefreshCount(TrapSlot slot)
     {
-        if (_countText == null)
-        {
-            return;
-        }
+        if (_countText == null) return;
+        
 
         bool shouldShow = slot != null && !slot.IsEmpty && slot.Count > 1;
         _countText.gameObject.SetActive(shouldShow);

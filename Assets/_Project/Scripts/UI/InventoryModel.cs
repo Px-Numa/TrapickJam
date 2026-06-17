@@ -1,18 +1,30 @@
 using UnityEngine;
 using System;
 
+/// <summary>
+/// インベントリのアイテムを管理するためのScriptableObject。
+/// </summary>
 [CreateAssetMenu(menuName = "Game/InventoryModel")]
 public class InventoryModel: ScriptableObject
 {
     // ホットバー・インベントリを同じTrapSlot型に統一
     // 罠Prefab参照と所持数を同じ経由で管理
-    [SerializeField] private TrapSlot[] _hotbarSlots = new TrapSlot[9];
-    [SerializeField] private TrapSlot[] _inventorySlots = new TrapSlot[27];
+    [Header("インベントリのスロットの行列数")]
+    [SerializeField] private int _rows = 3;
+    [SerializeField] private int _columns = 9;
+    [Header("アイテムバーのスロットの数")]
+    [SerializeField] private int _counts = 9;
+    [SerializeField] private TrapSlot[] _hotbarSlots;
+    [SerializeField] private TrapSlot[] _inventorySlots;
 
+    ///<summary>
+    /// フィニッシュトラップ用の枠画像。スロットの分類枠 Image に差し込まれる（赤系）。
+    /// </summary>
     [Header("分類枠の画像")]
-    // フィニッシュトラップ用の枠画像。スロットの分類枠 Image に差し込まれる（赤系）。
     [SerializeField] private Sprite _finishBorderSprite;
-    // ムーブトラップ用の枠画像（水色系）。
+    /// <summary>
+    /// ムーブトラップ用の枠画像（水色系）。
+    /// </summary>
     [SerializeField] private Sprite _moveBorderSprite;
 
     public event Action<bool, int> OnSlotChanged; // bool = isHotbar, int = index
@@ -21,12 +33,61 @@ public class InventoryModel: ScriptableObject
     public TrapSlot[] HotbarSlots => _hotbarSlots;
     public TrapSlot[] InventorySlots => _inventorySlots;
 
+    //スロット数を返す
+    public int HotbarSlotCount => _counts;
+    public int InventorySlotCount => _rows*_columns;
+    public int InventorySlotRow => _rows;
+    public int InventorySlotColumn => _columns;
+
     //インデックスを指定して特定のアイテムを読み取る
     public TrapSlot GetHotbarSlot(int index) => _hotbarSlots[index];
     public TrapSlot GetInventorySlot(int index) => _inventorySlots[index];
 
-    // 分類に応じた枠画像を返す。UI スロット（HUDSlot／InventorySlot）が分類枠の表示に使用する。
-    // 枠画像を差し替えたい場合はこの SO の _finishBorderSprite／_moveBorderSprite を変更すれば全スロットへ反映される。
+    /// <summary>
+    /// インスペクター上でサイズ変更があったときに呼ばれる。
+    /// </summary>
+    private void OnValidate()
+    {
+        //不正な値を修正
+        _rows = Mathf.Max(1, _rows);
+        _columns = Mathf.Max(1, _columns);
+        _counts = Mathf.Max(1, _counts);
+
+        int newSize = _rows * _columns;
+        if (_inventorySlots == null || _inventorySlots.Length != newSize)
+        {
+            TrapSlot[] old = _inventorySlots; //古い配列を保持
+            _inventorySlots = new TrapSlot[newSize]; //新しい配列を生成
+
+            if (old != null)
+            {
+                for (int i = 0; i < Mathf.Min(old.Length, newSize); i++)
+                {
+                    _inventorySlots[i] = old[i];
+                }
+            }
+        }
+
+        newSize = _counts;
+        if (_hotbarSlots == null || _hotbarSlots.Length != newSize)
+        {
+            TrapSlot[] old = _hotbarSlots;
+            _hotbarSlots = new TrapSlot[newSize];
+
+            if (old != null)
+            {
+                for (int i = 0; i < Mathf.Min(old.Length, newSize); i++)
+                {
+                    _hotbarSlots[i] = old[i];
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 罠の分類に応じた枠画像を返す。UI スロット（HUDSlot／InventorySlot）が分類枠の表示に使用する。
+    /// 枠画像を差し替えたい場合はこの SO の _finishBorderSprite／_moveBorderSprite を変更すれば全スロットへ反映される。
+    /// </summary>    
     public Sprite GetCategoryBorderSprite(TrapInstance.TrapCategory category)
     {
         switch (category)
@@ -140,8 +201,8 @@ public class InventoryModel: ScriptableObject
     // スロット配列の初期化とサイズ保証を行う。必要に応じて呼び出す。
     private void EnsureSlots()
     {
-        EnsureSlotArray(ref _hotbarSlots, 9);
-        EnsureSlotArray(ref _inventorySlots, 27);
+        EnsureSlotArray(ref _hotbarSlots, _counts);
+        EnsureSlotArray(ref _inventorySlots, _rows*_columns);
     }
 
     // スロット配列がnullまたはサイズ不一致の場合に新規作成するユーティリティ関数
@@ -172,6 +233,9 @@ public class InventoryModel: ScriptableObject
         // ScriptableObject assetを直接消費・追加で変更しないため、
         // Play開始時に同じ初期値を持つランタイム専用InventoryModelを作る。
         InventoryModel clone = CreateInstance<InventoryModel>();
+        clone._rows = _rows;
+        clone._columns = _columns;
+        clone._counts = _counts;
         clone._hotbarSlots = CloneSlots(_hotbarSlots);
         clone._inventorySlots = CloneSlots(_inventorySlots);
         //上記ItemSlot複製と共にCategoryborderSprite複製
