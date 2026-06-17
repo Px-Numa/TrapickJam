@@ -75,7 +75,12 @@ public sealed class MessageClickTarget : MonoBehaviour
 
     private bool IsWithinInteractionDistance(PlayerMovement player)
     {
-        if (player == null || _maxInteractionDistance <= 0.0f)
+        if (player == null)
+        {
+            return false;
+        }
+
+        if (_maxInteractionDistance <= 0.0f)
         {
             return true;
         }
