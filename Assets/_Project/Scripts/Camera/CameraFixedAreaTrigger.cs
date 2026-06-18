@@ -8,7 +8,7 @@ public class CameraFixedAreaTrigger : MonoBehaviour
     [SerializeField] private bool _returnToFollowOnExit = true;
 
     private BoxCollider _boxCollider;
-
+ 
     private void Awake()
     {
         _boxCollider = GetComponent<BoxCollider>();
