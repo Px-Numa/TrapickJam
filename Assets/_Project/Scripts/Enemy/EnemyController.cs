@@ -72,6 +72,13 @@ public class EnemyController : MonoBehaviour
     private void Update()
     {
         UpdateGravity();
+
+        if (GameplayLock.IsLocked)
+        {
+            ApplyGravityOnly();
+            return;
+        }
+
         UpdateState();
         ExecuteState();
     }

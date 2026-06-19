@@ -40,7 +40,7 @@ public class DummyTrapHotbar : MonoBehaviour
 
     private void Update()
     {
-        if (!_inputEnabled)
+        if (!_inputEnabled || GameplayLock.IsLocked)
         {
             return;
         }

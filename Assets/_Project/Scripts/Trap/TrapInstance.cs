@@ -1,9 +1,10 @@
 using UnityEngine;
 
 // トラップ Prefab のルートに付けるコンポーネント。
-// ホットバー表示に必要なデータ（表示名・アイコン・プレビュー用 Prefab・設置判定サイズ）を定義
+// ホットバー表示に必要なデータ（表示名・アイコン・設置判定サイズ）を定義
 // トラップの発動後に自身を破棄する Collect() と、
 // プレイヤーが拾える状態を視覚的に示すハイライト切替も担う。
+// 設置プレビューは TrapGhostPreview が本体 Prefab から自動生成するため、専用のプレビュー Prefab は不要。
 public class TrapInstance : MonoBehaviour
 {
     // トラップの分類。アイテムインベントリ・Hotbar のスロット枠（分類枠）の表示に使うほか、
@@ -16,19 +17,18 @@ public class TrapInstance : MonoBehaviour
     [SerializeField] private string _displayName = "";
     // ホットバースロットに表示するアイコン画像
     [SerializeField] private Sprite _icon;
-    // トラップ設置前にプレイヤーの前方へ表示する半透明プレビュー用 Prefab
-    [SerializeField] private GameObject _previewPrefab;
     // 設置可能判定に使う OverlapBox の半サイズ（XYZ）。
     // トラップの実寸の半分を設定する。Y は地面からの高さの半分。
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
+    [SerializeField] private string _overview;
 
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
-    public GameObject PreviewPrefab => _previewPrefab;
     public Vector3 HalfExtents => _halfExtents;
     public TrapCategory Category => _category;
+    public string Overview => _overview;
 
     // 子オブジェクトを含む全 Renderer のキャッシュ。
     // ハイライト処理で毎フレーム GetComponentsInChildren を呼ばないようにするため Awake で取得する。

@@ -14,6 +14,9 @@ public class PlayerMovement : MonoBehaviour
     private const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
 
+    // 移動入力が「あり」と見なす最小の大きさ（二乗値）。微小なノイズ入力で向きが変わるのを防ぐ。
+    private const float MoveInputThresholdSqr = 0.001f;
+
     public Vector3 MoveDirection { get; private set; }
     public Vector3 LastMoveDirection { get; private set; } = Vector3.forward;
 
@@ -24,15 +27,49 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (GameplayLock.IsLocked)
+        {
+            MoveDirection = Vector3.zero;
+            Move(Vector3.zero);
+            return;
+        }
+
         MoveDirection = GetMoveDirection();
 
-        if (MoveDirection.sqrMagnitude > 0.001f)
+        // ストレイフ（Shift押下）中は向きを固定する。
+        // LastMoveDirection はトラップ設置方向（TrapPlacementController）にも使われるため、
+        // ここを更新しないことで「設置方向を維持したまま移動」が同時に実現される。
+        bool isStrafing = IsStrafePressed();
+
+        if (!isStrafing && MoveDirection.sqrMagnitude > MoveInputThresholdSqr)
         {
             LastMoveDirection = MoveDirection.normalized;
         }
 
+        // 移動自体はストレイフ中も通常通り行う（前後・左右・斜めの全方向に移動可能）。
         Move(MoveDirection);
-        RotateVisual(MoveDirection);
+
+        // ストレイフ中は移動方向ではなく、固定済みの LastMoveDirection（＝設置方向）へ回転を収束させる。
+        // 回転は Slerp の平滑補間のため、振り向き途中で Shift を押した場合でも
+        // ビジュアルの向きと設置方向が一致するようにする狙い。
+        RotateVisual(isStrafing ? LastMoveDirection : MoveDirection);
+    }
+
+    /// <summary>
+    /// ストレイフ（向き固定移動）入力が押されているかを判定する。
+    /// Shift キー（左右どちらでも）を押している間は true を返す。
+    /// </summary>
+    private bool IsStrafePressed()
+    {
+        Keyboard keyboard = Keyboard.current;
+
+        // キーボードが接続されていない環境では常に通常移動とする。
+        if (keyboard == null)
+        {
+            return false;
+        }
+
+        return keyboard.shiftKey.isPressed;
     }
 
     private Vector3 GetMoveDirection()
@@ -93,7 +130,7 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (moveDirection.sqrMagnitude <= 0.001f)
+        if (moveDirection.sqrMagnitude <= MoveInputThresholdSqr)
         {
             return;
         }
