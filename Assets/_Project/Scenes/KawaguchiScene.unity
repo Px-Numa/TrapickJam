@@ -21793,10 +21793,10 @@ MonoBehaviour:
   _previewParent: {fileID: 1336718445}
   _ghostTemplateMaterial: {fileID: 2100000, guid: d4a51351a0efbaa4fbcd3df6b787b6c7, type: 2}
   _ghostSettings:
-    _alpha: 0
-    _invalidTint: {r: 0, g: 0, b: 0, a: 0}
-    _validRimColor: {r: 0, g: 0, b: 0, a: 0}
-    _invalidRimColor: {r: 0, g: 0, b: 0, a: 0}
+    _alpha: 0.4
+    _invalidTint: {r: 1, g: 0.3, b: 0.3, a: 1}
+    _validRimColor: {r: 0.6, g: 0.85, b: 1, a: 1}
+    _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
     _rimPower: 0
     _glowStrength: 0
   _placementDistance: 1.5
