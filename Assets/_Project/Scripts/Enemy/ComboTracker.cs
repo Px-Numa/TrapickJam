@@ -17,6 +17,7 @@ public class ComboTracker : MonoBehaviour
     // 敵が着地して Idle に戻った直後でも、この時間内に次のトラップが発動すれば
     // コンボを継続できる。着地点トラップの OnTriggerEnter と着地→Idle のフレーム順序差を
     // 吸収するためのバッファであり、長すぎると無関係な敵接触までコンボ扱いになるため短めにする。
+    [Min(0.0f)]
     [SerializeField] private float _comboGraceDuration = 0.4f;
 
     public int CurrentCombo { get; private set; } = 0;
