@@ -11750,7 +11750,6 @@ MonoBehaviour:
   _gridParentInventory: {fileID: 1501301855}
   _gridParentItembar: {fileID: 1974308439}
   _slotSize: {x: 96, y: 96}
-  _spacing: {x: 8, y: 8}
 --- !u!1001 &721737901
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21792,8 +21791,14 @@ MonoBehaviour:
   _playerMovement: {fileID: 1427734976}
   _selectedTrap: {fileID: 0}
   _previewParent: {fileID: 1336718445}
-  _validPreviewMaterial: {fileID: 2100000, guid: a880f5292f8a01744934f10e68be0b72, type: 2}
-  _invalidPreviewMaterial: {fileID: 2100000, guid: 99db1ec5342dddf4691fc2a40200ea73, type: 2}
+  _ghostTemplateMaterial: {fileID: 2100000, guid: d4a51351a0efbaa4fbcd3df6b787b6c7, type: 2}
+  _ghostSettings:
+    _alpha: 0
+    _invalidTint: {r: 0, g: 0, b: 0, a: 0}
+    _validRimColor: {r: 0, g: 0, b: 0, a: 0}
+    _invalidRimColor: {r: 0, g: 0, b: 0, a: 0}
+    _rimPower: 0
+    _glowStrength: 0
   _placementDistance: 1.5
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
@@ -33347,7 +33352,6 @@ MonoBehaviour:
   _inventoryModelProvider: {fileID: 2113498634}
   _gridParent: {fileID: 1402113168}
   _slotSize: {x: 96, y: 96}
-  _spacing: {x: 8, y: 0}
 --- !u!114 &2113498633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33706,7 +33710,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 111.8
+      value: -4.88
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -33714,7 +33718,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 84.3
+      value: 5.87
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalRotation.w
