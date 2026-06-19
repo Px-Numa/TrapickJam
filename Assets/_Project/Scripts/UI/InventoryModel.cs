@@ -28,6 +28,7 @@ public class InventoryModel: ScriptableObject
     [SerializeField] private Sprite _moveBorderSprite;
 
     public event Action<bool, int> OnSlotChanged; // bool = isHotbar, int = index
+    public event Action<TrapInstance, int> OnTrapAdded;
 
     //配列を読み取る
     public TrapSlot[] HotbarSlots => _hotbarSlots;
@@ -125,14 +126,20 @@ public class InventoryModel: ScriptableObject
             return false;
         }
 
-        // まず同種の罠スロットへ加算し、なければ空スロットへ追加する。
-        // スタック上限が必要になったら、この関数内にだけ制約を追加する。
-        if (TryAddToSlots(_hotbarSlots, true, trapPrefab, amount))
+        EnsureSlots();
+
+        bool added = TryStackIntoSlots(_hotbarSlots, true, trapPrefab, amount)
+            || TryStackIntoSlots(_inventorySlots, false, trapPrefab, amount)
+            || TryAddToFirstEmptySlot(_hotbarSlots, true, trapPrefab, amount)
+            || TryAddToFirstEmptySlot(_inventorySlots, false, trapPrefab, amount);
+
+        
+        if (added)
         {
-            return true;
+            OnTrapAdded?.Invoke(trapPrefab, amount);
         }
 
-        return TryAddToSlots(_inventorySlots, false, trapPrefab, amount);
+        return added;
     }
 
     /// <summary>
@@ -186,7 +193,7 @@ public class InventoryModel: ScriptableObject
     }
 
     // 罠をスタック可能かどうかをチェックし、可能なら加算する。スタックできない場合は空スロットに追加する。どちらもできない場合はfalseを返す。
-    private bool TryAddToSlots(TrapSlot[] slots, bool isHotbar, TrapInstance trapPrefab, int amount)
+    private bool TryStackIntoSlots(TrapSlot[] slots, bool isHotbar, TrapInstance trapPrefab, int amount)
     {
         for (int i = 0; i < slots.Length; i++)
         {
@@ -198,6 +205,16 @@ public class InventoryModel: ScriptableObject
             }
         }
 
+        return false;
+    }
+
+    private bool TryAddToFirstEmptySlot(
+        TrapSlot[] slots,
+        bool isHotbar,
+        TrapInstance trapPrefab,
+        int amount
+    )
+    {
         for (int i = 0; i < slots.Length; i++)
         {
             if (slots[i].IsEmpty)

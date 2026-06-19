@@ -6593,6 +6593,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy_WaterWeak
       objectReference: {fileID: 0}
+    - target: {fileID: 8291109233056842402, guid: 1ad76d7dd89096140baf7da0b2bc391c, type: 3}
+      propertyPath: _drops.Array.data[0]._count
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8291109233056842402, guid: 1ad76d7dd89096140baf7da0b2bc391c, type: 3}
+      propertyPath: _drops.Array.data[0]._trapPrefab
+      value: 
+      objectReference: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
     - target: {fileID: 8561286009123525546, guid: 1ad76d7dd89096140baf7da0b2bc391c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.87
@@ -7336,6 +7344,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7333392033794411726, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      propertyPath: _spawnHeight
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7333392033794411726, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      propertyPath: _verticalSpeedRange.x
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7333392033794411726, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      propertyPath: _verticalSpeedRange.y
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7333392033794411726, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      propertyPath: _horizontalSpeedRange.y
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7333392033794411726, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      propertyPath: _drops.Array.data[0]._count
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7333392033794411726, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      propertyPath: _drops.Array.data[0]._trapPrefab
+      value: 
+      objectReference: {fileID: 3451622607055684007, guid: 773eb2ef2b69cab438c80e16ecb62102, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -32916,6 +32948,82 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _spawnHeight
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _landingRadiusX
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _landingRadiusZ
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _verticalSpeedRange.x
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _verticalSpeedRange.y
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _horizontalSpeedRange.x
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _horizontalSpeedRange.y
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[0]._count
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[1]._count
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[0]._trapPrefab
+      value: 
+      objectReference: {fileID: 3451622607055684007, guid: 773eb2ef2b69cab438c80e16ecb62102, type: 3}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[1]._trapPrefab
+      value: 
+      objectReference: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[0]._glowColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[0]._glowColor.g
+      value: 0.26226407
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[0]._glowColor.r
+      value: 0.26805013
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[1]._glowColor.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[1]._glowColor.b
+      value: 0.3129485
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[1]._glowColor.g
+      value: 0.28490567
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200444048363116373, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
+      propertyPath: _drops.Array.data[1]._glowColor.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5263468020701955840, guid: 28ab77e7fa48bde4fa06900751680cea, type: 3}
       propertyPath: m_Name
       value: Enemy_FireWeak
@@ -33463,6 +33571,10 @@ PrefabInstance:
     - target: {fileID: 6030724983435544252, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: _turnSpeed
       value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6030724983435544253, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
+      propertyPath: _attractionRange
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7525926024977043454, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_Mesh

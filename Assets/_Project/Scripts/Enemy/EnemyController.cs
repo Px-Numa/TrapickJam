@@ -46,6 +46,7 @@ public class EnemyController : MonoBehaviour
     private bool _chargeHitWall;        // 突進中に壁へ衝突したことを示すフラグ
     private IEnemyMovement _currentMovement; // Launched 状態で使用する移動処理オブジェクト
 
+    private bool _isDead;
     private const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
 
@@ -322,6 +323,11 @@ public class EnemyController : MonoBehaviour
 
     public void TakeDamage(int amount, ElementDefinition element = null)
     {
+        if (_isDead || amount <= 0)
+        {
+            return;
+        }
+
         int finalDamage = IsWeakTo(element) ? amount * _weaknessMultiplier : amount;
         _currentHp -= finalDamage;
         OnDamaged?.Invoke();
@@ -340,6 +346,12 @@ public class EnemyController : MonoBehaviour
 
     private void Die()
     {
+        if (_isDead)
+        {
+            return;
+        }
+
+        _isDead = true;
         OnDied?.Invoke();
         Destroy(gameObject);
     }

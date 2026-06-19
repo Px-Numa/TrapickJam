@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4617503102988613603}
   - component: {fileID: 2482754854140428430}
   - component: {fileID: 7333392033794411725}
+  - component: {fileID: 7333392033794411726}
   m_Layer: 8
   m_Name: Enemy
   m_TagString: Enemy
@@ -137,6 +138,31 @@ MonoBehaviour:
   _colorHigh: {r: 0, g: 1, b: 0.3882353, a: 1}
   _colorLow: {r: 0.61, g: 0.12, b: 0.12, a: 1}
   _lowHpThreshold: 0.1
+--- !u!114 &7333392033794411726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46350547155754139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a12f4c7e9b3d46f8a0c1e2d3f4b5a697, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTrapDropper
+  _dropPickupPrefab: {fileID: 741205836910274305, guid: d45a7f1b3c5e48d0a2b3c4d5e6f7a819, type: 3}
+  _drops:
+  - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
+    _count: 1
+  _spawnHeight: 0.25
+  _landingRadiusX: 0.75
+  _landingRadiusZ: 0.75
+  _arcHeight: 0.35
+  _landingDistanceScaleRange: {x: 0.55, y: 1}
+  _angleRandomness: 0.8
+  _randomizeStartAngle: 1
+  _horizontalSpeedRange: {x: 0, y: 0}
+  _verticalSpeedRange: {x: 0, y: 0}
 --- !u!1 &265106946927293595
 GameObject:
   m_ObjectHideFlags: 0
