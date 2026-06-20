@@ -1016,6 +1016,17 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &51673877 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 556806778281271116, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 1910664679}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81d505c72ad5d2b4fa8789e58280f4d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HUDController
 --- !u!1 &140274713
 GameObject:
   m_ObjectHideFlags: 0
@@ -1559,6 +1570,17 @@ Transform:
   - {fileID: 1899211187}
   m_Father: {fileID: 1896588620}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &303922559 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1920230290544767236, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 1910664679}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34812b01d22abd7479703dc45478e504, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryModelProvider
 --- !u!1 &338222143
 GameObject:
   m_ObjectHideFlags: 0
@@ -3711,9 +3733,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14ac1d19a6dc1504686ed253ab1ee4d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapHotbarBridge
-  _hudController: {fileID: 0}
+  _hudController: {fileID: 51673877}
   _trapPlacementController: {fileID: 1014980151}
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 303922559}
 --- !u!114 &1014980150
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3744,7 +3766,7 @@ MonoBehaviour:
   _playerMovement: {fileID: 365949566}
   _selectedTrap: {fileID: 0}
   _previewParent: {fileID: 1014980148}
-  _ghostTemplateMaterial: {fileID: 0}
+  _ghostTemplateMaterial: {fileID: 2100000, guid: daba5687afb2ea24f95d16146dce6cc8, type: 2}
   _ghostSettings:
     _alpha: 0
     _invalidTint: {r: 0, g: 0, b: 0, a: 0}
@@ -3770,7 +3792,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _inputEnabled: 1
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 303922559}
 --- !u!1 &1048245565
 GameObject:
   m_ObjectHideFlags: 0
@@ -4534,7 +4556,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 17.7
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4542,7 +4564,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -32.52
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -20941,6 +20963,10 @@ PrefabInstance:
     - target: {fileID: 4747882528077441784, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7862249466214376058, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_Color.a
+      value: 0.23529412
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
