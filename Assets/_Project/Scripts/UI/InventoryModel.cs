@@ -192,7 +192,7 @@ public class InventoryModel: ScriptableObject
         OnSlotChanged?.Invoke(isHotbar, index);
     }
 
-    // 罠をスタック可能かどうかをチェックし、可能なら加算する。スタックできない場合は空スロットに追加する。どちらもできない場合はfalseを返す。
+    // 同種の罠を保持しているスロットへ加算する。対象がなければfalseを返す。
     private bool TryStackIntoSlots(TrapSlot[] slots, bool isHotbar, TrapInstance trapPrefab, int amount)
     {
         for (int i = 0; i < slots.Length; i++)

@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f67c9b3d5e7a41f2b4c5d6e7a8b9c031, type: 3}
   m_Name: TrapCategoryVisualSettings
   m_EditorClassIdentifier: Assembly-CSharp::TrapCategoryVisualSettings
-  _finishColor: {r: 1, g: 0.1, b: 0.1, a: 0}
-  _moveColor: {r: 0.1, g: 0.35, b: 1, a: 0}
-  _fallbackColor: {r: 1, g: 1, b: 1, a: 0.5803922}
+  _finishColor: {r: 1, g: 0.1, b: 0.1, a: 0.5882353}
+  _moveColor: {r: 0.1, g: 0.35, b: 1, a: 0.5882353}
+  _fallbackColor: {r: 1, g: 1, b: 1, a: 0.5882353}

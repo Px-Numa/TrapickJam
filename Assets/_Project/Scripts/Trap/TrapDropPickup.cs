@@ -4,7 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody), typeof(SphereCollider))]
 public class TrapDropPickup : MonoBehaviour
 {
-    private static readonly List<TrapDropPickup> ActivePickupList = new();
+    private static readonly List<TrapDropPickup> _activePickupList = new();
 
     [Header("Pickup")]
     [Min(0f)] [SerializeField] private float _pickupDelay = 0.45f;
@@ -36,7 +36,7 @@ public class TrapDropPickup : MonoBehaviour
     private bool _settleRequested;
     private Color _glowColor = Color.white;
 
-    public static IReadOnlyList<TrapDropPickup> ActivePickups => ActivePickupList;
+    public static IReadOnlyList<TrapDropPickup> ActivePickups => _activePickupList;
     public TrapInstance TrapPrefab => _trapPrefab;
     public bool IsAttracting => _collector != null;
 
@@ -55,7 +55,7 @@ public class TrapDropPickup : MonoBehaviour
 
     private void OnEnable()
     {
-        foreach (TrapDropPickup other in ActivePickupList)
+        foreach (TrapDropPickup other in _activePickupList)
         {
             if (other != null && other._collider != null)
             {
@@ -63,12 +63,12 @@ public class TrapDropPickup : MonoBehaviour
             }
         }
 
-        ActivePickupList.Add(this);
+        _activePickupList.Add(this);
     }
 
     private void OnDisable()
     {
-        ActivePickupList.Remove(this);
+        _activePickupList.Remove(this);
     }
 
     public void Initialize(TrapInstance trapPrefab, Vector3 launchVelocity)
