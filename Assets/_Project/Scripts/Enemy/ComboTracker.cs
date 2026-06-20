@@ -9,6 +9,10 @@ using System;
 //   着地とリセットがほぼ同フレームになり、コンボが繋がらない。）
 // そこで、Idle 復帰時は即リセットせず _comboGraceDuration の猶予を設け、
 // その間に次のトラップが発動（IncrementCombo）すればコンボを継続できるようにする。
+//
+// 猶予タイマーの計時は Update で行うが、待機中以外は計時不要なので、
+// このコンポーネントの enabled を切り替えて「待機中のみ Update を回す」構成にしている。
+// これにより、コンボが非アクティブな大多数の敵で毎フレームの空 Update 呼び出しを避ける。
 public class ComboTracker : MonoBehaviour
 {
     public static event Action<int> OnAnyComboChanged;  // 全敵から発火する静的イベント
@@ -21,19 +25,20 @@ public class ComboTracker : MonoBehaviour
 
     public int CurrentCombo { get; private set; } = 0;
 
-    // リセット待機中フラグ。true の間はまだコンボを 0 にせず、_resetTimer を毎フレーム減算する。
-    private bool _isResetPending;
-    // リセットまでの残り猶予時間（秒）。_isResetPending が true のときのみ意味を持つ。
+    // リセットまでの残り猶予時間（秒）。待機中（このコンポーネントが enabled の間）のみ意味を持つ。
     private float _resetTimer;
 
+    private void Awake()
+    {
+        // Update は猶予待機中だけ回せばよい。常時 enabled だと全敵で毎フレーム空処理が走るため、
+        // 初期状態では無効化し、RequestReset で待機を開始したときだけ有効化する。
+        // （enabled=false でも他スクリプトからの公開メソッド呼び出しは通常どおり動作する。）
+        enabled = false;
+    }
+
+    // 待機中（enabled=true）のみ呼ばれる。猶予時間を計時し、経過したら実リセットする。
     private void Update()
     {
-        // リセット待機中でなければ何もしない（コンボ非アクティブな大多数の敵で毎フレームの無駄処理を避ける）。
-        if (!_isResetPending)
-        {
-            return;
-        }
-
         _resetTimer -= Time.deltaTime;
         if (_resetTimer <= 0f)
         {
@@ -43,11 +48,10 @@ public class ComboTracker : MonoBehaviour
     }
 
     // トラップ発動時に呼ばれ、コンボを 1 加算する。
-    // 加算が起きた時点でコンボは「継続中」とみなせるため、待機中のリセットを取り消す。
+    // 加算が起きた時点でコンボは「継続中」とみなせるため、待機中のリセットを取り消す（Update を止める）。
     public void IncrementCombo()
     {
-        _isResetPending = false;
-        _resetTimer = 0f;
+        enabled = false;
         CurrentCombo++;
         OnAnyComboChanged?.Invoke(CurrentCombo);
     }
@@ -56,27 +60,29 @@ public class ComboTracker : MonoBehaviour
     // 猶予時間内に IncrementCombo が呼ばれればリセットは取り消される。
     public void RequestReset()
     {
-        // コンボが無ければ猶予を設ける必要も無いので即終了する。
+        // コンボが無ければ猶予を設ける必要も無いので、待機を止めて即終了する。
         if (CurrentCombo == 0)
         {
-            _isResetPending = false;
+            enabled = false;
             return;
         }
 
-        // 既に待機中なら猶予を延長し続けないよう、タイマーを再設定しない。
-        if (_isResetPending)
+        // 既に待機中（enabled）なら猶予を延長し続けないよう、タイマーを再設定しない。
+        if (enabled)
         {
             return;
         }
 
-        _isResetPending = true;
         _resetTimer = _comboGraceDuration;
+        // 待機開始。Update を有効化してタイマーを進める。
+        enabled = true;
     }
 
     // 猶予を介さず即座にコンボを 0 に戻して通知する内部処理。
     private void CommitReset()
     {
-        _isResetPending = false;
+        // 猶予タイマーの役目は終わったため Update を止める。
+        enabled = false;
         if (CurrentCombo == 0)
         {
             return;
