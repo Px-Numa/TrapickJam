@@ -1129,6 +1129,17 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &239402834 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1920230290544767236, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 555474720}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34812b01d22abd7479703dc45478e504, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryModelProvider
 --- !u!1001 &264850803
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6761,6 +6772,17 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &629491551 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 556806778281271116, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 555474720}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81d505c72ad5d2b4fa8789e58280f4d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HUDController
 --- !u!1001 &632834415
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12518,7 +12540,7 @@ PrefabInstance:
     - target: {fileID: -3090805607379018663, guid: e7abbd6a259b1ee41beebbf8098d73a9, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: bf3a705d12aabe54fa4f1cb62fd3bbd8, type: 2}
+      objectReference: {fileID: 2100000, guid: 7716c074dbe59f348860fe4ade400fe8, type: 2}
     - target: {fileID: 337523727180008054, guid: e7abbd6a259b1ee41beebbf8098d73a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.05
@@ -13504,7 +13526,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _inputEnabled: 1
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 239402834}
 --- !u!114 &1336718447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13532,9 +13554,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14ac1d19a6dc1504686ed253ab1ee4d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapHotbarBridge
-  _hudController: {fileID: 0}
+  _hudController: {fileID: 629491551}
   _trapPlacementController: {fileID: 1336718446}
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 239402834}
 --- !u!1 &1372285407
 GameObject:
   m_ObjectHideFlags: 0
