@@ -10,7 +10,11 @@ public class UIController: MonoBehaviour
 
     private void Awake()
     {
-        if (_inventoryPanel == null) Debug.LogError("inventoryPanelが未設定です。", this);
+        if (_inventoryPanel == null)
+        {
+            Debug.LogError("inventoryPanelが未設定です。", this);
+            return;
+        }
         _inventoryPanel.SetActive(false); //インベントリ画面を非アクティブ化しておく
     }
     private void Update()
@@ -26,12 +30,12 @@ public class UIController: MonoBehaviour
             bool isOpen = !_inventoryPanel.activeSelf;
             _inventoryPanel.SetActive(isOpen); // インベントリ画面の ON/OFF
             if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(!isOpen);
-            if (isOpen) _gameplayLockToken = GameplayLock.Acquire();                // インベントリを開いている間は時間を止める
+            if (isOpen) _gameplayLockToken = GameplayLock.Acquire();                // インベントリ表示中はゲームプレイをロック
             else        {_gameplayLockToken?.Dispose(); _gameplayLockToken = null;} // インベントリを閉じたら再開
         }
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
         _gameplayLockToken?.Dispose();
         _gameplayLockToken = null;
