@@ -34,6 +34,8 @@ public class TrapDropPickup : MonoBehaviour
     private float _pickupAvailableAt;
     private float _attractionSpeed;
     private bool _settleRequested;
+    private bool _attractionEnabled = true;
+    private float _attractionRangeOverrideSqr = -1f;
     private Color _glowColor = Color.white;
 
     public static IReadOnlyList<TrapDropPickup> ActivePickups => _activePickupList;
@@ -44,6 +46,7 @@ public class TrapDropPickup : MonoBehaviour
     {
         _rigidbody = GetComponent<Rigidbody>();
         _collider = GetComponent<SphereCollider>();
+        ApplyCollisionFilter();
 
         if (_visualTransform != null)
         {
@@ -51,6 +54,20 @@ public class TrapDropPickup : MonoBehaviour
         }
 
         ApplyGlowColor();
+    }
+
+    private void ApplyCollisionFilter()
+    {
+        int groundLayer = LayerMask.NameToLayer("Ground");
+
+        if (groundLayer < 0)
+        {
+            return;
+        }
+
+        LayerMask excludedLayers = ~(1 << groundLayer);
+        _rigidbody.excludeLayers = excludedLayers;
+        _collider.excludeLayers = excludedLayers;
     }
 
     private void OnEnable()
@@ -79,6 +96,8 @@ public class TrapDropPickup : MonoBehaviour
             : Color.white;
         _pickupAvailableAt = Time.time + _pickupDelay;
         _settleRequested = false;
+        _attractionEnabled = true;
+        _attractionRangeOverrideSqr = -1f;
         _rigidbody.isKinematic = false;
         _rigidbody.linearVelocity = launchVelocity;
         ApplyGlowColor();
@@ -116,10 +135,26 @@ public class TrapDropPickup : MonoBehaviour
 
     public bool CanBeginAttraction(Vector3 targetPosition, float attractionRangeSqr)
     {
+        float effectiveRangeSqr = _attractionRangeOverrideSqr >= 0f
+            ? _attractionRangeOverrideSqr
+            : attractionRangeSqr;
+
         return _trapPrefab != null
+            && _attractionEnabled
             && !IsAttracting
             && Time.time >= _pickupAvailableAt
-            && (transform.position - targetPosition).sqrMagnitude <= attractionRangeSqr;
+            && (transform.position - targetPosition).sqrMagnitude <= effectiveRangeSqr;
+    }
+
+    public void SetAttractionEnabled(bool enabled)
+    {
+        _attractionEnabled = enabled;
+    }
+
+    public void SetAttractionRange(float range)
+    {
+        float safeRange = Mathf.Max(0.1f, range);
+        _attractionRangeOverrideSqr = safeRange * safeRange;
     }
 
     public void BeginAttraction(PlayerTrapCollector collector)
