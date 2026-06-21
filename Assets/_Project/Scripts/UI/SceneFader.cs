@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class SceneFader : MonoBehaviour
@@ -37,17 +36,17 @@ public class SceneFader : MonoBehaviour
         _canvasGroup.blocksRaycasts = false;
     }
 
-    public void FadeOutAndLoadScene(string sceneName)
+    public void FadeOutAndLoadScene(SceneType scene)
     {
         if (_isFading) return;
         _canvasGroup.blocksRaycasts = true;
-        StartCoroutine(FadeOutAndLoadSceneCoroutine(sceneName));
+        StartCoroutine(FadeOutAndLoadSceneCoroutine(scene));
     }
 
-    private IEnumerator FadeOutAndLoadSceneCoroutine(string sceneName)
+    private IEnumerator FadeOutAndLoadSceneCoroutine(SceneType scene)
     {
         yield return Fade(0.0f, 1.0f); //フェードアウト
-        SceneManager.LoadScene(sceneName); // フェードアウト完了後にシーンを切り替え
+        SceneController.Instance.GoTo(scene); // フェードアウト完了後にシーンを切り替え
     }
 
     private IEnumerator Fade(float from, float to)
