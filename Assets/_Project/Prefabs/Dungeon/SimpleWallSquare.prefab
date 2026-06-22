@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3121752347256625654}
   - component: {fileID: 7468348736905896264}
   - component: {fileID: 5541333278017868674}
+  - component: {fileID: 2838888693719418608}
   m_Layer: 3
   m_Name: SimpleWallSquare
   m_TagString: Untagged
@@ -131,7 +132,7 @@ MonoBehaviour:
       m_Rotation: 0
       m_Anchor: 0
     m_Material: {fileID: 0}
-    m_SubmeshIndex: 2
+    m_SubmeshIndex: 3
     m_ManualUV: 0
     elementGroup: -1
     m_TextureGroup: -1
@@ -248,7 +249,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 404
+  m_VersionIndex: 428
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -305,6 +306,7 @@ MeshRenderer:
   - {fileID: 2100000, guid: 1032d7e174a949a4abb37f7f9712c2c7, type: 2}
   - {fileID: 2100000, guid: e4d2308faeb590a4b849ef7b6d7ead28, type: 2}
   - {fileID: 2100000, guid: 23ef97433bab71449b242918e9078117, type: 2}
+  - {fileID: 2100000, guid: 9c6efd02c749e9c41a6f3a9fe84980e6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -358,3 +360,15 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!114 &2838888693719418608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4033373741475568871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef000a8a89ed8d047b263dc4ec944ec9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallTopShadowBounds
