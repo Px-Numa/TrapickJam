@@ -32,8 +32,8 @@ AnimatorStateMachine:
   m_Name: Base Layer
   m_ChildStates:
   - serializedVersion: 1
-    m_State: {fileID: 5535338806903742201}
-    m_Position: {x: 482.18704, y: 154.06033, z: 0}
+    m_State: {fileID: 8268995727109025612}
+    m_Position: {x: 382.29233, y: 223.86624, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions: []
   m_EntryTransitions: []
@@ -43,8 +43,8 @@ AnimatorStateMachine:
   m_EntryPosition: {x: 50, y: 120, z: 0}
   m_ExitPosition: {x: 800, y: 120, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
-  m_DefaultState: {fileID: 5535338806903742201}
---- !u!1102 &5535338806903742201
+  m_DefaultState: {fileID: 8268995727109025612}
+--- !u!1102 &8268995727109025612
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
@@ -64,7 +64,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: -203655887218126122, guid: e0d8216b40b02f84897c99092b4f38cf, type: 3}
+  m_Motion: {fileID: -203655887218126122, guid: e9d64d0f708bce141b8730112ad5997e, type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 

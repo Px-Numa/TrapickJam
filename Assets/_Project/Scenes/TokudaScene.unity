@@ -12598,6 +12598,10 @@ PrefabInstance:
       value: "\u30E1\u30B0(white)"
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: e7abbd6a259b1ee41beebbf8098d73a9, type: 3}
+      propertyPath: m_Avatar
+      value: 
+      objectReference: {fileID: 9000000, guid: 0d8f68949ca3b8745bc9e78a4e63fac7, type: 3}
+    - target: {fileID: 5866666021909216657, guid: e7abbd6a259b1ee41beebbf8098d73a9, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: b4b4c433e7cfd5d4ca165690a1b9d228, type: 2}
