@@ -1,8 +1,14 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class TrapPlacementController : MonoBehaviour
 {
+    public event Action<TrapInstance> TrapPlaced;
+    public event Action<TrapInstance> TrapRecovered;
+
+    public Func<Vector3, Quaternion, TrapInstance, bool> AdditionalPlacementValidator { get; set; }
+
     [Header("References")]
     [SerializeField] private PlayerMovement _playerMovement;
     [SerializeField] private TrapInstance _selectedTrap;
@@ -68,7 +74,7 @@ public class TrapPlacementController : MonoBehaviour
     {
         if (_playerMovement == null)
         {
-            _playerMovement = Object.FindFirstObjectByType<PlayerMovement>();
+            _playerMovement = UnityEngine.Object.FindFirstObjectByType<PlayerMovement>();
             if (_playerMovement == null)
             {
                 Debug.LogWarning($"{nameof(TrapPlacementController)}: PlayerMovement が見つかりませんでした。");
@@ -242,7 +248,9 @@ public class TrapPlacementController : MonoBehaviour
         _placementRotation = Quaternion.LookRotation(direction, Vector3.up) * Quaternion.Euler(0f, _rotationOffsetDeg, 0f);
         _hasPlacementPosition = true;
 
-        _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents);
+        _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents)
+            && (AdditionalPlacementValidator == null
+                || AdditionalPlacementValidator(_placementPosition, _placementRotation, _selectedTrap));
 
         SetPreviewActive(true);
         UpdatePreviewTransform();
@@ -464,6 +472,11 @@ public class TrapPlacementController : MonoBehaviour
             SetLayerRecursively(trapObject, trapLayer);
         }
 
+        if (placedTrap != null)
+        {
+            TrapPlaced?.Invoke(placedTrap);
+        }
+
         _rotationOffsetDeg = 0f;
     }
 
@@ -520,6 +533,7 @@ public class TrapPlacementController : MonoBehaviour
 
         if (model != null && model.TryAddTrap(inventoryPrefab))
         {
+            TrapRecovered?.Invoke(collectedTarget);
             collectedTarget.Collect();
         }
     }

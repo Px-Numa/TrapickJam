@@ -29,6 +29,8 @@ public class EnemyTrapDropper : MonoBehaviour
     [SerializeField] private TrapDropPickup _dropPickupPrefab;
     [SerializeField] private DropEntry[] _drops = Array.Empty<DropEntry>();
 
+    public TrapDropPickup DropPickupPrefab => _dropPickupPrefab;
+
     [Header("Landing Area")]
     [Tooltip("敵の原点からドロップを生成する高さ（メートル）。")]
     [Min(0f)] [SerializeField] private float _spawnHeight = 0.5f;
