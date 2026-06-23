@@ -104,7 +104,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerTrapCollector
   _inventoryModelProvider: {fileID: 0}
-  _attractionTarget: {fileID: 0}
+  _attractionTarget: {fileID: 2323914163614178887}
   _attractionRange: 3
 --- !u!1 &4374216500012257243
 GameObject:

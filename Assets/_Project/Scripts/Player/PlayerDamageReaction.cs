@@ -8,7 +8,7 @@ public class PlayerDamageReaction : MonoBehaviour
     [SerializeField] private Animator _animator;
     [SerializeField] private float _controlLockDuration = 0.6f;
 
-    private static readonly int GettingHitHash = Animator.StringToHash("GettingHit");
+    private static readonly int _GettingHitHash = Animator.StringToHash("GettingHit");
 
     private Coroutine _damageCoroutine;
     private IDisposable _controlLock;
@@ -44,8 +44,8 @@ public class PlayerDamageReaction : MonoBehaviour
     {
         _controlLock = GameplayLock.Acquire();
 
-        _animator.ResetTrigger(GettingHitHash);
-        _animator.SetTrigger(GettingHitHash);
+        _animator.ResetTrigger(_GettingHitHash);
+        _animator.SetTrigger(_GettingHitHash);
 
         yield return new WaitForSeconds(_controlLockDuration);
 
