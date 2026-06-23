@@ -33,7 +33,6 @@ public class HUDController : MonoBehaviour
     private HUDSlot[] _slots; //アイテムバーのスロット群
     private int _slotCount; //アイテムバーのスロットの数
     private int _currentSlotIndex = 0;
-    private bool _logicPaused;
 
     public int CurrentSlotIndex => _currentSlotIndex;
     public event System.Action<int> OnCurrentSlotChanged;
@@ -107,7 +106,7 @@ public class HUDController : MonoBehaviour
 
     private void Update()
     {
-        if (_logicPaused || GameplayLock.IsLocked) return; //インベントリまたは会話中は処理をスキップ
+        if (GameplayLock.IsLocked) return; //インベントリまたは会話中は処理をスキップ
         
         if (_slots == null || _slots.Length == 0) return;
 
@@ -204,13 +203,5 @@ public class HUDController : MonoBehaviour
         
         // HUDはホットバー表示のみ更新し、所持数や移動ルールには関与しない。
         _slots[index].Refresh();
-    }
-
-    /// <summary>
-    /// インベントリを開いている間は、数字キーとスクロールによるホットバー選択を止める。
-    /// </summary>
-    public void SetLogicPaused(bool paused)
-    {
-        _logicPaused = paused;
     }
 }
