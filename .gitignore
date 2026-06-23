@@ -77,8 +77,8 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
-# Claude Code local settings (personal environment / permissions)
-.claude/*.local.json
+# Claude Code (個人環境・権限などのローカル設定。リポジトリには含めない)
+.claude/
 
 # Unity自動リカバリフォルダ
 /Assets/_Recovery/
