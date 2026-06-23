@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4229498331888120191}
   - component: {fileID: 6030724983435544252}
   - component: {fileID: 4927659641956771233}
+  - component: {fileID: -1088357251652097615}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -90,6 +91,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageReaction
   _animator: {fileID: 5954070624063143412}
   _controlLockDuration: 1
+--- !u!114 &-1088357251652097615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956643888689457817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c34f6e9a1b5d48c0a2e3f4b5c6d7a819, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerTrapCollector
+  _inventoryModelProvider: {fileID: 0}
+  _attractionTarget: {fileID: 0}
+  _attractionRange: 3
 --- !u!1 &4374216500012257243
 GameObject:
   m_ObjectHideFlags: 0
