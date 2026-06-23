@@ -22,6 +22,7 @@ public sealed class TrapPlacementZone : MonoBehaviour
         _requiredDirectionTarget = requiredDirectionTarget;
         _radius = Mathf.Max(0.1f, radius);
         _directionTolerance = Mathf.Clamp(directionTolerance, 0f, 180f);
+        UpdateMarkerScale();
     }
 
     private void Awake()
@@ -78,7 +79,7 @@ public sealed class TrapPlacementZone : MonoBehaviour
         _marker.name = "PlacementMarker";
         _marker.transform.SetParent(transform, false);
         _marker.transform.localPosition = new Vector3(0f, 0.025f, 0f);
-        _marker.transform.localScale = new Vector3(_radius * 2f, 0.025f, _radius * 2f);
+        UpdateMarkerScale();
 
         Collider markerCollider = _marker.GetComponent<Collider>();
 
@@ -106,6 +107,14 @@ public sealed class TrapPlacementZone : MonoBehaviour
         material.SetInt("_ZWrite", 0);
         material.renderQueue = 3000;
         markerRenderer.material = material;
+    }
+
+    private void UpdateMarkerScale()
+    {
+        if (_marker != null)
+        {
+            _marker.transform.localScale = new Vector3(_radius * 2f, 0.025f, _radius * 2f);
+        }
     }
 
     private void OnDrawGizmosSelected()

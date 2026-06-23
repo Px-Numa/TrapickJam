@@ -830,7 +830,7 @@ public sealed class TutorialController : MonoBehaviour
     {
         if (component != null)
         {
-            Destroy(component.gameObject);
+            Destroy(component.transform.root.gameObject);
         }
     }
 
