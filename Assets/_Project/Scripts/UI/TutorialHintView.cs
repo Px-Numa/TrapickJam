@@ -77,14 +77,14 @@ public sealed class TutorialHintView : MonoBehaviour
         panel.offsetMax = Vector2.zero;
         panelObject.GetComponent<Image>().color = new Color(0.035f, 0.045f, 0.07f, 0.9f);
 
-        GameObject imageFrame = new("IHoneFrame", typeof(RectTransform), typeof(Image));
+        GameObject imageFrame = new("IhoneFrame", typeof(RectTransform), typeof(Image));
         imageFrame.transform.SetParent(panel, false);
         SetRect(imageFrame.GetComponent<RectTransform>(), new Vector2(0.74f, 0.16f), new Vector2(0.96f, 0.88f));
         Image frameImage = imageFrame.GetComponent<Image>();
         frameImage.color = new Color(0f, 0f, 0f, 0.35f);
         frameImage.raycastTarget = false;
 
-        GameObject imageObject = new("IHone", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+        GameObject imageObject = new("Ihone", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
         imageObject.transform.SetParent(imageFrame.transform, false);
         _characterImage = imageObject.GetComponent<RawImage>();
         _characterImage.color = Color.white;

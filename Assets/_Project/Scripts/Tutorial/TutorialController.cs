@@ -409,6 +409,14 @@ public sealed class TutorialController : MonoBehaviour
             _bombPrefab.transform.root.gameObject,
             _comboFinishTrapPoint.position,
             _comboFinishTrapPoint.rotation).GetComponentInChildren<TrapInstance>();
+
+        if (_comboFinishTrap == null)
+        {
+            Debug.LogError("Bomb prefab does not contain TrapInstance.", this);
+            FailAttempt("Bombの生成に失敗しました");
+            return;
+        }
+
         _comboFinishTrap.InitializeSourcePrefab(_bombPrefab);
         _comboPlacementZone.SetAvailable(true);
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
