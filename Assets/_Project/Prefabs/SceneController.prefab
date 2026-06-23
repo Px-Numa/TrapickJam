@@ -44,3 +44,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e22741460b252a448af43d0258e14e90, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  _faderPrefab: {fileID: 2262796075115191495, guid: e81c38795784c7148b4999f10e3cac4c, type: 3}

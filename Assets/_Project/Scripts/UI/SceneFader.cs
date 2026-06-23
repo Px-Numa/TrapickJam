@@ -9,50 +9,66 @@ public class SceneFader : MonoBehaviour
 
     private CanvasGroup _canvasGroup;
     private bool _isFading = false; //フェード処理が進行中かどうか
+    public static SceneFader Instance { get; private set; }
 
     private void Awake()
     {
-        _canvasGroup = GetComponent<CanvasGroup>();
-    }
+        // シングルトン化
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else if (Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
-    private void Start()
-    {
-        _canvasGroup.alpha = 1.0f; //シーンロード時のアルファ値
-        if (_bgmSource!=null)
-            _bgmSource.volume = 0.0f;  //シーンロード時の音量
-        FadeIn(); //フェードイン
+        _canvasGroup = GetComponent<CanvasGroup>();
+        // 初期状態は黒（アルファ1）にしておき、SceneControllerが必要に応じてFadeInを呼ぶ
+        _canvasGroup.alpha = 1.0f;
+        _canvasGroup.blocksRaycasts = true;
+        if (_bgmSource != null) _bgmSource.volume = 0.0f;
         
     }
 
-    public void FadeIn()
+    /// <summary>
+    /// フェードインを行うコルーチン。
+    /// </summary>
+    public IEnumerator FadeInAsync()
     {
-        StartCoroutine(FadeInCoroutine());
-    }
-
-    private IEnumerator FadeInCoroutine()
-    {
-        yield return Fade(1.0f, 0.0f); //フェードイン
-        _isFading = false;
+        if (_isFading) yield break;
+        yield return FadeCoroutine(from: 1.0f, to: 0.0f);
         _canvasGroup.blocksRaycasts = false;
     }
 
-    public void FadeOutAndLoadScene(SceneType scene)
+    /// <summary>
+    /// フェードアウトを行うコルーチン。
+    /// </summary>
+    public IEnumerator FadeOutAsync()
     {
-        if (_isFading) return;
+        if (_isFading) yield break;
         _canvasGroup.blocksRaycasts = true;
-        StartCoroutine(FadeOutAndLoadSceneCoroutine(scene));
+        Debug.Log("フェードアウト開始");
+        yield return FadeCoroutine(from: 0.0f, to: 1.0f);
+        Debug.Log("完了");
     }
 
-    private IEnumerator FadeOutAndLoadSceneCoroutine(SceneType scene)
+    /// <summary>
+    /// フェード処理。from: 開始アルファ値、to: 終了アルファ値。
+    /// </summary>
+    private IEnumerator FadeCoroutine(float from, float to)
     {
-        yield return Fade(0.0f, 1.0f); //フェードアウト
-        SceneController.Instance.GoTo(scene); // フェードアウト完了後にシーンを切り替え
-    }
+        _isFading = true;
+        float elapsed = 0.0f;
 
-    private IEnumerator Fade(float from, float to)
-    {
-        _isFading = true; //フェード開始
-        float elapsed = 0.0f; //経過時間
+        // 初期値を確実にセット
+        _canvasGroup.alpha = from;
+        if (_bgmSource != null)
+        {
+            // BGM の初期音量はアルファに合わせて設定（1 - alpha など）
+            _bgmSource.volume = 1.0f - _canvasGroup.alpha;
+        }
 
         while (elapsed < _fadeDuration)
         {
@@ -60,12 +76,18 @@ public class SceneFader : MonoBehaviour
             float t = Mathf.Clamp01(elapsed / _fadeDuration);
             _canvasGroup.alpha = Mathf.Lerp(from, to, t);
             if (_bgmSource != null)
-                _bgmSource.volume = 1.0f-_canvasGroup.alpha;
+            {
+                _bgmSource.volume = 1.0f - _canvasGroup.alpha;
+            }
             yield return null;
         }
 
         _canvasGroup.alpha = to;
         if (_bgmSource != null)
-            _bgmSource.volume = from;
+        {
+            _bgmSource.volume = 1.0f - _canvasGroup.alpha;
+        }
+
+        _isFading = false;
     }
 }
