@@ -23187,12 +23187,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1372285407}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b5ff132951299d5478fb11a98c287daa, type: 3}
+  m_Script: {fileID: 11500000, guid: ef000a8a89ed8d047b263dc4ec944ec9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WallTopEdgeDarkController
-  targetMaterial: {fileID: 0}
-  edgeWidth: 0.15
-  fadeWidth: 1
 --- !u!1 &1372876705
 GameObject:
   m_ObjectHideFlags: 0
