@@ -9,7 +9,7 @@ public class SceneFader : MonoBehaviour
     private CanvasGroup _canvasGroup;
     private bool _isFading = false; //フェード処理が進行中かどうか
     public static SceneFader Instance { get; private set; }
-    public float FadeDuration => _defaultFadeDuration;
+    public float DefaultFadeDuration => _defaultFadeDuration;
     public bool IsFading => _isFading;
 
     private void Awake()

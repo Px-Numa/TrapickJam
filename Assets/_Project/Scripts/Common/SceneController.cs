@@ -104,14 +104,14 @@ public class SceneController : MonoBehaviour
 
         yield return RunParallel(
             _fader.FadeInAsync(),
-            clip != null ? _bgmManager.FadeInAsync(clip, _fader.FadeDuration) : null
+            clip != null ? _bgmManager.FadeInAsync(clip, _fader.DefaultFadeDuration) : null
         );
     }
 
     /// <summary>
     /// 外部から指定したシーンに切り替えるためのメソッド。
     /// </summary>
-    public void GoTo(SceneType scene)
+    public void GoTo(SceneType scene, float? fadeOutDuration=null, float? fadeInDuration=null)
     {
         if (_isTransitioning) return;
         if (!_sceneMap.TryGetValue(scene, out var sceneName))
@@ -120,23 +120,24 @@ public class SceneController : MonoBehaviour
             return;
         }
 
-        StartCoroutine(TransitionCoroutine(sceneName, scene));
+        StartCoroutine(TransitionCoroutine(sceneName, scene, fadeOutDuration, fadeInDuration));
     }
 
     /// <summary>
     /// 一連の画面遷移処理を行うコルーチン。
     /// </summary>
-    private IEnumerator TransitionCoroutine(string sceneName, SceneType sceneType)
+    private IEnumerator TransitionCoroutine(string sceneName, SceneType sceneType, float? fadeOutDuration=null, float? fadeInDuration=null)
     {
         _isTransitioning = true; //画面遷移開始
 
         AudioClip nextBgm = GetBgmClip(sceneType);
-        float? fadeDuration = _fader.FadeDuration;
+        fadeOutDuration = fadeOutDuration ??_fader.DefaultFadeDuration;
+        fadeInDuration = fadeInDuration ??_fader.DefaultFadeDuration;
 
         // 第一段階: 現在のシーンをフェードアウト
         yield return RunParallel(
             _fader.FadeOutAsync(),
-            _bgmManager.FadeOutAsync(fadeDuration)
+            _bgmManager.FadeOutAsync(fadeOutDuration)
         );
 
         // 第二段階: 非同期でシーンを読み込む
@@ -151,7 +152,7 @@ public class SceneController : MonoBehaviour
         // 第三段階: シーン読み込み完了後にフェードイン
         yield return RunParallel(
             _fader.FadeInAsync(),
-            nextBgm != null ? BGMManager.Instance.FadeInAsync(nextBgm, fadeDuration) : null
+            nextBgm != null ? BGMManager.Instance.FadeInAsync(nextBgm, fadeInDuration) : null
         );
 
         _isTransitioning = false; //画面遷移完了
