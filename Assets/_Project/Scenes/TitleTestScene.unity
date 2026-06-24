@@ -454,7 +454,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b391eac26cf818a4c97660b7aeb9a9d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  _sceneFader: {fileID: 0}
 --- !u!114 &1462962048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1208,6 +1207,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
+      propertyPath: _titleBgm
+      value: 
+      objectReference: {fileID: 8300000, guid: 5e039064ed6acbf489fd11ee3b9c4b3f, type: 3}
+    - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
+      propertyPath: _mainGameBgm
+      value: 
+      objectReference: {fileID: 8300000, guid: 1850f05bfd430524089e1072c88cb340, type: 3}
+    - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
+      propertyPath: _bgmManagerPrefab
+      value: 
+      objectReference: {fileID: 5433206253282396659, guid: 3f1c834eb86e4e743a0262174dd03ebe, type: 3}
     - target: {fileID: 8354930443984141494, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: m_Name
       value: SceneController
