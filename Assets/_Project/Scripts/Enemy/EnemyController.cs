@@ -57,6 +57,14 @@ public class EnemyController : MonoBehaviour
         _currentHp = _maxHp;
     }
 
+    public void InitializeHealth(int maxHp)
+    {
+        _maxHp = Mathf.Max(1, maxHp);
+        _currentHp = _maxHp;
+        _isDead = false;
+        OnDamaged?.Invoke();
+    }
+
     private void Start()
     {
         PlayerMovement playerMovement = UnityEngine.Object.FindFirstObjectByType<PlayerMovement>();
