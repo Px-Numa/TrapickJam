@@ -203,4 +203,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9595232bc23ed3443b365e5ca62d65a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneFader
-  _defaultFadeDuration: 2
+  _defaultFadeDuration: 1

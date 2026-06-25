@@ -45,3 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   _faderPrefab: {fileID: 2262796075115191495, guid: e81c38795784c7148b4999f10e3cac4c, type: 3}
+  _bgmManagerPrefab: {fileID: 5433206253282396659, guid: 3f1c834eb86e4e743a0262174dd03ebe, type: 3}
+  _sceneDefinitions: []
