@@ -5,6 +5,7 @@ using UnityEngine;
 public class ArrowTrap : MonoBehaviour
 {
     [SerializeField] private int _damage = 1;                        // 与えるダメージ量
+    [SerializeField] private float _stunDuration = 2f;              // 命中した敵に予約するスタン継続時間（秒）
     [SerializeField] private float _launchAngleDeg = 0f;            // 縦方向角度（度）：0=水平、90=真上。ArrowTrap は敵を浮かせず水平に滑らせ、連結したトラップへ通過させてコンボを繋ぐため既定 0
     [SerializeField] private float _initialSpeed = 13f;             // 初速
     [SerializeField] private float _deceleration = 18f;             // 水平減速度
@@ -39,6 +40,7 @@ public class ArrowTrap : MonoBehaviour
         enemy.BeginExternalMovement(movement);
         enemy.ComboTracker?.IncrementCombo();
         enemy.TakeDamage(_damage, _elementComponent?.Element);
+        enemy.ReserveStun(_stunDuration);
 
         if (_hitEffect != null)
         {
