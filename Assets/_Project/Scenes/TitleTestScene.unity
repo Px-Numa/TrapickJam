@@ -653,18 +653,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de62f341de76f6f469662499aa899b2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
---- !u!114 &1806181228
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1551592534}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b391eac26cf818a4c97660b7aeb9a9d1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StartButton
 --- !u!114 &1806181229
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -680,6 +668,23 @@ MonoBehaviour:
   _hoverScale: 1.05
   _pressedScale: 0.9
   _duration: 0.1
+--- !u!114 &1806181234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551592534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7287ea0831b5b2243827f3b3833681a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSceneTransitioner
+  _sceneType: 1
+  _useFadeOutDuration: 0
+  _fadeOutDuration: 2
+  _useFadeInDuration: 0
+  _fadeInDuration: 2
 --- !u!1001 &1888926433
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -719,7 +724,7 @@ PrefabInstance:
     - target: {fileID: 2934693517934252002, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1806181228}
+      objectReference: {fileID: 1806181234}
     - target: {fileID: 2934693517934252002, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
       value: 
@@ -790,7 +795,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2934693517934252002, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: StartButton, Assembly-CSharp
+      value: UIButtonSceneTransitioner, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 2934693517934252002, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
@@ -922,10 +927,10 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2499757070295187840, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1806181228}
+      addedObject: {fileID: 1806181229}
     - targetCorrespondingSourceObject: {fileID: 2499757070295187840, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1806181229}
+      addedObject: {fileID: 1806181234}
   m_SourcePrefab: {fileID: 100100000, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
 --- !u!1 &2065578319
 GameObject:

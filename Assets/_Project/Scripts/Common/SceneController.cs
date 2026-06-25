@@ -193,7 +193,7 @@ public class SceneController : MonoBehaviour
 
         // 第一段階: 現在のシーンをフェードアウト
         yield return RunParallel(
-            _fader.FadeOutAsync(),
+            _fader.FadeOutAsync(fadeOutDuration),
             _bgmManager.FadeOutAsync(fadeOutDuration)
         );
 
@@ -209,7 +209,7 @@ public class SceneController : MonoBehaviour
         // 第三段階: シーン読み込み完了後にフェードイン
         AudioClip nextBgm = targetDefinition.Bgm;
         yield return RunParallel(
-            _fader.FadeInAsync(),
+            _fader.FadeInAsync(fadeInDuration),
             nextBgm != null ? BGMManager.Instance.FadeInAsync(nextBgm, fadeInDuration) : null
         );
 
