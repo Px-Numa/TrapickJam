@@ -2,15 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Collections.Generic;
-
-/// <summary>
-/// 外部からシーンを指定するときのシーンのニックネーム群
-/// </summary>
-public enum SceneType
-{
-    Title,
-    MainGame,
-}
+using System;
 
 /// <summary>
 /// Sceneの切り替えを制御するシングルトンコンポーネント。
@@ -20,22 +12,17 @@ public class SceneController : MonoBehaviour
 {
     [SerializeField] private GameObject _faderPrefab; //画面フェードを行うプレハブ。
     [SerializeField] private GameObject _bgmManagerPrefab;
-    [SerializeField] private AudioClip _titleBgm;
-    [SerializeField] private AudioClip _mainGameBgm;
     public static SceneController Instance { get; private set; }
     private bool _isTransitioning; // 画面遷移中(フェードアウト開始~フェードイン完了)かどうかを管理するフラグ
     private SceneFader _fader;
     private BGMManager _bgmManager;
-
     /// <summary>
-    /// シーンのニックネームと実際のシーン名の対応。
-    /// シーン名の変更をこのスクリプト内だけで済ませる。
+    /// Inspectorで編集するシーン定義一覧。
+    /// ここにSceneType/SceneName/BGM をまとめて登録する。
     /// </summary>
-    private static readonly Dictionary<SceneType, string> _sceneMap = new()
-    {
-        { SceneType.Title, "TitleTestScene" },
-        { SceneType.MainGame, "ShindoTestScene" },
-    };
+    [SerializeField] private List<SceneDefinition> _sceneDefinitions = new List<SceneDefinition>();
+    private Dictionary<SceneType, SceneDefinition> _sceneDefinitionByType = new Dictionary<SceneType, SceneDefinition>();
+    private Dictionary<string, SceneDefinition> _sceneDefinitionByName = new Dictionary<string, SceneDefinition>(StringComparer.Ordinal);
 
     // シーンとそこで再生するBGMの対応(Awakeで構築)
     private Dictionary<SceneType, AudioClip> _bgmMap;
@@ -43,48 +30,17 @@ public class SceneController : MonoBehaviour
     private void Awake()
     {
         // シングルトン化
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-
-            // Faderが存在しない場合はプレハブから生成
-            if (SceneFader.Instance == null)
-            {
-                if(_faderPrefab != null)
-                {
-                    GameObject fade = Instantiate(_faderPrefab);
-                    DontDestroyOnLoad(fade);
-                    _fader = fade.GetComponentInChildren<SceneFader>();
-                }
-                else Debug.LogError("FadePrefabが設定されていません。", this);
-                
-            }
-            // BGMManagerもプレハブから生成
-            if (BGMManager.Instance == null)
-            {
-                if(_bgmManagerPrefab != null)
-                {
-                    GameObject bgm = Instantiate(_bgmManagerPrefab);
-                    DontDestroyOnLoad(bgm);
-                    _bgmManager = bgm.GetComponent<BGMManager>();
-                }
-                else Debug.LogError("BGMManagerが設定されていません。", this);
-                
-            }
-        }
-        else if (Instance != this)
+        if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
 
-        // シーンごとのBGMマップを構築
-        _bgmMap = new Dictionary<SceneType, AudioClip>
-        {
-            { SceneType.Title, _titleBgm },
-            { SceneType.MainGame, _mainGameBgm },
-        };
+        EnsureFader();
+        EnsureBgmManager();
+        BuildLookupTables();
     }
 
     private void Start()
@@ -94,43 +50,144 @@ public class SceneController : MonoBehaviour
     }
 
     /// <summary>
+    /// SceneFader の参照を確保する。
+    /// 既にシーン内に存在する場合はそれを使い、存在しなければprefabから生成する。
+    /// </summary>
+    private void EnsureFader()
+    {
+        if (SceneFader.Instance != null)
+        {
+            _fader = SceneFader.Instance;
+            return;
+        }
+
+        if (_faderPrefab == null)
+        {
+            Debug.LogError("SceneController: _faderPrefab が設定されていません。", this);
+            return;
+        }
+
+        GameObject faderObject = Instantiate(_faderPrefab);
+        DontDestroyOnLoad(faderObject);
+        _fader = faderObject.GetComponentInChildren<SceneFader>();
+
+        if (_fader == null)
+        {
+            Debug.LogError("SceneController: _faderPrefab から SceneFader を取得できませんでした。", this);
+        }
+    }
+
+    /// <summary>
+    /// BGMManager の参照を確保する。
+    /// 既に存在する場合はそれを使い、存在しなければprefabから生成する。
+    /// </summary>
+    private void EnsureBgmManager()
+    {
+        if (BGMManager.Instance != null)
+        {
+            _bgmManager = BGMManager.Instance;
+            return;
+        }
+
+        if (_bgmManagerPrefab == null)
+        {
+            Debug.LogError("SceneController: _bgmManagerPrefab が設定されていません。", this);
+            return;
+        }
+
+        GameObject bgmObject = Instantiate(_bgmManagerPrefab);
+        DontDestroyOnLoad(bgmObject);
+        _bgmManager = bgmObject.GetComponent<BGMManager>();
+
+        if (_bgmManager == null)
+        {
+            Debug.LogError("SceneController: _bgmManagerPrefab から BGMManager を取得できませんでした。", this);
+        }
+    }
+
+    /// <summary>
+    /// _sceneDefinitionsから、実行時検索用の辞書を構築する。
+    /// </summary>
+    private void BuildLookupTables()
+    {
+        _sceneDefinitionByType.Clear();
+        _sceneDefinitionByName.Clear();
+
+        for (int i = 0; i < _sceneDefinitions.Count; i++)
+        {
+            SceneDefinition definition = _sceneDefinitions[i];
+
+            // 不正な値になっていないかどうかを検証
+            if (definition == null)
+            {
+                Debug.LogWarning("SceneController: _sceneDefinitions に null が含まれています。", this);
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(definition.SceneName))
+            {
+                Debug.LogWarning($"SceneController: SceneType '{definition.SceneType}' の SceneName が空です。", this);
+                continue;
+            }
+
+            if (_sceneDefinitionByType.ContainsKey(definition.SceneType))
+            {
+                Debug.LogError($"SceneController: SceneType '{definition.SceneType}' が重複しています。", this);
+                continue;
+            }
+
+            if (_sceneDefinitionByName.ContainsKey(definition.SceneName))
+            {
+                Debug.LogError($"SceneController: SceneName '{definition.SceneName}' が重複しています。", this);
+                continue;
+            }
+
+            _sceneDefinitionByType.Add(definition.SceneType, definition);
+            _sceneDefinitionByName.Add(definition.SceneName, definition);
+        }
+    }
+
+
+    /// <summary>
     /// 最初のシーン用のフェードイン処理
     /// </summary>
     private IEnumerator InitialFadeIn()
     {
         // 起動時に現在のシーンに対応する BGM を再生（存在すれば）
-        var sceneType = GetSceneTypeByName(SceneManager.GetActiveScene().name);
-        AudioClip clip = GetBgmClip(sceneType);
+        SceneDefinition currentSceneDefinition;
+        bool hasDefinition = TryGetDefinitionBySceneName(SceneManager.GetActiveScene().name, out currentSceneDefinition);
+        AudioClip initialBgm = hasDefinition ? currentSceneDefinition.Bgm : null;
 
         yield return RunParallel(
             _fader.FadeInAsync(),
-            clip != null ? _bgmManager.FadeInAsync(clip, _fader.DefaultFadeDuration) : null
+            initialBgm != null ? _bgmManager.FadeInAsync(initialBgm, _fader.DefaultFadeDuration) : null
         );
     }
 
     /// <summary>
     /// 外部から指定したシーンに切り替えるためのメソッド。
     /// </summary>
-    public void GoTo(SceneType scene, float? fadeOutDuration=null, float? fadeInDuration=null)
+    public void GoTo(SceneType sceneType, float? fadeOutDuration=null, float? fadeInDuration=null)
     {
         if (_isTransitioning) return;
-        if (!_sceneMap.TryGetValue(scene, out var sceneName))
+        SceneDefinition targetDefinition;
+        if (!TryGetDefinitionBySceneType(sceneType, out targetDefinition))
         {
-            Debug.LogError($"SceneController: {scene}という名前のシーンがありません。");
+            Debug.LogError($"SceneController: {sceneType} に対応するシーン定義がありません。", this);
             return;
         }
 
-        StartCoroutine(TransitionCoroutine(sceneName, scene, fadeOutDuration, fadeInDuration));
+        StartCoroutine(TransitionCoroutine(targetDefinition, fadeOutDuration, fadeInDuration));
     }
 
     /// <summary>
     /// 一連の画面遷移処理を行うコルーチン。
     /// </summary>
-    private IEnumerator TransitionCoroutine(string sceneName, SceneType sceneType, float? fadeOutDuration=null, float? fadeInDuration=null)
+    private IEnumerator TransitionCoroutine(SceneDefinition targetDefinition, float? fadeOutDuration=null, float? fadeInDuration=null)
     {
         _isTransitioning = true; //画面遷移開始
 
-        AudioClip nextBgm = GetBgmClip(sceneType);
+        
         fadeOutDuration = fadeOutDuration ??_fader.DefaultFadeDuration;
         fadeInDuration = fadeInDuration ??_fader.DefaultFadeDuration;
 
@@ -141,7 +198,7 @@ public class SceneController : MonoBehaviour
         );
 
         // 第二段階: 非同期でシーンを読み込む
-        var asyncOp = SceneManager.LoadSceneAsync(sceneName);
+        var asyncOp = SceneManager.LoadSceneAsync(targetDefinition.SceneName);
         // シーンがアクティブになるまで待つ
         // ここでロード画面を導入するか？
         while (!asyncOp.isDone)
@@ -150,6 +207,7 @@ public class SceneController : MonoBehaviour
         }
 
         // 第三段階: シーン読み込み完了後にフェードイン
+        AudioClip nextBgm = targetDefinition.Bgm;
         yield return RunParallel(
             _fader.FadeInAsync(),
             nextBgm != null ? BGMManager.Instance.FadeInAsync(nextBgm, fadeInDuration) : null
@@ -204,26 +262,21 @@ public class SceneController : MonoBehaviour
     }
 
     /// <summary>
-    /// シーン名からSceneTypeを推定するヘルパー。
-    /// マップに存在しない場合はnullを返す。
+    /// 実際のシーン名から対応するSceneDefinitionを見つける。
+    /// 見つからない場合はfalseを返す。
     /// </summary>
-    private SceneType? GetSceneTypeByName(string sceneName)
+    private bool TryGetDefinitionBySceneName(string sceneName, out SceneDefinition definition)
     {
-        foreach (var kv in _sceneMap)
-        {
-            if (kv.Value == sceneName) return kv.Key;
-        }
-        return null;
+        return _sceneDefinitionByName.TryGetValue(sceneName, out definition);
     }
 
     /// <summary>
-    /// SceneTypeに対応するBGMを取り出す。
-    /// 対応するものがなければnullを返す。
+    /// SceneTypeから対応するSceneDefinitionを見つける。
+    /// 見つからない場合はfalseを返す。
     /// </summary>
-    private AudioClip GetBgmClip(SceneType? sceneType)
+    private bool TryGetDefinitionBySceneType(SceneType sceneType, out SceneDefinition definition)
     {
-        if (sceneType.HasValue && _bgmMap.TryGetValue(sceneType.Value, out AudioClip clip)) return clip;
-        else return null;
+        return _sceneDefinitionByType.TryGetValue(sceneType, out definition);
     }
 }
 
