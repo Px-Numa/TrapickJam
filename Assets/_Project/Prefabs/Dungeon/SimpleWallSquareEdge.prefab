@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 5541333278017868674}
   - component: {fileID: -9190071846175657094}
   m_Layer: 3
-  m_Name: SimpleWallSquare
+  m_Name: SimpleWallSquareEdge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

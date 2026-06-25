@@ -20,7 +20,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_WallTop_Shadow_test
+  m_Name: M_WallTop_Shadow_Edge
   m_Shader: {fileID: -6465566751694194690, guid: b0eb5d61fd383c749815dfd438ca2f5c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
