@@ -132,7 +132,16 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _currentHp = _maxHp;
         Behaviour = GetComponent<IEnemyBehaviour>();
 
-        Behaviour.Initialize(this);
+        // IEnemyBehaviour（ChargerBehaviour 等）が未付与の敵は行動ロジックを持てない。
+        // ここで落とさず警告に留め、他コンポーネントの初期化は継続させる（堅牢化）。
+        if (Behaviour != null)
+        {
+            Behaviour.Initialize(this);
+        }
+        else
+        {
+            Debug.LogWarning($"[EnemyController] {name} に IEnemyBehaviour が付与されていません。敵の行動が無効になります。", this);
+        }
 
         CreateStates();
 
