@@ -22,14 +22,19 @@ public class LaunchedState : EnemyStateBase
     {
         _minAirTime -= Time.deltaTime;
 
-        Enemy.DoLaunchMovement();
+        // 吹っ飛び移動を進め、完了したか（減速系は終端速度到達、等速系は着地）を受け取る。
+        bool completed = Enemy.DoLaunchMovement();
 
+        // 離地直後の isGrounded 誤検知を防ぐ最低滞空時間の保証。
         if (_minAirTime > 0f)
         {
             return;
         }
 
-        if (!Enemy.IsGrounded())
+        // リファクタ前 DoLaunch() と同様、移動の完了判定で終了する。
+        // 角0°の水平発射でも、LaunchMovement が減速し切る（速度0）まで Launched を継続させ、
+        // スライドのリアクションを最後まで再生する。
+        if (!completed)
         {
             return;
         }

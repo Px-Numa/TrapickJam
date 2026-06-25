@@ -360,14 +360,16 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         Gizmos.DrawWireSphere(transform.position, _detectionRange);
     }
 
-    public void DoLaunchMovement()
+    // 吹っ飛び移動を1フレーム進める。移動が完了した（減速系は終端速度到達、等速系は着地）なら true を返す。
+    // リファクタ前 DoLaunch() の `bool done` 完了判定を LaunchedState 側へ復元するための戻り値。
+    public bool DoLaunchMovement()
     {
         if (_currentMovement == null)
         {
-            return;
+            return true;
         }
 
-        _currentMovement.UpdateMovement(
+        return _currentMovement.UpdateMovement(
             _characterController,
             ref _verticalVelocity,
             _characterController.isGrounded,
