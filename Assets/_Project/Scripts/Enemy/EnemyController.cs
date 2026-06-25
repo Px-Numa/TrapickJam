@@ -199,7 +199,8 @@ public class EnemyController : MonoBehaviour
 
             case EnemyState.Idle:
                 _currentChargeSpeed = 0.0f;
-                _comboTracker?.ResetCombo();
+                // 即リセットせず猶予を設ける。猶予内に着地点トラップが発動すればコンボは継続する。
+                _comboTracker?.RequestReset();
                 break;
         }
     }

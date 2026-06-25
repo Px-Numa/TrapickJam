@@ -177,7 +177,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
   _damage: 30
-  _launchAngleDeg: 20
+  _launchAngleDeg: 0
   _initialSpeed: 13
   _deceleration: 18
   _terminalSpeed: 0
