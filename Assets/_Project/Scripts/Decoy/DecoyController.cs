@@ -11,7 +11,10 @@ using UnityEngine;
 /// 敵とデコイを疎結合に保つ（GameplayLock や ComboTracker.OnAnyComboChanged と同じ静的流儀）。
 /// 突進ダメージは IChargeDamageable.OnChargeHit() を通じて受ける。
 /// </summary>
+// 押し出し（RigidbodyPushUtil 経由）で滑らせるため Rigidbody も必須にする。
+// Collider はトリガー無しの当たり判定、Rigidbody は押し出し対象としての物理挙動に使う。
 [RequireComponent(typeof(Collider))]
+[RequireComponent(typeof(Rigidbody))]
 public class DecoyController : MonoBehaviour, IChargeDamageable
 {
     // 現在シーン上に存在する全デコイ。敵が最寄りデコイを探すために参照する。
