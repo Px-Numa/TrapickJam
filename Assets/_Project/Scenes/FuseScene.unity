@@ -13641,7 +13641,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6030724983435544252, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
   m_PrefabInstance: {fileID: 6562969455842927458}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1575631458}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5b76cb20860f5594089ce93b72db96b5, type: 3}
@@ -14067,33 +14067,6 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
---- !u!1 &1575631458 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 956643888689457817, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
-  m_PrefabInstance: {fileID: 6562969455842927458}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1575631460
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1575631458}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a9742c0d8d31cd542adcd2cf324292b6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DecoySpawner
-  _playerMovement: {fileID: 1427734976}
-  _decoyPrefab: {fileID: 1568652852960613398, guid: 03e99900e4401d54097301ea97e3e00d, type: 3}
-  _spawnDistance: 1.5
-  _cooldown: 6
-  _groundCheckStartHeight: 5
-  _groundCheckDistance: 10
-  _groundLayerMask:
-    serializedVersion: 2
-    m_Bits: 64
-  _spawnKey: 31
 --- !u!1 &1596691356
 GameObject:
   m_ObjectHideFlags: 0
@@ -21378,10 +21351,7 @@ PrefabInstance:
     - {fileID: 1120690846185795667, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 956643888689457817, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1575631460}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
 --- !u!1001 &6563294313147211756
 PrefabInstance:
