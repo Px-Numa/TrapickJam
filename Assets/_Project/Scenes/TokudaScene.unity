@@ -620,10 +620,14 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7573408871781746945, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6195756141538954809, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2029941035}
   m_SourcePrefab: {fileID: 100100000, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
 --- !u!43 &156410031
 Mesh:
@@ -13798,7 +13802,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a9415cc39e0ef98419bf284a0a7c0c56, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -2.01
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a9415cc39e0ef98419bf284a0a7c0c56, type: 3}
       propertyPath: m_LocalPosition.y
@@ -20967,6 +20971,28 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &2029941029 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6195756141538954809, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+  m_PrefabInstance: {fileID: 154447604}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2029941035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029941029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1823ac4eaf0acaa41bc6bb6b55e1e092, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LegTrap
+  _damage: 100
+  _stopDuration: 5
+  _damageDelay: 0
+  _animator: {fileID: 0}
+  _closeAnimatorController: {fileID: 0}
 --- !u!1 &2081653994
 GameObject:
   m_ObjectHideFlags: 0
