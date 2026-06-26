@@ -507,20 +507,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac888c586299ea44da3c8d4696adecaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChargerEnemy
-  _detectionRange: 10
-  _windupDuration: 0.7
-  _windupRetreatSpeed: 1.7
-  _chargeSpeed: 15
-  _chargeDuration: 1.2
-  _brakeDuration: 1.2
-  _discoveryHopForce: 5
-  _hopMinDuration: 0.2
-  _turnSpeed: 10
-  _stunDuration: 2
-  _visualRoot: {fileID: 0}
-  _maxHp: 1
-  _weaknesses: []
-  _weaknessMultiplier: 2
+--- !u!114 &142786109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 142786107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51404c5adb29a5847ab52cb94da0ae5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlimeBehaviour
 --- !u!1001 &146307493
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1062,20 +1060,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac888c586299ea44da3c8d4696adecaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChargerEnemy
-  _detectionRange: 10
-  _windupDuration: 0.7
-  _windupRetreatSpeed: 1.7
-  _chargeSpeed: 15
-  _chargeDuration: 1.2
-  _brakeDuration: 1.2
-  _discoveryHopForce: 5
-  _hopMinDuration: 0.2
-  _turnSpeed: 10
-  _stunDuration: 2
-  _visualRoot: {fileID: 0}
-  _maxHp: 1
-  _weaknesses: []
-  _weaknessMultiplier: 2
 --- !u!1001 &264850803
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13116,12 +13100,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 943368151555619868, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+    - {fileID: 33832046555000110, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 46350547155754139, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 142786108}
+    - targetCorrespondingSourceObject: {fileID: 46350547155754139, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 142786109}
   m_SourcePrefab: {fileID: 100100000, guid: 1fdbde59fd440da449d72203ceb4371f, type: 3}
 --- !u!1 &1336718444
 GameObject:
@@ -19535,20 +19523,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac888c586299ea44da3c8d4696adecaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChargerEnemy
-  _detectionRange: 10
-  _windupDuration: 0.7
-  _windupRetreatSpeed: 1.7
-  _chargeSpeed: 15
-  _chargeDuration: 1.2
-  _brakeDuration: 1.2
-  _discoveryHopForce: 5
-  _hopMinDuration: 0.2
-  _turnSpeed: 10
-  _stunDuration: 2
-  _visualRoot: {fileID: 0}
-  _maxHp: 1
-  _weaknesses: []
-  _weaknessMultiplier: 2
 --- !u!1 &1758882248
 GameObject:
   m_ObjectHideFlags: 0
