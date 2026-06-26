@@ -27,6 +27,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private int _maxHp = 1;                     // 最大HP
     [SerializeField] private ElementDefinition[] _weaknesses = {}; // 弱点属性リスト
     [SerializeField] private int _weaknessMultiplier = 2;          // 弱点属性のダメージ倍率
+    [SerializeField] private float _rigidbodyPushPower = 2.0f;      // 接触した動かせるオブジェクト（デコイ等）を押し出す目標速度（体当たりは少し強め。Inspectorで微調整可）
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
     public ComboTracker ComboTracker => _comboTracker;
@@ -99,17 +100,19 @@ public class EnemyController : MonoBehaviour
     {
         _stateTimer -= Time.deltaTime;
 
-        if (_playerTransform == null) return;
+        // 標的を解決する（検知範囲内にデコイがあればデコイ優先、無ければプレイヤー）。
+        Transform target = GetCurrentTarget();
+        if (target == null) return;
 
-        Vector3 toPlayer = _playerTransform.position - transform.position;
-        toPlayer.y = 0.0f;
-        float distanceToPlayer = toPlayer.magnitude;
+        Vector3 toTarget = target.position - transform.position;
+        toTarget.y = 0.0f;
+        float distanceToTarget = toTarget.magnitude;
 
         switch (_currentState)
         {
             case EnemyState.Idle:
-                // プレイヤーが検知範囲内に入ったら発見ジャンプへ遷移する。
-                if (distanceToPlayer <= _detectionRange)
+                // 標的が検知範囲内に入ったら発見ジャンプへ遷移する。
+                if (distanceToTarget <= _detectionRange)
                 {
                     ChangeState(EnemyState.Hop);
                 }
@@ -198,7 +201,15 @@ public class EnemyController : MonoBehaviour
     // 溜めが完了した瞬間のプレイヤー方向を突進方向として固定してから Charge へ遷移する。
     private void BeginCharge()
     {
-        Vector3 dir = _playerTransform.position - transform.position;
+        Transform target = GetCurrentTarget();
+
+        if (target == null)
+        {
+            ChangeState(EnemyState.Idle);
+            return;
+        }
+
+        Vector3 dir = target.position - transform.position;
         dir.y = 0.0f;
 
         if (dir.sqrMagnitude < 0.001f)
@@ -249,13 +260,15 @@ public class EnemyController : MonoBehaviour
     // 発見ジャンプ処理。その場で跳ねながらプレイヤーの方を向く。
     private void DoHop()
     {
-        if (_playerTransform != null)
+        Transform target = GetCurrentTarget();
+
+        if (target != null)
         {
-            Vector3 dirToPlayer = _playerTransform.position - transform.position;
-            dirToPlayer.y = 0.0f;
-            if (dirToPlayer.sqrMagnitude > 0.001f)
+            Vector3 dirToTarget = target.position - transform.position;
+            dirToTarget.y = 0.0f;
+            if (dirToTarget.sqrMagnitude > 0.001f)
             {
-                RotateVisualToward(dirToPlayer.normalized);
+                RotateVisualToward(dirToTarget.normalized);
             }
         }
 
@@ -265,16 +278,17 @@ public class EnemyController : MonoBehaviour
     // 溜め処理。プレイヤーの方を向きながらゆっくり後退する。
     private void DoWindup()
     {
-        if (_playerTransform == null) { ApplyGravityOnly(); return; }
+        Transform target = GetCurrentTarget();
+        if (target == null) { ApplyGravityOnly(); return; }
 
-        Vector3 dirToPlayer = _playerTransform.position - transform.position;
-        dirToPlayer.y = 0.0f;
-        if (dirToPlayer.sqrMagnitude < 0.001f) { ApplyGravityOnly(); return; }
+        Vector3 dirToTarget = target.position - transform.position;
+        dirToTarget.y = 0.0f;
+        if (dirToTarget.sqrMagnitude < 0.001f) { ApplyGravityOnly(); return; }
 
-        dirToPlayer.Normalize();
-        RotateVisualToward(dirToPlayer);
+        dirToTarget.Normalize();
+        RotateVisualToward(dirToTarget);
 
-        Vector3 velocity = -dirToPlayer * _windupRetreatSpeed + _verticalVelocity;
+        Vector3 velocity = -dirToTarget * _windupRetreatSpeed + _verticalVelocity;
         _characterController.Move(velocity * Time.deltaTime);
     }
 
@@ -358,6 +372,20 @@ public class EnemyController : MonoBehaviour
         _stateTimer = minAirTime;
     }
 
+    // 現在の標的を返す。検知範囲内に生存デコイがあればそれを優先し、無ければプレイヤーを返す。
+    // これにより「デコイで敵を引き付ける」誘導を、各行動（検知・溜め・突進）へ最小差分で反映する。
+    private Transform GetCurrentTarget()
+    {
+        DecoyController decoy = DecoyController.GetNearestActive(transform.position, _detectionRange);
+
+        if (decoy != null)
+        {
+            return decoy.transform;
+        }
+
+        return _playerTransform;
+    }
+
     private void RotateVisualToward(Vector3 direction)
     {
         Transform target = _visualRoot != null ? _visualRoot : transform;
@@ -372,12 +400,23 @@ public class EnemyController : MonoBehaviour
     // 突進中に壁（床・天井以外）に衝突したことを検知する。
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
+        // 接触した動かせるオブジェクト（デコイ等）を押し出す。突進かどうかに関わらず、ぶつかれば押す。
+        RigidbodyPushUtil.Push(hit, _rigidbodyPushPower);
+
         if (_currentState != EnemyState.Charge) return;
 
-        if (Mathf.Abs(hit.normal.y) < 0.5f)
-        {
-            _chargeHitWall = true;
-        }
+        // 床・天井（法線がほぼ上下）は無視し、壁状の衝突のみを対象とする。
+        if (Mathf.Abs(hit.normal.y) >= 0.5f) return;
+
+        // 同一の突進中に複数回ヒット処理が走ってデコイHPが一気に削れるのを防ぐため、
+        // この突進で最初の壁状衝突のときだけ処理する（_chargeHitWall は Rest 遷移時にリセットされる）。
+        if (_chargeHitWall) return;
+        _chargeHitWall = true;
+
+        // 当たった相手がダメージを受けられる（デコイ等）なら、突進ヒットを通知する。
+        // 通常の壁では取得できず null になり、何も起きない（従来どおり Rest へ遷移するだけ）。
+        IChargeDamageable damageable = hit.collider.GetComponentInParent<IChargeDamageable>();
+        damageable?.OnChargeHit();
     }
 
     private void OnDrawGizmosSelected()
