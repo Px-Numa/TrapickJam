@@ -7,6 +7,9 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float _moveSpeed = 5.0f;
     [SerializeField] private float _turnSpeed = 15.0f;
     [SerializeField] private Transform _visualRoot;
+    // 接触した動かせるオブジェクト（デコイ等）を押し出す目標速度。
+    // 小さめにして「重い物をジワジワ押す」感触にする（Inspectorで微調整可）。
+    [SerializeField] private float _rigidbodyPushPower = 1.2f;
 
     private CharacterController _characterController;
     private Vector3 _verticalVelocity;
@@ -121,6 +124,13 @@ public class PlayerMovement : MonoBehaviour
         Vector3 velocity = horizontalVelocity + _verticalVelocity;
 
         _characterController.Move(velocity * Time.deltaTime);
+    }
+
+    // 接触した動かせるオブジェクト（デコイ等）を押し出す。
+    // CharacterController は標準では Rigidbody を押さないため、共通ヘルパーで押し出しを行う。
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        RigidbodyPushUtil.Push(hit, _rigidbodyPushPower);
     }
 
     private void RotateVisual(Vector3 moveDirection)
