@@ -88,6 +88,7 @@ MonoBehaviour:
   _maxHp: 150
   _weaknesses: []
   _weaknessMultiplier: 2
+  _rigidbodyPushPower: 2
 --- !u!114 &4617503102988613603
 MonoBehaviour:
   m_ObjectHideFlags: 0

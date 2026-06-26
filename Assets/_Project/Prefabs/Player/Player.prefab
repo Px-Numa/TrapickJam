@@ -188,6 +188,7 @@ MonoBehaviour:
   _moveSpeed: 5
   _turnSpeed: 15
   _visualRoot: {fileID: 8469036846551904783}
+  _rigidbodyPushPower: 1.2
 --- !u!1 &4374216500012257243
 GameObject:
   m_ObjectHideFlags: 0
