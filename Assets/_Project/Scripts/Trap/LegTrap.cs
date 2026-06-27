@@ -7,13 +7,13 @@ public class LegTrap : MonoBehaviour
     [Header("Trap Settings")]
     [SerializeField] private int _damage = 10;
     [SerializeField] private float _stopDuration = 2f;
-    [SerializeField] private float _damageDelay = 0f;
     [SerializeField] private Animator _animator;
-    [SerializeField] private RuntimeAnimatorController _closeAnimatorController;
 
     private TrapInstance _trapInstance;
     private Collider _triggerCollider;
+    private EnemyController _capturedEnemy;
     private bool _hasTriggered;
+    private bool _effectApplied;
     private static readonly int ActivateHash = Animator.StringToHash("Activate");
 
     private void Awake()
@@ -37,35 +37,36 @@ public class LegTrap : MonoBehaviour
         }
 
         _hasTriggered = true;
+        _capturedEnemy = enemy;
         _triggerCollider.enabled = false;
 
         if (_animator != null)
         {
-            if (_closeAnimatorController != null)
-            {
-                _animator.runtimeAnimatorController = _closeAnimatorController;
-            }
-
             _animator.ResetTrigger(ActivateHash);
             _animator.SetTrigger(ActivateHash);
         }
-
-        StartCoroutine(TriggerTrap(enemy));
     }
 
-    private IEnumerator TriggerTrap(EnemyController enemy)
+    public void ApplyTrapEffect()
     {
-        if (_damageDelay > 0f)
+        if (_effectApplied)
         {
-            yield return new WaitForSeconds(_damageDelay);
+            return;
         }
 
-        if (enemy != null)
+        _effectApplied = true;
+
+        if (_capturedEnemy != null)
         {
-            enemy.TakeDamage(_damage);
-            enemy.ApplyStun(_stopDuration);
+            _capturedEnemy.TakeDamage(_damage);
+            _capturedEnemy.ApplyStun(_stopDuration);
         }
 
+        StartCoroutine(RemoveAfterStun());
+    }
+
+    private IEnumerator RemoveAfterStun()
+    {
         if (_stopDuration > 0f)
         {
             yield return new WaitForSeconds(_stopDuration);
