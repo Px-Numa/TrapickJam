@@ -14,11 +14,11 @@ public class EnemyController : MonoBehaviour
         Launched, // 外部からの力による飛翔状態（トラップ等に弾かれた際）
     }
 
-    [SerializeField] private float _detectionRange = 10.0f;     // プレイヤーを検知する半径距離
+    [SerializeField] private float _detectionRange = 8.0f;     // プレイヤーを検知する半径距離
     [SerializeField] private float _windupDuration = 0.7f;      // 溜め（後退）の継続時間（秒）
     [SerializeField] private float _windupRetreatSpeed = 1.7f;  // 溜め中の後退速度（プレイヤーと逆方向へ）
-    [SerializeField] private float _chargeSpeed = 15.0f;        // 突進速度
-    [SerializeField] private float _chargeDuration = 1.2f;      // 突進の最大持続時間
+    [SerializeField] private float _chargeSpeed = 12.0f;        // 突進速度
+    [SerializeField] private float _chargeDuration = 0.5f;      // 突進の最大持続時間
     [Min(0.01f)][SerializeField] private float _brakeDuration = 1.2f; // 突進後のブレーキ時間
     [SerializeField] private float _discoveryHopForce = 5.0f;   // プレイヤーを発見した瞬間のジャンプ力
     [SerializeField] private float _hopMinDuration = 0.2f;      // ジャンプ後に着地判定を始めるまでの最低待機時間
