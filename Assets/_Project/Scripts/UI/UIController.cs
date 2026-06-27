@@ -61,8 +61,8 @@ public class UIController: MonoBehaviour
 
         _inventoryPanel.SetActive(isOpen); // インベントリ画面の ON/OFF
         if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(!isOpen);
-        if (isOpen) _gameplayLockToken = GameplayLock.Acquire();                // インベントリ表示中はゲームプレイをロック
-        else        {_gameplayLockToken?.Dispose(); _gameplayLockToken = null;} // インベントリを閉じたら再開
+        if (isOpen) TimeController.Pause();  // インベントリ表示中は時間を停止
+        else        TimeController.Resume(); // インベントリを閉じたら再開
         InventoryOpenChanged?.Invoke(isOpen);
     }
 
