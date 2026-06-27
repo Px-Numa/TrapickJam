@@ -143,7 +143,20 @@ public class DecoySpawner : MonoBehaviour
 
         // bounds はワールド空間。下端（min.y）を groundY に合わせるために必要な上方向の移動量。
         float lift = groundY - decoyCollider.bounds.min.y;
-        decoy.transform.position += Vector3.up * lift;
+        Vector3 liftedPosition = decoy.transform.position + Vector3.up * lift;
+        decoy.transform.position = liftedPosition;
+
+        // 非kinematic Rigidbody は transform.position だけ動かすと物理ボディ（rb.position）と
+        // 同期がズレる（Physics.autoSyncTransforms が既定で false のため）。
+        // そのズレが Interpolate（描画が rb.position 基準で transform を上書き）と
+        // FreezePositionY（埋没した Y をロック）と重なり、生成時にデコイが地面へ埋まり
+        // 押し出しも効かなくなることがある。物理ボディ側も同じ位置へテレポートして同期させる
+        // （rb.position への代入は補間履歴もリセットするため、生成直後の位置飛びも防ぐ）。
+        Rigidbody decoyRigidbody = decoy.GetComponent<Rigidbody>();
+        if (decoyRigidbody != null)
+        {
+            decoyRigidbody.position = liftedPosition;
+        }
     }
 
     // デコイ消滅時のコールバック。参照を解放し、クールダウンの基準時刻を更新する。
