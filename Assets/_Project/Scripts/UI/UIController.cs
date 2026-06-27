@@ -6,7 +6,6 @@ public class UIController: MonoBehaviour
 {
     [SerializeField] private GameObject _inventoryPanel;
     [SerializeField] private TrapPlacementController _trapPlacementController;
-    private IDisposable _gameplayLockToken;
     private bool _inventoryInputEnabled = true;
 
     public bool IsInventoryOpen => _inventoryPanel != null && _inventoryPanel.activeSelf;
@@ -64,11 +63,5 @@ public class UIController: MonoBehaviour
         if (isOpen) TimeController.Pause();  // インベントリ表示中は時間を停止
         else        TimeController.Resume(); // インベントリを閉じたら再開
         InventoryOpenChanged?.Invoke(isOpen);
-    }
-
-    private void OnDisable()
-    {
-        _gameplayLockToken?.Dispose();
-        _gameplayLockToken = null;
     }
 }
