@@ -11,6 +11,9 @@ public class PlayerMovement : MonoBehaviour
     // 小さめにして「重い物をジワジワ押す」感触にする（Inspectorで微調整可）。
     [SerializeField] private float _rigidbodyPushPower = 1.2f;
 
+    // 追加：メグ(white)についているAnimatorを入れる
+    [SerializeField] private Animator _animator;
+
     private CharacterController _characterController;
     private Vector3 _verticalVelocity;
 
@@ -19,6 +22,9 @@ public class PlayerMovement : MonoBehaviour
 
     // 移動入力が「あり」と見なす最小の大きさ（二乗値）。微小なノイズ入力で向きが変わるのを防ぐ。
     private const float MoveInputThresholdSqr = 0.001f;
+
+    // 追加：Animator ControllerのParameter名「IsMoving」に対応
+    private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
 
     public Vector3 MoveDirection { get; private set; }
     public Vector3 LastMoveDirection { get; private set; } = Vector3.forward;
@@ -34,17 +40,27 @@ public class PlayerMovement : MonoBehaviour
         {
             MoveDirection = Vector3.zero;
             Move(Vector3.zero);
+
+            // 追加：操作不能中は移動アニメーションにしない
+            if (_animator != null)
+            {
+                _animator.SetBool(IsMovingHash, false);
+            }
+
             return;
         }
 
         MoveDirection = GetMoveDirection();
+
+        // 追加：移動入力があるかどうか
+        bool isMoving = MoveDirection.sqrMagnitude > MoveInputThresholdSqr;
 
         // ストレイフ（Shift押下）中は向きを固定する。
         // LastMoveDirection はトラップ設置方向（TrapPlacementController）にも使われるため、
         // ここを更新しないことで「設置方向を維持したまま移動」が同時に実現される。
         bool isStrafing = IsStrafePressed();
 
-        if (!isStrafing && MoveDirection.sqrMagnitude > MoveInputThresholdSqr)
+        if (!isStrafing && isMoving)
         {
             LastMoveDirection = MoveDirection.normalized;
         }
@@ -56,6 +72,12 @@ public class PlayerMovement : MonoBehaviour
         // 回転は Slerp の平滑補間のため、振り向き途中で Shift を押した場合でも
         // ビジュアルの向きと設置方向が一致するようにする狙い。
         RotateVisual(isStrafing ? LastMoveDirection : MoveDirection);
+
+        // 追加：Animatorへ移動中かどうかを送る
+        if (_animator != null)
+        {
+            _animator.SetBool(IsMovingHash, isMoving);
+        }
     }
 
     /// <summary>

@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 4617503102988613603}
   - component: {fileID: 2482754854140428430}
   - component: {fileID: 7333392033794411725}
+  - component: {fileID: 7333392033794411726}
+  - component: {fileID: 33832046555000110}
   m_Layer: 8
   m_Name: Enemy
   m_TagString: Enemy
@@ -36,6 +38,7 @@ Transform:
   m_Children:
   - {fileID: 6159252859252202040}
   - {fileID: 1193874995202009374}
+  - {fileID: 3631482917109598048}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &1524416218202419074
@@ -75,20 +78,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d80266fc2a33bd241bf5d29efefea180, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  _detectionRange: 8
+  _detectionRange: 10
   _windupDuration: 0.7
   _windupRetreatSpeed: 1.7
-  _chargeSpeed: 10
-  _chargeDuration: 0.2
+  _chargeSpeed: 15
+  _chargeDuration: 1.2
   _brakeDuration: 1.2
   _discoveryHopForce: 5
   _hopMinDuration: 0.2
   _turnSpeed: 10
+  _stunDuration: 2
   _visualRoot: {fileID: 6159252859252202040}
   _maxHp: 150
   _weaknesses: []
   _weaknessMultiplier: 2
-  _rigidbodyPushPower: 2
+  _attackRange: 1.5
 --- !u!114 &4617503102988613603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -116,6 +120,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1764916d8e293014fac81fb589789dd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ComboTracker
+  _comboGraceDuration: 0.4
 --- !u!114 &7333392033794411725
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -138,6 +143,43 @@ MonoBehaviour:
   _colorHigh: {r: 0, g: 1, b: 0.3882353, a: 1}
   _colorLow: {r: 0.61, g: 0.12, b: 0.12, a: 1}
   _lowHpThreshold: 0.1
+--- !u!114 &7333392033794411726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46350547155754139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a12f4c7e9b3d46f8a0c1e2d3f4b5a697, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyTrapDropper
+  _dropPickupPrefab: {fileID: 741205836910274305, guid: d45a7f1b3c5e48d0a2b3c4d5e6f7a819, type: 3}
+  _drops:
+  - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
+    _count: 1
+  _spawnHeight: 0.25
+  _landingRadiusX: 0.75
+  _landingRadiusZ: 0.75
+  _arcHeight: 0.35
+  _landingDistanceScaleRange: {x: 0.55, y: 1}
+  _angleRandomness: 0.8
+  _randomizeStartAngle: 1
+  _horizontalSpeedRange: {x: 0, y: 0}
+  _verticalSpeedRange: {x: 0, y: 0}
+--- !u!114 &33832046555000110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46350547155754139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6c421c3f6e4fd04c950bcfd255a33e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChargerBehaviour
 --- !u!1 &265106946927293595
 GameObject:
   m_ObjectHideFlags: 0
@@ -228,6 +270,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4030735676132967888
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3631482917109598048}
+  m_Layer: 0
+  m_Name: States
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3631482917109598048
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4030735676132967888}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -18, y: 0.1, z: 30.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6919027233314708934}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5074463598747454001
 GameObject:
   m_ObjectHideFlags: 0
