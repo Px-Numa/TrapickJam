@@ -26,11 +26,16 @@ public class PauseMenuController : UIWindowBase
     /// </summary>
     private void Update()
     {
+        Debug.Log("bbbbbbb");
         if (!_inputEnabled) return;
         
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
-        if (!keyboard.escapeKey.wasPressedThisFrame) return;
+        if (!keyboard.escapeKey.wasPressedThisFrame)
+        {
+            Debug.Log("aaaaaaaaaaaaaaaa");
+            return;
+        }
 
         // 他UIが最前面なら何もしない
         if (_uiManager.CurrentWindow != null && !ReferenceEquals(_uiManager.CurrentWindow, this)) return;
