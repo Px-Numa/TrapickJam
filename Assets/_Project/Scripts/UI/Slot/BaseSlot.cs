@@ -74,7 +74,7 @@ public abstract class BaseSlot : MonoBehaviour
     {
         TrapSlot slot = GetSlot();
         TrapInstance def = slot != null && !slot.IsEmpty ? slot.TrapPrefab : null;
-        Sprite icon = def != null ? def.Icon : null;
+        Sprite icon = TrapIconProvider.GetIcon(def);
 
         _itemImage.sprite = icon;
         _itemImage.enabled = icon != null;
@@ -105,4 +105,3 @@ public abstract class BaseSlot : MonoBehaviour
         
     }
 }
-
