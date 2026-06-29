@@ -14,11 +14,21 @@ public class InventoryWindow: UIWindowBase
     
     public override bool Open()
     {
-        return base.Open();
+        if(base.Open())
+        {
+            TimeController.Pause();
+            return true;
+        }
+        else return false;
     }
 
     public override bool Close()
     {
-        return base.Close();
+        if(base.Close())
+        {
+            TimeController.Resume();
+            return true;
+        }
+        else return false;
     }
 }

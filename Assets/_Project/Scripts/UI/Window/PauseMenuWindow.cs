@@ -20,20 +20,24 @@ public class PauseMenuWindow : UIWindowBase
     /// </summary>
     public override bool CanOpen => true;
 
-    /// <summary>
-    /// ポーズ画面を開く。
-    /// </summary>
     public override bool Open()
     {
-        return base.Open();
+        if(base.Open())
+        {
+            TimeController.Pause();
+            return true;
+        }
+        else return false;
     }
 
-    /// <summary>
-    /// ポーズ画面を閉じる。
-    /// </summary>
     public override bool Close()
     {
-        return base.Close();
+        if(base.Close())
+        {
+            TimeController.Resume();
+            return true;
+        }
+        else return false;
     }
 
     /// <summary>

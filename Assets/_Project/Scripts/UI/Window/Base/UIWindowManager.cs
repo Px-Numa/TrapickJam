@@ -37,7 +37,6 @@ public class UIWindowManager : MonoBehaviour
         if (window.Open())
         {
             _windowStack.Push(window);
-            TimeController.Pause();
             return true;
         }
         else return false;
@@ -56,11 +55,6 @@ public class UIWindowManager : MonoBehaviour
             _windowStack.Pop();
         }
         else return false;
-
-        if (_windowStack.Count == 0)
-        {
-            TimeController.Resume();
-        }
 
         return true;
     }
