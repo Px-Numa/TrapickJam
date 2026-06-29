@@ -36,7 +36,7 @@ public class UIWindowInputController : MonoBehaviour
     {
         if (!keyboard.eKey.wasPressedThisFrame) return;
 
-        // 他UIが最前面なら開けない
+        // 他のウィンドウが最前面にあるなら開けない
         if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_inventoryWindow)) return;
         // 入力が無効になってれば開けない
         if (!_inventoryWindow.CanOpen) return;
@@ -57,10 +57,6 @@ public class UIWindowInputController : MonoBehaviour
     private void HandlePauseInput(Keyboard keyboard)
     {
         if (!keyboard.escapeKey.wasPressedThisFrame) return;
-        
-        // 他UIが最前面なら開けない
-        if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_pauseMenuWindow)) return;
-        
 
         if (_pauseMenuWindow.IsOpen)
         {
