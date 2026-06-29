@@ -22,29 +22,6 @@ public class PauseMenuController : UIWindowBase
     public override bool CanOpen => true;
 
     /// <summary>
-    /// 毎フレーム入力を監視し、状況に応じてウィンドウの開閉処理を行う。
-    /// </summary>
-    private void Update()
-    {
-        Debug.Log("bbbbbbb");
-        if (!_inputEnabled) return;
-        
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
-        if (!keyboard.escapeKey.wasPressedThisFrame)
-        {
-            Debug.Log("aaaaaaaaaaaaaaaa");
-            return;
-        }
-
-        // 他UIが最前面なら何もしない
-        if (_uiManager.CurrentWindow != null && !ReferenceEquals(_uiManager.CurrentWindow, this)) return;
-        
-        if (IsOpen) _uiManager.CloseWindow(this);
-        else        _uiManager.OpenWindow(this);
-    }
-
-    /// <summary>
     /// ポーズ画面を開く。
     /// </summary>
     public override void Open()
