@@ -37,11 +37,8 @@ public class UIInputController : MonoBehaviour
         if (!keyboard.eKey.wasPressedThisFrame) return;
 
         // 他UIが最前面なら開けない
-        if (_uiManager.CurrentWindow != null &&
-            !ReferenceEquals(_uiManager.CurrentWindow, _inventoryController))
-        {
-            return;
-        }
+        if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_inventoryController)) return;
+        
 
         if (_inventoryController.IsOpen)
         {
@@ -61,10 +58,8 @@ public class UIInputController : MonoBehaviour
         if (!keyboard.escapeKey.wasPressedThisFrame) return;
         
         // 他UIが最前面なら開けない
-        if (_uiManager.CurrentWindow != null && !ReferenceEquals(_uiManager.CurrentWindow, _pauseMenuController))
-        {
-            return;
-        }
+        if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_pauseMenuController)) return;
+        
 
         if (_pauseMenuController.IsOpen)
         {
