@@ -5,16 +5,16 @@ using UnityEngine.InputSystem;
 /// UIへの入力処理を一元管理するクラス。
 /// このコンポーネントは常にアクティブなGameObjectへアタッチすることを前提とする。
 /// </summary>
-public class UIInputController : MonoBehaviour
+public class UIWindowInputController : MonoBehaviour
 {
     /// <summary>
     /// UIスタックを管理するUIManagerへの参照。
     /// </summary>
-    [SerializeField] private UIManager _uiManager;
+    [SerializeField] private UIWindowManager _uiManager;
 
     [Header("制御対象のUI")]
-    [SerializeField] private IUIWindow _inventoryController; //インベントリ画面
-    [SerializeField] private PauseMenuController _pauseMenuController; //ポーズ画面
+    [SerializeField] private IUIWindow _inventoryWindow; //インベントリ画面
+    [SerializeField] private PauseMenuWindow _pauseMenuWindow; //ポーズ画面
 
     /// <summary>
     /// 毎フレーム入力を監視する。
@@ -37,16 +37,16 @@ public class UIInputController : MonoBehaviour
         if (!keyboard.eKey.wasPressedThisFrame) return;
 
         // 他UIが最前面なら開けない
-        if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_inventoryController)) return;
+        if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_inventoryWindow)) return;
         
 
-        if (_inventoryController.IsOpen)
+        if (_inventoryWindow.IsOpen)
         {
-            _uiManager.CloseWindow(_inventoryController);
+            _uiManager.CloseWindow(_inventoryWindow);
         }
         else
         {
-            _uiManager.OpenWindow(_inventoryController);
+            _uiManager.OpenWindow(_inventoryWindow);
         }
     }
 
@@ -58,16 +58,16 @@ public class UIInputController : MonoBehaviour
         if (!keyboard.escapeKey.wasPressedThisFrame) return;
         
         // 他UIが最前面なら開けない
-        if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_pauseMenuController)) return;
+        if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_pauseMenuWindow)) return;
         
 
-        if (_pauseMenuController.IsOpen)
+        if (_pauseMenuWindow.IsOpen)
         {
-            _uiManager.CloseWindow(_pauseMenuController);
+            _uiManager.CloseWindow(_pauseMenuWindow);
         }
         else
         {
-            _uiManager.OpenWindow(_pauseMenuController);
+            _uiManager.OpenWindow(_pauseMenuWindow);
         }
     }
 }

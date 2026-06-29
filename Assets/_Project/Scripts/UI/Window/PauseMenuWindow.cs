@@ -1,15 +1,14 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 /// <summary>
 /// ポーズ画面を管理するクラス。
 /// </summary>
-public class PauseMenuController : UIWindowBase
+public class PauseMenuWindow : UIWindowBase
 {
     /// <summary>
     /// UIスタックを管理するUIManagerへの参照。
     /// </summary>
-    [SerializeField] private UIManager _uiManager;
+    [SerializeField] private UIWindowManager _uiManager;
 
     /// <summary>
     /// Escキー入力を受け付けるかどうか。
@@ -63,7 +62,7 @@ public class PauseMenuController : UIWindowBase
         Debug.Log("タイトルへ戻る");
     }
 
-    /*
+    /*ゲーム終了スクリプト
     /// <summary>
     /// Quitボタンから呼ぶ。
     /// </summary>

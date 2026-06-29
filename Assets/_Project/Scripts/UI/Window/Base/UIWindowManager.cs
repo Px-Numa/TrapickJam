@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// ゲーム内のUIスタックを管理するクラス。
 /// </summary>
-public class UIManager : MonoBehaviour
+public class UIWindowManager : MonoBehaviour
 {
     /// <summary>
     /// 開いているUIを保持するスタック。

@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIInputController
   _uiManager: {fileID: 6434757860264845828}
-  _pauseMenuController: {fileID: 3443028139995495355}
+  _pauseMenuWindow: {fileID: 3443028139995495355}
 --- !u!1 &7936690174950281206
 GameObject:
   m_ObjectHideFlags: 0
