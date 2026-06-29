@@ -30,7 +30,7 @@ public class UIController: MonoBehaviour
         // Eキーが押されたらインベントリ画面を切り替える
         if (_inventoryInputEnabled && current.eKey.wasPressedThisFrame)
         {
-            SetInventoryOpen(!IsInventoryOpen);
+            //SetInventoryOpen(!IsInventoryOpen);
         }
     }
 

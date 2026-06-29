@@ -13,7 +13,7 @@ public class UIWindowInputController : MonoBehaviour
     [SerializeField] private UIWindowManager _uiManager;
 
     [Header("制御対象のUI")]
-    [SerializeField] private IUIWindow _inventoryWindow; //インベントリ画面
+    [SerializeField] private InventoryWindow _inventoryWindow; //インベントリ画面
     [SerializeField] private PauseMenuWindow _pauseMenuWindow; //ポーズ画面
 
     /// <summary>
@@ -38,7 +38,8 @@ public class UIWindowInputController : MonoBehaviour
 
         // 他UIが最前面なら開けない
         if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_inventoryWindow)) return;
-        
+        // 入力が無効になってれば開けない
+        if (!_inventoryWindow.CanOpen) return;
 
         if (_inventoryWindow.IsOpen)
         {

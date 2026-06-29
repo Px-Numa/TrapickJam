@@ -148,6 +148,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIInputController
   _uiManager: {fileID: 6434757860264845828}
+  _inventoryWindow: {fileID: 4335897087461999816}
   _pauseMenuWindow: {fileID: 3443028139995495355}
 --- !u!1 &7936690174950281206
 GameObject:
@@ -406,13 +407,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8939975151256577460, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4335897087461999816}
   m_SourcePrefab: {fileID: 100100000, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
 --- !u!1 &6315003407597232487 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8939975151256577460, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
   m_PrefabInstance: {fileID: 3148660645113709779}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4335897087461999816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6315003407597232487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04a6da2c684c7fb4695c11e4eed0d9fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryWindow
+  _rootObject: {fileID: 6315003407597232487}
+  _uiManager: {fileID: 6434757860264845828}
 --- !u!224 &8119824343250288461 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6565442403069721502, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
