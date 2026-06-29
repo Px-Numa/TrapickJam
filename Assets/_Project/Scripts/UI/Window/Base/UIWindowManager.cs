@@ -31,16 +31,16 @@ public class UIWindowManager : MonoBehaviour
     /// </summary>
     public bool OpenWindow(IUIWindow window)
     {
-        //以下の条件では無効
-        if (window == null) return false;  //ウィンドウが存在しない
-        if (!window.CanOpen) return false; //ウィンドウが開ける状態じゃない
-        if (window.IsOpen) return false;   //ウィンドウが既に開いている
+        if (window == null) return false;
 
-        window.Open();
-        _windowStack.Push(window);
-        TimeController.Pause();
-
-        return true;
+        // オープンに成功すれば以下を実行
+        if (window.Open())
+        {
+            _windowStack.Push(window);
+            TimeController.Pause();
+            return true;
+        }
+        else return false;
     }
 
     /// <summary>
@@ -50,8 +50,12 @@ public class UIWindowManager : MonoBehaviour
     {
         if (_windowStack.Count == 0) return false;
 
-        IUIWindow window = _windowStack.Pop();
-        window.Close();
+        IUIWindow window = _windowStack.Peek();
+        if (window.Close())
+        {
+            _windowStack.Pop();
+        }
+        else return false;
 
         if (_windowStack.Count == 0)
         {

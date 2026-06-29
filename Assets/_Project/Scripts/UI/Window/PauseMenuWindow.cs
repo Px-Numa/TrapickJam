@@ -23,19 +23,17 @@ public class PauseMenuWindow : UIWindowBase
     /// <summary>
     /// ポーズ画面を開く。
     /// </summary>
-    public override void Open()
+    public override bool Open()
     {
-        base.Open();
-        Debug.Log("Pause Open");
+        return base.Open();
     }
 
     /// <summary>
     /// ポーズ画面を閉じる。
     /// </summary>
-    public override void Close()
+    public override bool Close()
     {
-        base.Close();
-        Debug.Log("Pause Close");
+        return base.Close();
     }
 
     /// <summary>

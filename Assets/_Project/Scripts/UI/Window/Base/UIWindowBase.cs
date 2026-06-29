@@ -43,19 +43,24 @@ public abstract class UIWindowBase : MonoBehaviour, IUIWindow
         _rootObject.SetActive(false);
     }
 
-    public virtual void Open()
+    public virtual bool Open()
     {
-        if (IsOpen) return;
+        //次の条件では無効
+        if (IsOpen) return false;   //既に開いている
+        if (!CanOpen) return false; //開ける状態じゃない
 
         _rootObject.SetActive(true);
         Opened?.Invoke();
+        return true;
     }
 
-    public virtual void Close()
+    public virtual bool Close()
     {
-        if (!IsOpen) return;
+        //次の条件では無効
+        if (!IsOpen) return false; //既に閉じている
 
         _rootObject.SetActive(false);
         Closed?.Invoke();
+        return true;
     }
 }

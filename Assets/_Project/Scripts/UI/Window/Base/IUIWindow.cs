@@ -13,12 +13,12 @@ public interface IUIWindow
     /// <summary>
     /// UIを開く。
     /// </summary>
-    public void Open();
+    public bool Open();
 
     /// <summary>
     /// UIを閉じる。
     /// </summary>
-    public void Close();
+    public bool Close();
 
     /// <summary>
     /// このUIが現在開ける状態か。

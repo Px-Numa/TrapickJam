@@ -12,13 +12,13 @@ public class InventoryWindow: UIWindowBase
     /// </summary>
     public override bool CanOpen => true;
     
-    public override void Open()
+    public override bool Open()
     {
-        base.Open();
+        return base.Open();
     }
 
-    public override void Close()
+    public override bool Close()
     {
-        base.Close();
+        return base.Close();
     }
 }
