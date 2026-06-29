@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 public static class TrapIconProvider
 {
@@ -9,6 +9,20 @@ public static class TrapIconProvider
     private const float CaptureSpacing = 1000f;
     private static readonly Dictionary<TrapInstance, Sprite> GeneratedIcons = new Dictionary<TrapInstance, Sprite>();
     private static int _captureSequence;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        ClearCache();
+        _captureSequence = 0;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterSceneCallbacks()
+    {
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+        SceneManager.activeSceneChanged += OnActiveSceneChanged;
+    }
 
     public static Sprite GetIcon(TrapInstance trapPrefab)
     {
@@ -23,8 +37,28 @@ public static class TrapIconProvider
         }
 
         Sprite generatedIcon = GenerateIcon(trapPrefab);
-        GeneratedIcons[trapPrefab] = generatedIcon;
-        return generatedIcon != null ? generatedIcon : trapPrefab.Icon;
+        if (generatedIcon != null)
+        {
+            GeneratedIcons[trapPrefab] = generatedIcon;
+            return generatedIcon;
+        }
+
+        return trapPrefab.Icon;
+    }
+
+    public static void ClearCache()
+    {
+        foreach (Sprite generatedIcon in GeneratedIcons.Values)
+        {
+            DestroyGeneratedIcon(generatedIcon);
+        }
+
+        GeneratedIcons.Clear();
+    }
+
+    private static void OnActiveSceneChanged(Scene oldScene, Scene newScene)
+    {
+        ClearCache();
     }
 
     private static Sprite GenerateIcon(TrapInstance trapPrefab)
@@ -102,6 +136,34 @@ public static class TrapIconProvider
             {
                 Object.DestroyImmediate(captureRoot);
             }
+        }
+    }
+
+    private static void DestroyGeneratedIcon(Sprite generatedIcon)
+    {
+        if (generatedIcon == null)
+        {
+            return;
+        }
+
+        Texture texture = generatedIcon.texture;
+        DestroyUnityObject(generatedIcon);
+
+        if (texture != null)
+        {
+            DestroyUnityObject(texture);
+        }
+    }
+
+    private static void DestroyUnityObject(Object target)
+    {
+        if (Application.isPlaying)
+        {
+            Object.Destroy(target);
+        }
+        else
+        {
+            Object.DestroyImmediate(target);
         }
     }
 
