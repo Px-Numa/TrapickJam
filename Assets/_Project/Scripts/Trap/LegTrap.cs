@@ -45,10 +45,19 @@ public class LegTrap : MonoBehaviour
             _animator.ResetTrigger(ActivateHash);
             _animator.SetTrigger(ActivateHash);
         }
+        else
+        {
+            ApplyTrapEffect();
+        }
     }
 
     public void ApplyTrapEffect()
     {
+        if (!_hasTriggered)
+        {
+            return;
+        }
+
         if (_effectApplied)
         {
             return;
