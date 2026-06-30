@@ -10,7 +10,7 @@ public abstract class UIWindowBase : MonoBehaviour, IUIWindow
     /// このUIのRoot GameObject。
     /// 通常は自分自身を指定する。
     /// </summary>
-    [SerializeField] private GameObject _rootObject;
+    [SerializeField] protected GameObject _rootObject;
 
     /// <summary>
     /// 現在UIが開いているか。
@@ -18,15 +18,14 @@ public abstract class UIWindowBase : MonoBehaviour, IUIWindow
     public bool IsOpen => _rootObject != null && _rootObject.activeSelf;
 
     /// <summary>
-    /// UIが開ける状態か。
-    /// 必要なら派生クラスでoverrideする。
+    /// このUIが現在開ける状態か。
     /// </summary>
-    public virtual bool CanOpen => true;
+    public virtual bool CanOpen { get; set; } = true;
 
     /// <summary>
     /// UIが開いた時のイベント。
     /// </summary>
-    public event Action Opened;
+    public virtual event Action Opened;
 
     /// <summary>
     /// UIが閉じた時のイベント。

@@ -32,6 +32,7 @@ public class UIWindowManager : MonoBehaviour
     public bool OpenWindow(IUIWindow window)
     {
         if (window == null) return false;
+        Debug.Log("aaaaaaaaaaaaaa");
 
         // オープンに成功すれば以下を実行
         if (window.Open())

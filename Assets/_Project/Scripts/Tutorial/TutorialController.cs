@@ -18,7 +18,7 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] private TrapPlacementController _trapPlacement;
     [SerializeField] private HUDController _hud;
     [SerializeField] private InventoryModelProvider _inventoryProvider;
-    [SerializeField] private UIController _uiController;
+    [SerializeField] private InventoryWindow _inventoryWindow;
     [SerializeField] private TutorialHintView _hintView;
     [SerializeField] private GameObject _exitGate;
     [SerializeField] private EnemyController[] _postTutorialEnemies;
@@ -86,7 +86,7 @@ public sealed class TutorialController : MonoBehaviour
         TrapPlacementController trapPlacement,
         HUDController hud,
         InventoryModelProvider inventoryProvider,
-        UIController uiController,
+        InventoryWindow inventoryWindow,
         TutorialHintView hintView,
         TrapInstance arrowPrefab,
         TrapInstance bombPrefab,
@@ -108,7 +108,7 @@ public sealed class TutorialController : MonoBehaviour
         _trapPlacement = trapPlacement;
         _hud = hud;
         _inventoryProvider = inventoryProvider;
-        _uiController = uiController;
+        _inventoryWindow = inventoryWindow;
         _hintView = hintView;
         _arrowPrefab = arrowPrefab;
         _bombPrefab = bombPrefab;
@@ -138,7 +138,7 @@ public sealed class TutorialController : MonoBehaviour
         _trapPlacement.TrapPlaced += HandleTrapPlaced;
         _trapPlacement.TrapRecovered += HandleTrapRecovered;
         _hud.OnCurrentSlotChanged += HandleHotbarChanged;
-        _uiController.InventoryOpenChanged += HandleInventoryOpenChanged;
+        _inventoryWindow.OpenChanged += HandleInventoryOpenChanged;
         Inventory.OnTrapAdded += HandleTrapAdded;
         _hintView.ResetRequested += ResetCurrentStep;
 
@@ -159,9 +159,9 @@ public sealed class TutorialController : MonoBehaviour
             _hud.OnCurrentSlotChanged -= HandleHotbarChanged;
         }
 
-        if (_uiController != null)
+        if (_inventoryWindow != null)
         {
-            _uiController.InventoryOpenChanged -= HandleInventoryOpenChanged;
+            _inventoryWindow.OpenChanged -= HandleInventoryOpenChanged;
         }
 
         if (Inventory != null)
@@ -235,9 +235,8 @@ public sealed class TutorialController : MonoBehaviour
         SetPlayerControlsLocked(false);
         _currentStep = step;
         _attemptFailed = false;
-        _uiController.SetInventoryInteractionEnabled(true);
-        _uiController.SetInventoryInputEnabled(
-            step == TutorialStep.Inventory || step == TutorialStep.Complete);
+        _inventoryWindow.SetInventoryInteractionEnabled(true);
+        _inventoryWindow.InputEnabled = (step == TutorialStep.Inventory || step == TutorialStep.Complete);
 
         switch (step)
         {
@@ -629,12 +628,12 @@ public sealed class TutorialController : MonoBehaviour
         FailAttempt("敵が罠を通過しました。「やり直す」で再挑戦できます");
     }
 
-    private void HandleInventoryOpenChanged(bool isOpen)
+    private void HandleInventoryOpenChanged()
     {
-        if (_currentStep == TutorialStep.Inventory && isOpen)
+        if (_currentStep == TutorialStep.Inventory && _inventoryWindow.IsOpen)
         {
-            _uiController.SetInventoryInputEnabled(false);
-            _uiController.SetInventoryInteractionEnabled(false);
+            _inventoryWindow.InputEnabled = false;
+            _inventoryWindow.SetInventoryInteractionEnabled(false);
             CompleteStep(TutorialStep.Complete);
         }
     }
@@ -711,9 +710,9 @@ public sealed class TutorialController : MonoBehaviour
         _comboFinishTrap = null;
         _ownedDrop = null;
 
-        if (_uiController.IsInventoryOpen)
+        if (_inventoryWindow.IsOpen)
         {
-            _uiController.SetInventoryOpen(false);
+            _inventoryWindow.Close();
         }
     }
 
@@ -749,9 +748,9 @@ public sealed class TutorialController : MonoBehaviour
             _hud.enabled = !locked;
         }
 
-        if (_uiController != null)
+        if (_inventoryWindow != null)
         {
-            _uiController.enabled = !locked;
+            _inventoryWindow.enabled = !locked;
         }
     }
 
@@ -849,7 +848,7 @@ public sealed class TutorialController : MonoBehaviour
             && _hud != null
             && _inventoryProvider != null
             && Inventory != null
-            && _uiController != null
+            && _inventoryWindow != null
             && _hintView != null
             && _arrowPrefab != null
             && _bombPrefab != null

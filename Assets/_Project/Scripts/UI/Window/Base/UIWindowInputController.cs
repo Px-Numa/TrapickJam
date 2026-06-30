@@ -39,7 +39,7 @@ public class UIWindowInputController : MonoBehaviour
         // 他のウィンドウが最前面にあるなら開けない
         if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_inventoryWindow)) return;
         // 入力が無効になってれば開けない
-        if (!_inventoryWindow.CanOpen) return;
+        if (!_inventoryWindow.InputEnabled) return;
 
         if (_inventoryWindow.IsOpen)
         {

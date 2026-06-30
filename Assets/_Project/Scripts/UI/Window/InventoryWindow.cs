@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public class InventoryWindow: UIWindowBase
 {
@@ -6,17 +7,24 @@ public class InventoryWindow: UIWindowBase
     /// UIスタックを管理するUIManagerへの参照。
     /// </summary>
     [SerializeField] private UIWindowManager _uiManager;
+    [SerializeField] private TrapPlacementController _trapPlacementController;
 
     /// <summary>
-    /// UIが開ける状態か？開くことを許可されている状態か？
+    /// Eキーによる開閉が有効か？
     /// </summary>
-    public override bool CanOpen => true;
+    public bool InputEnabled { get; set; } = true;
+    /// <summary>
+    /// インベントリの開閉状態が切り替わったときに発火
+    /// </summary>
+    public event Action OpenChanged;
     
     public override bool Open()
     {
         if(base.Open())
         {
             TimeController.Pause();
+            if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(false);
+            OpenChanged?.Invoke();
             return true;
         }
         else return false;
@@ -27,8 +35,25 @@ public class InventoryWindow: UIWindowBase
         if(base.Close())
         {
             TimeController.Resume();
+            if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(true);
+            OpenChanged?.Invoke();
             return true;
         }
         else return false;
+    }
+
+    public void SetInventoryInteractionEnabled(bool enabled)
+    {
+        if (_rootObject == null) return;
+
+        CanvasGroup canvasGroup = _rootObject.GetComponent<CanvasGroup>();
+
+        if (canvasGroup == null)
+        {
+            canvasGroup = _rootObject.AddComponent<CanvasGroup>();
+        }
+
+        canvasGroup.interactable = enabled;
+        canvasGroup.blocksRaycasts = enabled;
     }
 }

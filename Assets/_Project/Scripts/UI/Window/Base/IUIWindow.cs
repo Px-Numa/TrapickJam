@@ -21,11 +21,6 @@ public interface IUIWindow
     public bool Close();
 
     /// <summary>
-    /// このUIが現在開ける状態か。
-    /// </summary>
-    public bool CanOpen { get; }
-
-    /// <summary>
     /// UIが開かれた時に通知されるイベント。
     /// </summary>
     public event Action Opened;
