@@ -172,8 +172,9 @@ public class InventorySlot : BaseSlot,
         {
             TrapInstance trapInstance = slot.TrapPrefab;
 
-            _statusItemImage.sprite = trapInstance.Icon;
-            _statusItemImage.enabled = trapInstance.Icon != null;
+            Sprite icon = TrapIconProvider.GetIcon(trapInstance);
+            _statusItemImage.sprite = icon;
+            _statusItemImage.enabled = icon != null;
             _statusItemName.SetText(trapInstance.DisplayName);
             _statusItemParameter.SetText("カテゴリ: "+trapInstance.Category.ToString());
             _statusItemOverview.SetText(trapInstance.Overview);
