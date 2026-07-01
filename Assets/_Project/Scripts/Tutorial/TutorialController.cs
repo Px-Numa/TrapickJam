@@ -18,6 +18,7 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] private TrapPlacementController _trapPlacement;
     [SerializeField] private HUDController _hud;
     [SerializeField] private InventoryModelProvider _inventoryProvider;
+    [SerializeField] private UIWindowManager _uiWindowManager;
     [SerializeField] private InventoryWindow _inventoryWindow;
     [SerializeField] private TutorialHintView _hintView;
     [SerializeField] private GameObject _exitGate;
@@ -86,6 +87,7 @@ public sealed class TutorialController : MonoBehaviour
         TrapPlacementController trapPlacement,
         HUDController hud,
         InventoryModelProvider inventoryProvider,
+        UIWindowManager uiWindowManager,
         InventoryWindow inventoryWindow,
         TutorialHintView hintView,
         TrapInstance arrowPrefab,
@@ -108,6 +110,7 @@ public sealed class TutorialController : MonoBehaviour
         _trapPlacement = trapPlacement;
         _hud = hud;
         _inventoryProvider = inventoryProvider;
+        _uiWindowManager = uiWindowManager;
         _inventoryWindow = inventoryWindow;
         _hintView = hintView;
         _arrowPrefab = arrowPrefab;
@@ -712,7 +715,7 @@ public sealed class TutorialController : MonoBehaviour
 
         if (_inventoryWindow.IsOpen)
         {
-            _inventoryWindow.Close();
+            _uiWindowManager.CloseWindow(_inventoryWindow);
         }
     }
 

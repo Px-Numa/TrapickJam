@@ -22,6 +22,7 @@ public static class TutorialSceneBootstrap
         InventoryModelProvider inventoryProvider = Object.FindFirstObjectByType<InventoryModelProvider>();
         UIController uiController = Object.FindFirstObjectByType<UIController>(FindObjectsInactive.Include);
         InventoryWindow inventoryWindow = Object.FindFirstObjectByType<InventoryWindow>(FindObjectsInactive.Include);
+        UIWindowManager uiWindowManager = Object.FindFirstObjectByType<UIWindowManager>(FindObjectsInactive.Include);
 
         if (player == null || trapPlacement == null || hud == null || inventoryProvider == null || uiController == null)
         {
@@ -109,6 +110,7 @@ public static class TutorialSceneBootstrap
             trapPlacement,
             hud,
             inventoryProvider,
+            uiWindowManager,
             inventoryWindow,
             hintView,
             arrowPrefab,
