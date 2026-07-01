@@ -7,6 +7,10 @@ using UnityEngine;
 public abstract class UIWindowBase : MonoBehaviour, IUIWindow
 {
     /// <summary>
+    /// UIスタックを管理するUIManagerへの参照。
+    /// </summary>
+    [SerializeField] protected UIWindowManager _uiManager;
+    /// <summary>
     /// このUIのRoot GameObject。
     /// 通常は自分自身を指定する。
     /// </summary>
@@ -25,7 +29,7 @@ public abstract class UIWindowBase : MonoBehaviour, IUIWindow
     /// <summary>
     /// UIが開いた時のイベント。
     /// </summary>
-    public virtual event Action Opened;
+    public event Action Opened;
 
     /// <summary>
     /// UIが閉じた時のイベント。
@@ -37,6 +41,11 @@ public abstract class UIWindowBase : MonoBehaviour, IUIWindow
         if (_rootObject == null)
         {
             _rootObject = gameObject;
+        }
+        if (_uiManager==null)
+        {
+            Debug.LogError($"{nameof(UIWindowManager)} が未設定です。", this);
+            return;
         }
 
         _rootObject.SetActive(false);

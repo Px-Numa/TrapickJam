@@ -3,10 +3,6 @@ using System;
 
 public class InventoryWindow: UIWindowBase
 {
-    /// <summary>
-    /// UIスタックを管理するUIManagerへの参照。
-    /// </summary>
-    [SerializeField] private UIWindowManager _uiManager;
     [SerializeField] private TrapPlacementController _trapPlacementController;
 
     /// <summary>
