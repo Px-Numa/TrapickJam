@@ -54,6 +54,14 @@ public class InventorySlot : BaseSlot,
         _statusItemImage.enabled = false;
     }
 
+    private void OnDisable()
+    {
+        // インベントリを閉じたらフォーカスとステータスを消す
+        EraseStatus();
+        SetFocus(false);
+    }
+
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         SetFocus(true);
