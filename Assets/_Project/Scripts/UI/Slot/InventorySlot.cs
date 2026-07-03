@@ -59,6 +59,16 @@ public class InventorySlot : BaseSlot,
         // インベントリを閉じたらフォーカスとステータスを消す
         EraseStatus();
         SetFocus(false);
+
+        // ドラッグ中に閉じられた場合の処理
+        InventoryController.Instance.IsDraggingItem = false; //ドラッグ終了
+        if (_dragIcon != null) 
+        {
+            Destroy(_dragIcon);
+            _dragIcon = null;
+        }
+        _itemInSlot.gameObject.SetActive(true);
+        Refresh();
     }
 
 
@@ -131,6 +141,7 @@ public class InventorySlot : BaseSlot,
         if (_dragIcon != null)
         {
             Destroy(_dragIcon);
+            _dragIcon = null;
         }
 
         _itemInSlot.gameObject.SetActive(true);
@@ -146,6 +157,7 @@ public class InventorySlot : BaseSlot,
 
     public void OnDrop(PointerEventData eventData)
     {
+        if (!InventoryController.Instance.IsDraggingItem) return;
         InventorySlot from = eventData.pointerDrag?.GetComponent<InventorySlot>();
 
         if (from == null) return;
@@ -194,10 +206,13 @@ public class InventorySlot : BaseSlot,
     /// </summary>
     private void EraseStatus()
     {
-        _statusItemImage.sprite = null;
-        _statusItemImage.enabled = false;
-        _statusItemName.SetText("");
-        _statusItemParameter.SetText("");
-        _statusItemOverview.SetText("");
+        if (_statusItemImage != null)
+        {
+            _statusItemImage.sprite = null;
+            _statusItemImage.enabled = false;
+        }
+        _statusItemName?.SetText("");
+        _statusItemParameter?.SetText("");
+        _statusItemOverview?.SetText("");
     }
 }
