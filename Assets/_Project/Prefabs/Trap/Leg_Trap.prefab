@@ -506,7 +506,7 @@ MonoBehaviour:
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
   _overview: 
-  _sourcePrefab: {fileID: 0}
+  _sourcePrefab: {fileID: 7189087718735058201}
 --- !u!114 &4018773921657088405
 MonoBehaviour:
   m_ObjectHideFlags: 0

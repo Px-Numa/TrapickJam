@@ -60,7 +60,7 @@ BoxCollider:
   m_Center: {x: 0, y: 0.35, z: 0}
 --- !u!95 &950000
 Animator:
-  serializedVersion: 5
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -74,10 +74,12 @@ Animator:
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
   m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorControllerStateOnDisable: 0
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!114 &1140000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -94,7 +96,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 06e36e5972197c645b44d96bb4722285, type: 3}
   _halfExtents: {x: 0.55, y: 0.2, z: 0.55}
   _category: 0
-  _overview: 
+  _overview: "\u3060\u3044\u306A\u307E\u3044\u3068\u304A\u304A\u304A\u304A\u304A\u304A\u304A\u304A\u304A\u304A\u304A\u304A\u304A"
   _sourcePrefab: {fileID: 1140000}
 --- !u!114 &1140001
 MonoBehaviour:
