@@ -1,0 +1,32 @@
+using System;
+
+/// <summary>
+/// UIManagerが管理するUIウィンドウの共通インターフェース。
+/// </summary>
+public interface IUIWindow
+{
+    /// <summary>
+    /// 現在UIが開いているかどうか。
+    /// </summary>
+    public bool IsOpen { get; }
+
+    /// <summary>
+    /// UIを開く。
+    /// </summary>
+    public bool Open();
+
+    /// <summary>
+    /// UIを閉じる。
+    /// </summary>
+    public bool Close();
+
+    /// <summary>
+    /// UIが開かれた時に通知されるイベント。
+    /// </summary>
+    public event Action Opened;
+
+    /// <summary>
+    /// UIが閉じられた時に通知されるイベント。
+    /// </summary>
+    public event Action Closed;
+}
