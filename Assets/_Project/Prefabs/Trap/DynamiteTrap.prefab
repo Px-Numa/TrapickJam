@@ -112,6 +112,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DynamiteTrap
   _damage: 100
   _explosionRadius: 3
+  _launchDistance: 3
   _igniteDelayAfterPlaced: 0.5
   _animator: {fileID: 950000}
 --- !u!1 &100001
@@ -294,3 +295,4 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+

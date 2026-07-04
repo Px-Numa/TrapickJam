@@ -7,6 +7,7 @@ public class DynamiteTrap : MonoBehaviour
 {
     [SerializeField] private int _damage = 100;
     [SerializeField] private float _explosionRadius = 3f;
+    [SerializeField] private float _launchDistance = 3f;
     [SerializeField] private float _igniteDelayAfterPlaced = 0.5f;
     [SerializeField] private Animator _animator;
 
@@ -17,6 +18,10 @@ public class DynamiteTrap : MonoBehaviour
     private float _placedTime;
     private bool _isIgnited;
     private bool _hasExploded;
+
+    private const float LaunchDuration = 0.45f;
+    private const float LaunchVerticalSpeed = 6f;
+    private const float LaunchMinAirTime = 0.15f;
 
     private static readonly int IgniteHash = Animator.StringToHash("Ignite");
 
@@ -133,9 +138,36 @@ public class DynamiteTrap : MonoBehaviour
                 continue;
             }
 
+            LaunchEnemy(enemy);
             enemy.ComboTracker?.IncrementCombo();
             enemy.TakeDamage(_damage);
         }
+    }
+
+    private void LaunchEnemy(EnemyController enemy)
+    {
+        Vector3 launchDirection = enemy.transform.position - transform.position;
+        launchDirection.y = 0f;
+
+        if (launchDirection.sqrMagnitude <= 0.001f)
+        {
+            launchDirection = transform.forward;
+            launchDirection.y = 0f;
+        }
+
+        launchDirection.Normalize();
+
+        float horizontalSpeed = 2f * _launchDistance / LaunchDuration;
+        float deceleration = horizontalSpeed / LaunchDuration;
+        Vector3 initialVelocity = launchDirection * horizontalSpeed + Vector3.up * LaunchVerticalSpeed;
+
+        LaunchMovement movement = new LaunchMovement(
+            initialVelocity,
+            deceleration,
+            0f
+        );
+
+        enemy.BeginExternalMovement(movement, LaunchMinAirTime);
     }
 
     private IEnumerator BlinkUntilExplosion()
@@ -173,3 +205,4 @@ public class DynamiteTrap : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, _explosionRadius);
     }
 }
+
