@@ -13,6 +13,7 @@ public class BombTrap : MonoBehaviour
     [SerializeField] private float _minAirTime = 0.3f;              // 最低滞空時間（離地直後の isGrounded 誤検知を防ぐ）
     [SerializeField] private ParticleSystem _explosionEffect;       // 爆発時に生成するパーティクルエフェクト
 
+    [SerializeField] private FeedbackCue _triggerFeedback;
     private TrapInstance _trapInstance;
 
     private void Awake()
@@ -40,7 +41,11 @@ public class BombTrap : MonoBehaviour
         enemy.ComboTracker?.IncrementCombo();
         enemy.TakeDamage(_damage);
 
-        if (_explosionEffect != null)
+        if (_triggerFeedback != null)
+        {
+            FeedbackPlayer.Play(_triggerFeedback, transform.position, transform.forward);
+        }
+        else if (_explosionEffect != null)
         {
             ParticleSystem effect = Instantiate(
                 _explosionEffect,

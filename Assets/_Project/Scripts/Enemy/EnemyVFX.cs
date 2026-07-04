@@ -5,6 +5,8 @@ using UnityEngine;
 public class EnemyVFX : MonoBehaviour
 {
     [SerializeField] private ParticleSystem _deathEffect;
+    [SerializeField] private FeedbackCue _damageFeedback;
+    [SerializeField] private FeedbackCue _deathFeedback;
     [SerializeField] private Material _flashMaterial;
     [SerializeField] private float _flashDuration = 0.08f;
 
@@ -31,13 +33,18 @@ public class EnemyVFX : MonoBehaviour
 
     private void PlayHitFlash()
     {
+        FeedbackPlayer.Play(_damageFeedback, transform.position, transform.forward);
         StopAllCoroutines();
         StartCoroutine(FlashRoutine());
     }
 
     private void PlayDeathEffect()
     {
-        if (_deathEffect != null)
+        if (_deathFeedback != null)
+        {
+            FeedbackPlayer.Play(_deathFeedback, transform.position, transform.forward);
+        }
+        else if (_deathEffect != null)
         {
             ParticleSystem effect = Instantiate(_deathEffect, transform.position, Quaternion.identity);
             Destroy(effect.gameObject, effect.main.duration + effect.main.startLifetime.constantMax);

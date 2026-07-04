@@ -12,6 +12,7 @@ public class ArrowTrap : MonoBehaviour
     [SerializeField] private float _terminalSpeed = 0f;             // 終端速度（この速度以下には減速しない）
     [SerializeField] private ParticleSystem _hitEffect;             // 被弾時に生成するエフェクト
 
+    [SerializeField] private FeedbackCue _hitFeedback;
     private TrapInstance _trapInstance;
     private ElementComponent _elementComponent;
 
@@ -42,7 +43,11 @@ public class ArrowTrap : MonoBehaviour
         enemy.TakeDamage(_damage, _elementComponent?.Element);
         enemy.ReserveStun(_stunDuration);
 
-        if (_hitEffect != null)
+        if (_hitFeedback != null)
+        {
+            FeedbackPlayer.Play(_hitFeedback, enemy.transform.position, transform.forward);
+        }
+        else if (_hitEffect != null)
         {
             ParticleSystem effect = Instantiate(
                 _hitEffect,
