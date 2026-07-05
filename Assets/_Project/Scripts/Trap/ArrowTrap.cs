@@ -40,12 +40,13 @@ public class ArrowTrap : MonoBehaviour
         );
         enemy.BeginExternalMovement(movement);
         enemy.ComboTracker?.IncrementCombo();
+        int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
         enemy.TakeDamage(_damage, _elementComponent?.Element);
         enemy.ReserveStun(_stunDuration);
 
         if (_hitFeedback != null)
         {
-            FeedbackPlayer.Play(_hitFeedback, enemy.transform.position, transform.forward);
+            FeedbackPlayer.Play(_hitFeedback, enemy.transform.position, transform.forward, combo);
         }
         else if (_hitEffect != null)
         {

@@ -40,9 +40,10 @@ public class EnemyVFX : MonoBehaviour
 
     private void PlayDeathEffect()
     {
+        int combo = _enemy.ComboTracker != null ? _enemy.ComboTracker.CurrentCombo : 0;
         if (_deathFeedback != null)
         {
-            FeedbackPlayer.Play(_deathFeedback, transform.position, transform.forward);
+            FeedbackPlayer.Play(_deathFeedback, transform.position, transform.forward, combo);
         }
         else if (_deathEffect != null)
         {

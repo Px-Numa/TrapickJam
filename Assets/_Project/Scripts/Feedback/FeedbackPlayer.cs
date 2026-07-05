@@ -1,11 +1,18 @@
 using System.Collections;
 using UnityEngine;
 
+[DefaultExecutionOrder(1000)]
 [DisallowMultipleComponent]
 public class FeedbackPlayer : MonoBehaviour
 {
     private static FeedbackPlayer _instance;
     private Coroutine _hitStopRoutine;
+    private float _timeScaleBeforeHitStop = 1f;
+    private float _shakeRemaining;
+    private float _shakeDuration;
+    private float _shakeStrength;
+    private float _shakeFrequency;
+    private float _shakeSeed;
 
     public static FeedbackPlayer Instance
     {
@@ -48,15 +55,25 @@ public class FeedbackPlayer : MonoBehaviour
 
     public static void Play(FeedbackCue cue, Vector3 position, Vector3 direction)
     {
+        Play(cue, position, direction, 0);
+    }
+
+    public static void Play(FeedbackCue cue, Vector3 position, Vector3 direction, int combo)
+    {
         if (cue == null)
         {
             return;
         }
 
-        Instance.PlayCue(cue, position, direction);
+        Instance.PlayCue(cue, position, direction, combo);
     }
 
     public void PlayCue(FeedbackCue cue, Vector3 position, Vector3 direction)
+    {
+        PlayCue(cue, position, direction, 0);
+    }
+
+    public void PlayCue(FeedbackCue cue, Vector3 position, Vector3 direction, int combo)
     {
         if (cue == null)
         {
@@ -75,7 +92,16 @@ public class FeedbackPlayer : MonoBehaviour
 
         if (cue.HasHitStop)
         {
-            PlayHitStop(cue.HitStopDuration, cue.HitStopTimeScale);
+            PlayHitStop(cue.GetHitStopDuration(combo), cue.HitStopTimeScale);
+        }
+
+        if (cue.HasCameraShake)
+        {
+            PlayCameraShake(
+                cue.CameraShakeDuration,
+                cue.GetCameraShakeStrength(combo),
+                cue.CameraShakeFrequency
+            );
         }
     }
 
@@ -119,6 +145,11 @@ public class FeedbackPlayer : MonoBehaviour
             return;
         }
 
+        if (_hitStopRoutine == null)
+        {
+            _timeScaleBeforeHitStop = Time.timeScale < 0.99f ? 1f : Time.timeScale;
+        }
+
         if (_hitStopRoutine != null)
         {
             StopCoroutine(_hitStopRoutine);
@@ -127,9 +158,51 @@ public class FeedbackPlayer : MonoBehaviour
         _hitStopRoutine = StartCoroutine(HitStopRoutine(duration, hitStopTimeScale));
     }
 
+    private void PlayCameraShake(float duration, float strength, float frequency)
+    {
+        _shakeDuration = Mathf.Max(_shakeDuration, duration);
+        _shakeRemaining = Mathf.Max(_shakeRemaining, duration);
+        _shakeStrength = Mathf.Max(_shakeStrength, strength);
+        _shakeFrequency = Mathf.Max(1f, frequency);
+        _shakeSeed = Random.value * 100f;
+    }
+
+    private void LateUpdate()
+    {
+        if (_shakeRemaining <= 0f)
+        {
+            return;
+        }
+
+        Camera targetCamera = Camera.main;
+        if (targetCamera == null)
+        {
+            _shakeRemaining = 0f;
+            return;
+        }
+
+        _shakeRemaining = Mathf.Max(0f, _shakeRemaining - Time.unscaledDeltaTime);
+        float progress = _shakeDuration > 0f ? 1f - (_shakeRemaining / _shakeDuration) : 1f;
+        float damping = 1f - Mathf.Clamp01(progress);
+        float time = Time.unscaledTime * _shakeFrequency;
+
+        float x = (Mathf.PerlinNoise(_shakeSeed, time) - 0.5f) * 2f;
+        float y = (Mathf.PerlinNoise(_shakeSeed + 10f, time) - 0.5f) * 2f;
+        Vector3 offset =
+            (targetCamera.transform.right * x + targetCamera.transform.up * y) *
+            (_shakeStrength * damping);
+
+        targetCamera.transform.position += offset;
+
+        if (_shakeRemaining <= 0f)
+        {
+            _shakeDuration = 0f;
+            _shakeStrength = 0f;
+        }
+    }
+
     private IEnumerator HitStopRoutine(float duration, float hitStopTimeScale)
     {
-        float previousTimeScale = Time.timeScale;
         Time.timeScale = Mathf.Clamp01(hitStopTimeScale);
 
         float elapsed = 0f;
@@ -141,10 +214,23 @@ public class FeedbackPlayer : MonoBehaviour
 
         if (!TimeController.IsPaused)
         {
-            Time.timeScale = previousTimeScale;
+            Time.timeScale = _timeScaleBeforeHitStop;
         }
 
         _hitStopRoutine = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (_instance == this)
+        {
+            if (_hitStopRoutine != null && !TimeController.IsPaused)
+            {
+                Time.timeScale = _timeScaleBeforeHitStop;
+            }
+
+            _instance = null;
+        }
     }
 
     private static float GetPitch(Vector2 pitchRange)

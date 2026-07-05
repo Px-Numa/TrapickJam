@@ -338,3 +338,4 @@ MonoBehaviour:
   _damage: 50
   _stopDuration: 5
   _animator: {fileID: 2793184820029470296}
+  _triggerFeedback: {fileID: 11400000, guid: 1d40ec44327a4acbb42be6f0c66f0802, type: 2}

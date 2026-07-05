@@ -106,6 +106,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyVFX
   _deathEffect: {fileID: 19845180, guid: ba31194ef34f22e49a0a0b1f178dc13c, type: 3}
+  _damageFeedback: {fileID: 0}
+  _deathFeedback: {fileID: 11400000, guid: 570940c674b146b3a3019db67c48272e, type: 2}
   _flashMaterial: {fileID: 2100000, guid: 39eb16028ebfeba4e99c881aaf4ff557, type: 2}
   _flashDuration: 0.08
 --- !u!114 &2482754854140428430

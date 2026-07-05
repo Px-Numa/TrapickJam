@@ -182,3 +182,4 @@ MonoBehaviour:
   _deceleration: 18
   _terminalSpeed: 0
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
+  _hitFeedback: {fileID: 11400000, guid: c167c5e5162f45bcb6532bfa97a2eede, type: 2}

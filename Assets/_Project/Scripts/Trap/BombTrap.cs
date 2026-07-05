@@ -39,11 +39,12 @@ public class BombTrap : MonoBehaviour
         );
         enemy.BeginExternalMovement(movement, _minAirTime);
         enemy.ComboTracker?.IncrementCombo();
+        int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
         enemy.TakeDamage(_damage);
 
         if (_triggerFeedback != null)
         {
-            FeedbackPlayer.Play(_triggerFeedback, transform.position, transform.forward);
+            FeedbackPlayer.Play(_triggerFeedback, transform.position, transform.forward, combo);
         }
         else if (_explosionEffect != null)
         {

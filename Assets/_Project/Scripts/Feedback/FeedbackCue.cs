@@ -27,6 +27,26 @@ public class FeedbackCue : ScriptableObject
     [Tooltip("Time scale used during hit stop.")]
     [SerializeField, Range(0f, 1f)] private float _hitStopTimeScale = 0.05f;
 
+    [Header("Camera Shake")]
+    [Tooltip("Camera shake duration in unscaled seconds.")]
+    [SerializeField, Min(0f)] private float _cameraShakeDuration;
+    [Tooltip("Camera shake world-space offset strength.")]
+    [SerializeField, Min(0f)] private float _cameraShakeStrength;
+    [Tooltip("Camera shake noise speed.")]
+    [SerializeField, Min(1f)] private float _cameraShakeFrequency = 35f;
+
+    [Header("Combo Scaling")]
+    [Tooltip("Combo count required before this cue starts becoming stronger.")]
+    [SerializeField, Min(1)] private int _comboScalingStart = 2;
+    [Tooltip("Additional hit stop duration added per combo above the start value.")]
+    [SerializeField, Min(0f)] private float _hitStopBonusPerCombo = 0.005f;
+    [Tooltip("Maximum additional hit stop duration from combo scaling.")]
+    [SerializeField, Min(0f)] private float _maxHitStopBonus = 0.04f;
+    [Tooltip("Additional camera shake strength added per combo above the start value.")]
+    [SerializeField, Min(0f)] private float _cameraShakeBonusPerCombo = 0.02f;
+    [Tooltip("Maximum additional camera shake strength from combo scaling.")]
+    [SerializeField, Min(0f)] private float _maxCameraShakeBonus = 0.12f;
+
     public AudioClip AudioClip => _audioClip;
     public float Volume => _volume;
     public float SpatialBlend => _spatialBlend;
@@ -36,10 +56,35 @@ public class FeedbackCue : ScriptableObject
     public bool RotateEffectToDirection => _rotateEffectToDirection;
     public float HitStopDuration => _hitStopDuration;
     public float HitStopTimeScale => _hitStopTimeScale;
+    public float CameraShakeDuration => _cameraShakeDuration;
+    public float CameraShakeStrength => _cameraShakeStrength;
+    public float CameraShakeFrequency => _cameraShakeFrequency;
 
     public bool HasAudio => _audioClip != null;
     public bool HasEffect => _effectPrefab != null;
     public bool HasHitStop => _hitStopDuration > 0f;
+    public bool HasCameraShake => _cameraShakeDuration > 0f && _cameraShakeStrength > 0f;
+
+    public float GetHitStopDuration(int combo)
+    {
+        return _hitStopDuration + GetComboBonus(combo, _hitStopBonusPerCombo, _maxHitStopBonus);
+    }
+
+    public float GetCameraShakeStrength(int combo)
+    {
+        return _cameraShakeStrength + GetComboBonus(combo, _cameraShakeBonusPerCombo, _maxCameraShakeBonus);
+    }
+
+    private float GetComboBonus(int combo, float bonusPerCombo, float maxBonus)
+    {
+        if (combo < _comboScalingStart)
+        {
+            return 0f;
+        }
+
+        int comboSteps = combo - _comboScalingStart + 1;
+        return Mathf.Min(maxBonus, comboSteps * bonusPerCombo);
+    }
 
     private void OnValidate()
     {
