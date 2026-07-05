@@ -6518,6 +6518,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MainGameUI
       objectReference: {fileID: 0}
+    - target: {fileID: 4335897087461999816, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _trapPlacementController
+      value: 
+      objectReference: {fileID: 1336718446}
     - target: {fileID: 4747882528077441784, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: m_Pivot.x
       value: 0
