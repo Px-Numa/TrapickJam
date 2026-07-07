@@ -20,7 +20,7 @@ public class DecoySpawner : MonoBehaviour
     // プレイヤーの前方どれだけ離れた位置に生成するか。
     [SerializeField] private float _spawnDistance = 1.5f;
     // 再使用までのクールダウン（秒）。デコイ消滅後にこの時間が経過すると再び生成できる。
-    [SerializeField, Min(0f)] private float _cooldown = 6.0f;
+    [SerializeField, Min(0f)] private float _cooldown = 1.0f;
 
     [Header("Ground Check")]
     // 接地判定レイの開始高さ（生成候補位置の真上この高さからレイを下ろす）。
