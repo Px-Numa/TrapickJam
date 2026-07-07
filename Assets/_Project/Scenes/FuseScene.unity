@@ -17987,6 +17987,14 @@ MonoBehaviour:
     _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
     _rimPower: 1.5
     _glowStrength: 0.1
+  _predictionDecalMaterial: {fileID: 2100000, guid: 85967dce2922e0f47b678c6232b3e9a7, type: 2}
+  _predictionLineWidth: 1.4
+  _predictionChevronWorldLength: 0.45
+  _predictionProjectionDepth: 2
+  _predictionScrollSpeed: 0.9
+  _predictionBlinkPeriod: 2.8
+  _predictionMinFade: 0.1
+  _predictionMaxFade: 1
   _placementDistance: 1.5
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
