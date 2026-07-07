@@ -24,6 +24,30 @@ public class TrapPlacementController : MonoBehaviour
     // 演出パラメータを増やす際は GhostPreviewSettings 側にフィールドを追加するだけで済む。
     [SerializeField] private GhostPreviewSettings _ghostSettings;
 
+    [Header("Launch Prediction")]
+    // 吹っ飛び予告線（シェブロン）に使う URP デカールマテリアル（M_KnockbackPrediction）。
+    // 未設定の場合は予告線を表示しない。
+    [Tooltip("吹っ飛び予告線用のデカールマテリアル（M_KnockbackPrediction）。未設定だと予告線が出ない。")]
+    [SerializeField] private Material _predictionDecalMaterial;
+    // 予告線の幅（メートル）。視認性のため幅広めをデフォルトにする。
+    [Min(0.01f)] [SerializeField] private float _predictionLineWidth = 1.4f;
+    // シェブロン模様1周期のワールド長（メートル）。線長に応じて繰り返し、模様のアスペクト比を保つ。
+    // 値を小さくするほど矢羽根が密になる。
+    [Min(0.01f)] [SerializeField] private float _predictionChevronWorldLength = 0.45f;
+    // デカール投影の深さ（メートル）。起伏地形でも地面に届くよう上下に余裕を持たせる。
+    [Min(0.01f)] [SerializeField] private float _predictionProjectionDepth = 2.0f;
+    // 予告線の開始位置をフットプリント前端からさらに前方へずらす距離（メートル）。
+    // 設置プレビューと予告線の間に視覚的な隙間を作る。終端（着地点）は動かないため距離の正確さは保たれる。
+    [Min(0f)] [SerializeField] private float _predictionStartGap = 0.3f;
+    // 模様の流れる速さ（V 方向 タイル/秒）。正で前方（吹っ飛ばし方向）へ流れる。
+    [SerializeField] private float _predictionScrollSpeed = 0.9f;
+    // 明滅の周期（秒）。0 以下で明滅なし。ゆっくり明滅させる。
+    [Min(0f)] [SerializeField] private float _predictionBlinkPeriod = 2.0f;
+    // 明滅時の最小・最大不透明度（0〜1）。半透明オレンジをゆっくり脈動させる。
+    // 最小を深めに取り、明滅のコントラストを強くして視認性を上げる。
+    [Range(0f, 1f)] [SerializeField] private float _predictionMinFade = 0.1f;
+    [Range(0f, 1f)] [SerializeField] private float _predictionMaxFade = 1.0f;
+
     [Header("Placement")]
     [SerializeField] private float _placementDistance = 1.5f;
     [SerializeField] private float _groundCheckStartHeight = 5.0f;
@@ -51,6 +75,8 @@ public class TrapPlacementController : MonoBehaviour
         : null;
     // 本体Prefabから自動生成した半透明プレビュー（ゴースト）。生成・可否切替・破棄を担う。
     private TrapGhostPreview _ghostPreview;
+    // 設置プレビューと一緒に表示する吹っ飛び予告線（シェブロンのデカール）。
+    private KnockbackPredictionLine _predictionLine;
     private Transform _previewTransform;
     private TrapInstance _currentPreviewTrap;
 
@@ -87,6 +113,16 @@ public class TrapPlacementController : MonoBehaviour
             Debug.LogWarning(
                 $"{nameof(TrapPlacementController)}: ゴーストテンプレートマテリアル（M_TrapGhostPreview）が未設定です。" +
                 "設置プレビューが表示されません。",
+                this
+            );
+        }
+
+        if (_predictionDecalMaterial == null)
+        {
+            // 予告線は材質未設定だと無警告で出ないため、ゴースト材質と同様に設定漏れを警告して気づけるようにする。
+            Debug.LogWarning(
+                $"{nameof(TrapPlacementController)}: 吹っ飛び予告線用デカールマテリアル（M_KnockbackPrediction）が未設定です。" +
+                "吹っ飛ばし系トラップの予告線が表示されません。",
                 this
             );
         }
@@ -189,6 +225,13 @@ public class TrapPlacementController : MonoBehaviour
             _ghostPreview = null;
         }
 
+        // 古い吹っ飛び予告線も破棄する。
+        if (_predictionLine != null)
+        {
+            _predictionLine.Dispose();
+            _predictionLine = null;
+        }
+
         _currentPreviewTrap = _selectedTrap;
 
         if (_selectedTrap == null)
@@ -216,6 +259,34 @@ public class TrapPlacementController : MonoBehaviour
         }
 
         _previewTransform = _ghostPreview.Root.transform;
+
+        // 選択中の罠が吹っ飛ばし系（ILaunchPreviewProvider 実装）なら、吹っ飛び予告線を生成する。
+        // 距離は罠データから自動算出され、フットプリント前端から終端まで線を張る。
+        ILaunchPreviewProvider launchProvider =
+            _selectedTrap.GetComponentInChildren<ILaunchPreviewProvider>(true);
+
+        if (launchProvider != null && _predictionDecalMaterial != null)
+        {
+            float predictedDistance = launchProvider.GetPredictedLaunchDistance();
+
+            // 予告線はシーン直下に生成する（親のスケール影響を受けないよう、意図的に親付けしない）。
+            _predictionLine = KnockbackPredictionLine.Create(_predictionDecalMaterial);
+            // 流れ・明滅のアニメーション設定（共有マテリアルを汚さずプロジェクタ単位で制御）。
+            _predictionLine?.SetAnimation(
+                _predictionScrollSpeed,
+                _predictionBlinkPeriod,
+                _predictionMinFade,
+                _predictionMaxFade
+            );
+            _predictionLine?.Configure(
+                predictedDistance,
+                // フットプリント前端＋隙間から線を開始し、設置プレビューと重ならないようにする。
+                _selectedTrap.HalfExtents.z + _predictionStartGap,
+                _predictionLineWidth,
+                _predictionChevronWorldLength,
+                _predictionProjectionDepth
+            );
+        }
 
         SetPreviewActive(false);
     }
@@ -401,6 +472,12 @@ public class TrapPlacementController : MonoBehaviour
     {
         _previewTransform.position = _placementPosition;
         _previewTransform.rotation = _placementRotation;
+
+        // 吹っ飛び予告線も同じ姿勢に追従させる（トラップ回転に合わせて線も回転する）。
+        if (_predictionLine != null)
+        {
+            _predictionLine.SetPose(_placementPosition, _placementRotation);
+        }
         // スケールは変更しない。
         // ゴーストは本体Prefabの複製なので、本体の自然なサイズのまま表示することで
         // 「設置されたときと同じ見た目」を保証する（旧実装はHalfExtents×2へ強制スケールしていた）。
@@ -408,14 +485,17 @@ public class TrapPlacementController : MonoBehaviour
 
     private void SetPreviewActive(bool active)
     {
-        if (_ghostPreview == null || _ghostPreview.Root == null)
-        {
-            return;
-        }
-
-        if (_ghostPreview.Root.activeSelf != active)
+        // ゴーストと予告線は別オブジェクトのため、それぞれ独立して表示切替する。
+        if (_ghostPreview != null
+            && _ghostPreview.Root != null
+            && _ghostPreview.Root.activeSelf != active)
         {
             _ghostPreview.Root.SetActive(active);
+        }
+
+        if (_predictionLine != null)
+        {
+            _predictionLine.SetActive(active);
         }
     }
 
@@ -627,6 +707,13 @@ public class TrapPlacementController : MonoBehaviour
         {
             _ghostPreview.Dispose();
             _ghostPreview = null;
+        }
+
+        // 予告線の GameObject も破棄する（マテリアルは共有アセットのため破棄しない）。
+        if (_predictionLine != null)
+        {
+            _predictionLine.Dispose();
+            _predictionLine = null;
         }
     }
 }
