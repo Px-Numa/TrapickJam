@@ -106,7 +106,7 @@ public class HUDController : MonoBehaviour
 
     private void Update()
     {
-        if (GameplayLock.IsLocked) return; //インベントリまたは会話中は処理をスキップ
+        if (GameplayLock.IsLocked || TimeController.IsPaused) return; //時間停止中または会話中は処理をスキップ
         
         if (_slots == null || _slots.Length == 0) return;
 
