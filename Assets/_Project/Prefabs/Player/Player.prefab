@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6030724983435544252}
   - component: {fileID: 4927659641956771233}
   - component: {fileID: -1088357251652097615}
+  - component: {fileID: 8688541256863211029}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -106,6 +107,28 @@ MonoBehaviour:
   _inventoryModelProvider: {fileID: 0}
   _attractionTarget: {fileID: 2323914163614178887}
   _attractionRange: 3
+--- !u!114 &8688541256863211029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956643888689457817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9742c0d8d31cd542adcd2cf324292b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DecoySpawner
+  _playerMovement: {fileID: 6030724983435544252}
+  _decoyPrefab: {fileID: 1568652852960613398, guid: 03e99900e4401d54097301ea97e3e00d, type: 3}
+  _spawnDistance: 1.5
+  _cooldown: 1
+  _groundCheckStartHeight: 5
+  _groundCheckDistance: 10
+  _groundLayerMask:
+    serializedVersion: 2
+    m_Bits: 64
+  _spawnKey: 31
 --- !u!1 &4374216500012257243
 GameObject:
   m_ObjectHideFlags: 0

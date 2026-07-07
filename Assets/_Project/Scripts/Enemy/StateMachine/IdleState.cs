@@ -14,7 +14,7 @@ public class IdleState : EnemyStateBase
 
     public override void Tick()
     {
-        if (Enemy.IsPlayerInRange())
+        if (Enemy.IsTargetInRange())
         {
             Enemy.Behaviour.OnIdleFinished();
         }
