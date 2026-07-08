@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 2740077887084330357}
   - component: {fileID: 6434757860264845828}
   - component: {fileID: 5461995782574571649}
+  - component: {fileID: 8915889410342213591}
   m_Layer: 5
   m_Name: MainGameUI
   m_TagString: Untagged
@@ -121,8 +122,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48525f22ce8e0954c85b99c3c698c157, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIController
-  _inventoryPanel: {fileID: 6315003407597232487}
-  _trapPlacementController: {fileID: 0}
 --- !u!114 &6434757860264845828
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -150,6 +149,19 @@ MonoBehaviour:
   _uiManager: {fileID: 6434757860264845828}
   _inventoryWindow: {fileID: 4335897087461999816}
   _pauseMenuWindow: {fileID: 3443028139995495355}
+--- !u!114 &8915889410342213591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961645145392064327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 059ab6d2fa210d347923c82d989921d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CanvasSortingSetter
+  _canvasLayer: 10
 --- !u!1 &7936690174950281206
 GameObject:
   m_ObjectHideFlags: 0
@@ -429,8 +441,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04a6da2c684c7fb4695c11e4eed0d9fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryWindow
-  _rootObject: {fileID: 6315003407597232487}
   _uiManager: {fileID: 6434757860264845828}
+  _rootObject: {fileID: 6315003407597232487}
+  _trapPlacementController: {fileID: 0}
 --- !u!224 &8119824343250288461 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6565442403069721502, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
