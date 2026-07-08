@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // 角度・初速・減速度・終端速度を指定した飛翔移動を実装する IEnemyMovement。
-// ArrowTrap・BombTrap など吹っ飛ばし系のトラップが OnTriggerEnter 内でインスタンスを生成し、
+// ArrowTrap・BombTrap など吹っ飛ばし系のトラップが OnTriggerEnter 内で
+// LaunchSettings.BuildLaunchMovement() を通じてインスタンスを生成し、
 // EnemyController.BeginExternalMovement に渡して使用する。
 public class LaunchMovement : IEnemyMovement
 {
