@@ -35,6 +35,12 @@ public class FeedbackCue : ScriptableObject
     [Tooltip("Camera shake noise speed.")]
     [SerializeField, Min(1f)] private float _cameraShakeFrequency = 35f;
 
+    [Header("Impact Zoom")]
+    [Tooltip("Temporary camera zoom duration in unscaled seconds.")]
+    [SerializeField, Min(0f)] private float _cameraZoomDuration;
+    [Tooltip("Zoom-in amount. Perspective cameras reduce field of view; orthographic cameras reduce orthographic size.")]
+    [SerializeField, Min(0f)] private float _cameraZoomAmount;
+
     [Header("Combo Scaling")]
     [Tooltip("Combo count required before this cue starts becoming stronger.")]
     [SerializeField, Min(1)] private int _comboScalingStart = 2;
@@ -59,11 +65,14 @@ public class FeedbackCue : ScriptableObject
     public float CameraShakeDuration => _cameraShakeDuration;
     public float CameraShakeStrength => _cameraShakeStrength;
     public float CameraShakeFrequency => _cameraShakeFrequency;
+    public float CameraZoomDuration => _cameraZoomDuration;
+    public float CameraZoomAmount => _cameraZoomAmount;
 
     public bool HasAudio => _audioClip != null;
     public bool HasEffect => _effectPrefab != null;
     public bool HasHitStop => _hitStopDuration > 0f;
     public bool HasCameraShake => _cameraShakeDuration > 0f && _cameraShakeStrength > 0f;
+    public bool HasCameraZoom => _cameraZoomDuration > 0f && _cameraZoomAmount > 0f;
 
     public float GetHitStopDuration(int combo)
     {

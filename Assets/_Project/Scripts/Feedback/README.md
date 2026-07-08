@@ -10,6 +10,7 @@
 - パーティクル: `Effect Prefab`, `Effect Offset`
 - ヒットストップ: `Hit Stop Duration`, `Hit Stop Time Scale`
 - カメラ揺れ: `Camera Shake Duration`, `Camera Shake Strength`, `Camera Shake Frequency`
+- インパクトズーム: `Camera Zoom Duration`, `Camera Zoom Amount`
 - コンボ補正: `Combo Scaling Start`, `Hit Stop Bonus Per Combo`, `Camera Shake Bonus Per Combo`
 
 罠や敵のスクリプトを直接触らず、まず Cue asset の値を調整してください。
@@ -30,6 +31,7 @@
 ## 設定済み Cue
 
 - `Feedbacks/Trap/FC_Trap_BombTrigger`: `BombTrap` に割り当て済み
+- `Feedbacks/Trap/FC_Trap_DynamiteExplosion`: `DynamiteTrap` に割り当て済み
 - `Feedbacks/Trap/FC_Trap_ArrowHit`: `ArrowTrap`, `ArrowTrap_Fire`, `ArrowTrap_Water` に割り当て済み
 - `Feedbacks/Trap/FC_Trap_LegTrigger`: `トラばさみ (1)` に割り当て済み
 - `Feedbacks/Character/FC_Enemy_Death`: `Enemy` に割り当て済み

@@ -115,6 +115,7 @@ MonoBehaviour:
   _launchDistance: 3
   _igniteDelayAfterPlaced: 0.5
   _animator: {fileID: 950000}
+  _explosionFeedback: {fileID: 11400000, guid: 096dc787f01040878468cfdcb9fab303, type: 2}
 --- !u!1 &100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -295,4 +296,3 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
-

@@ -13,6 +13,12 @@ public class FeedbackPlayer : MonoBehaviour
     private float _shakeStrength;
     private float _shakeFrequency;
     private float _shakeSeed;
+    private float _zoomRemaining;
+    private float _zoomDuration;
+    private float _zoomAmount;
+    private Camera _zoomCamera;
+    private float _baseFieldOfView;
+    private float _baseOrthographicSize;
 
     public static FeedbackPlayer Instance
     {
@@ -103,6 +109,11 @@ public class FeedbackPlayer : MonoBehaviour
                 cue.CameraShakeFrequency
             );
         }
+
+        if (cue.HasCameraZoom)
+        {
+            PlayCameraZoom(cue.CameraZoomDuration, cue.CameraZoomAmount);
+        }
     }
 
     private void PlayAudio(FeedbackCue cue, Vector3 position)
@@ -167,9 +178,29 @@ public class FeedbackPlayer : MonoBehaviour
         _shakeSeed = Random.value * 100f;
     }
 
+    private void PlayCameraZoom(float duration, float amount)
+    {
+        Camera targetCamera = Camera.main;
+        if (targetCamera == null)
+        {
+            return;
+        }
+
+        if (_zoomCamera != targetCamera || _zoomRemaining <= 0f)
+        {
+            _zoomCamera = targetCamera;
+            _baseFieldOfView = targetCamera.fieldOfView;
+            _baseOrthographicSize = targetCamera.orthographicSize;
+        }
+
+        _zoomDuration = Mathf.Max(_zoomDuration, duration);
+        _zoomRemaining = Mathf.Max(_zoomRemaining, duration);
+        _zoomAmount = Mathf.Max(_zoomAmount, amount);
+    }
+
     private void LateUpdate()
     {
-        if (_shakeRemaining <= 0f)
+        if (_shakeRemaining <= 0f && _zoomRemaining <= 0f)
         {
             return;
         }
@@ -178,6 +209,23 @@ public class FeedbackPlayer : MonoBehaviour
         if (targetCamera == null)
         {
             _shakeRemaining = 0f;
+            _zoomRemaining = 0f;
+            return;
+        }
+
+        if (_zoomRemaining > 0f && _zoomCamera != null && _zoomCamera != targetCamera)
+        {
+            RestoreCameraZoom();
+        }
+
+        UpdateCameraZoom(targetCamera);
+        UpdateCameraShake(targetCamera);
+    }
+
+    private void UpdateCameraShake(Camera targetCamera)
+    {
+        if (_shakeRemaining <= 0f)
+        {
             return;
         }
 
@@ -199,6 +247,53 @@ public class FeedbackPlayer : MonoBehaviour
             _shakeDuration = 0f;
             _shakeStrength = 0f;
         }
+    }
+
+    private void UpdateCameraZoom(Camera targetCamera)
+    {
+        if (_zoomRemaining <= 0f || _zoomCamera != targetCamera)
+        {
+            return;
+        }
+
+        _zoomRemaining = Mathf.Max(0f, _zoomRemaining - Time.unscaledDeltaTime);
+        float progress = _zoomDuration > 0f ? 1f - (_zoomRemaining / _zoomDuration) : 1f;
+        float pulse = Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI);
+
+        if (targetCamera.orthographic)
+        {
+            targetCamera.orthographicSize = Mathf.Max(0.01f, _baseOrthographicSize - _zoomAmount * pulse);
+        }
+        else
+        {
+            targetCamera.fieldOfView = Mathf.Max(1f, _baseFieldOfView - _zoomAmount * pulse);
+        }
+
+        if (_zoomRemaining <= 0f)
+        {
+            RestoreCameraZoom();
+        }
+    }
+
+    private void RestoreCameraZoom()
+    {
+        if (_zoomCamera == null)
+        {
+            return;
+        }
+
+        if (_zoomCamera.orthographic)
+        {
+            _zoomCamera.orthographicSize = _baseOrthographicSize;
+        }
+        else
+        {
+            _zoomCamera.fieldOfView = _baseFieldOfView;
+        }
+
+        _zoomCamera = null;
+        _zoomDuration = 0f;
+        _zoomAmount = 0f;
     }
 
     private IEnumerator HitStopRoutine(float duration, float hitStopTimeScale)
@@ -229,6 +324,7 @@ public class FeedbackPlayer : MonoBehaviour
                 Time.timeScale = _timeScaleBeforeHitStop;
             }
 
+            RestoreCameraZoom();
             _instance = null;
         }
     }

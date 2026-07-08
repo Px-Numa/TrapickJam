@@ -24,6 +24,8 @@ MonoBehaviour:
   _cameraShakeDuration: 0.08
   _cameraShakeStrength: 0.08
   _cameraShakeFrequency: 35
+  _cameraZoomDuration: 0.06
+  _cameraZoomAmount: 0.75
   _comboScalingStart: 2
   _hitStopBonusPerCombo: 0.006
   _maxHitStopBonus: 0.035
