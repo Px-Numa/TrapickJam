@@ -35,6 +35,13 @@ public class InventoryController : MonoBehaviour
         if (_subscribedModel != null)
         {
             _subscribedModel.OnSlotChanged += OnModelSlotChanged;
+
+            // インベントリとホットバーの全スロットを再描画
+            if (_inventorySlots != null && _hotbarSlots != null)
+            {
+                foreach (var slot in _inventorySlots) slot.Refresh();
+                foreach (var slot in _hotbarSlots) slot.Refresh();
+            }
         }
     }
 
