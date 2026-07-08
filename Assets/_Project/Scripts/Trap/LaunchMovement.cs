@@ -74,9 +74,20 @@ public class LaunchMovement : IEnemyMovement
 
     // 減速ありの場合は TerminalSpeed に向けて MoveTowards で滑らかに減速し、
     // 終端速度到達で完了を返す。等速の場合は着地（isGrounded）で完了を返す。
+    // 減速ありで既に終端速度以下の場合は、水平移動を行わずに即完了を返す
+    // （PredictHorizontalDistance が 0m を返すケースと実挙動を一致させるため）。
     public bool UpdateMovement(CharacterController controller, ref Vector3 verticalVelocity, bool isGrounded, float deltaTime)
     {
-        if (_deceleration > 0f && _horizontalVelocity.magnitude > _terminalSpeed)
+        // 減速ありで水平速度が既に終端速度以下（TerminalSpeed >= 初速の設定など）の場合は、
+        // 予告線の距離予測（PredictHorizontalDistance = 0m）と整合させるため水平移動せずに完了を返す。
+        // 垂直成分（打ち上げ・重力）の適用は続け、MinAirTime 中の滞空挙動を維持する。
+        if (_deceleration > 0f && _horizontalVelocity.magnitude <= _terminalSpeed)
+        {
+            controller.Move(verticalVelocity * deltaTime);
+            return true;
+        }
+
+        if (_deceleration > 0f)
         {
             // 速度ベクトルの向きを保ちつつ TerminalSpeed に向けて減速する
             Vector3 targetVelocity = _horizontalVelocity.sqrMagnitude > 0.001f
