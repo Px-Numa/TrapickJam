@@ -4,11 +4,19 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyController))]
 public class EnemyVFX : MonoBehaviour
 {
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
     [SerializeField] private ParticleSystem _deathEffect;
     [SerializeField] private FeedbackCue _damageFeedback;
     [SerializeField] private FeedbackCue _deathFeedback;
-    [SerializeField] private Material _flashMaterial;
     [SerializeField] private float _flashDuration = 0.08f;
+    [SerializeField] private Color _flashPeakColor = Color.white;
+    [SerializeField] private Color _flashAfterglowColor = new Color(1f, 0.24f, 0.12f);
+    [SerializeField, Min(0f)] private float _flashPeakEmission = 2.4f;
+    [SerializeField, Min(0f)] private float _flashAfterglowEmission = 0.85f;
+    [SerializeField, Min(0f)] private float _flashAfterglowDuration = 0.11f;
     [Header("Hit Reaction")]
     [SerializeField] private Transform _reactionRoot;
     [SerializeField] private Vector3 _hitSquashScaleMultiplier = new Vector3(1.15f, 0.85f, 1.15f);
@@ -17,8 +25,9 @@ public class EnemyVFX : MonoBehaviour
     [SerializeField, Min(0f)] private float _hitLift = 0.08f;
 
     private EnemyController _enemy;
-    private Renderer _renderer;
-    private Material[] _originalMaterials;
+    private Renderer[] _renderers;
+    private Material[][] _originalMaterials;
+    private MaterialPropertyBlock _flashProperties;
     private Coroutine _flashCoroutine;
     private Coroutine _reactionCoroutine;
     private Vector3 _originalLocalPosition;
@@ -27,15 +36,7 @@ public class EnemyVFX : MonoBehaviour
     private void Awake()
     {
         _enemy = GetComponent<EnemyController>();
-        _renderer = GetComponentInChildren<Renderer>();
-        if (_renderer != null)
-        {
-            _originalMaterials = _renderer.sharedMaterials;
-            if (_reactionRoot == null)
-            {
-                _reactionRoot = _renderer.transform;
-            }
-        }
+        CacheRenderers();
 
         if (_reactionRoot != null)
         {
@@ -72,7 +73,7 @@ public class EnemyVFX : MonoBehaviour
             RestoreReactionRoot();
         }
 
-        _flashCoroutine = StartCoroutine(FlashRoutine());
+        _flashCoroutine = StartCoroutine(FlashRoutine(combo));
         _reactionCoroutine = StartCoroutine(HitReactionRoutine());
     }
 
@@ -90,10 +91,29 @@ public class EnemyVFX : MonoBehaviour
         }
     }
 
-    private IEnumerator FlashRoutine()
+    private IEnumerator FlashRoutine(int combo)
     {
-        SwapToFlash();
-        yield return new WaitForSecondsRealtime(_flashDuration);
+        float comboBoost = combo > 1 ? Mathf.Min((combo - 1) * 0.12f, 0.6f) : 0f;
+        float peakDuration = Mathf.Max(0.001f, _flashDuration * (1f + comboBoost * 0.25f));
+        float afterglowDuration = Mathf.Max(0.001f, _flashAfterglowDuration * (1f + comboBoost * 0.5f));
+        float peakEmission = _flashPeakEmission * (1f + comboBoost);
+        float afterglowEmission = _flashAfterglowEmission * (1f + comboBoost);
+
+        ApplyFlash(_flashPeakColor, peakEmission);
+        yield return new WaitForSecondsRealtime(peakDuration);
+
+        float elapsed = 0f;
+        while (elapsed < afterglowDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / afterglowDuration);
+            float intensity = 1f - t;
+            Color flashColor = Color.Lerp(Color.white, _flashAfterglowColor, intensity);
+            float emission = Mathf.Lerp(0f, afterglowEmission, intensity);
+            ApplyFlash(flashColor, emission);
+            yield return null;
+        }
+
         RestoreOriginal();
         _flashCoroutine = null;
     }
@@ -135,19 +155,42 @@ public class EnemyVFX : MonoBehaviour
         _reactionCoroutine = null;
     }
 
-    private void SwapToFlash()
+    private void ApplyFlash(Color color, float emissionIntensity)
     {
-        if (_renderer == null || _flashMaterial == null) return;
-        var flashMats = new Material[_renderer.sharedMaterials.Length];
-        for (int i = 0; i < flashMats.Length; i++)
-            flashMats[i] = _flashMaterial;
-        _renderer.sharedMaterials = flashMats;
+        if (_renderers == null) return;
+
+        _flashProperties ??= new MaterialPropertyBlock();
+        Color emissionColor = color * emissionIntensity;
+
+        for (int i = 0; i < _renderers.Length; i++)
+        {
+            Renderer target = _renderers[i];
+            if (target == null) continue;
+
+            _flashProperties.Clear();
+            _flashProperties.SetColor(BaseColorId, color);
+            _flashProperties.SetColor(ColorId, color);
+            _flashProperties.SetColor(EmissionColorId, emissionColor);
+            target.SetPropertyBlock(_flashProperties);
+        }
     }
 
     private void RestoreOriginal()
     {
-        if (_renderer == null || _originalMaterials == null) return;
-        _renderer.sharedMaterials = _originalMaterials;
+        if (_renderers == null) return;
+
+        for (int i = 0; i < _renderers.Length; i++)
+        {
+            Renderer target = _renderers[i];
+            if (target == null) continue;
+
+            if (_originalMaterials != null && i < _originalMaterials.Length)
+            {
+                target.sharedMaterials = _originalMaterials[i];
+            }
+
+            target.SetPropertyBlock(null);
+        }
     }
 
     private void RestoreReactionRoot()
@@ -161,5 +204,23 @@ public class EnemyVFX : MonoBehaviour
     {
         RestoreOriginal();
         RestoreReactionRoot();
+    }
+
+    private void CacheRenderers()
+    {
+        _renderers = GetComponentsInChildren<Renderer>();
+        _originalMaterials = new Material[_renderers.Length][];
+
+        for (int i = 0; i < _renderers.Length; i++)
+        {
+            Renderer target = _renderers[i];
+            if (target == null) continue;
+
+            _originalMaterials[i] = target.sharedMaterials;
+            if (_reactionRoot == null)
+            {
+                _reactionRoot = target.transform;
+            }
+        }
     }
 }

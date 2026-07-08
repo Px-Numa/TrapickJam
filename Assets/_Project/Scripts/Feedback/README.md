@@ -15,28 +15,43 @@
 
 罠や敵のスクリプトを直接触らず、まず Cue asset の値を調整してください。
 
+## 罠ごとの方向性
+
+罠ごとの違いは Cue asset の数値で出します。新しい罠を作る場合も、近い方向性の Cue を複製してから調整すると実装の影響範囲を小さくできます。
+
+- `FC_Trap_ArrowHit`: 軽く鋭い。短いヒットストップ、弱いカメラシェイク、浅いズーム。
+- `FC_Trap_LegTrigger`: 短く硬い。止まりは強めだが、揺れとズームは控えめ。
+- `FC_Trap_BombTrigger`: 重い爆発。長めの揺れとズームで爆発感を出す。
+- `FC_Trap_DynamiteExplosion`: さらに重い爆発。Bomb より長く強く、コンボ時の伸びも大きい。
+
 ## コンボ演出
 
-`ArrowTrap` と `BombTrap` は、罠発動時のコンボ数を `FeedbackPlayer` に渡します。
-`EnemyVFX` の死亡演出も、その敵の現在コンボ数を渡します。
+`ArrowTrap`, `BombTrap`, `DynamiteTrap` は、罠発動時のコンボ数を `FeedbackPlayer` に渡します。`EnemyVFX` のダメージ/死亡演出も、その敵の現在コンボ数を渡します。
 
 コンボ数が `Combo Scaling Start` 以上になると、Cue asset の設定に応じて HitStop と Camera Shake が少しずつ強くなります。
 
-例:
+## 敵のダメージフラッシュ
 
-- 矢罠のコンボ演出を強くしたい: `FC_Trap_ArrowHit`
-- 爆弾のコンボ演出を強くしたい: `FC_Trap_BombTrigger`
-- 高コンボ撃破を派手にしたい: `FC_Enemy_Death`
+敵がダメージを受けた時の見た目は `EnemyVFX` で制御します。
+
+- `Flash Duration`: 白く強く光る時間。
+- `Flash Peak Color`, `Flash Peak Emission`: 最初の発光。
+- `Flash Afterglow Color`, `Flash Afterglow Emission`, `Flash Afterglow Duration`: 赤橙の余韻。
+- `Hit Squash Scale Multiplier`, `Hit Squash Duration`, `Hit Recover Duration`, `Hit Lift`: ダメージ時のつぶれ/戻り。
+
+ダメージ時のパーティクル、ヒットストップ、カメラ揺れは `Feedbacks/Character/FC_Enemy_Damage` で調整します。
+コンボ数が高い時は、フラッシュの発光と余韻も少し強くなります。
 
 ## 設定済み Cue
 
 - `Feedbacks/Trap/FC_Trap_BombTrigger`: `BombTrap` に割り当て済み
 - `Feedbacks/Trap/FC_Trap_DynamiteExplosion`: `DynamiteTrap` に割り当て済み
 - `Feedbacks/Trap/FC_Trap_ArrowHit`: `ArrowTrap`, `ArrowTrap_Fire`, `ArrowTrap_Water` に割り当て済み
-- `Feedbacks/Trap/FC_Trap_LegTrigger`: `トラばさみ (1)` に割り当て済み
-- `Feedbacks/Character/FC_Enemy_Death`: `Enemy` に割り当て済み
+- `Feedbacks/Trap/FC_Trap_LegTrigger`: `LegTrap` に割り当て済み
+- `Feedbacks/Character/FC_Enemy_Damage`: `Enemy` のダメージ演出に割り当て済み
+- `Feedbacks/Character/FC_Enemy_Death`: `Enemy` の死亡演出に割り当て済み
 
-AudioClip はまだ未設定です。効果音を足す場合は、各 Cue asset の `Audio Clip` に入れてください。罠や敵のスクリプト変更は不要です。
+AudioClip が未設定の Cue があります。効果音を追加する場合は、各 Cue asset の `Audio Clip` に入れてください。罠や敵のスクリプト変更は不要です。
 
 ## 新しい罠を作るとき
 
@@ -64,9 +79,10 @@ private void Trigger()
 
 Animation Event から鳴らしたい場合は、罠 prefab に `FeedbackEmitter` を追加し、Animation Event で `PlayAtSelf` を呼びます。
 
-## 既存の接続先
+## 既存の接続点
 
 - `BombTrap`: `Trigger Feedback`
+- `DynamiteTrap`: `Explosion Feedback`
 - `ArrowTrap`: `Hit Feedback`
 - `LegTrap`: `Trigger Feedback`
 - `EnemyVFX`: `Damage Feedback`, `Death Feedback`

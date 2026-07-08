@@ -19,15 +19,15 @@ MonoBehaviour:
   _effectPrefab: {fileID: 0}
   _effectOffset: {x: 0, y: 0, z: 0}
   _rotateEffectToDirection: 1
-  _hitStopDuration: 0.06
-  _hitStopTimeScale: 0.05
-  _cameraShakeDuration: 0.08
-  _cameraShakeStrength: 0.06
-  _cameraShakeFrequency: 30
-  _cameraZoomDuration: 0.08
-  _cameraZoomAmount: 0.75
+  _hitStopDuration: 0.045
+  _hitStopTimeScale: 0.03
+  _cameraShakeDuration: 0.055
+  _cameraShakeStrength: 0.05
+  _cameraShakeFrequency: 42
+  _cameraZoomDuration: 0.045
+  _cameraZoomAmount: 0.45
   _comboScalingStart: 2
   _hitStopBonusPerCombo: 0.005
-  _maxHitStopBonus: 0.03
-  _cameraShakeBonusPerCombo: 0.018
-  _maxCameraShakeBonus: 0.08
+  _maxHitStopBonus: 0.025
+  _cameraShakeBonusPerCombo: 0.014
+  _maxCameraShakeBonus: 0.065
