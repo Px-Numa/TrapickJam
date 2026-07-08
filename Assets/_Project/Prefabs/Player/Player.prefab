@@ -93,7 +93,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageReaction
   _animator: {fileID: 5954070624063143412}
-  _controlLockDuration: 1
+  _controlLockDuration: 0.4
 --- !u!114 &-1088357251652097615
 MonoBehaviour:
   m_ObjectHideFlags: 0
