@@ -12,22 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Enemy_Death
   m_EditorClassIdentifier: 
-  _audioClip: {fileID: 0}
-  _volume: 0.9
+  _audioClip: {fileID: 8300000, guid: f001a191f92a4dc8ab0c961c00010006, type: 3}
+  _volume: 0.86
   _spatialBlend: 0
-  _pitchRange: {x: 0.96, y: 1.04}
+  _pitchRange: {x: 0.92, y: 1.02}
   _effectPrefab: {fileID: 19845180, guid: ba31194ef34f22e49a0a0b1f178dc13c, type: 3}
   _effectOffset: {x: 0, y: 0, z: 0}
   _rotateEffectToDirection: 0
-  _hitStopDuration: 0.07
-  _hitStopTimeScale: 0.05
-  _cameraShakeDuration: 0.1
-  _cameraShakeStrength: 0.1
-  _cameraShakeFrequency: 32
-  _cameraZoomDuration: 0.12
-  _cameraZoomAmount: 1.5
+  _hitStopDuration: 0.085
+  _hitStopTimeScale: 0.04
+  _cameraShakeDuration: 0.14
+  _cameraShakeStrength: 0.14
+  _cameraShakeFrequency: 30
+  _cameraZoomDuration: 0.14
+  _cameraZoomAmount: 1.9
   _comboScalingStart: 2
-  _hitStopBonusPerCombo: 0.01
-  _maxHitStopBonus: 0.06
-  _cameraShakeBonusPerCombo: 0.035
-  _maxCameraShakeBonus: 0.16
+  _hitStopBonusPerCombo: 0.012
+  _maxHitStopBonus: 0.07
+  _cameraShakeBonusPerCombo: 0.045
+  _maxCameraShakeBonus: 0.22

@@ -111,14 +111,22 @@ MonoBehaviour:
   _flashDuration: 0.08
   _flashPeakColor: {r: 1, g: 1, b: 1, a: 1}
   _flashAfterglowColor: {r: 1, g: 0.24, b: 0.12, a: 1}
-  _flashPeakEmission: 2.4
-  _flashAfterglowEmission: 0.85
-  _flashAfterglowDuration: 0.11
+  _flashPeakEmission: 4.2
+  _flashAfterglowEmission: 1.3
+  _flashAfterglowDuration: 0.14
+  _comboPulseDelay: 0.035
+  _comboPulseDuration: 0.045
+  _comboPulseStart: 3
   _reactionRoot: {fileID: 0}
   _hitSquashScaleMultiplier: {x: 1.15, y: 0.85, z: 1.15}
   _hitSquashDuration: 0.06
   _hitRecoverDuration: 0.1
   _hitLift: 0.08
+  _spawnDeathResidue: 1
+  _deathResidueColor: {r: 1, g: 0.42, b: 0.18, a: 0.85}
+  _deathResidueDuration: 0.35
+  _deathResidueStartSize: 0.45
+  _deathResidueBurstCount: 18
 --- !u!114 &2482754854140428430
 MonoBehaviour:
   m_ObjectHideFlags: 0

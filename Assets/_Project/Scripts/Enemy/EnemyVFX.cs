@@ -14,15 +14,24 @@ public class EnemyVFX : MonoBehaviour
     [SerializeField] private float _flashDuration = 0.08f;
     [SerializeField] private Color _flashPeakColor = Color.white;
     [SerializeField] private Color _flashAfterglowColor = new Color(1f, 0.24f, 0.12f);
-    [SerializeField, Min(0f)] private float _flashPeakEmission = 2.4f;
-    [SerializeField, Min(0f)] private float _flashAfterglowEmission = 0.85f;
-    [SerializeField, Min(0f)] private float _flashAfterglowDuration = 0.11f;
+    [SerializeField, Min(0f)] private float _flashPeakEmission = 4.2f;
+    [SerializeField, Min(0f)] private float _flashAfterglowEmission = 1.3f;
+    [SerializeField, Min(0f)] private float _flashAfterglowDuration = 0.14f;
+    [SerializeField, Min(0f)] private float _comboPulseDelay = 0.035f;
+    [SerializeField, Min(0f)] private float _comboPulseDuration = 0.045f;
+    [SerializeField, Min(2)] private int _comboPulseStart = 3;
     [Header("Hit Reaction")]
     [SerializeField] private Transform _reactionRoot;
     [SerializeField] private Vector3 _hitSquashScaleMultiplier = new Vector3(1.15f, 0.85f, 1.15f);
     [SerializeField, Min(0f)] private float _hitSquashDuration = 0.06f;
     [SerializeField, Min(0f)] private float _hitRecoverDuration = 0.1f;
     [SerializeField, Min(0f)] private float _hitLift = 0.08f;
+    [Header("Death Residue")]
+    [SerializeField] private bool _spawnDeathResidue = true;
+    [SerializeField] private Color _deathResidueColor = new Color(1f, 0.42f, 0.18f, 0.85f);
+    [SerializeField, Min(0f)] private float _deathResidueDuration = 0.35f;
+    [SerializeField, Min(0f)] private float _deathResidueStartSize = 0.45f;
+    [SerializeField, Min(0)] private int _deathResidueBurstCount = 18;
 
     private EnemyController _enemy;
     private Renderer[] _renderers;
@@ -74,12 +83,14 @@ public class EnemyVFX : MonoBehaviour
         }
 
         _flashCoroutine = StartCoroutine(FlashRoutine(combo));
-        _reactionCoroutine = StartCoroutine(HitReactionRoutine());
+        _reactionCoroutine = StartCoroutine(HitReactionRoutine(combo));
     }
 
     private void PlayDeathEffect()
     {
         int combo = _enemy.ComboTracker != null ? _enemy.ComboTracker.CurrentCombo : 0;
+        SpawnDeathResidue(combo);
+
         if (_deathFeedback != null)
         {
             FeedbackPlayer.Play(_deathFeedback, transform.position, transform.forward, combo);
@@ -102,13 +113,22 @@ public class EnemyVFX : MonoBehaviour
         ApplyFlash(_flashPeakColor, peakEmission);
         yield return new WaitForSecondsRealtime(peakDuration);
 
+        if (combo >= _comboPulseStart)
+        {
+            ApplyFlash(_flashAfterglowColor, afterglowEmission);
+            yield return new WaitForSecondsRealtime(_comboPulseDelay);
+
+            ApplyFlash(_flashPeakColor, peakEmission * 0.75f);
+            yield return new WaitForSecondsRealtime(_comboPulseDuration);
+        }
+
         float elapsed = 0f;
         while (elapsed < afterglowDuration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / afterglowDuration);
             float intensity = 1f - t;
-            Color flashColor = Color.Lerp(Color.white, _flashAfterglowColor, intensity);
+            Color flashColor = _flashAfterglowColor;
             float emission = Mathf.Lerp(0f, afterglowEmission, intensity);
             ApplyFlash(flashColor, emission);
             yield return null;
@@ -118,17 +138,19 @@ public class EnemyVFX : MonoBehaviour
         _flashCoroutine = null;
     }
 
-    private IEnumerator HitReactionRoutine()
+    private IEnumerator HitReactionRoutine(int combo)
     {
         if (_reactionRoot == null)
         {
             yield break;
         }
 
-        Vector3 liftedPosition = _originalLocalPosition + Vector3.up * _hitLift;
-        Vector3 squashScale = Vector3.Scale(_originalLocalScale, _hitSquashScaleMultiplier);
-        float squashDuration = Mathf.Max(0.001f, _hitSquashDuration);
-        float recoverDuration = Mathf.Max(0.001f, _hitRecoverDuration);
+        float comboBoost = combo > 1 ? Mathf.Min((combo - 1) * 0.08f, 0.45f) : 0f;
+        Vector3 liftedPosition = _originalLocalPosition + Vector3.up * (_hitLift * (1f + comboBoost));
+        Vector3 boostedMultiplier = Vector3.Lerp(_hitSquashScaleMultiplier, _hitSquashScaleMultiplier * 1.08f, comboBoost);
+        Vector3 squashScale = Vector3.Scale(_originalLocalScale, boostedMultiplier);
+        float squashDuration = Mathf.Max(0.001f, _hitSquashDuration * (1f + comboBoost * 0.25f));
+        float recoverDuration = Mathf.Max(0.001f, _hitRecoverDuration * (1f + comboBoost * 0.35f));
 
         float elapsed = 0f;
         while (elapsed < squashDuration)
@@ -153,6 +175,69 @@ public class EnemyVFX : MonoBehaviour
 
         RestoreReactionRoot();
         _reactionCoroutine = null;
+    }
+
+    private void SpawnDeathResidue(int combo)
+    {
+        if (!_spawnDeathResidue || _deathResidueDuration <= 0f || _deathResidueBurstCount <= 0)
+        {
+            return;
+        }
+
+        float comboBoost = combo > 1 ? Mathf.Min((combo - 1) * 0.08f, 0.5f) : 0f;
+        GameObject residueObject = new GameObject("EnemyDeathResidue");
+        residueObject.transform.position = transform.position + Vector3.up * 0.6f;
+
+        ParticleSystem particles = residueObject.AddComponent<ParticleSystem>();
+        ParticleSystem.MainModule main = particles.main;
+        main.duration = 0.08f;
+        main.loop = false;
+        main.startLifetime = _deathResidueDuration * (1f + comboBoost * 0.4f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.45f, 1.25f + comboBoost);
+        main.startSize = _deathResidueStartSize * (1f + comboBoost * 0.35f);
+        main.startColor = _deathResidueColor;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+        ParticleSystem.EmissionModule emission = particles.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[]
+        {
+            new ParticleSystem.Burst(0f, (short)Mathf.RoundToInt(_deathResidueBurstCount * (1f + comboBoost)))
+        });
+
+        ParticleSystem.ShapeModule shape = particles.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.18f;
+
+        ParticleSystem.ColorOverLifetimeModule colorOverLifetime = particles.colorOverLifetime;
+        colorOverLifetime.enabled = true;
+        Gradient gradient = new Gradient();
+        gradient.SetKeys(
+            new[]
+            {
+                new GradientColorKey(_deathResidueColor, 0f),
+                new GradientColorKey(Color.white, 0.25f),
+                new GradientColorKey(_deathResidueColor, 1f)
+            },
+            new[]
+            {
+                new GradientAlphaKey(_deathResidueColor.a, 0f),
+                new GradientAlphaKey(_deathResidueColor.a * 0.8f, 0.3f),
+                new GradientAlphaKey(0f, 1f)
+            }
+        );
+        colorOverLifetime.color = gradient;
+
+        ParticleSystem.SizeOverLifetimeModule sizeOverLifetime = particles.sizeOverLifetime;
+        sizeOverLifetime.enabled = true;
+        AnimationCurve sizeCurve = new AnimationCurve(
+            new Keyframe(0f, 0.4f),
+            new Keyframe(0.25f, 1f),
+            new Keyframe(1f, 0f)
+        );
+        sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, sizeCurve);
+
+        Destroy(residueObject, _deathResidueDuration * (1.6f + comboBoost * 0.4f));
     }
 
     private void ApplyFlash(Color color, float emissionIntensity)
