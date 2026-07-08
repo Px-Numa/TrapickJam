@@ -54,6 +54,24 @@ public class InventorySlot : BaseSlot,
         _statusItemImage.enabled = false;
     }
 
+    private void OnDisable()
+    {
+        // インベントリを閉じたらフォーカスとステータスを消す
+        EraseStatus();
+        SetFocus(false);
+
+        // ドラッグ中に閉じられた場合の処理
+        InventoryController.Instance.IsDraggingItem = false; //ドラッグ終了
+        if (_dragIcon != null) 
+        {
+            Destroy(_dragIcon);
+            _dragIcon = null;
+        }
+        _itemInSlot.gameObject.SetActive(true);
+        Refresh();
+    }
+
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         SetFocus(true);
@@ -123,6 +141,7 @@ public class InventorySlot : BaseSlot,
         if (_dragIcon != null)
         {
             Destroy(_dragIcon);
+            _dragIcon = null;
         }
 
         _itemInSlot.gameObject.SetActive(true);
@@ -138,6 +157,7 @@ public class InventorySlot : BaseSlot,
 
     public void OnDrop(PointerEventData eventData)
     {
+        if (!InventoryController.Instance.IsDraggingItem) return;
         InventorySlot from = eventData.pointerDrag?.GetComponent<InventorySlot>();
 
         if (from == null) return;
@@ -172,8 +192,9 @@ public class InventorySlot : BaseSlot,
         {
             TrapInstance trapInstance = slot.TrapPrefab;
 
-            _statusItemImage.sprite = trapInstance.Icon;
-            _statusItemImage.enabled = trapInstance.Icon != null;
+            Sprite icon = TrapIconProvider.GetIcon(trapInstance);
+            _statusItemImage.sprite = icon;
+            _statusItemImage.enabled = icon != null;
             _statusItemName.SetText(trapInstance.DisplayName);
             _statusItemParameter.SetText("カテゴリ: "+trapInstance.Category.ToString());
             _statusItemOverview.SetText(trapInstance.Overview);
@@ -185,10 +206,13 @@ public class InventorySlot : BaseSlot,
     /// </summary>
     private void EraseStatus()
     {
-        _statusItemImage.sprite = null;
-        _statusItemImage.enabled = false;
-        _statusItemName.SetText("");
-        _statusItemParameter.SetText("");
-        _statusItemOverview.SetText("");
+        if (_statusItemImage != null)
+        {
+            _statusItemImage.sprite = null;
+            _statusItemImage.enabled = false;
+        }
+        _statusItemName?.SetText("");
+        _statusItemParameter?.SetText("");
+        _statusItemOverview?.SetText("");
     }
 }
