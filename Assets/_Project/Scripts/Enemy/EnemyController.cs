@@ -68,7 +68,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     private IEnemyMovement _currentMovement; // Launched 状態で使用する移動処理オブジェクト
 
     private bool _isDead;
-    private const float Gravity = -20.0f;
+    // 吹っ飛び中の敵に掛かる重力加速度（m/s²）。
+    // 吹っ飛び予告線（LaunchMovement.PredictHorizontalDistance）が放物運動の射程計算に参照するため、
+    // 重力定数の単一情報源としてここで public 公開する（マジックナンバーの二重定義を避ける）。
+    public const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
 
     EnemyStateMachine IEnemyContext.StateMachine
