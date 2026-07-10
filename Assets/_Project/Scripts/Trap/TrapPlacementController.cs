@@ -173,6 +173,8 @@ public class TrapPlacementController : MonoBehaviour
 
         if (mouse.leftButton.wasPressedThisFrame)
         {
+            if(TimeController.IsPaused) return;
+            
             if (_currentPickupTarget != null)
             {
                 StartPickup(_currentPickupTarget);
