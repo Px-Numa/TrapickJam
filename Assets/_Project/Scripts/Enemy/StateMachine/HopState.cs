@@ -2,32 +2,32 @@ using UnityEngine;
 
 public class HopState : EnemyStateBase
 {
-    private float _timer;
-
     public HopState(EnemyController enemy)
-        : base(enemy)
+     : base(enemy)
     {
     }
 
     public override void Enter()
     {
-
+        // ˆÚ“®ŠJŽn
         Enemy.Behaviour.StartHop();
-
-        _timer = Enemy.HopMinDuration;
     }
 
     public override void Tick()
     {
-        _timer -= Time.deltaTime;
+        if (!Enemy.IsPlayerInRange())
+        {
+            Enemy.Behaviour.StopMoveAnimation();
+
+            Enemy.StateMachine.ChangeState(
+                Enemy.IdleState);
+
+            return;
+        }
 
         Enemy.Behaviour.DoHopMovement();
 
-
-        if (_timer <= 0f && Enemy.IsGrounded())
-        {
-            Enemy.Behaviour.OnHopFinished();
-        }
+        Enemy.Behaviour.OnHopFinished();
     }
 
     public override void Exit()

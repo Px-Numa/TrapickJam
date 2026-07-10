@@ -8,6 +8,38 @@ public class SlimeBehaviour :
 
     private IEnemyContext _context;
 
+    [SerializeField] private Animator _animator;
+
+    private static readonly int IsMovingHash =
+    Animator.StringToHash("IsMoving");
+
+    private static readonly int AttackHash =
+        Animator.StringToHash("Attack");
+
+    private static readonly int HitHash =
+        Animator.StringToHash("Hit");
+
+    public void Initialize(IEnemyContext context)
+    {
+        _context = context;
+
+        if (_animator == null)
+        {
+            _animator =
+                GetComponentInChildren<Animator>();
+        }
+    }
+
+    public void PlayAttackAnimation()
+    {
+        _animator.SetTrigger(AttackHash);
+    }
+
+    public void PlayHitAnimation()
+    {
+        _animator.SetTrigger(HitHash);
+    }
+
     private bool IsInAttackRange()
     {
         if (_context.PlayerTransform == null)
@@ -16,23 +48,23 @@ public class SlimeBehaviour :
         float distance =
             Vector3.Distance(
                 _context.Position,
-                _context.PlayerTransform.position
-            );
+                _context.PlayerTransform.position);
+
+        Debug.Log(
+            $"Distance = {distance}  Range = {_context.AttackRange}");
 
         return distance <= _context.AttackRange;
     }
 
-    public void Initialize(
-        IEnemyContext context)
-    {
-        _context = context;
-    }
 
     public void StartHop()
     {
+        if (_context.PlayerTransform == null)
+            return;
+
         Vector3 dir =
-      _context.PlayerTransform.position
-      - _context.Position;
+            _context.PlayerTransform.position
+            - _context.Position;
 
         dir.y = 0f;
 
@@ -41,24 +73,32 @@ public class SlimeBehaviour :
             _hopDirection = dir.normalized;
         }
 
-        Vector3 velocity =
-            _context.VerticalVelocity;
-
-        velocity.y = 4f;
-
-        _context.VerticalVelocity =
-            velocity;
+        _animator.SetBool(IsMovingHash, true);
     }
 
     public void DoHopMovement()
     {
+        if (_context.PlayerTransform == null)
+            return;
+
+        Vector3 dir =
+            _context.PlayerTransform.position
+            - _context.Position;
+
+        dir.y = 0f;
+
+        if (dir.sqrMagnitude > 0.001f)
+        {
+            _hopDirection = dir.normalized;
+        }
+
+        _context.RotateVisualToward(_hopDirection);
+
         Vector3 velocity =
-      _hopDirection * 2f
-      + _context.VerticalVelocity;
+            _hopDirection * 2f;
 
         _context.CharacterController.Move(
-            velocity * Time.deltaTime
-        );
+            velocity * Time.deltaTime);
     }
 
     public void DoWindupMovement()
@@ -175,10 +215,15 @@ public class SlimeBehaviour :
 
     public void OnHopFinished()
     {
-        _context.StateMachine.ChangeState(
-        _context.ChargeState
-        );
-        return;
+        Debug.Log("OnHopFinished");
+
+        if (IsInAttackRange())
+        {
+            Debug.Log("Attack‚Ö‘JˆÚ");
+
+            _context.StateMachine.ChangeState(
+                _context.SlimeAttackState);
+        }
     }
 
     public void OnWindupFinished()
@@ -197,8 +242,18 @@ public class SlimeBehaviour :
 
     public void OnRestFinished()
     {
+        _animator.SetBool(
+        IsMovingHash,
+        false);
+
         _context.StateMachine.ChangeState(
-            _context.IdleState
-        );
+            _context.IdleState);
+    }
+
+    public void StopMoveAnimation()
+    {
+        _animator.SetBool(
+            IsMovingHash,
+            false);
     }
 }

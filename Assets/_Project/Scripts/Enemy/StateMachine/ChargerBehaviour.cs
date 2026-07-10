@@ -181,4 +181,19 @@ public class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
             _context.IdleState
         );
     }
+
+    public void PlayAttackAnimation()
+    {
+        // Chargerはまだ使わない
+    }
+
+    public void PlayHitAnimation()
+    {
+        // Chargerはまだ使わない
+    }
+
+    public void StopMoveAnimation()
+    {
+        // チャージャーでは何もしない
+    }
 }

@@ -38,4 +38,6 @@ public interface IEnemyContext
 
     RestState RestState { get; }
 
+    SlimeAttackState SlimeAttackState { get; }
+
 }

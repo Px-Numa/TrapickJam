@@ -20,6 +20,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     [SerializeField] private ElementDefinition[] _weaknesses = { }; // 弱点属性リスト
     [SerializeField] private int _weaknessMultiplier = 2;          // 弱点属性のダメージ倍率
     [SerializeField] private float _attackRange = 1.5f;
+    [SerializeField] private Animator _animator;
 
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
@@ -71,9 +72,21 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     private const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
 
+
+    public SlimeAttackState SlimeAttackState
+    {
+        get;
+        private set;
+    }
+
     EnemyStateMachine IEnemyContext.StateMachine
     {
         get => StateMachine;
+    }
+
+    SlimeAttackState IEnemyContext.SlimeAttackState
+    {
+        get => SlimeAttackState;
     }
 
     HopState IEnemyContext.HopState
@@ -123,6 +136,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         LaunchedState = new LaunchedState(this);
         StunnedState = new StunnedState(this);
+
+        SlimeAttackState = new SlimeAttackState(this);
     }
 
     protected virtual void Awake()
@@ -332,6 +347,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public void RotateVisualToward(Vector3 direction)
     {
+        Debug.Log($"Rotate : {direction}");
+
         Transform target = _visualRoot != null ? _visualRoot : transform;
         Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
         target.rotation = Quaternion.Slerp(
