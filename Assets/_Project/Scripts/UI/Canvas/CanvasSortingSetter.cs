@@ -12,7 +12,7 @@ public sealed class CanvasSortingSetter : MonoBehaviour
     {
         Canvas canvas = GetComponent<Canvas>();
 
-        //canvas.overrideSorting = true;
+        canvas.overrideSorting = true;
         canvas.sortingOrder = (int)_canvasLayer;
     }
 }
