@@ -13,6 +13,8 @@ public class FeedbackPlayer : MonoBehaviour
     private float _shakeStrength;
     private float _shakeFrequency;
     private float _shakeSeed;
+    private Camera _shakeCamera;
+    private Vector3 _lastShakeOffset;
     private float _zoomRemaining;
     private float _zoomDuration;
     private float _zoomAmount;
@@ -200,7 +202,7 @@ public class FeedbackPlayer : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_shakeRemaining <= 0f && _zoomRemaining <= 0f)
+        if (_shakeRemaining <= 0f && _zoomRemaining <= 0f && _lastShakeOffset == Vector3.zero)
         {
             return;
         }
@@ -208,9 +210,15 @@ public class FeedbackPlayer : MonoBehaviour
         Camera targetCamera = Camera.main;
         if (targetCamera == null)
         {
+            RestoreCameraShake();
             _shakeRemaining = 0f;
             _zoomRemaining = 0f;
             return;
+        }
+
+        if (_shakeCamera != null && _shakeCamera != targetCamera)
+        {
+            RestoreCameraShake();
         }
 
         if (_zoomRemaining > 0f && _zoomCamera != null && _zoomCamera != targetCamera)
@@ -226,27 +234,41 @@ public class FeedbackPlayer : MonoBehaviour
     {
         if (_shakeRemaining <= 0f)
         {
+            RestoreCameraShake();
             return;
         }
 
+        if (_shakeCamera == null)
+        {
+            _shakeCamera = targetCamera;
+        }
+
+        if (_lastShakeOffset != Vector3.zero)
+        {
+            _shakeCamera.transform.position -= _lastShakeOffset;
+            _lastShakeOffset = Vector3.zero;
+        }
+
         _shakeRemaining = Mathf.Max(0f, _shakeRemaining - Time.unscaledDeltaTime);
+        if (_shakeRemaining <= 0f)
+        {
+            _shakeDuration = 0f;
+            _shakeStrength = 0f;
+            RestoreCameraShake();
+            return;
+        }
+
         float progress = _shakeDuration > 0f ? 1f - (_shakeRemaining / _shakeDuration) : 1f;
         float damping = 1f - Mathf.Clamp01(progress);
         float time = Time.unscaledTime * _shakeFrequency;
 
         float x = (Mathf.PerlinNoise(_shakeSeed, time) - 0.5f) * 2f;
         float y = (Mathf.PerlinNoise(_shakeSeed + 10f, time) - 0.5f) * 2f;
-        Vector3 offset =
-            (targetCamera.transform.right * x + targetCamera.transform.up * y) *
+        _lastShakeOffset =
+            (_shakeCamera.transform.right * x + _shakeCamera.transform.up * y) *
             (_shakeStrength * damping);
 
-        targetCamera.transform.position += offset;
-
-        if (_shakeRemaining <= 0f)
-        {
-            _shakeDuration = 0f;
-            _shakeStrength = 0f;
-        }
+        _shakeCamera.transform.position += _lastShakeOffset;
     }
 
     private void UpdateCameraZoom(Camera targetCamera)
@@ -296,6 +318,17 @@ public class FeedbackPlayer : MonoBehaviour
         _zoomAmount = 0f;
     }
 
+    private void RestoreCameraShake()
+    {
+        if (_shakeCamera != null && _lastShakeOffset != Vector3.zero)
+        {
+            _shakeCamera.transform.position -= _lastShakeOffset;
+        }
+
+        _shakeCamera = null;
+        _lastShakeOffset = Vector3.zero;
+    }
+
     private IEnumerator HitStopRoutine(float duration, float hitStopTimeScale)
     {
         Time.timeScale = Mathf.Clamp01(hitStopTimeScale);
@@ -325,6 +358,7 @@ public class FeedbackPlayer : MonoBehaviour
             }
 
             RestoreCameraZoom();
+            RestoreCameraShake();
             _instance = null;
         }
     }

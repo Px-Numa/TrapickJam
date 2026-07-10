@@ -16,17 +16,21 @@ public class UIButtonSound : MonoBehaviour
 
     public void PlayHover()
     {
-        if (_hoverClip != null)
+        if (_audioSource == null || _hoverClip == null)
         {
-            _audioSource.PlayOneShot(_hoverClip);
+            return;
         }
+
+        _audioSource.PlayOneShot(_hoverClip);
     }
 
     public void PlayClick()
     {
-        if (_clickClip != null)
+        if (_audioSource == null || _clickClip == null)
         {
-            _audioSource.PlayOneShot(_clickClip);
+            return;
         }
+
+        _audioSource.PlayOneShot(_clickClip);
     }
 }
