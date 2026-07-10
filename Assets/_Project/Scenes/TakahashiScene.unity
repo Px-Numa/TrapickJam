@@ -12782,6 +12782,17 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1115716433}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1144837930 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1920230290544767236, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 2019358809}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34812b01d22abd7479703dc45478e504, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryModelProvider
 --- !u!1 &1153330296
 GameObject:
   m_ObjectHideFlags: 0
@@ -13225,6 +13236,15 @@ MonoBehaviour:
     _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
     _rimPower: 1.5
     _glowStrength: 0.1
+  _predictionDecalMaterial: {fileID: 2100000, guid: 85967dce2922e0f47b678c6232b3e9a7, type: 2}
+  _predictionLineWidth: 1.4
+  _predictionChevronWorldLength: 0.45
+  _predictionProjectionDepth: 2
+  _predictionStartGap: 0.3
+  _predictionScrollSpeed: 0.9
+  _predictionBlinkPeriod: 2
+  _predictionMinFade: 0.1
+  _predictionMaxFade: 1
   _placementDistance: 1.5
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
@@ -13243,7 +13263,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _inputEnabled: 1
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 1144837930}
 --- !u!114 &1336718447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13271,9 +13291,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14ac1d19a6dc1504686ed253ab1ee4d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapHotbarBridge
-  _hudController: {fileID: 0}
+  _hudController: {fileID: 1847207630}
   _trapPlacementController: {fileID: 1336718446}
-  _inventoryModelProvider: {fileID: 0}
+  _inventoryModelProvider: {fileID: 1144837930}
 --- !u!1 &1372285407
 GameObject:
   m_ObjectHideFlags: 0
@@ -19852,6 +19872,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5538690703517451217, guid: 5950c84a1909d32478bad29d57aecdcb, type: 3}
   m_PrefabInstance: {fileID: 1817902011}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1847207630 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 556806778281271116, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 2019358809}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81d505c72ad5d2b4fa8789e58280f4d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HUDController
 --- !u!43 &1850106843
 Mesh:
   m_ObjectHideFlags: 0
