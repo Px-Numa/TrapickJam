@@ -60,9 +60,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a9b02384f26d63439e7470c565155ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuController
-  _rootObject: {fileID: 6518769182162641524}
   _uiManager: {fileID: 0}
-  _inputEnabled: 1
+  _rootObject: {fileID: 6518769182162641524}
 --- !u!1 &7821004747895952674
 GameObject:
   m_ObjectHideFlags: 0
@@ -176,7 +175,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 100
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_SizeDelta.y
@@ -192,7 +191,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 225.7757
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_LocalRotation.w
@@ -216,7 +215,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -55
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -282,7 +281,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 100
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_SizeDelta.y
@@ -298,7 +297,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 225.7757
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_LocalRotation.w
@@ -322,7 +321,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -213
+      value: 55
       objectReference: {fileID: 0}
     - target: {fileID: 2991015699753815238, guid: eeee0f9e673449d4dbd0b57d6d6cf0dd, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
