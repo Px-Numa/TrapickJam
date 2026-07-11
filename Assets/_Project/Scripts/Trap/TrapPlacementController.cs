@@ -60,6 +60,10 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private Vector3 _pickupDetectionHalfExtents = new Vector3(0.7f, 0.7f, 0.7f);
     [SerializeField] private Material _pickupTargetMaterial;
 
+    [Header("Feedback")]
+    [SerializeField] private FeedbackCue _placeFeedback;
+    [SerializeField] private FeedbackCue _recoverFeedback;
+
     [Header("Layer Masks")]
     [SerializeField] private LayerMask _groundLayerMask;
     [SerializeField] private LayerMask _blockingLayerMask;
@@ -556,6 +560,7 @@ public class TrapPlacementController : MonoBehaviour
 
         if (placedTrap != null)
         {
+            FeedbackPlayer.Play(_placeFeedback, placedTrap.transform.position, placedTrap.transform.forward);
             TrapPlaced?.Invoke(placedTrap);
         }
 
@@ -615,6 +620,7 @@ public class TrapPlacementController : MonoBehaviour
 
         if (model != null && model.TryAddTrap(inventoryPrefab))
         {
+            FeedbackPlayer.Play(_recoverFeedback, collectedTarget.transform.position, collectedTarget.transform.forward);
             TrapRecovered?.Invoke(collectedTarget);
             collectedTarget.Collect();
         }

@@ -180,6 +180,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombTrap
   _damage: 100
   _explosionEffect: {fileID: 19848870, guid: a7c694f0877ea874fa57e033221095c3, type: 3}
+  _triggerFeedback: {fileID: 11400000, guid: 15632e64cbb84d5181cb57f98509a173, type: 2}
 --- !u!114 &4319921224008056056
 MonoBehaviour:
   m_ObjectHideFlags: 0

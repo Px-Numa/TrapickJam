@@ -8,6 +8,7 @@ public class LegTrap : MonoBehaviour
     [SerializeField] private int _damage = 10;
     [SerializeField] private float _stopDuration = 2f;
     [SerializeField] private Animator _animator;
+    [SerializeField] private FeedbackCue _triggerFeedback;
 
     private TrapInstance _trapInstance;
     private Collider _triggerCollider;
@@ -67,6 +68,7 @@ public class LegTrap : MonoBehaviour
 
         if (_capturedEnemy != null)
         {
+            FeedbackPlayer.Play(_triggerFeedback, _capturedEnemy.transform.position, transform.forward);
             _capturedEnemy.TakeDamage(_damage);
             _capturedEnemy.ApplyStun(_stopDuration);
         }

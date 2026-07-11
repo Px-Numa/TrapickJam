@@ -10,6 +10,7 @@ public class DynamiteTrap : MonoBehaviour
     [SerializeField] private float _launchDistance = 3f;
     [SerializeField] private float _igniteDelayAfterPlaced = 0.5f;
     [SerializeField] private Animator _animator;
+    [SerializeField] private FeedbackCue _explosionFeedback;
 
     private TrapInstance _trapInstance;
     private Collider _triggerCollider;
@@ -113,7 +114,8 @@ public class DynamiteTrap : MonoBehaviour
         }
 
         SetRenderersEnabled(false);
-        DamageEnemiesInRange();
+        int maxCombo = DamageEnemiesInRange();
+        FeedbackPlayer.Play(_explosionFeedback, transform.position, transform.forward, maxCombo);
 
         if (_trapInstance != null)
         {
@@ -125,10 +127,11 @@ public class DynamiteTrap : MonoBehaviour
         }
     }
 
-    private void DamageEnemiesInRange()
+    private int DamageEnemiesInRange()
     {
         Collider[] hits = Physics.OverlapSphere(transform.position, _explosionRadius);
         HashSet<EnemyController> damagedEnemies = new HashSet<EnemyController>();
+        int maxCombo = 0;
 
         foreach (Collider hit in hits)
         {
@@ -140,8 +143,14 @@ public class DynamiteTrap : MonoBehaviour
 
             LaunchEnemy(enemy);
             enemy.ComboTracker?.IncrementCombo();
+            if (enemy.ComboTracker != null)
+            {
+                maxCombo = Mathf.Max(maxCombo, enemy.ComboTracker.CurrentCombo);
+            }
             enemy.TakeDamage(_damage);
         }
+
+        return maxCombo;
     }
 
     private void LaunchEnemy(EnemyController enemy)
@@ -205,4 +214,3 @@ public class DynamiteTrap : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, _explosionRadius);
     }
 }
-
