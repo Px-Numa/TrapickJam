@@ -6,7 +6,6 @@ using UnityEngine;
 /// </summary>
 public class UIButtonSound : MonoBehaviour
 {
-    [SerializeField]
     private AudioSource _audioSource; // 音を再生する AudioSource
 
     [SerializeField]
@@ -17,7 +16,8 @@ public class UIButtonSound : MonoBehaviour
 
     private void Awake()
     {
-        if (_audioSource == null) Debug.LogError("audioSourceが未設定です。", this);
+        _audioSource = GameObject.Find("ButtonAudioSource").GetComponent<AudioSource>();
+        if (_audioSource == null) Debug.LogError("ButtonAudioSourceオブジェクトが見つかりません。ヒエラルキー上に配置してください。", this);
     }
 
     /// <summary>
