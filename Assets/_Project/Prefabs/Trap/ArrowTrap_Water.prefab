@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 3451622607055684007}
   - component: {fileID: 3960287976578727258}
   - component: {fileID: 6216944504654939125}
+  - component: {fileID: 3403583534562167973}
   m_Layer: 7
   m_Name: ArrowTrap_Water
   m_TagString: Trap
@@ -161,8 +162,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
   _displayName: "\u30A6\u30A9\u30FC\u30BF\u30FC\u30C8\u30E9\u30C3\u30D7"
   _icon: {fileID: 21300000, guid: a7f615c0874b5a0499ab746404417ec6, type: 3}
-  _previewPrefab: {fileID: 7897023300512336677}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
+  _category: 1
+  _overview: 
   _sourcePrefab: {fileID: 3451622607055684007}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
@@ -177,11 +179,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
   _damage: 30
-  _launchAngleDeg: 0
-  _initialSpeed: 13
-  _deceleration: 18
-  _terminalSpeed: 0
+  _stunDuration: 2
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
+  _hitFeedback: {fileID: 11400000, guid: c167c5e5162f45bcb6532bfa97a2eede, type: 2}
 --- !u!114 &6216944504654939125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -195,3 +195,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElementComponent
   _element: {fileID: 11400000, guid: c12b8bf52b21e874a88e952f8cb54e84, type: 2}
+--- !u!114 &3403583534562167973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897023300512336677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26283ba78dd79684aa86e587b4c7a7db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
+  _launchAngleDeg: 0
+  _initialSpeed: 13
+  _deceleration: 18
+  _terminalSpeed: 0
+  _minAirTime: 0

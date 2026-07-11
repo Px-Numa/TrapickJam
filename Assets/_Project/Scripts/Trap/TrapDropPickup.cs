@@ -12,6 +12,7 @@ public class TrapDropPickup : MonoBehaviour
     [Min(0f)] [SerializeField] private float _attractionAcceleration = 18f;
     [Min(0.01f)] [SerializeField] private float _collectDistance = 0.25f;
     [Min(0f)] [SerializeField] private float _retryDelayWhenFull = 1f;
+    [SerializeField] private FeedbackCue _collectFeedback;
 
     [Header("Visual")]
     [SerializeField] private TrapCategoryVisualSettings _categoryVisualSettings;
@@ -200,6 +201,7 @@ public class TrapDropPickup : MonoBehaviour
         {
             if (_collector.TryCollect(this))
             {
+                FeedbackPlayer.Play(_collectFeedback, transform.position, Vector3.up);
                 Destroy(gameObject);
             }
             else
