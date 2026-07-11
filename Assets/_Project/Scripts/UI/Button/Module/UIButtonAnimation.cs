@@ -29,7 +29,7 @@ public class UIButtonAnimation : MonoBehaviour
     public void PlayHover()
     {
         transform.DOKill();
-        transform.DOScale(_defaultScale * _hoverScale, _duration);
+        DOScaleUnscaled(_defaultScale * _hoverScale, _duration);
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public class UIButtonAnimation : MonoBehaviour
     public void PlayPressed()
     {
         transform.DOKill();
-        transform.DOScale(_defaultScale * _pressedScale, _duration);
+        DOScaleUnscaled(_defaultScale * _pressedScale, _duration);
     }
 
     /// <summary>
@@ -47,7 +47,16 @@ public class UIButtonAnimation : MonoBehaviour
     public void PlayNormal()
     {
         transform.DOKill();
-        transform.DOScale(_defaultScale, _duration);
+        DOScaleUnscaled(_defaultScale, _duration);
     }
+
+    /// <summary>
+    /// Time.timeScaleに依存せずにDOScaleを実行するためのラッパーメソッド
+    /// </summary>
+    private Tween DOScaleUnscaled(Vector3 scale, float duration)
+    {
+        return transform.DOScale(scale, duration).SetUpdate(true);
+    }
+
 }
 
