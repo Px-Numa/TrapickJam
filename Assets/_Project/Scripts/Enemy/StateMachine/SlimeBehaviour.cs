@@ -8,15 +8,19 @@ public class SlimeBehaviour :
 
     private IEnemyContext _context;
 
+    // 標的（デコイ優先 → 無ければプレイヤー）が攻撃範囲内かを判定する。
+    // ※現状どこからも呼ばれていない死にコードだが、将来スライムの攻撃遷移を実装したときに
+    //   デコイにも反応させられるよう、標的取得は GetCurrentTarget() に統一しておく。
     private bool IsInAttackRange()
     {
-        if (_context.PlayerTransform == null)
+        Transform target = _context.GetCurrentTarget();
+        if (target == null)
             return false;
 
         float distance =
             Vector3.Distance(
                 _context.Position,
-                _context.PlayerTransform.position
+                target.position
             );
 
         return distance <= _context.AttackRange;
@@ -30,15 +34,22 @@ public class SlimeBehaviour :
 
     public void StartHop()
     {
-        Vector3 dir =
-      _context.PlayerTransform.position
-      - _context.Position;
+        // 標的は必ず GetCurrentTarget() から取得する（検知範囲内にデコイがあればデコイ優先）。
+        // 標的が居ない（プレイヤー未発見など）場合はホップ方向を更新せず、直前の向きを維持する。
+        Transform target = _context.GetCurrentTarget();
 
-        dir.y = 0f;
-
-        if (dir.sqrMagnitude > 0.001f)
+        if (target != null)
         {
-            _hopDirection = dir.normalized;
+            Vector3 dir =
+                target.position
+                - _context.Position;
+
+            dir.y = 0f;
+
+            if (dir.sqrMagnitude > 0.001f)
+            {
+                _hopDirection = dir.normalized;
+            }
         }
 
         Vector3 velocity =
@@ -63,32 +74,34 @@ public class SlimeBehaviour :
 
     public void DoWindupMovement()
     {
-        if (_context.PlayerTransform == null)
+        // 標的（デコイ優先 → 無ければプレイヤー）を基準に後退する。標的が居なければ重力のみ適用。
+        Transform target = _context.GetCurrentTarget();
+        if (target == null)
         {
             _context.ApplyGravityOnly();
             return;
         }
 
-        Vector3 dirToPlayer =
-            _context.PlayerTransform.position
+        Vector3 dirToTarget =
+            target.position
             - _context.CharacterController.transform.position;
 
-        dirToPlayer.y = 0f;
+        dirToTarget.y = 0f;
 
-        if (dirToPlayer.sqrMagnitude < 0.001f)
+        if (dirToTarget.sqrMagnitude < 0.001f)
         {
             _context.ApplyGravityOnly();
             return;
         }
 
-        dirToPlayer.Normalize();
+        dirToTarget.Normalize();
 
         _context.RotateVisualToward(
-            dirToPlayer
+            dirToTarget
         );
 
         Vector3 velocity =
-            -dirToPlayer
+            -dirToTarget
             * _context.WindupRetreatSpeed
             + _context.VerticalVelocity;
 
@@ -99,13 +112,15 @@ public class SlimeBehaviour :
 
     public bool StartCharge()
     {
-        if (_context.PlayerTransform == null)
+        // 突進方向も標的（デコイ優先 → 無ければプレイヤー）へ向ける。標的が居なければ突進失敗。
+        Transform target = _context.GetCurrentTarget();
+        if (target == null)
         {
             return false;
         }
 
         Vector3 dir =
-            _context.PlayerTransform.position
+            target.position
             - _context.CharacterController.transform.position;
 
         dir.y = 0f;

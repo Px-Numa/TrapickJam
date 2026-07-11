@@ -3,8 +3,6 @@ using System;
 
 public class InventoryWindow: UIWindowBase
 {
-    [SerializeField] private TrapPlacementController _trapPlacementController;
-
     /// <summary>
     /// Eキーによる開閉が有効か？
     /// </summary>
@@ -19,7 +17,6 @@ public class InventoryWindow: UIWindowBase
         if(base.Open())
         {
             TimeController.Pause();
-            if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(false);
             OpenChanged?.Invoke();
             return true;
         }
@@ -31,7 +28,6 @@ public class InventoryWindow: UIWindowBase
         if(base.Close())
         {
             TimeController.Resume();
-            if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(true);
             OpenChanged?.Invoke();
             return true;
         }

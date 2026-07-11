@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 2633297598211135446}
   - component: {fileID: 7573408871781746945}
   - component: {fileID: 4319921224008056056}
+  - component: {fileID: 4298373351058894673}
   m_Layer: 0
   m_Name: BombTrap
   m_TagString: Untagged
@@ -163,6 +164,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 06e36e5972197c645b44d96bb4722285, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 0
+  _overview: 
   _sourcePrefab: {fileID: 2633297598211135446}
 --- !u!114 &7573408871781746945
 MonoBehaviour:
@@ -177,12 +179,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombTrap
   _damage: 100
-  _launchAngleDeg: 88
-  _initialSpeed: 20
-  _deceleration: 0
-  _terminalSpeed: 0
-  _minAirTime: 0.3
   _explosionEffect: {fileID: 19848870, guid: a7c694f0877ea874fa57e033221095c3, type: 3}
+  _triggerFeedback: {fileID: 11400000, guid: 15632e64cbb84d5181cb57f98509a173, type: 2}
 --- !u!114 &4319921224008056056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -196,3 +194,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElementComponent
   _element: {fileID: 11400000, guid: d7cb932e02011694cb1f8a340ec93784, type: 2}
+--- !u!114 &4298373351058894673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6195756141538954809}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26283ba78dd79684aa86e587b4c7a7db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
+  _launchAngleDeg: 88
+  _initialSpeed: 20
+  _deceleration: 0
+  _terminalSpeed: 0
+  _minAirTime: 0.3
