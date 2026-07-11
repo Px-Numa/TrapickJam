@@ -809,6 +809,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4045101930412645695, guid: 8a301cbd3823a3d498c8492d8ed5b878, type: 3}
+      propertyPath: _uiManager
+      value: 
+      objectReference: {fileID: 6434757860264845828}
+    - target: {fileID: 4045101930412645695, guid: 8a301cbd3823a3d498c8492d8ed5b878, type: 3}
+      propertyPath: _pauseMenuWindow
+      value: 
+      objectReference: {fileID: 3443028139995495355}
     - target: {fileID: 6518769182162641524, guid: 8a301cbd3823a3d498c8492d8ed5b878, type: 3}
       propertyPath: m_Name
       value: PauseMenu
