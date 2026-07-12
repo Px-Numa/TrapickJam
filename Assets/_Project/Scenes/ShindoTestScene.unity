@@ -7568,6 +7568,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9e89cb4a5f31f5c49b57a04e2a6dab35, type: 3}
+--- !u!114 &343484897 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6434757860264845828, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 794454014}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640727d300157024fa3d56ad6ab3d718, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIManager
 --- !u!4 &344890733 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1783239720449851408, guid: 9e89cb4a5f31f5c49b57a04e2a6dab35, type: 3}
@@ -13467,6 +13478,17 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!114 &584642785 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2780283673514991182, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 794454014}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 773d98a5a967da44c8e3c6ae3b43c42d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConfirmDialogWindow
 --- !u!1001 &618555406
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14897,6 +14919,18 @@ PrefabInstance:
       propertyPath: _trapPlacementController
       value: 
       objectReference: {fileID: 1336718446}
+    - target: {fileID: 2929688475263794009, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _window
+      value: 
+      objectReference: {fileID: 584642785}
+    - target: {fileID: 2929688475263794009, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _uiManager
+      value: 
+      objectReference: {fileID: 343484897}
+    - target: {fileID: 3488330901614499147, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
+      value: UIButtonWindowInteraction, Assembly-CSharp
+      objectReference: {fileID: 0}
     - target: {fileID: 4747882528077441784, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -14977,11 +15011,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5904552365093940033, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6153422646987075068, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7933069223500208680, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
