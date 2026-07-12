@@ -14889,6 +14889,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MainGameUI
       objectReference: {fileID: 0}
+    - target: {fileID: 1321964399319886313, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2740077887084330357, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: _trapPlacementController
       value: 
@@ -14972,6 +14976,10 @@ PrefabInstance:
     - target: {fileID: 4747882528077441784, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6153422646987075068, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18001,6 +18009,15 @@ MonoBehaviour:
     _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
     _rimPower: 1.5
     _glowStrength: 0.1
+  _predictionDecalMaterial: {fileID: 0}
+  _predictionLineWidth: 1.4
+  _predictionChevronWorldLength: 0.45
+  _predictionProjectionDepth: 2
+  _predictionStartGap: 0.3
+  _predictionScrollSpeed: 0.9
+  _predictionBlinkPeriod: 2
+  _predictionMinFade: 0.1
+  _predictionMaxFade: 1
   _placementDistance: 1.5
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
