@@ -115,7 +115,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5208240229911272515}
-  - {fileID: 6809956791625591400}
+  - {fileID: 9186392782224380646}
   m_Father: {fileID: 4747882528077441784}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -605,7 +605,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CanvasSortingSetter
   _canvasLayer: 100
---- !u!1001 &351112258273627180
+--- !u!1001 &2675748073904747682
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -617,7 +617,7 @@ PrefabInstance:
       propertyPath: m_Name
       value: ConfirmDialog
       objectReference: {fileID: 0}
-    - target: {fileID: 4454552745401975228, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+    - target: {fileID: 2294195329790730023, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: _uiManager
       value: 
       objectReference: {fileID: 6434757860264845828}
@@ -701,64 +701,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8136184727095032176, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 4454552745401975228, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+    - target: {fileID: 7694552590997984772, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: _uiManager
+      value: 
+      objectReference: {fileID: 6434757860264845828}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1623522518323422661, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2780283673514991182}
-    - targetCorrespondingSourceObject: {fileID: 6855747819905034511, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8468763341788628996}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
---- !u!1 &1321964399319886313 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1623522518323422661, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
-  m_PrefabInstance: {fileID: 351112258273627180}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2780283673514991182
+--- !u!114 &4248219141079460741 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 2294195329790730023, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+  m_PrefabInstance: {fileID: 2675748073904747682}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1321964399319886313}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 773d98a5a967da44c8e3c6ae3b43c42d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConfirmDialogWindow
-  _uiManager: {fileID: 6434757860264845828}
-  _rootObject: {fileID: 1321964399319886313}
---- !u!1 &6628142981917861155 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6855747819905034511, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
-  m_PrefabInstance: {fileID: 351112258273627180}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8468763341788628996
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6628142981917861155}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f3c327f20d4425744bf2a0db117ae2ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonCloseWindow
-  _uiManager: {fileID: 6434757860264845828}
-  _window: {fileID: 2780283673514991182}
---- !u!224 &6809956791625591400 stripped
+--- !u!224 &9186392782224380646 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6511841269297538628, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
-  m_PrefabInstance: {fileID: 351112258273627180}
+  m_PrefabInstance: {fileID: 2675748073904747682}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &3148660645113709779
 PrefabInstance:
@@ -1120,6 +1086,14 @@ PrefabInstance:
       value: RsumeButton
       objectReference: {fileID: 0}
     - target: {fileID: 8151932274674206221, guid: 8a301cbd3823a3d498c8492d8ed5b878, type: 3}
+      propertyPath: _uiManager
+      value: 
+      objectReference: {fileID: 6434757860264845828}
+    - target: {fileID: 8521150012590261999, guid: 8a301cbd3823a3d498c8492d8ed5b878, type: 3}
+      propertyPath: _window
+      value: 
+      objectReference: {fileID: 4248219141079460741}
+    - target: {fileID: 8521150012590261999, guid: 8a301cbd3823a3d498c8492d8ed5b878, type: 3}
       propertyPath: _uiManager
       value: 
       objectReference: {fileID: 6434757860264845828}

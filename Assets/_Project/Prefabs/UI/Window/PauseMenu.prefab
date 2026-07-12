@@ -443,7 +443,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonWindowInteraction
   _uiManager: {fileID: 0}
-  _window: {fileID: 8151932274674206221}
+  _window: {fileID: 0}
 --- !u!224 &1794379169120756728 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}

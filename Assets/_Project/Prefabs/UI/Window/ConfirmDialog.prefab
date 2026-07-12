@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6511841269297538628}
   - component: {fileID: 8054447678198416075}
-  - component: {fileID: 4454552745401975228}
+  - component: {fileID: 2294195329790730023}
   m_Layer: 5
   m_Name: ConfirmDialog
   m_TagString: Untagged
@@ -47,7 +47,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1623522518323422661}
   m_CullTransparentMesh: 1
---- !u!114 &4454552745401975228
+--- !u!114 &2294195329790730023
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -56,9 +56,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1623522518323422661}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4a9b02384f26d63439e7470c565155ed, type: 3}
+  m_Script: {fileID: 11500000, guid: 773d98a5a967da44c8e3c6ae3b43c42d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseMenuController
+  m_EditorClassIdentifier: Assembly-CSharp::ConfirmDialogWindow
   _uiManager: {fileID: 0}
   _rootObject: {fileID: 1623522518323422661}
 --- !u!1 &2340026040126657171
@@ -389,7 +389,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
-      value: UIButtonCloseWindow, Assembly-CSharp
+      value: UIButtonWindowInteraction, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Arguments.m_ObjectArgumentAssemblyTypeName
@@ -506,7 +506,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonCloseWindow
   _uiManager: {fileID: 0}
-  _window: {fileID: 0}
+  _window: {fileID: 2294195329790730023}
 --- !u!1001 &5680789719957109670
 PrefabInstance:
   m_ObjectHideFlags: 0

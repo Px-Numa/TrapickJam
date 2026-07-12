@@ -9937,6 +9937,17 @@ Transform:
   - {fileID: 1836194467}
   m_Father: {fileID: 1130160804}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &430828187 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4248219141079460741, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 794454014}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 773d98a5a967da44c8e3c6ae3b43c42d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConfirmDialogWindow
 --- !u!43 &440692630
 Mesh:
   m_ObjectHideFlags: 0
@@ -13478,17 +13489,6 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
---- !u!114 &584642785 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2780283673514991182, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
-  m_PrefabInstance: {fileID: 794454014}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 773d98a5a967da44c8e3c6ae3b43c42d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ConfirmDialogWindow
 --- !u!1001 &618555406
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14922,7 +14922,7 @@ PrefabInstance:
     - target: {fileID: 2929688475263794009, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: _window
       value: 
-      objectReference: {fileID: 584642785}
+      objectReference: {fileID: 430828187}
     - target: {fileID: 2929688475263794009, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: _uiManager
       value: 
@@ -14930,6 +14930,10 @@ PrefabInstance:
     - target: {fileID: 3488330901614499147, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
       value: UIButtonWindowInteraction, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4070565987324899356, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -0.003112793
       objectReference: {fileID: 0}
     - target: {fileID: 4747882528077441784, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: m_Pivot.x
