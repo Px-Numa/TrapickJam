@@ -171,7 +171,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_MethodName
-      value: ClosePauseMenu
+      value: CloseWindow
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
@@ -287,7 +287,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonCloseWindow
   _uiManager: {fileID: 0}
-  _pauseMenuWindow: {fileID: 0}
+  _window: {fileID: 0}
 --- !u!224 &8050323200372435929 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}

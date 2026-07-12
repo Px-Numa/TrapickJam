@@ -367,6 +367,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: NoButton
       objectReference: {fileID: 0}
+    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
+      value: 
+      objectReference: {fileID: 7694552590997984772}
+    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_MethodName
+      value: CloseWindow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
+      value: UIButtonCloseWindow, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -450,13 +478,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7694552590997984772}
   m_SourcePrefab: {fileID: 100100000, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
 --- !u!224 &6059119892464870473 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
   m_PrefabInstance: {fileID: 4145752789072393095}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6855747819905034511 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+  m_PrefabInstance: {fileID: 4145752789072393095}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7694552590997984772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6855747819905034511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3c327f20d4425744bf2a0db117ae2ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonCloseWindow
+  _uiManager: {fileID: 0}
+  _window: {fileID: 0}
 --- !u!1001 &5680789719957109670
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -481,10 +531,6 @@ PrefabInstance:
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Mode
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
-      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
-      value: 
-      objectReference: {fileID: 8418263368152685198}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_CallState
       value: 2
@@ -584,32 +630,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8418263368152685198}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
 --- !u!224 &2542499023799610472 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
   m_PrefabInstance: {fileID: 5680789719957109670}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &2916668194714050862 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
-  m_PrefabInstance: {fileID: 5680789719957109670}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8418263368152685198
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2916668194714050862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f3c327f20d4425744bf2a0db117ae2ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonCloseWindow
-  _uiManager: {fileID: 0}
-  _pauseMenuWindow: {fileID: 4454552745401975228}

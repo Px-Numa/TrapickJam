@@ -6,16 +6,16 @@ using UnityEngine;
 public class UIButtonCloseWindow: MonoBehaviour
 {
     [SerializeField] private UIWindowManager _uiManager;
-    [SerializeField] private PauseMenuWindow _pauseMenuWindow;
+    [SerializeField] private UIWindowBase _window;
 
     private void Awake()
     {
-        if(_uiManager==null) Debug.LogError("_uiManagerがセットされていません");
-        if(_pauseMenuWindow==null) Debug.LogError("_pauseMenuWindowがセットされていません");
+        if(_uiManager==null) Debug.LogError("_uiManagerがセットされていません", this);
+        if(_window==null) Debug.LogError("_windowがセットされていません", this);
     }
 
-    public void ClosePauseMenu()
+    public void CloseWindow()
     {
-        if (_pauseMenuWindow.IsOpen) _uiManager.CloseWindow(_pauseMenuWindow);
+        if (_window.IsOpen) _uiManager.CloseWindow(_window);
     }
 }
