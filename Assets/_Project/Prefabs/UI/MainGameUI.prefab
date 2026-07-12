@@ -701,6 +701,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8136184727095032176, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4454552745401975228, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
     m_RemovedGameObjects: []
@@ -993,6 +997,10 @@ PrefabInstance:
       propertyPath: _inventoryModelProvider
       value: 
       objectReference: {fileID: 1920230290544767236}
+    - target: {fileID: 8092264951729977331, guid: 5d8b5ebe7695ba14aa68109c5618d49f, type: 3}
+      propertyPath: m_Actions
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
