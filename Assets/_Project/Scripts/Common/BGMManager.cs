@@ -60,7 +60,7 @@ public class BGMManager : MonoBehaviour
         float elapsed = 0.0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             _audioSource.volume = Mathf.Lerp(startVolume, 0.0f, t);
             yield return null;
@@ -94,7 +94,7 @@ public class BGMManager : MonoBehaviour
         float elapsed = 0.0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             _audioSource.volume = Mathf.Lerp(0.0f, _targetVolume, t);
             yield return null;

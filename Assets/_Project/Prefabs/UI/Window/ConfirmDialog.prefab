@@ -532,16 +532,20 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
+      value: 
+      objectReference: {fileID: 2804625297208008187}
+    - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_MethodName
-      value: ClosePauseMenu
+      value: OnClick
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
-      value: UIButtonCloseWindow, Assembly-CSharp
+      value: UIButtonSceneTransitioner, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Arguments.m_ObjectArgumentAssemblyTypeName
@@ -630,10 +634,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2804625297208008187}
   m_SourcePrefab: {fileID: 100100000, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
 --- !u!224 &2542499023799610472 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
   m_PrefabInstance: {fileID: 5680789719957109670}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2916668194714050862 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+  m_PrefabInstance: {fileID: 5680789719957109670}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2804625297208008187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2916668194714050862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7287ea0831b5b2243827f3b3833681a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSceneTransitioner
+  _sceneType: 0
+  _useFadeOutDuration: 1
+  _fadeOutDuration: 2
+  _useFadeInDuration: 1
+  _fadeInDuration: 2
