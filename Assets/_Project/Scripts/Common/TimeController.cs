@@ -39,5 +39,15 @@ public static class TimeController
     {
         Time.timeScale = IsPaused ? 0f : 1f;
     }
+
+    /// <summary>
+    /// TimeControllerの内部状態を初期化し、ゲーム時間を通常状態に戻す。
+    /// シーン遷移時などに呼び出すことを想定。
+    /// </summary>
+    public static void Reset()
+    {
+        _pauseLockCount = 0;
+        Time.timeScale = 1f;
+    }
 }
 
