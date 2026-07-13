@@ -1,36 +1,38 @@
 using UnityEngine;
 
+/// <summary>
+/// ボタンのサウンド再生を担当するモジュール。
+/// UIButtonBase(またはその派生クラス)のInspector上でイベントハンドラを登録する。
+/// </summary>
 public class UIButtonSound : MonoBehaviour
 {
-    [SerializeField] private AudioSource _audioSource;
-    [SerializeField] private AudioClip _hoverClip;
-    [SerializeField] private AudioClip _clickClip;
+    private AudioSource _audioSource; // 音を再生する AudioSource
+
+    [SerializeField]
+    private AudioClip _hoverClip; // ホバー音
+
+    [SerializeField]
+    private AudioClip _clickClip; // クリック音
 
     private void Awake()
     {
-        if (_audioSource == null)
-        {
-            Debug.LogError("[UIButtonSound] AudioSource is not assigned.", this);
-        }
+        _audioSource = GameObject.Find("ButtonAudioSource").GetComponent<AudioSource>();
+        if (_audioSource == null) Debug.LogError("ButtonAudioSourceオブジェクトが見つかりません。ヒエラルキー上に配置してください。", this);
     }
 
+    /// <summary>
+    /// ホバー音を再生する。
+    /// </summary>
     public void PlayHover()
     {
-        if (_audioSource == null || _hoverClip == null)
-        {
-            return;
-        }
-
-        _audioSource.PlayOneShot(_hoverClip);
+        if (_hoverClip!=null) _audioSource.PlayOneShot(_hoverClip);
     }
 
+    /// <summary>
+    /// クリック音を再生する。
+    /// </summary>
     public void PlayClick()
     {
-        if (_audioSource == null || _clickClip == null)
-        {
-            return;
-        }
-
-        _audioSource.PlayOneShot(_clickClip);
+        if (_clickClip!=null) _audioSource.PlayOneShot(_clickClip);
     }
 }

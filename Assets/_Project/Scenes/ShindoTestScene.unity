@@ -7568,6 +7568,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9e89cb4a5f31f5c49b57a04e2a6dab35, type: 3}
+--- !u!114 &343484897 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6434757860264845828, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 794454014}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640727d300157024fa3d56ad6ab3d718, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIManager
 --- !u!4 &344890733 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1783239720449851408, guid: 9e89cb4a5f31f5c49b57a04e2a6dab35, type: 3}
@@ -9926,6 +9937,17 @@ Transform:
   - {fileID: 1836194467}
   m_Father: {fileID: 1130160804}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &430828187 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4248219141079460741, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 794454014}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 773d98a5a967da44c8e3c6ae3b43c42d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConfirmDialogWindow
 --- !u!43 &440692630
 Mesh:
   m_ObjectHideFlags: 0
@@ -14889,10 +14911,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: MainGameUI
       objectReference: {fileID: 0}
+    - target: {fileID: 1321964399319886313, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2740077887084330357, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: _trapPlacementController
       value: 
       objectReference: {fileID: 1336718446}
+    - target: {fileID: 2929688475263794009, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _window
+      value: 
+      objectReference: {fileID: 430828187}
+    - target: {fileID: 2929688475263794009, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _uiManager
+      value: 
+      objectReference: {fileID: 343484897}
+    - target: {fileID: 3488330901614499147, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
+      value: UIButtonWindowInteraction, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4070565987324899356, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -0.003112793
+      objectReference: {fileID: 0}
     - target: {fileID: 4747882528077441784, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -14973,7 +15015,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    - target: {fileID: 5904552365093940033, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6153422646987075068, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 7933069223500208680, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -18001,6 +18052,15 @@ MonoBehaviour:
     _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
     _rimPower: 1.5
     _glowStrength: 0.1
+  _predictionDecalMaterial: {fileID: 0}
+  _predictionLineWidth: 1.4
+  _predictionChevronWorldLength: 0.45
+  _predictionProjectionDepth: 2
+  _predictionStartGap: 0.3
+  _predictionScrollSpeed: 0.9
+  _predictionBlinkPeriod: 2
+  _predictionMinFade: 0.1
+  _predictionMaxFade: 1
   _placementDistance: 1.5
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
