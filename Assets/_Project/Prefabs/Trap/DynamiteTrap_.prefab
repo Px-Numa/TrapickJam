@@ -134,15 +134,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.29289
+      value: 0.21739395
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.29289
+      value: 0.21739395
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.29289
+      value: 0.21739395
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -210,7 +210,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_Name
-      value: Dynamite_
+      value: DynamiteTrap
       objectReference: {fileID: 0}
     - target: {fileID: 6678006454238755952, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -375,7 +375,7 @@ MonoBehaviour:
   _explosionRadius: 3
   _launchDistance: 3
   _igniteDelayAfterPlaced: 0.5
-  _animator: {fileID: 0}
+  _animator: {fileID: 4075644708834864099}
   _explosionFeedback: {fileID: 0}
 --- !u!114 &2358486285684930539
 MonoBehaviour:

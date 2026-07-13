@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1055689100710406809}
   - component: {fileID: 8141301547730740077}
   m_Layer: 0
-  m_Name: Particle System
+  m_Name: ParticleSysytemDynamiteFireball
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.6327744, y: 0.31558928, z: 0.31558928, w: 0.6327744}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.1359645, y: 0.13596472, z: 0.13596423}
+  m_LocalScale: {x: 0.081884615, y: 0.08188475, z: 0.08188445}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
