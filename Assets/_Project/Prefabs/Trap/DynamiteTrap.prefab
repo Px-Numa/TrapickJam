@@ -146,15 +146,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.52
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.75
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 29.58
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -211,6 +211,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_Name
       value: DynamiteTrap
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 6678006454238755952, guid: 9a256becab961a34aad70d6a0412a8d6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
