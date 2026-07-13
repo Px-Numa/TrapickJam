@@ -317,8 +317,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 6.037005, y: 3.7710373, z: 4.120962}
+  m_Center: {x: 0.006825662, y: 0.8531509, z: -0.98715967}
 --- !u!95 &4075644708834864099
 Animator:
   serializedVersion: 7
@@ -376,7 +376,7 @@ MonoBehaviour:
   _launchDistance: 3
   _igniteDelayAfterPlaced: 0.5
   _animator: {fileID: 4075644708834864099}
-  _explosionFeedback: {fileID: 0}
+  _explosionFeedback: {fileID: 11400000, guid: 096dc787f01040878468cfdcb9fab303, type: 2}
 --- !u!114 &2358486285684930539
 MonoBehaviour:
   m_ObjectHideFlags: 0
