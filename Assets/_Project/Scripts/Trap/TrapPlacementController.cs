@@ -59,6 +59,8 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private float _pickupDetectionDistance = 1.3f;
     [SerializeField] private Vector3 _pickupDetectionHalfExtents = new Vector3(0.7f, 0.7f, 0.7f);
     [SerializeField] private Material _pickupTargetMaterial;
+    [SerializeField] private CircularProgressGauge _pickupGaugePrefab;
+    [SerializeField] private CircularProgressGaugeStyle _pickupGaugeStyle = CircularProgressGaugeStyle.Recovery();
 
     [Header("Feedback")]
     [SerializeField] private FeedbackCue _placeFeedback;
@@ -92,6 +94,7 @@ public class TrapPlacementController : MonoBehaviour
 
     private TrapInstance _currentPickupTarget;
     private TrapInstance _activePickupTarget;
+    private CircularProgressGauge _pickupGauge;
     private float _pickupTimer;
     private bool _isPickingUp;
 
@@ -572,6 +575,12 @@ public class TrapPlacementController : MonoBehaviour
         _activePickupTarget = pickupTarget;
         _pickupTimer = 0.0f;
         _isPickingUp = true;
+        _pickupGaugeStyle.EnsureMinimumVisibility(1.0f, 84f);
+        _pickupGauge = CircularProgressGauge.Create(
+            pickupTarget.transform,
+            _pickupGaugeStyle,
+            _pickupGaugePrefab
+        );
 
         SetPreviewActive(false);
     }
@@ -585,6 +594,7 @@ public class TrapPlacementController : MonoBehaviour
         }
 
         _pickupTimer += Time.deltaTime;
+        _pickupGauge?.SetProgress(_pickupTimer / Mathf.Max(0.01f, _pickupDuration));
 
         if (_pickupTimer >= _pickupDuration)
         {
@@ -600,6 +610,7 @@ public class TrapPlacementController : MonoBehaviour
         _currentPickupTarget = null;
         _pickupTimer = 0.0f;
         _isPickingUp = false;
+        CompletePickupGauge();
 
         if (collectedTarget == null)
         {
@@ -631,6 +642,29 @@ public class TrapPlacementController : MonoBehaviour
         _activePickupTarget = null;
         _pickupTimer = 0.0f;
         _isPickingUp = false;
+        CancelPickupGauge();
+    }
+
+    private void CompletePickupGauge()
+    {
+        if (_pickupGauge == null)
+        {
+            return;
+        }
+
+        _pickupGauge.Complete();
+        _pickupGauge = null;
+    }
+
+    private void CancelPickupGauge()
+    {
+        if (_pickupGauge == null)
+        {
+            return;
+        }
+
+        _pickupGauge.Cancel();
+        _pickupGauge = null;
     }
 
     private void SetLayerRecursively(GameObject target, int layer)
@@ -722,6 +756,12 @@ public class TrapPlacementController : MonoBehaviour
         {
             _predictionLine.Dispose();
             _predictionLine = null;
+        }
+
+        if (_pickupGauge != null)
+        {
+            _pickupGauge.HideImmediate();
+            _pickupGauge = null;
         }
     }
 }
