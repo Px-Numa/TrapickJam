@@ -100,6 +100,7 @@ MonoBehaviour:
   _attractionAcceleration: 18
   _collectDistance: 0.25
   _retryDelayWhenFull: 1
+  _collectFeedback: {fileID: 11400000, guid: f002b202f92a4dc8ab0c961c00020001, type: 2}
   _categoryVisualSettings: {fileID: 11400000, guid: d67a9c2e4f6b48d1a3c4e5f6a7b8c920, type: 2}
   _visualRenderer: {fileID: 741205836910274309}
   _visualTransform: {fileID: 741205836910274307}

@@ -2,6 +2,8 @@ using UnityEngine;
 
 public interface IEnemyContext
 {
+    Transform GetCurrentTarget();
+
     Transform PlayerTransform { get; }
 
     CharacterController CharacterController { get; }

@@ -28,10 +28,11 @@ public class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
 
     public void DoHopMovement()
     {
-        if (_context.PlayerTransform != null)
+        Transform target = _context.GetCurrentTarget();
+        if (target != null)
         {
             Vector3 dir =
-                _context.PlayerTransform.position
+                target.position
                 - _context.CharacterController.transform.position;
 
             dir.y = 0f;
@@ -52,32 +53,33 @@ public class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
 
     public void DoWindupMovement()
     {
-        if (_context.PlayerTransform == null)
+        Transform target = _context.GetCurrentTarget();
+        if (target == null)
         {
             _context.ApplyGravityOnly();
             return;
         }
 
-        Vector3 dirToPlayer =
-            _context.PlayerTransform.position
+        Vector3 dirToTarget =
+            target.position
             - _context.CharacterController.transform.position;
 
-        dirToPlayer.y = 0f;
+        dirToTarget.y = 0f;
 
-        if (dirToPlayer.sqrMagnitude < 0.001f)
+        if (dirToTarget.sqrMagnitude < 0.001f)
         {
             _context.ApplyGravityOnly();
             return;
         }
 
-        dirToPlayer.Normalize();
+        dirToTarget.Normalize();
 
         _context.RotateVisualToward(
-            dirToPlayer
+            dirToTarget
         );
 
         Vector3 velocity =
-            -dirToPlayer
+            -dirToTarget
             * _context.WindupRetreatSpeed
             + _context.VerticalVelocity;
 
@@ -88,13 +90,14 @@ public class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
 
     public bool StartCharge()
     {
-        if (_context.PlayerTransform == null)
+        Transform target = _context.GetCurrentTarget();
+        if (target == null)
         {
             return false;
         }
 
         Vector3 dir =
-            _context.PlayerTransform.position
+            target.position
             - _context.CharacterController.transform.position;
 
         dir.y = 0f;

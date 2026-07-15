@@ -18,16 +18,16 @@ MonoBehaviour:
   _hotbarSlots:
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
     _count: 4
-  - _trapPrefab: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+  - _trapPrefab: {fileID: 2835406284528670405, guid: fd4baebe1564cee49a1e4206171ab05b, type: 3}
     _count: 5
   - _trapPrefab: {fileID: 3451622607055684007, guid: c8700148983dbe94984a52a876363eda, type: 3}
-    _count: 6
-  - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
-    _count: 1
-  - _trapPrefab: {fileID: 3451622607055684007, guid: c8700148983dbe94984a52a876363eda, type: 3}
-    _count: 1
-  - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
-    _count: 1
+    _count: 5
+  - _trapPrefab: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+    _count: 5
+  - _trapPrefab: {fileID: 7189087718735058201, guid: dd25a15326c7eb344a1f2e4eb7a0ff5e, type: 3}
+    _count: 5
+  - _trapPrefab: {fileID: 3451622607055684007, guid: 773eb2ef2b69cab438c80e16ecb62102, type: 3}
+    _count: 5
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
     _count: 1
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
@@ -35,7 +35,7 @@ MonoBehaviour:
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
     _count: 1
   _inventorySlots:
-  - _trapPrefab: {fileID: 2633297598211135446, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+  - _trapPrefab: {fileID: 1140000, guid: 0f3e9444ac458ad46af6f19860874ab8, type: 3}
     _count: 5
   - _trapPrefab: {fileID: 0}
     _count: 0

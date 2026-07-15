@@ -8,6 +8,7 @@ public class SlimeBehaviour :
 
     private IEnemyContext _context;
 
+<<<<<<< HEAD
     [SerializeField] private Animator _animator;
 
     private static readonly int IsMovingHash =
@@ -40,18 +41,27 @@ public class SlimeBehaviour :
         _animator.SetTrigger(HitHash);
     }
 
+=======
+    // 讓咏噪・医ョ繧ｳ繧､蜆ｪ蜈・竊・辟｡縺代ｌ縺ｰ繝励Ξ繧､繝､繝ｼ・峨′謾ｻ謦・ｯ・峇蜀・°繧貞愛螳壹☆繧九・    // 窶ｻ迴ｾ迥ｶ縺ｩ縺薙°繧峨ｂ蜻ｼ縺ｰ繧後※縺・↑縺・ｭｻ縺ｫ繧ｳ繝ｼ繝峨□縺後∝ｰ・擂繧ｹ繝ｩ繧､繝縺ｮ謾ｻ謦・・遘ｻ繧貞ｮ溯｣・＠縺溘→縺阪↓
+    //   繝・さ繧､縺ｫ繧ょ渚蠢懊＆縺帙ｉ繧後ｋ繧医≧縲∵ｨ咏噪蜿門ｾ励・ GetCurrentTarget() 縺ｫ邨ｱ荳縺励※縺翫￥縲・>>>>>>> 744ca6a59cc225811def311a9258249b89acf298
     private bool IsInAttackRange()
     {
-        if (_context.PlayerTransform == null)
+        Transform target = _context.GetCurrentTarget();
+        if (target == null)
             return false;
 
         float distance =
             Vector3.Distance(
                 _context.Position,
+<<<<<<< HEAD
                 _context.PlayerTransform.position);
 
         Debug.Log(
             $"Distance = {distance}  Range = {_context.AttackRange}");
+=======
+                target.position
+            );
+>>>>>>> 744ca6a59cc225811def311a9258249b89acf298
 
         return distance <= _context.AttackRange;
     }
@@ -59,18 +69,29 @@ public class SlimeBehaviour :
 
     public void StartHop()
     {
+<<<<<<< HEAD
         if (_context.PlayerTransform == null)
             return;
 
         Vector3 dir =
             _context.PlayerTransform.position
             - _context.Position;
+=======
+        // 讓咏噪縺ｯ蠢・★ GetCurrentTarget() 縺九ｉ蜿門ｾ励☆繧具ｼ域､懃衍遽・峇蜀・↓繝・さ繧､縺後≠繧後・繝・さ繧､蜆ｪ蜈茨ｼ峨・        // 讓咏噪縺悟ｱ・↑縺・ｼ医・繝ｬ繧､繝､繝ｼ譛ｪ逋ｺ隕九↑縺ｩ・牙ｴ蜷医・繝帙ャ繝玲婿蜷代ｒ譖ｴ譁ｰ縺帙★縲∫峩蜑阪・蜷代″繧堤ｶｭ謖√☆繧九・        Transform target = _context.GetCurrentTarget();
+>>>>>>> 744ca6a59cc225811def311a9258249b89acf298
 
-        dir.y = 0f;
-
-        if (dir.sqrMagnitude > 0.001f)
+        if (target != null)
         {
-            _hopDirection = dir.normalized;
+            Vector3 dir =
+                target.position
+                - _context.Position;
+
+            dir.y = 0f;
+
+            if (dir.sqrMagnitude > 0.001f)
+            {
+                _hopDirection = dir.normalized;
+            }
         }
 
         _animator.SetBool(IsMovingHash, true);
@@ -103,32 +124,33 @@ public class SlimeBehaviour :
 
     public void DoWindupMovement()
     {
-        if (_context.PlayerTransform == null)
+        // 讓咏噪・医ョ繧ｳ繧､蜆ｪ蜈・竊・辟｡縺代ｌ縺ｰ繝励Ξ繧､繝､繝ｼ・峨ｒ蝓ｺ貅悶↓蠕碁縺吶ｋ縲よｨ咏噪縺悟ｱ・↑縺代ｌ縺ｰ驥榊鴨縺ｮ縺ｿ驕ｩ逕ｨ縲・        Transform target = _context.GetCurrentTarget();
+        if (target == null)
         {
             _context.ApplyGravityOnly();
             return;
         }
 
-        Vector3 dirToPlayer =
-            _context.PlayerTransform.position
+        Vector3 dirToTarget =
+            target.position
             - _context.CharacterController.transform.position;
 
-        dirToPlayer.y = 0f;
+        dirToTarget.y = 0f;
 
-        if (dirToPlayer.sqrMagnitude < 0.001f)
+        if (dirToTarget.sqrMagnitude < 0.001f)
         {
             _context.ApplyGravityOnly();
             return;
         }
 
-        dirToPlayer.Normalize();
+        dirToTarget.Normalize();
 
         _context.RotateVisualToward(
-            dirToPlayer
+            dirToTarget
         );
 
         Vector3 velocity =
-            -dirToPlayer
+            -dirToTarget
             * _context.WindupRetreatSpeed
             + _context.VerticalVelocity;
 
@@ -139,13 +161,14 @@ public class SlimeBehaviour :
 
     public bool StartCharge()
     {
-        if (_context.PlayerTransform == null)
+        // 遯・ｲ譁ｹ蜷代ｂ讓咏噪・医ョ繧ｳ繧､蜆ｪ蜈・竊・辟｡縺代ｌ縺ｰ繝励Ξ繧､繝､繝ｼ・峨∈蜷代￠繧九よｨ咏噪縺悟ｱ・↑縺代ｌ縺ｰ遯・ｲ螟ｱ謨励・        Transform target = _context.GetCurrentTarget();
+        if (target == null)
         {
             return false;
         }
 
         Vector3 dir =
-            _context.PlayerTransform.position
+            target.position
             - _context.CharacterController.transform.position;
 
         dir.y = 0f;
