@@ -74,7 +74,7 @@ public class SceneFader : MonoBehaviour
         float elapsed = 0.0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             _canvasGroup.alpha = Mathf.Lerp(from, to, t);
             yield return null;
