@@ -10,6 +10,7 @@ public class BombTrap : MonoBehaviour
     [SerializeField] private int _damage = 100;                      // 与えるダメージ量
     [SerializeField] private ParticleSystem _explosionEffect;       // 爆発時に生成するパーティクルエフェクト
 
+    [SerializeField] private FeedbackCue _triggerFeedback;
     private TrapInstance _trapInstance;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
 
@@ -44,9 +45,14 @@ public class BombTrap : MonoBehaviour
         LaunchMovement movement = _launchSettings.BuildLaunchMovement();
         enemy.BeginExternalMovement(movement, _launchSettings.MinAirTime);
         enemy.ComboTracker?.IncrementCombo();
+        int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
         enemy.TakeDamage(_damage);
 
-        if (_explosionEffect != null)
+        if (_triggerFeedback != null)
+        {
+            FeedbackPlayer.Play(_triggerFeedback, transform.position, transform.forward, combo);
+        }
+        else if (_explosionEffect != null)
         {
             ParticleSystem effect = Instantiate(
                 _explosionEffect,

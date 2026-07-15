@@ -10,6 +10,7 @@ public class ArrowTrap : MonoBehaviour
     [SerializeField] private float _stunDuration = 2f;              // 命中した敵に予約するスタン継続時間（秒）
     [SerializeField] private ParticleSystem _hitEffect;             // 被弾時に生成するエフェクト
 
+    [SerializeField] private FeedbackCue _hitFeedback;
     private TrapInstance _trapInstance;
     private ElementComponent _elementComponent;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
@@ -46,10 +47,15 @@ public class ArrowTrap : MonoBehaviour
         LaunchMovement movement = _launchSettings.BuildLaunchMovement();
         enemy.BeginExternalMovement(movement, _launchSettings.MinAirTime);
         enemy.ComboTracker?.IncrementCombo();
+        int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
         enemy.TakeDamage(_damage, _elementComponent?.Element);
         enemy.ReserveStun(_stunDuration);
 
-        if (_hitEffect != null)
+        if (_hitFeedback != null)
+        {
+            FeedbackPlayer.Play(_hitFeedback, enemy.transform.position, transform.forward, combo);
+        }
+        else if (_hitEffect != null)
         {
             ParticleSystem effect = Instantiate(
                 _hitEffect,

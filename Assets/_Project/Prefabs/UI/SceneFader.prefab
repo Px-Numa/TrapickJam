@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 686393123353374395}
   - component: {fileID: 815770666399212268}
   - component: {fileID: 7576346873626502846}
+  - component: {fileID: 8960882133734223541}
   m_Layer: 5
   m_Name: SceneFader
   m_TagString: Untagged
@@ -60,7 +61,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 9999
+  m_SortingOrder: 0
   m_TargetDisplay: 0
 --- !u!114 &815770666399212268
 MonoBehaviour:
@@ -102,6 +103,19 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &8960882133734223541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2262796075115191495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 059ab6d2fa210d347923c82d989921d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CanvasSortingSetter
+  _canvasLayer: 1000
 --- !u!1 &8638805392741315419
 GameObject:
   m_ObjectHideFlags: 0

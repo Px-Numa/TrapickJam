@@ -48,7 +48,12 @@ public class InventorySlot : BaseSlot,
         }
 
         //ドラッグアイコンの描画オブジェクトを取得
-        _dragDomain = GameObject.Find("DragDomain").transform;
+        _dragDomain = GameObject.Find("InventoryCanvas").transform;
+        if (_dragDomain == null)
+        {
+            Debug.LogError("_dragDomainが見つかりません。", this);
+            return;
+        }
 
         _statusItemImage.sprite = null;
         _statusItemImage.enabled = false;

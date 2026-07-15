@@ -207,6 +207,7 @@ public class SceneController : MonoBehaviour
         }
 
         // 第三段階: シーン読み込み完了後にフェードイン
+        TimeController.Reset();
         AudioClip nextBgm = targetDefinition.Bgm;
         yield return RunParallel(
             _fader.FadeInAsync(fadeInDuration),
