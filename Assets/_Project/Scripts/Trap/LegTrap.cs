@@ -43,17 +43,22 @@ public class LegTrap : MonoBehaviour
         // トリガーのどこに触れても罠の中心で挟まれて見えるよう、作動アニメーションの前にトラップ中央へワープさせる。
         enemy.WarpTo(transform.position);
 
+        // 作動アニメーションは見た目の演出として再生する（効果適用はアニメーションイベントを待たない）
         if (_animator != null)
         {
             _animator.ResetTrigger(ActivateHash);
             _animator.SetTrigger(ActivateHash);
         }
-        else
-        {
-            ApplyTrapEffect();
-        }
+
+        // 突進中の敵が通り過ぎてから拘束される問題を防ぐため、
+        // アニメーションイベントを待たずにその場で即時に拘束・ダメージを適用する。
+        // （アニメーションイベント経由の ApplyTrapEffect は _effectApplied ガードで空振りになる）
+        ApplyTrapEffect();
     }
 
+    // トラップ効果（ダメージ＋スタン拘束）を適用する。
+    // OnTriggerEnter から即時に呼ばれるほか、作動アニメーションのイベントからも呼ばれるが、
+    // _effectApplied ガードにより効果が二重適用されることはない。
     public void ApplyTrapEffect()
     {
         if (!_hasTriggered)
