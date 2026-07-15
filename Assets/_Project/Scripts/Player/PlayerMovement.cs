@@ -5,11 +5,21 @@ using UnityEngine.InputSystem;
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float _moveSpeed = 5.0f;
-    [SerializeField] private float _turnSpeed = 15.0f;
     [SerializeField] private Transform _visualRoot;
     // 接触した動かせるオブジェクト（デコイ等）を押し出す目標速度。
     // 小さめにして「重い物をジワジワ押す」感触にする（Inspectorで微調整可）。
     [SerializeField] private float _rigidbodyPushPower = 1.2f;
+
+    // タップとみなす最大入力時間（秒）。これ未満で離すと向きだけ変わり座標は移動しない。
+    [Min(0f)] [SerializeField] private float _tapTurnThreshold = 0.12f;
+    // この角度以上、現在の向きと入力方向が違えば「向き転換（タメ対象）」とみなす（度）。
+    // これ未満（正面～近い向き）は即移動。値を小さくするほど小さな向き変更でもタメる。
+    [Range(0f, 180f)] [SerializeField] private float _turnOnlyAngleThreshold = 45.0f;
+    // 振り向きの角速度（度/秒）。瞬時ではなく「すごく素早く」振り向くための補間速度。
+    // 大きいほど速い。例: 720 なら 90° を約 0.125 秒で回る。
+    // ※旧 _turnSpeed（Slerp係数, 既存シーンに小さい値が保存済み）とは意味が異なるため、
+    //   名前を変えて旧保存値と切り離し、全シーンでこの既定値が使われるようにしている。
+    [Min(0f)] [SerializeField] private float _turnSpeedDegPerSec = 720.0f;
 
     // 追加：メグ(white)についているAnimatorを入れる
     [SerializeField] private Animator _animator;
@@ -17,11 +27,21 @@ public class PlayerMovement : MonoBehaviour
     private CharacterController _characterController;
     private Vector3 _verticalVelocity;
 
+    // 前フレームに移動入力があったか（入力開始フレームの検出用）。
+    private bool _hadInputLastFrame;
+    // 現在の連続入力で「移動」に移行済みか（タメを抜けたか）。
+    private bool _isMoveCommitted;
+    // 向き直り中の入力継続時間（タメ計測用、秒）。
+    private float _turnHoldTimer;
+
     private const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
 
     // 移動入力が「あり」と見なす最小の大きさ（二乗値）。微小なノイズ入力で向きが変わるのを防ぐ。
     private const float MoveInputThresholdSqr = 0.001f;
+
+    // これ以下の残り角度なら「振り向き完了」とみなす（度）。旋回中アニメの判定に使う。
+    private const float TurnAlignedEpsilonDeg = 1.0f;
 
     // 追加：Animator ControllerのParameter名「IsMoving」に対応
     private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
@@ -32,6 +52,21 @@ public class PlayerMovement : MonoBehaviour
     private void Awake()
     {
         _characterController = GetComponent<CharacterController>();
+
+        // シーンに配置されたビジュアルの初期の向きを、振り向き目標（LastMoveDirection）の初期値にする。
+        // 既定値 Vector3.forward のままだと、シーンでキャラを +Z 以外に向けて配置していた場合、
+        // 起動直後のアイドル処理がワールド +Z へ勝手に振り向いてしまうため、実際の向きに合わせる。
+        if (_visualRoot != null)
+        {
+            Vector3 initialForward = _visualRoot.forward;
+            initialForward.y = 0f;
+
+            // 真上/真下向きなど水平成分が実質ゼロの場合は既定の forward を維持する（0除算・ゼロ正規化回避）。
+            if (initialForward.sqrMagnitude > MoveInputThresholdSqr)
+            {
+                LastMoveDirection = initialForward.normalized;
+            }
+        }
     }
 
     private void Update()
@@ -47,37 +82,111 @@ public class PlayerMovement : MonoBehaviour
                 _animator.SetBool(IsMovingHash, false);
             }
 
+            // 入力状態もリセットし、ロック解除直後にタメが誤発動しないようにする。
+            ResetInputState();
             return;
         }
 
-        MoveDirection = GetMoveDirection();
-
-        // 追加：移動入力があるかどうか
-        bool isMoving = MoveDirection.sqrMagnitude > MoveInputThresholdSqr;
-
-        // ストレイフ（Shift押下）中は向きを固定する。
-        // LastMoveDirection はトラップ設置方向（TrapPlacementController）にも使われるため、
-        // ここを更新しないことで「設置方向を維持したまま移動」が同時に実現される。
+        Vector3 inputDirection = GetMoveDirection();
+        bool hasInput = inputDirection.sqrMagnitude > MoveInputThresholdSqr;
         bool isStrafing = IsStrafePressed();
 
-        if (!isStrafing && isMoving)
+        // --- 入力なし：アイドルへリセット（向きは維持したまま停止）---
+        if (!hasInput)
         {
-            LastMoveDirection = MoveDirection.normalized;
+            ResetInputState();
+            MoveDirection = Vector3.zero;
+            Move(Vector3.zero);              // 重力のみ適用
+            // 入力を離した後も、直前に向き直り始めた方向（LastMoveDirection）へ
+            // 回転を継続させ、タップ時の振り向きを最後まで完了させる。
+            bool idleTurning = RotateVisualToward(LastMoveDirection);
+            if (_animator != null)
+            {
+                // 旋回が終わるまでは歩行モーションを流し、棒立ち回転を防ぐ。向き切ったら Idle。
+                _animator.SetBool(IsMovingHash, idleTurning);
+            }
+            return;
         }
 
-        // 移動自体はストレイフ中も通常通り行う（前後・左右・斜めの全方向に移動可能）。
-        Move(MoveDirection);
+        Vector3 inputDirectionN = inputDirection.normalized;
 
-        // ストレイフ中は移動方向ではなく、固定済みの LastMoveDirection（＝設置方向）へ回転を収束させる。
-        // 回転は Slerp の平滑補間のため、振り向き途中で Shift を押した場合でも
-        // ビジュアルの向きと設置方向が一致するようにする狙い。
-        RotateVisual(isStrafing ? LastMoveDirection : MoveDirection);
-
-        // 追加：Animatorへ移動中かどうかを送る
-        if (_animator != null)
+        // --- ストレイフ（Shift）：タメ・向き直り判定の対象外。従来通り通常移動 ---
+        if (isStrafing)
         {
-            _animator.SetBool(IsMovingHash, isMoving);
+            // 「移動中コミット済み」に保ち、Shift 解除直後に静止扱いのタメが誤発動しないようにする。
+            _isMoveCommitted = true;
+            _turnHoldTimer = 0f;
+            _hadInputLastFrame = true;
+
+            // 向きは固定済みの LastMoveDirection（＝設置方向）へ素早く回転。
+            // LastMoveDirection はここでは更新しないため「設置方向を維持したまま移動」を実現する。
+            RotateVisualToward(LastMoveDirection);
+
+            MoveDirection = inputDirection;
+            Move(inputDirection);
+            if (_animator != null)
+            {
+                _animator.SetBool(IsMovingHash, true);
+            }
+            return;
         }
+
+        // --- 入力開始フレーム：即移動 or タメ を分類する ---
+        if (!_hadInputLastFrame)
+        {
+            float angle = Vector3.Angle(LastMoveDirection, inputDirectionN);
+            // 正面～近い向き＝即移動、それ以外（大きな向き転換）＝タメ（静止からの入力のみ発動）。
+            _isMoveCommitted = angle <= _turnOnlyAngleThreshold;
+            _turnHoldTimer = 0f;
+        }
+        _hadInputLastFrame = true;
+
+        // 入力方向へ素早く（補間で）向く。設置方向 LastMoveDirection も追従させる。
+        LastMoveDirection = inputDirectionN;
+        bool stillTurning = RotateVisualToward(inputDirectionN);
+
+        // タメ中なら入力継続時間を計測し、しきい値を超えたら移動へ移行する。
+        if (!_isMoveCommitted)
+        {
+            _turnHoldTimer += Time.deltaTime;
+            if (_turnHoldTimer >= _tapTurnThreshold)
+            {
+                _isMoveCommitted = true;
+            }
+        }
+
+        if (_isMoveCommitted)
+        {
+            // 移動中：水平移動を行う。
+            MoveDirection = inputDirection;
+            Move(inputDirection);
+            if (_animator != null)
+            {
+                _animator.SetBool(IsMovingHash, true);
+            }
+        }
+        else
+        {
+            // タメ中：向きだけ変え、座標は動かさない（Move(zero) で重力のみ適用）。
+            MoveDirection = Vector3.zero;
+            Move(Vector3.zero);
+            if (_animator != null)
+            {
+                // 旋回中は歩行モーションを流し、棒立ち回転を防ぐ。向き切ったら Idle。
+                _animator.SetBool(IsMovingHash, stillTurning);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 移動入力の状態（タメ計測・移動コミット・入力履歴）をアイドルへリセットする。
+    /// 入力が無くなった時やロック中に呼び、次の入力開始で再分類させる。
+    /// </summary>
+    private void ResetInputState()
+    {
+        _isMoveCommitted = false;
+        _turnHoldTimer = 0f;
+        _hadInputLastFrame = false;
     }
 
     /// <summary>
@@ -155,24 +264,35 @@ public class PlayerMovement : MonoBehaviour
         RigidbodyPushUtil.Push(hit, _rigidbodyPushPower);
     }
 
-    private void RotateVisual(Vector3 moveDirection)
+    /// <summary>
+    /// 指定方向へビジュアルを「すごく素早く」回転させる（補間あり・一定角速度）。
+    /// 瞬時スナップではなく _turnSpeedDegPerSec（度/秒）で回すため、振り向きモーションが飛ばない。
+    /// 毎フレーム目標方向へ RotateTowards するので、入力を離した後でも回転が完了する。
+    /// </summary>
+    /// <returns>この呼び出し時点でまだ目標方向に向き切っていない（旋回中）なら true。</returns>
+    private bool RotateVisualToward(Vector3 direction)
     {
         if (_visualRoot == null)
         {
-            return;
+            return false;
         }
 
-        if (moveDirection.sqrMagnitude <= MoveInputThresholdSqr)
+        if (direction.sqrMagnitude <= MoveInputThresholdSqr)
         {
-            return;
+            return false;
         }
 
-        Quaternion targetRotation = Quaternion.LookRotation(moveDirection, Vector3.up);
+        Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
 
-        _visualRoot.rotation = Quaternion.Slerp(
+        // 回転前の残り角度で「まだ旋回中か」を判定する（旋回中は歩行モーションを流すため）。
+        bool stillTurning = Quaternion.Angle(_visualRoot.rotation, targetRotation) > TurnAlignedEpsilonDeg;
+
+        _visualRoot.rotation = Quaternion.RotateTowards(
             _visualRoot.rotation,
             targetRotation,
-            _turnSpeed * Time.deltaTime
+            _turnSpeedDegPerSec * Time.deltaTime
         );
+
+        return stillTurning;
     }
 }
