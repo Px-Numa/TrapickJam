@@ -10,17 +10,22 @@ public class UIButtonWindowInteraction: MonoBehaviour
 
     private void Awake()
     {
-        if(_uiManager==null) Debug.LogError("_uiManagerがセットされていません", this);
-        if(_window==null) Debug.LogError("_windowがセットされていません", this);
+        //nullチェック
+        if (!(
+            ComponentValidator.Validate(_uiManager, this) &
+            ComponentValidator.Validate(_window, this)
+        )) enabled = false;   
     }
 
     public void CloseWindow()
     {
+        if (!enabled) return;
         if (_window.IsOpen) _uiManager.CloseWindow(_window);
     }
 
     public void OpenWindow()
     {
+        if (!enabled) return;
         if (!_window.IsOpen) _uiManager.OpenWindow(_window);
     }
 }

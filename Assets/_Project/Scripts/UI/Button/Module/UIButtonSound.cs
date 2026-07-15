@@ -16,7 +16,7 @@ public class UIButtonSound : MonoBehaviour
 
     private void Awake()
     {
-        _audioSource = GameObject.Find("ButtonAudioSource").GetComponent<AudioSource>();
+        _audioSource = GameObject.Find("ButtonAudioSource")?.GetComponent<AudioSource>();
         if (_audioSource == null) Debug.LogError("ButtonAudioSourceオブジェクトが見つかりません。ヒエラルキー上に配置してください。", this);
     }
 
@@ -25,7 +25,7 @@ public class UIButtonSound : MonoBehaviour
     /// </summary>
     public void PlayHover()
     {
-        if (_hoverClip!=null) _audioSource.PlayOneShot(_hoverClip);
+        if (_hoverClip!=null) _audioSource?.PlayOneShot(_hoverClip);
     }
 
     /// <summary>
@@ -33,6 +33,6 @@ public class UIButtonSound : MonoBehaviour
     /// </summary>
     public void PlayClick()
     {
-        if (_clickClip!=null) _audioSource.PlayOneShot(_clickClip);
+        if (_clickClip!=null) _audioSource?.PlayOneShot(_clickClip);
     }
 }

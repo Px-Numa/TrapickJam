@@ -151,7 +151,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_Name
-      value: RsumuButton
+      value: ResumeButton
       objectReference: {fileID: 0}
     - target: {fileID: 7829197447498568938, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.size
