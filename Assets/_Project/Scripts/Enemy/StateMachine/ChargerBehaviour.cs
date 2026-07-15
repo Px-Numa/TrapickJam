@@ -199,4 +199,9 @@ public class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
     {
         // チャージャーでは何もしない
     }
+
+    public bool TryStartAttack()
+    {
+        return false;
+    }
 }

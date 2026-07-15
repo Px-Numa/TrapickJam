@@ -28,4 +28,6 @@ public interface IEnemyBehaviour
     void PlayHitAnimation();
 
     void StopMoveAnimation();
+
+    bool TryStartAttack();
 }
