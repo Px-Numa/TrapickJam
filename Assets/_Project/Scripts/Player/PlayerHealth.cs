@@ -60,8 +60,11 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
     // 現在HPの割合（0〜1）。EnemyController.HpRatio と同じ公開形（0除算ガード付き）。
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
 
-    // HP が変動したときに発火（ハートUIの差分更新などに使う）。
+    // HP が変動したときに発火（ハートUIの差分更新などに使う）。回復など被弾以外の変動でも発火する。
     public event Action OnHealthChanged;
+    // 実際にダメージを受けたときのみ発火（被弾演出専用。EnemyController/DecoyController と同じ公開形）。
+    // OnHealthChanged の後に発火するため、購読側は更新済みの表示状態に対して演出をかけられる。
+    public event Action OnDamaged;
     // 死亡時に発火（演出やスコア処理などの拡張ポイント）。
     public event Action OnDied;
 
@@ -122,6 +125,9 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         Debug.Log($"プレイヤーが {amount} ダメージを受けた（残りHP: {_currentHp}/{_maxHp}）");
 
         OnHealthChanged?.Invoke();
+
+        // 被弾専用イベント（ハートUIの振動などの演出用）。表示更新（OnHealthChanged）の後に発火する。
+        OnDamaged?.Invoke();
 
         // 被弾アニメ＋短時間の操作ロック（既存演出）を再生する。
         _damageReaction?.PlayGettingHit();
