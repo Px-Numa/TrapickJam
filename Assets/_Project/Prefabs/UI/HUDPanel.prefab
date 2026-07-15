@@ -157,11 +157,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3338142557819667161}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 95}
-  m_SizeDelta: {x: 240, y: 24}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 100, y: -20}
+  m_SizeDelta: {x: 260, y: 24}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &4554376957356526527
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -179,13 +179,13 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 4
+  m_ChildAlignment: 3
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 100, y: 100}
+  m_CellSize: {x: 24, y: 24}
   m_Spacing: {x: 2, y: 0}
-  m_Constraint: 0
-  m_ConstraintCount: 2
+  m_Constraint: 2
+  m_ConstraintCount: 1
 --- !u!114 &1269471387753371277
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -198,6 +198,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13e136917c2198b4281156f1211674f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeartDisplay
+  _screenCorner: 0
+  _screenMargin: {x: 100, y: 20}
   _heartIconPrefab: {fileID: 5848249447173192624, guid: 579a64e17bad5f3478cc7c9db1c3fde6, type: 3}
   _gridParent: {fileID: 1665559387279604260}
   _heartSize: {x: 24, y: 24}

@@ -13,6 +13,32 @@ using UnityEngine.UI;
 /// </summary>
 public class HeartDisplay : MonoBehaviour
 {
+    /// <summary>
+    /// ハート列の配置基準となる画面の隅。
+    /// </summary>
+    public enum ScreenCorner
+    {
+        /// <summary>左上</summary>
+        TopLeft,
+        /// <summary>右上</summary>
+        TopRight,
+        /// <summary>左下</summary>
+        BottomLeft,
+        /// <summary>右下</summary>
+        BottomRight,
+    }
+
+    [Header("配置")]
+    /// <summary>
+    /// ハート列を画面のどの隅に配置するか。
+    /// アンカー・ピボット・整列方向はこの設定から自動で決まる。
+    /// </summary>
+    [SerializeField] private ScreenCorner _screenCorner = ScreenCorner.TopLeft;
+    /// <summary>
+    /// 基準の隅から画面内側へ向かう余白（px）。x=横方向、y=縦方向。
+    /// </summary>
+    [SerializeField] private Vector2 _screenMargin = new Vector2(10f, 10f);
+
     [Header("構築")]
     /// <summary>
     /// ハートアイコンのPrefab（Imageのみの小オブジェクト）。
@@ -79,6 +105,7 @@ public class HeartDisplay : MonoBehaviour
             return;
         }
 
+        ApplyPosition();
         SetupGrid();
 
         // 編集時に置いたモック等が残っていると重複表示されるため、起動時に一度クリアしてから生成する。
@@ -109,7 +136,35 @@ public class HeartDisplay : MonoBehaviour
     }
 
     /// <summary>
+    /// 配置設定（_screenCorner / _screenMargin）に応じて、ハート列のアンカー・ピボット・位置を適用する。
+    /// インスペクター上の値変更でも呼ばれる（OnValidate 経由）ため、エディター編集中も配置を確認できる。
+    /// </summary>
+    private void ApplyPosition()
+    {
+        if (_gridParent == null)
+        {
+            return;
+        }
+
+        // 基準の隅ごとのアンカー位置（0=左/下端、1=右/上端）を決める。
+        float anchorX = (_screenCorner == ScreenCorner.TopLeft || _screenCorner == ScreenCorner.BottomLeft) ? 0f : 1f;
+        float anchorY = (_screenCorner == ScreenCorner.TopLeft || _screenCorner == ScreenCorner.TopRight) ? 1f : 0f;
+        Vector2 anchor = new Vector2(anchorX, anchorY);
+
+        // 余白は常に「画面の内側」へ向かう符号にする（右基準なら負のx、上基準なら負のy）。
+        float offsetX = anchorX == 0f ? _screenMargin.x : -_screenMargin.x;
+        float offsetY = anchorY == 0f ? _screenMargin.y : -_screenMargin.y;
+
+        // アンカーとピボットを同じ隅に揃えることで、余白の計算を単純なオフセットにする。
+        _gridParent.anchorMin = anchor;
+        _gridParent.anchorMax = anchor;
+        _gridParent.pivot = anchor;
+        _gridParent.anchoredPosition = new Vector2(offsetX, offsetY);
+    }
+
+    /// <summary>
     /// GridLayoutGroup にハートのセルサイズと1行構成を適用する（HUDController.SetupGrid と同流儀）。
+    /// 整列方向は配置基準の隅に合わせる（左基準なら左詰め、右基準なら右詰め）。
     /// </summary>
     private void SetupGrid()
     {
@@ -120,7 +175,30 @@ public class HeartDisplay : MonoBehaviour
         gridLayout.cellSize = _heartSize;
         gridLayout.constraint = GridLayoutGroup.Constraint.FixedRowCount;
         gridLayout.constraintCount = 1;
+
+        // 左側の隅なら左詰め、右側の隅なら右詰めで並べる。
+        bool isLeftSide = _screenCorner == ScreenCorner.TopLeft || _screenCorner == ScreenCorner.BottomLeft;
+        gridLayout.childAlignment = isLeftSide ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
     }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        // インスペクターで配置設定を変更した際、エディター上でも位置へ反映する。
+        // OnValidate 内で直接 RectTransform を変更すると Unity が SendMessage 警告を出すことがあるため、
+        // 1フレーム遅延させてから適用する（適用前に破棄された場合に備えて null チェックする）。
+        UnityEditor.EditorApplication.delayCall += () =>
+        {
+            if (this == null || _gridParent == null)
+            {
+                return;
+            }
+
+            ApplyPosition();
+            SetupGrid();
+        };
+    }
+#endif
 
     // 起動前から _gridParent 配下に残っている子オブジェクトを全て破棄する。
     private void ClearExistingHearts()
