@@ -52,6 +52,7 @@ public sealed class CircularProgressGauge : MonoBehaviour
     public void Show(Transform target, CircularProgressGaugeStyle style = null)
     {
         EnsureVisuals();
+        StopRunningAnimations();
 
         _target = target;
         _style = style ?? _defaultStyle ?? new CircularProgressGaugeStyle();
@@ -124,18 +125,7 @@ public sealed class CircularProgressGauge : MonoBehaviour
 
     public void HideImmediate()
     {
-        if (_hideCoroutine != null)
-        {
-            StopCoroutine(_hideCoroutine);
-            _hideCoroutine = null;
-        }
-
-        if (_impactCoroutine != null)
-        {
-            StopCoroutine(_impactCoroutine);
-            _impactCoroutine = null;
-        }
-        _impactScaleOffset = 0f;
+        StopRunningAnimations();
 
         if (_destroyOnHide)
         {
@@ -172,6 +162,23 @@ public sealed class CircularProgressGauge : MonoBehaviour
         }
 
         _hideCoroutine = StartCoroutine(HideRoutine(completed));
+    }
+
+    private void StopRunningAnimations()
+    {
+        if (_hideCoroutine != null)
+        {
+            StopCoroutine(_hideCoroutine);
+            _hideCoroutine = null;
+        }
+
+        if (_impactCoroutine != null)
+        {
+            StopCoroutine(_impactCoroutine);
+            _impactCoroutine = null;
+        }
+
+        _impactScaleOffset = 0f;
     }
 
     private IEnumerator HideRoutine(bool completed)
@@ -271,7 +278,11 @@ public sealed class CircularProgressGauge : MonoBehaviour
 
     private void EnsureVisuals()
     {
-        if (_canvasGroup != null && _progressImage != null && _visualRoot != null)
+        if (_canvasGroup != null
+            && _visualRoot != null
+            && _outlineImage != null
+            && _backgroundImage != null
+            && _progressImage != null)
         {
             return;
         }
@@ -298,6 +309,11 @@ public sealed class CircularProgressGauge : MonoBehaviour
         }
 
         _rectTransform.sizeDelta = new Vector2(ReferenceSize, ReferenceSize);
+
+        if (_visualRoot != null)
+        {
+            Destroy(_visualRoot.gameObject);
+        }
 
         _visualRoot = CreateVisualRoot(transform);
 
