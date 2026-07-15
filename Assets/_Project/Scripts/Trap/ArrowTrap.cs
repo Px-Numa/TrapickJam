@@ -37,6 +37,10 @@ public class ArrowTrap : MonoBehaviour
         // LaunchSettings 未設定時は発動させない（中途半端に動かして設定ミスを隠さない）
         if (_launchSettings == null) return;
 
+        // トリガーのどこに触れても同一軌道で吹っ飛ぶよう、被弾処理の前にトラップ中央へワープさせる。
+        // トラップのルートも敵のピボットも接地点基準なので、y ごと合わせて予告線の起点と完全に一致させる。
+        enemy.WarpTo(transform.position);
+
         // 実際の吹っ飛ばしに使う LaunchMovement を LaunchSettings から生成する。
         // 予告線の距離計算（LaunchSettings.GetPredictedLaunchDistance）と同一パラメータが保証される。
         LaunchMovement movement = _launchSettings.BuildLaunchMovement();

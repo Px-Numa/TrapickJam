@@ -40,6 +40,9 @@ public class LegTrap : MonoBehaviour
         _capturedEnemy = enemy;
         _triggerCollider.enabled = false;
 
+        // トリガーのどこに触れても罠の中心で挟まれて見えるよう、作動アニメーションの前にトラップ中央へワープさせる。
+        enemy.WarpTo(transform.position);
+
         if (_animator != null)
         {
             _animator.ResetTrigger(ActivateHash);
