@@ -210,6 +210,7 @@ MonoBehaviour:
   _fullColor: {r: 1, g: 1, b: 1, a: 1}
   _halfColor: {r: 1, g: 1, b: 1, a: 1}
   _emptyColor: {r: 1, g: 1, b: 1, a: 1}
+  _flashMaterial: {fileID: 2100000, guid: 9d3c6a1e5b7f42d8a0c4e2b6f8d91c35, type: 2}
 --- !u!1 &7702736772271240712
 GameObject:
   m_ObjectHideFlags: 0

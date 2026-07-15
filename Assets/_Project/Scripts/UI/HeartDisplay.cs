@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -75,10 +76,51 @@ public class HeartDisplay : MonoBehaviour
     // 空状態の色。
     [SerializeField] private Color _emptyColor = Color.white;
 
+    [Header("演出（被弾時の振動）")]
+    // 被弾時にハート列全体を揺らす時間（秒）。
+    [SerializeField, Min(0.05f)] private float _shakeDuration = 0.35f;
+    // 振動の強さ（px）。ハート列がこの範囲でランダムに揺れる。
+    [SerializeField, Min(0f)] private float _shakeStrength = 6f;
+    // 振動の細かさ（1秒あたりの揺れ回数の目安）。
+    [SerializeField, Min(1)] private int _shakeVibrato = 30;
+
+    [Header("演出（減ったハートのパンチスケール）")]
+    // パンチスケールの膨らみ量（1.0基準の加算量。0.4なら最大1.4倍）。
+    [SerializeField, Min(0f)] private float _punchScale = 0.4f;
+    // パンチスケールの再生時間（秒）。
+    [SerializeField, Min(0.05f)] private float _punchDuration = 0.3f;
+
+    [Header("演出（減ったハートの白フラッシュ）")]
+    // 白フラッシュ用マテリアル（TrapCollector/UIHeartFlash シェーダー）。未割当ならフラッシュは行わない。
+    [SerializeField] private Material _flashMaterial;
+    // フラッシュが白から通常表示へ戻るまでの時間（秒）。
+    [SerializeField, Min(0.05f)] private float _flashDuration = 0.25f;
+
+    [Header("演出（低HP警告の脈動）")]
+    // この値以下のHP（0は除く）でハート列が脈動を開始する（4=ハート2個分）。
+    [SerializeField, Min(1)] private int _lowHpThreshold = 4;
+    // 脈動時の最大スケール倍率。
+    [SerializeField, Min(1f)] private float _pulseScale = 1.08f;
+    // 脈動の片道時間（秒）。往復でこの2倍の周期になる。
+    [SerializeField, Min(0.1f)] private float _pulseHalfDuration = 0.5f;
+
+    // フラッシュシェーダーのプロパティID（毎回の文字列引きを避けるためキャッシュ）。
+    private static readonly int _FlashAmountId = Shader.PropertyToID("_FlashAmount");
+
     // 監視対象のプレイヤーHP。Start でシーン内から検索してキャッシュする。
     private PlayerHealth _playerHealth;
     // 生成済みのハートアイコン群。Refresh で状態を差し替える。
     private Image[] _heartImages;
+    // 振動Tween。連続被弾時は Kill→位置復帰→再開始する。
+    private Tween _shakeTween;
+    // 低HP脈動Tween。閾値を跨いだタイミングで開始/停止する。
+    private Tween _pulseTween;
+    // ハートごとのフラッシュTween。再フラッシュ時に前回分を Kill する。
+    private Tween[] _flashTweens;
+    // ハートごとのフラッシュ用マテリアルインスタンス（初回フラッシュ時に遅延生成、OnDestroy で破棄）。
+    private Material[] _flashMaterialInstances;
+    // 振動の基準となるハート列の初期位置（ApplyPosition で決まる値）。
+    private Vector2 _containerBasePosition;
 
     private void Start()
     {
@@ -114,6 +156,8 @@ public class HeartDisplay : MonoBehaviour
         // 最大HPから必要なハート数を算出して生成する（_hpPerHeart は Min(1) 属性により0除算は起きない）。
         int heartCount = Mathf.CeilToInt((float)_playerHealth.MaxHp / _hpPerHeart);
         _heartImages = new Image[heartCount];
+        _flashTweens = new Tween[heartCount];
+        _flashMaterialInstances = new Material[heartCount];
 
         for (int i = 0; i < heartCount; i++)
         {
@@ -121,8 +165,9 @@ public class HeartDisplay : MonoBehaviour
             _heartImages[i] = heart;
         }
 
-        // HP変動イベントを購読し、初期状態を反映する。
+        // HP変動イベントを購読し、初期状態を反映する。被弾専用イベントは演出用に別途購読する。
         _playerHealth.OnHealthChanged += Refresh;
+        _playerHealth.OnDamaged += OnPlayerDamaged;
         Refresh();
     }
 
@@ -132,6 +177,128 @@ public class HeartDisplay : MonoBehaviour
         if (_playerHealth != null)
         {
             _playerHealth.OnHealthChanged -= Refresh;
+            _playerHealth.OnDamaged -= OnPlayerDamaged;
+        }
+
+        // 実行中のTweenを全て停止する（SetLink による自動Killの二重防御）。
+        _shakeTween?.Kill();
+        _pulseTween?.Kill();
+
+        if (_flashTweens != null)
+        {
+            for (int i = 0; i < _flashTweens.Length; i++)
+            {
+                _flashTweens[i]?.Kill();
+            }
+        }
+
+        // フラッシュ用に生成したマテリアルインスタンスを破棄する（リーク防止）。
+        if (_flashMaterialInstances != null)
+        {
+            for (int i = 0; i < _flashMaterialInstances.Length; i++)
+            {
+                if (_flashMaterialInstances[i] != null)
+                {
+                    Destroy(_flashMaterialInstances[i]);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 被弾時の演出一式（振動・パンチスケール・白フラッシュ）。
+    /// PlayerHealth.OnDamaged から呼ばれる（OnHealthChanged による表示更新の後）。
+    /// </summary>
+    private void OnPlayerDamaged()
+    {
+        if (_playerHealth == null || _heartImages == null || _heartImages.Length == 0)
+        {
+            return;
+        }
+
+        // --- 振動: ハート列全体（コンテナ）を揺らす ---
+        // GridLayoutGroup が子の位置を管理しているため、個々のハートではなくコンテナを揺らす。
+        // Shake は終了時に開始位置へ戻るが、連続被弾で途中 Kill するとズレるため、毎回基準位置へ復帰してから開始する。
+        _shakeTween?.Kill();
+        _gridParent.anchoredPosition = _containerBasePosition;
+        _shakeTween = _gridParent.DOShakeAnchorPos(_shakeDuration, _shakeStrength, _shakeVibrato)
+            .SetLink(gameObject);
+
+        // --- 変化したハートの特定 ---
+        // 現在HPが属するハート（例: HP20→18 なら index9、HP3→2 なら index1）が「今回減ったハート」。
+        int index = Mathf.Min(_playerHealth.CurrentHp / _hpPerHeart, _heartImages.Length - 1);
+
+        if (_heartImages[index] == null)
+        {
+            return;
+        }
+
+        // --- パンチスケール: 減ったハートが一瞬膨らんで戻る ---
+        // GridLayoutGroup はスケールを管理しないためレイアウトと競合しない。
+        RectTransform heartRect = _heartImages[index].rectTransform;
+        heartRect.DOKill();
+        heartRect.localScale = Vector3.one;
+        heartRect.DOPunchScale(Vector3.one * _punchScale, _punchDuration)
+            .SetLink(gameObject);
+
+        // --- 白フラッシュ: 減ったハートが白く光ってから通常表示に戻る ---
+        PlayFlash(index);
+    }
+
+    // 指定ハートの白フラッシュを再生する。専用マテリアル未割当の場合は何もしない。
+    private void PlayFlash(int index)
+    {
+        if (_flashMaterial == null)
+        {
+            return;
+        }
+
+        // マテリアルインスタンスは初回フラッシュ時に生成してハートに割り当てる
+        // （_FlashAmount=0 なら UI/Default と同じ見た目のため、以降は付けたままで問題ない）。
+        if (_flashMaterialInstances[index] == null)
+        {
+            _flashMaterialInstances[index] = new Material(_flashMaterial);
+            _heartImages[index].material = _flashMaterialInstances[index];
+        }
+
+        Material instance = _flashMaterialInstances[index];
+
+        // 前回のフラッシュが残っていれば止め、白（1）から通常（0）へ減衰させる。
+        _flashTweens[index]?.Kill();
+        instance.SetFloat(_FlashAmountId, 1f);
+        _flashTweens[index] = DOTween.To(
+                () => instance.GetFloat(_FlashAmountId),
+                value => instance.SetFloat(_FlashAmountId, value),
+                0f,
+                _flashDuration)
+            .SetEase(Ease.OutQuad)
+            .SetLink(gameObject);
+    }
+
+    /// <summary>
+    /// 低HP警告の脈動を現在HPに応じて開始/停止する。Refresh のたびに評価される。
+    /// </summary>
+    private void UpdateLowHpPulse()
+    {
+        // HP0（死亡）では脈動しない。閾値以下かつ生存中のみ脈動する。
+        bool shouldPulse = _playerHealth != null
+            && _playerHealth.CurrentHp > 0
+            && _playerHealth.CurrentHp <= _lowHpThreshold;
+
+        if (shouldPulse && _pulseTween == null)
+        {
+            // ゆっくり拡大縮小を無限に繰り返す（配置基準の隅を支点に脈動する）。
+            _pulseTween = _gridParent.DOScale(_pulseScale, _pulseHalfDuration)
+                .SetLoops(-1, LoopType.Yoyo)
+                .SetEase(Ease.InOutSine)
+                .SetLink(gameObject);
+        }
+        else if (!shouldPulse && _pulseTween != null)
+        {
+            // 閾値を上回った（将来の回復）か死亡したら停止して等倍へ戻す。
+            _pulseTween.Kill();
+            _pulseTween = null;
+            _gridParent.localScale = Vector3.one;
         }
     }
 
@@ -160,6 +327,9 @@ public class HeartDisplay : MonoBehaviour
         _gridParent.anchorMax = anchor;
         _gridParent.pivot = anchor;
         _gridParent.anchoredPosition = new Vector2(offsetX, offsetY);
+
+        // 振動演出の基準位置として記録する（振動後・連続被弾時にこの位置へ復帰する）。
+        _containerBasePosition = _gridParent.anchoredPosition;
     }
 
     /// <summary>
@@ -245,6 +415,9 @@ public class HeartDisplay : MonoBehaviour
                 ApplyHeartState(_heartImages[i], _emptyHeartSprite, _emptyColor);
             }
         }
+
+        // HPの増減に応じて低HP警告の脈動を開始/停止する。
+        UpdateLowHpPulse();
     }
 
     // ハート1個にスプライトと色を適用する（BaseSlot.Refresh のスプライト差し替えパターン）。
