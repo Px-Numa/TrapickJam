@@ -67,6 +67,14 @@ public class TrapPlacementController : MonoBehaviour
 
     [Header("Input")]
     [SerializeField] private bool _inputEnabled = true;
+    // 回転の刻み角度（度）。スペースキー回転とマウスエイムのスナップの両方で使う。
+    [Min(1f)] [SerializeField] private float _rotationStepDeg = 90f;
+    // マウスエイムを発動させるマウス移動量の閾値（ピクセル/フレーム）。
+    // 動いていないフレームでは回転を更新せず、スペースキーによる回転を上書きしないようにする。
+    [Min(0f)] [SerializeField] private float _mouseAimDeltaThreshold = 0.5f;
+    // マウスエイムを適用する、プレビュー位置からカーソル投影点までの最小距離（メートル）。
+    // カーソルがプレビュー直上にあると方向が不安定になるため、近すぎる場合は無視する。
+    [Min(0.01f)] [SerializeField] private float _mouseAimMinDistance = 0.3f;
 
     [SerializeField] private InventoryModelProvider _inventoryModelProvider;
 
@@ -79,6 +87,9 @@ public class TrapPlacementController : MonoBehaviour
     private KnockbackPredictionLine _predictionLine;
     private Transform _previewTransform;
     private TrapInstance _currentPreviewTrap;
+
+    // マウスエイムのカーソル投影に使うメインカメラのキャッシュ（毎フレームの Camera.main 呼び出しを避ける）
+    private Camera _mainCamera;
 
     private bool _canPlace;
     private bool _hasPlacementPosition;
@@ -156,10 +167,10 @@ public class TrapPlacementController : MonoBehaviour
 
         UpdatePreviewObject();
 
-        // スペースキーで設置プレビューを90度ずつ回転させる
+        // スペースキーで設置プレビューを刻み角度（90度）ずつ回転させる
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && _previewTransform != null)
         {
-            _rotationOffsetDeg = (_rotationOffsetDeg + 90f) % 360f;
+            _rotationOffsetDeg = (_rotationOffsetDeg + _rotationStepDeg) % 360f;
         }
 
         UpdatePlacementPreview();
@@ -317,6 +328,10 @@ public class TrapPlacementController : MonoBehaviour
         Vector3 halfExtents = CurrentHalfExtents;
 
         _placementPosition = groundPoint + Vector3.up * halfExtents.y;
+
+        // マウスが動いたフレームでは、カーソル方向に基づいて回転オフセットをスナップ更新する
+        UpdateMouseAimOffset(direction);
+
         _placementRotation = Quaternion.LookRotation(direction, Vector3.up) * Quaternion.Euler(0f, _rotationOffsetDeg, 0f);
         _hasPlacementPosition = true;
 
@@ -673,6 +688,65 @@ public class TrapPlacementController : MonoBehaviour
         Gizmos.DrawWireCube(Vector3.zero, _pickupDetectionHalfExtents * 2.0f);
 
         Gizmos.matrix = oldMatrix;
+    }
+
+    // マウスカーソルの方向へ設置プレビューを向けるための回転オフセットを更新する。
+    // カーソルを設置面の高さの水平面へ投影し、基準方向（プレイヤーの向き）との差分角を
+    // 刻み角度（_rotationStepDeg、既定90度）に丸めてオフセットに設定する。
+    // これにより、マウスをぐるぐる回すとトラップも追従して回るが、
+    // 向き自体は従来のスペースキー回転で再現できる方向（基準±90度の倍数）にしかならない。
+    private void UpdateMouseAimOffset(Vector3 baseDirection)
+    {
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null)
+        {
+            return;
+        }
+
+        // マウスが動いていないフレームでは更新しない（スペースキーによる回転を上書きしないため）
+        Vector2 mouseDelta = mouse.delta.ReadValue();
+
+        if (mouseDelta.sqrMagnitude < _mouseAimDeltaThreshold * _mouseAimDeltaThreshold)
+        {
+            return;
+        }
+
+        // メインカメラは Start 時点で未生成の場合もあるため、未取得なら遅延取得する
+        if (_mainCamera == null)
+        {
+            _mainCamera = Camera.main;
+
+            if (_mainCamera == null)
+            {
+                return;
+            }
+        }
+
+        // カーソルを設置面の高さの水平面へ投影する（地形レイヤーに依存せず常に交点が求まる）
+        Ray cursorRay = _mainCamera.ScreenPointToRay(mouse.position.ReadValue());
+        Plane placementPlane = new Plane(Vector3.up, _placementPosition);
+
+        if (!placementPlane.Raycast(cursorRay, out float enterDistance))
+        {
+            return;
+        }
+
+        Vector3 aimPoint = cursorRay.GetPoint(enterDistance);
+        Vector3 aimDirection = aimPoint - _placementPosition;
+        aimDirection.y = 0f;
+
+        // カーソルがプレビューに近すぎると方向が不安定になるため無視する
+        if (aimDirection.sqrMagnitude < _mouseAimMinDistance * _mouseAimMinDistance)
+        {
+            return;
+        }
+
+        // 基準方向からの符号付き角度を刻み角度に丸め、0〜360度に正規化してオフセットに設定する
+        // （_rotationStepDeg は [Min(1f)] 属性により0にならないため、0除算は発生しない）
+        float signedAngleDeg = Vector3.SignedAngle(baseDirection, aimDirection, Vector3.up);
+        float snappedDeg = Mathf.Round(signedAngleDeg / _rotationStepDeg) * _rotationStepDeg;
+        _rotationOffsetDeg = (snappedDeg % 360f + 360f) % 360f;
     }
 
     private Vector3 GetPlayerForwardDirection()
