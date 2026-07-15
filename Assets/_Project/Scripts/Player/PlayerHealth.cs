@@ -29,6 +29,12 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
     // 無敵中の点滅でビジュアルの表示/非表示を切り替える間隔（秒）。
     [SerializeField, Min(0.02f)] private float _blinkInterval = 0.1f;
 
+#if UNITY_EDITOR
+    [Header("デバッグ（エディター専用）")]
+    // Jキー押下時に受けるテスト用ダメージ量（1 = 半ハート分）。
+    [SerializeField, Min(1)] private int _debugKeyDamage = 1;
+#endif
+
     [Header("参照")]
     // プレイヤーのビジュアルルート（子の Visual オブジェクト）。
     // 点滅演出はこの配下の全 Renderer の enabled をトグルして行う。
@@ -89,13 +95,13 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
 #if UNITY_EDITOR
     private void Update()
     {
-        // テスト用：Jキーを押したら突進被弾と同じダメージを受ける（エディタ専用）。
+        // テスト用：Jキーを押したら _debugKeyDamage 分のダメージを受ける（エディタ専用。既定1=半ハート）。
         // 既存の Hキー（PlayerDamageReaction のアニメのみ再生）とは独立したデバッグ入力。
         Keyboard keyboard = Keyboard.current;
 
         if (keyboard != null && keyboard.jKey.wasPressedThisFrame)
         {
-            OnChargeHit();
+            TakeDamage(_debugKeyDamage);
         }
     }
 #endif
