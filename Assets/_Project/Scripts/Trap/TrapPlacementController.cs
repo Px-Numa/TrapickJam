@@ -156,7 +156,8 @@ public class TrapPlacementController : MonoBehaviour
 
         UpdatePreviewObject();
 
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && _previewTransform != null)
+        // スペースキーで設置プレビューを90度ずつ回転させる
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && _previewTransform != null)
         {
             _rotationOffsetDeg = (_rotationOffsetDeg + 90f) % 360f;
         }

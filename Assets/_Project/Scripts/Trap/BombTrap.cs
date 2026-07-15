@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 敵が接触すると爆発し、トラップの forward 方向へ山なり軌道で吹っ飛ばすトラップ。
-// 着地位置はトラップ設置時の回転（R キー）で指定する。
+// 着地位置はトラップ設置時の回転（スペースキー）で指定する。
 // 吹っ飛ばしの飛翔パラメータと予告線対応（ILaunchPreviewProvider）は、
 // 同じ GameObject にアタッチする LaunchSettings コンポーネントが一元的に担う。
 [RequireComponent(typeof(Collider))]
