@@ -11,7 +11,6 @@ public class ChargeState : EnemyStateBase
 
     public override void Enter()
     {
-        Debug.Log("Charge Enter");
 
         bool success = Enemy.Behaviour.StartCharge();
 

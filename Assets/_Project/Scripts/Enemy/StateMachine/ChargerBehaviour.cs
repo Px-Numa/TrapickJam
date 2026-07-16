@@ -187,17 +187,14 @@ public class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
 
     public void PlayAttackAnimation()
     {
-        // Chargerはまだ使わない
     }
 
     public void PlayHitAnimation()
     {
-        // Chargerはまだ使わない
     }
 
     public void StopMoveAnimation()
     {
-        // チャージャーでは何もしない
     }
 
     public bool TryStartAttack()
