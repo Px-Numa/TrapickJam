@@ -4,104 +4,172 @@ public class SlimeBehaviour :
     MonoBehaviour,
     IEnemyBehaviour
 {
-    private Vector3 _hopDirection;
+    [SerializeField] private Animator _animator;
+    [SerializeField] private float _moveSpeed = 2.0f;
 
+    private Vector3 _moveDirection;
     private IEnemyContext _context;
 
-    // 標的（デコイ優先 → 無ければプレイヤー）が攻撃範囲内かを判定する。
-    // ※現状どこからも呼ばれていない死にコードだが、将来スライムの攻撃遷移を実装したときに
-    //   デコイにも反応させられるよう、標的取得は GetCurrentTarget() に統一しておく。
-    private bool IsInAttackRange()
-    {
-        Transform target = _context.GetCurrentTarget();
-        if (target == null)
-            return false;
+    private static readonly int IsMovingHash =
+        Animator.StringToHash("IsMoving");
 
-        float distance =
-            Vector3.Distance(
-                _context.Position,
-                target.position
-            );
+    private static readonly int IsAttackingHash =
+        Animator.StringToHash("IsAttacking");
 
-        return distance <= _context.AttackRange;
-    }
+    private static readonly int HitHash =
+        Animator.StringToHash("Hit");
 
-    public void Initialize(
-        IEnemyContext context)
+    public void Initialize(IEnemyContext context)
     {
         _context = context;
+
+        if (_animator == null)
+        {
+            _animator = GetComponentInChildren<Animator>();
+        }
+
+        if (_animator == null)
+        {
+            Debug.LogError(
+                $"[{nameof(SlimeBehaviour)}] " +
+                $"{name} �̎q�I�u�W�F�N�g��Animator������܂���B"
+            );
+        }
+    }
+
+    public void PlayAttackAnimation()
+    {
+        if (_animator == null)
+        {
+            return;
+        }
+
+        _animator.SetBool(IsMovingHash, false);
+        _animator.SetBool(IsAttackingHash, true);
+    }
+
+    public void PlayHitAnimation()
+    {
+        if (_animator == null)
+        {
+            return;
+        }
+
+        _animator.SetTrigger(HitHash);
+    }
+
+    public void StopMoveAnimation()
+    {
+        if (_animator == null)
+        {
+            return;
+        }
+
+        _animator.SetBool(IsMovingHash, false);
+    }
+
+    public bool IsAttackTargetInRange()
+    {
+        Transform target = _context.GetCurrentTarget();
+
+        if (target == null)
+        {
+            return false;
+        }
+
+        Vector3 difference =
+            target.position - _context.Position;
+
+        difference.y = 0f;
+
+        return difference.sqrMagnitude
+            <= _context.AttackRange * _context.AttackRange;
     }
 
     public void StartHop()
     {
-        // 標的は必ず GetCurrentTarget() から取得する（検知範囲内にデコイがあればデコイ優先）。
-        // 標的が居ない（プレイヤー未発見など）場合はホップ方向を更新せず、直前の向きを維持する。
         Transform target = _context.GetCurrentTarget();
 
         if (target != null)
         {
-            Vector3 dir =
-                target.position
-                - _context.Position;
-
-            dir.y = 0f;
-
-            if (dir.sqrMagnitude > 0.001f)
-            {
-                _hopDirection = dir.normalized;
-            }
+            UpdateMoveDirection(target);
         }
 
-        Vector3 velocity =
-            _context.VerticalVelocity;
-
-        velocity.y = 4f;
-
-        _context.VerticalVelocity =
-            velocity;
+        if (_animator != null)
+        {
+            _animator.SetBool(IsMovingHash, true);
+        }
     }
 
     public void DoHopMovement()
     {
+        Transform target = _context.GetCurrentTarget();
+
+        if (target == null)
+        {
+            StopMoveAnimation();
+            _context.ApplyGravityOnly();
+            return;
+        }
+
+        // �v���C���[�Ȃǂ̈ړ��ɒǏ]���邽�ߖ��t���[���X�V����
+        UpdateMoveDirection(target);
+
+        if (_moveDirection.sqrMagnitude > 0.001f)
+        {
+            _context.RotateVisualToward(_moveDirection);
+        }
+
         Vector3 velocity =
-      _hopDirection * 2f
-      + _context.VerticalVelocity;
+            _moveDirection * _moveSpeed
+            + _context.VerticalVelocity;
 
         _context.CharacterController.Move(
             velocity * Time.deltaTime
         );
     }
 
+    private void UpdateMoveDirection(Transform target)
+    {
+        Vector3 direction =
+            target.position - _context.Position;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            _moveDirection = direction.normalized;
+        }
+    }
+
     public void DoWindupMovement()
     {
-        // 標的（デコイ優先 → 無ければプレイヤー）を基準に後退する。標的が居なければ重力のみ適用。
         Transform target = _context.GetCurrentTarget();
+
         if (target == null)
         {
             _context.ApplyGravityOnly();
             return;
         }
 
-        Vector3 dirToTarget =
+        Vector3 directionToTarget =
             target.position
             - _context.CharacterController.transform.position;
 
-        dirToTarget.y = 0f;
+        directionToTarget.y = 0f;
 
-        if (dirToTarget.sqrMagnitude < 0.001f)
+        if (directionToTarget.sqrMagnitude < 0.001f)
         {
             _context.ApplyGravityOnly();
             return;
         }
 
-        dirToTarget.Normalize();
+        directionToTarget.Normalize();
 
-        _context.RotateVisualToward(
-            dirToTarget
-        );
+        _context.RotateVisualToward(directionToTarget);
 
         Vector3 velocity =
-            -dirToTarget
+            -directionToTarget
             * _context.WindupRetreatSpeed
             + _context.VerticalVelocity;
 
@@ -112,20 +180,20 @@ public class SlimeBehaviour :
 
     public bool StartCharge()
     {
-        // 突進方向も標的（デコイ優先 → 無ければプレイヤー）へ向ける。標的が居なければ突進失敗。
         Transform target = _context.GetCurrentTarget();
+
         if (target == null)
         {
             return false;
         }
 
-        Vector3 dir =
+        Vector3 direction =
             target.position
             - _context.CharacterController.transform.position;
 
-        dir.y = 0f;
+        direction.y = 0f;
 
-        if (dir.sqrMagnitude < 0.001f)
+        if (direction.sqrMagnitude < 0.001f)
         {
             return false;
         }
@@ -135,21 +203,18 @@ public class SlimeBehaviour :
 
         velocity.y = 8f;
 
-        _context.VerticalVelocity =
-            velocity;
-
-        _context.ChargeDirection =
-            dir.normalized;
-
-        _context.CurrentChargeSpeed =
-            4f;
+        _context.VerticalVelocity = velocity;
+        _context.ChargeDirection = direction.normalized;
+        _context.CurrentChargeSpeed = 4f;
 
         return true;
     }
 
     public void DoChargeMovement()
     {
-        _context.RotateVisualToward(_context.ChargeDirection);
+        _context.RotateVisualToward(
+            _context.ChargeDirection
+        );
 
         Vector3 velocity =
             _context.ChargeDirection
@@ -159,17 +224,16 @@ public class SlimeBehaviour :
         _context.CharacterController.Move(
             velocity * Time.deltaTime
         );
-
     }
 
     public void DoRestMovement(float progress)
     {
         _context.CurrentChargeSpeed =
-         Mathf.Lerp(
-             _context.ChargeSpeed,
-             0f,
-             progress
-         );
+            Mathf.Lerp(
+                _context.ChargeSpeed,
+                0f,
+                progress
+            );
 
         Vector3 velocity =
             _context.ChargeDirection
@@ -190,10 +254,6 @@ public class SlimeBehaviour :
 
     public void OnHopFinished()
     {
-        _context.StateMachine.ChangeState(
-        _context.ChargeState
-        );
-        return;
     }
 
     public void OnWindupFinished()
@@ -212,8 +272,36 @@ public class SlimeBehaviour :
 
     public void OnRestFinished()
     {
+        StopMoveAnimation();
+
         _context.StateMachine.ChangeState(
             _context.IdleState
         );
+    }
+
+    public bool TryStartAttack()
+    {
+        if (!IsAttackTargetInRange())
+        {
+            return false;
+        }
+
+        StopMoveAnimation();
+
+        _context.StateMachine.ChangeState(
+            _context.SlimeAttackState
+        );
+
+        return true;
+    }
+
+    public void StopAttackAnimation()
+    {
+        if (_animator == null)
+        {
+            return;
+        }
+
+        _animator.SetBool(IsAttackingHash, false);
     }
 }

@@ -11,7 +11,6 @@ public class WindupState : EnemyStateBase
 
     public override void Enter()
     {
-        Debug.Log("Windup Enter");
 
         _timer = Enemy.WindupDuration;
 

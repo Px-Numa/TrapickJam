@@ -15,7 +15,6 @@ GameObject:
   - component: {fileID: 2482754854140428430}
   - component: {fileID: 7333392033794411725}
   - component: {fileID: 7333392033794411726}
-  - component: {fileID: 33832046555000110}
   m_Layer: 8
   m_Name: Enemy
   m_TagString: Enemy
@@ -93,6 +92,8 @@ MonoBehaviour:
   _weaknesses: []
   _weaknessMultiplier: 2
   _attackRange: 1.5
+  _rigidbodyPushPower: 2
+  _animator: {fileID: 0}
 --- !u!114 &4617503102988613603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -187,18 +188,6 @@ MonoBehaviour:
   _randomizeStartAngle: 1
   _horizontalSpeedRange: {x: 0, y: 0}
   _verticalSpeedRange: {x: 0, y: 0}
---- !u!114 &33832046555000110
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 46350547155754139}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d6c421c3f6e4fd04c950bcfd255a33e0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChargerBehaviour
 --- !u!1 &265106946927293595
 GameObject:
   m_ObjectHideFlags: 0

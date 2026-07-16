@@ -74,9 +74,21 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     public const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
 
+
+    public SlimeAttackState SlimeAttackState
+    {
+        get;
+        private set;
+    }
+
     EnemyStateMachine IEnemyContext.StateMachine
     {
         get => StateMachine;
+    }
+
+    SlimeAttackState IEnemyContext.SlimeAttackState
+    {
+        get => SlimeAttackState;
     }
 
     HopState IEnemyContext.HopState
@@ -147,38 +159,44 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         LaunchedState = new LaunchedState(this);
         StunnedState = new StunnedState(this);
+
+        SlimeAttackState = new SlimeAttackState(this);
     }
 
     protected virtual void Awake()
     {
-        _characterController = GetComponent<CharacterController>();
-        _comboTracker = GetComponent<ComboTracker>();
-        _currentHp = _maxHp;
-        Behaviour = GetComponent<IEnemyBehaviour>();
+        _characterController =
+    GetComponent<CharacterController>();
 
-        // IEnemyBehaviour（ChargerBehaviour 等）が未付与の敵は行動ロジックを持てない。
-        // ここで落とさず警告に留め、他コンポーネントの初期化は継続させる（堅牢化）。
-        if (Behaviour != null)
+        _comboTracker =
+            GetComponent<ComboTracker>();
+
+        _currentHp = _maxHp;
+
+        Behaviour =
+            GetComponent<IEnemyBehaviour>();
+
+        if (Behaviour == null)
         {
-            Behaviour.Initialize(this);
+            Debug.LogError(
+                $"[EnemyController] {name} に IEnemyBehaviour が付与されていません。",
+                this
+            );
+
+            enabled = false;
+            return;
         }
-        else
-        {
-            Debug.LogWarning($"[EnemyController] {name} に IEnemyBehaviour が付与されていません。敵の行動が無効になります。", this);
-        }
+
+        Behaviour.Initialize(this);
 
         CreateStates();
 
-        StateMachine = new EnemyStateMachine();
-        StateMachine.ChangeState(IdleState);
+        StateMachine =
+            new EnemyStateMachine();
 
-        ChargerBehaviour charger =
-            GetComponent<ChargerBehaviour>();
-
-        if (charger != null)
-        {
-            charger.Initialize(this);
-        }
+        StateMachine.ChangeState(
+            IdleState
+        );
     }
 
     public void InitializeHealth(int maxHp)
@@ -247,21 +265,14 @@ public class EnemyController : MonoBehaviour, IEnemyContext
             ? amount * _weaknessMultiplier
             : amount;
 
-        Debug.Log(
-            $"HP Before:{_currentHp}  Damage:{finalDamage}"
-        );
-
+    
         _currentHp -= finalDamage;
 
-        Debug.Log(
-            $"HP After:{_currentHp}"
-        );
 
         OnDamaged?.Invoke();
 
         if (_currentHp <= 0)
         {
-            Debug.Log("Enemy Die");
             Die();
         }
     }

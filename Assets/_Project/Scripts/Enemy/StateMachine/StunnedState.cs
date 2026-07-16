@@ -20,8 +20,6 @@ public class StunnedState : EnemyStateBase
     {
         _timer -= Time.deltaTime;
 
-        Debug.Log(_timer);
-
         Enemy.DoStunnedMovement();
 
         if (_timer <= 0f)
