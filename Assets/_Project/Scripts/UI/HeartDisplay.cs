@@ -105,7 +105,7 @@ public class HeartDisplay : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _pulseHalfDuration = 0.5f;
 
     // フラッシュシェーダーのプロパティID（毎回の文字列引きを避けるためキャッシュ）。
-    private static readonly int _FlashAmountId = Shader.PropertyToID("_FlashAmount");
+    private static readonly int _flashAmountId = Shader.PropertyToID("_FlashAmount");
 
     // 監視対象のプレイヤーHP。Start でシーン内から検索してキャッシュする。
     private PlayerHealth _playerHealth;
@@ -265,10 +265,10 @@ public class HeartDisplay : MonoBehaviour
 
         // 前回のフラッシュが残っていれば止め、白（1）から通常（0）へ減衰させる。
         _flashTweens[index]?.Kill();
-        instance.SetFloat(_FlashAmountId, 1f);
+        instance.SetFloat(_flashAmountId, 1f);
         _flashTweens[index] = DOTween.To(
-                () => instance.GetFloat(_FlashAmountId),
-                value => instance.SetFloat(_FlashAmountId, value),
+                () => instance.GetFloat(_flashAmountId),
+                value => instance.SetFloat(_flashAmountId, value),
                 0f,
                 _flashDuration)
             .SetEase(Ease.OutQuad)
