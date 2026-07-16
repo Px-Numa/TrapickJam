@@ -500,8 +500,30 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2352468514547506675, guid: 8eaf6f8c77bc36842b1385dd2778c0c2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2651469972654437164}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 961645145392064327, guid: 8eaf6f8c77bc36842b1385dd2778c0c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5278886518767774917}
   m_SourcePrefab: {fileID: 100100000, guid: 8eaf6f8c77bc36842b1385dd2778c0c2, type: 3}
+--- !u!1 &341073899490629833 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 961645145392064327, guid: 8eaf6f8c77bc36842b1385dd2778c0c2, type: 3}
+  m_PrefabInstance: {fileID: 712641648220798862}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5278886518767774917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 341073899490629833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46982d90a46e3b24dbaeec43e05c41bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameoverUIInputController
+  _uiManager: {fileID: 5813889712869629322}
+  _confirmDialogWindow: {fileID: 7008659545129126479}
 --- !u!224 &2974181615153734269 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2352468514547506675, guid: 8eaf6f8c77bc36842b1385dd2778c0c2, type: 3}
@@ -517,7 +539,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6434757860264845828, guid: 8eaf6f8c77bc36842b1385dd2778c0c2, type: 3}
   m_PrefabInstance: {fileID: 712641648220798862}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 341073899490629833}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 640727d300157024fa3d56ad6ab3d718, type: 3}
@@ -633,3 +655,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6511841269297538628, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
   m_PrefabInstance: {fileID: 9121298626966705512}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7008659545129126479 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2294195329790730023, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+  m_PrefabInstance: {fileID: 9121298626966705512}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 773d98a5a967da44c8e3c6ae3b43c42d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConfirmDialogWindow
