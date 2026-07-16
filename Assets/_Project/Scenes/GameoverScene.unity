@@ -210,6 +210,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameoverUI
       objectReference: {fileID: 0}
+    - target: {fileID: 3907358710574947454, guid: 87e619d6c478b5344ab8fc64415c8967, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 300
+      objectReference: {fileID: 0}
+    - target: {fileID: 3907358710574947454, guid: 87e619d6c478b5344ab8fc64415c8967, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 300
+      objectReference: {fileID: 0}
+    - target: {fileID: 3907358710574947454, guid: 87e619d6c478b5344ab8fc64415c8967, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -100
+      objectReference: {fileID: 0}
     - target: {fileID: 5188166341404628342, guid: 87e619d6c478b5344ab8fc64415c8967, type: 3}
       propertyPath: m_Pivot.x
       value: 0
