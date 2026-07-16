@@ -483,6 +483,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5667823882187113774, guid: 8eaf6f8c77bc36842b1385dd2778c0c2, type: 3}
+      propertyPath: m_SortingOrder
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6942446413562952538, guid: 8eaf6f8c77bc36842b1385dd2778c0c2, type: 3}
       propertyPath: m_Name
       value: TitleBackCanvas
