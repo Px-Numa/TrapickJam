@@ -21,7 +21,6 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     [SerializeField] private int _weaknessMultiplier = 2;          // 弱点属性のダメージ倍率
     [SerializeField] private float _attackRange = 1.5f;
     [SerializeField] private float _rigidbodyPushPower = 2.0f;      // 接触した動かせるオブジェクト（デコイ等）を押し出す目標速度（体当たりは少し強め。Inspectorで微調整可）
-    [SerializeField] private Animator _animator;
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
     public ComboTracker ComboTracker => _comboTracker;
