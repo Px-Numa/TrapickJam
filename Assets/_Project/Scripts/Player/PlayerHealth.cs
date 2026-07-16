@@ -128,7 +128,12 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         }
 
         _currentHp = Mathf.Max(0, _currentHp - amount);
-        Debug.Log($"プレイヤーが {amount} ダメージを受けた（残りHP: {_currentHp}/{_maxHp}）");
+
+        // 被弾は高頻度で起こり得るため、ログはエディター・開発ビルドのみに絞る（リリースビルドでのスパム防止）。
+        if (Debug.isDebugBuild)
+        {
+            Debug.Log($"プレイヤーが {amount} ダメージを受けた（残りHP: {_currentHp}/{_maxHp}）");
+        }
 
         OnHealthChanged?.Invoke();
 
