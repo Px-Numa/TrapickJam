@@ -76,7 +76,10 @@ public class LegTrap : MonoBehaviour
 
         if (_capturedEnemy != null)
         {
-            FeedbackPlayer.Play(_triggerFeedback, _capturedEnemy.transform.position, transform.forward);
+            // 他トラップ（ArrowTrap 等）と同様にコンボを加算し、HIT 表示・演出へコンボ数を渡す
+            _capturedEnemy.ComboTracker?.IncrementCombo();
+            int combo = _capturedEnemy.ComboTracker != null ? _capturedEnemy.ComboTracker.CurrentCombo : 0;
+            FeedbackPlayer.Play(_triggerFeedback, _capturedEnemy.transform.position, transform.forward, combo);
             _capturedEnemy.TakeDamage(_damage);
             _capturedEnemy.ApplyStun(_stopDuration);
         }
