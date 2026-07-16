@@ -324,7 +324,12 @@ public class TrapPlacementController : MonoBehaviour
 
         Vector3 direction = GetPlayerForwardDirection();
 
-        Vector3 candidatePosition = _playerMovement.transform.position + direction * _placementDistance;
+        // トラップ固有の設置距離が指定されていればそちらを優先する（0 のときは共通の既定値）。
+        float placementDistance = _selectedTrap.PlacementDistanceOverride > 0f
+            ? _selectedTrap.PlacementDistanceOverride
+            : _placementDistance;
+
+        Vector3 candidatePosition = _playerMovement.transform.position + direction * placementDistance;
 
         if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
         {

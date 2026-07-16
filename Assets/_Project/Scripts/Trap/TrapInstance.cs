@@ -23,12 +23,17 @@ public class TrapInstance : MonoBehaviour
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
     [SerializeField] private string _overview;
+    // このトラップ固有の設置距離（メートル）。0 のときは TrapPlacementController 側の共通既定値を使う。
+    // ダイナマイトのように「設置直後に自分で踏んで点火してしまう事故」を避けたいトラップで、
+    // 共通値より遠い距離を Prefab ごとに指定するために使う。
+    [Min(0f)] [SerializeField] private float _placementDistanceOverride = 0f;
 
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
     public Vector3 HalfExtents => _halfExtents;
     public TrapCategory Category => _category;
     public string Overview => _overview;
+    public float PlacementDistanceOverride => _placementDistanceOverride;
 
     // 子オブジェクトを含む全 Renderer のキャッシュ。
     // ハイライト処理で毎フレーム GetComponentsInChildren を呼ばないようにするため Awake で取得する。
