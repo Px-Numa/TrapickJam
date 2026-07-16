@@ -266,21 +266,14 @@ public class EnemyController : MonoBehaviour, IEnemyContext
             ? amount * _weaknessMultiplier
             : amount;
 
-        Debug.Log(
-            $"HP Before:{_currentHp}  Damage:{finalDamage}"
-        );
-
+    
         _currentHp -= finalDamage;
 
-        Debug.Log(
-            $"HP After:{_currentHp}"
-        );
 
         OnDamaged?.Invoke();
 
         if (_currentHp <= 0)
         {
-            Debug.Log("Enemy Die");
             Die();
         }
     }
@@ -360,8 +353,6 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public void RotateVisualToward(Vector3 direction)
     {
-        Debug.Log($"Rotate : {direction}");
-
         Transform target = _visualRoot != null ? _visualRoot : transform;
         Quaternion targetRotation = Quaternion.LookRotation(direction, Vector3.up);
         target.rotation = Quaternion.Slerp(

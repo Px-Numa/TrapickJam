@@ -36,7 +36,6 @@ public class SlimeAttackState : EnemyStateBase
 
         if (_attackTimer <= 0f)
         {
-            Debug.Log("Player Damage");
 
             // ŽŸ‚ÌUŒ‚‚Ü‚Å‘Ò‚Â
             _attackTimer = AttackInterval;

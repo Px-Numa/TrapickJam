@@ -1046,7 +1046,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51404c5adb29a5847ab52cb94da0ae5b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlimeBehaviour
-  _animator: {fileID: 0}
+  _animator: {fileID: 1826995613}
   _moveSpeed: 2
 --- !u!1001 &264850803
 PrefabInstance:
@@ -19557,7 +19557,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51404c5adb29a5847ab52cb94da0ae5b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlimeBehaviour
-  _animator: {fileID: 0}
+  _animator: {fileID: 1826995613}
   _moveSpeed: 2
 --- !u!1 &1758882248
 GameObject:
@@ -19807,6 +19807,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 5538690703517451217, guid: 5950c84a1909d32478bad29d57aecdcb, type: 3}
   m_PrefabInstance: {fileID: 1817902011}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &1826995613 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 3346851665308670984, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+  m_PrefabInstance: {fileID: 1085076959786261897}
   m_PrefabAsset: {fileID: 0}
 --- !u!43 &1850106843
 Mesh:
