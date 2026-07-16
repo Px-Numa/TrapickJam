@@ -9,6 +9,10 @@ public class DynamiteTrap : MonoBehaviour
     [SerializeField] private int _damage = 100;
     [SerializeField] private float _explosionRadius = 3f;
     [SerializeField] private float _launchDistance = 3f;
+    // 設置からプレイヤー接触による点火を受け付けるまでの遅延（秒）。
+    // 現仕様は「置いた瞬間にタイマー開始」: Prefab 側でこの値を 0 にし、
+    // トリガーを 20×20 に拡大することで、設置した瞬間に必ずプレイヤー自身が点火する。
+    // 従来の「踏んだら点火」に戻す場合は、この値と Prefab のトリガーサイズを元に戻せばよい。
     [SerializeField] private float _igniteDelayAfterPlaced = 0.5f;
     [SerializeField] private Animator _animator;
     [SerializeField] private FeedbackCue _explosionFeedback;
