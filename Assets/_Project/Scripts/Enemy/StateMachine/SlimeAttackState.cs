@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class SlimeAttackState : EnemyStateBase
 {
-    private float _timer;
+    private const float FirstHitDelay = 0.3f;
+    private const float AttackInterval = 0.8f;
 
-    private bool _hasAttacked;
+    private float _attackTimer;
 
-    public SlimeAttackState(
-        EnemyController enemy)
+    public SlimeAttackState(EnemyController enemy)
         : base(enemy)
     {
     }
@@ -16,30 +16,35 @@ public class SlimeAttackState : EnemyStateBase
     {
         Enemy.Behaviour.PlayAttackAnimation();
 
-        _timer = 0.8f;
-
-        _hasAttacked = false;
+        // 攻撃開始後、最初のダメージまで少し待つ
+        _attackTimer = FirstHitDelay;
     }
 
     public override void Tick()
     {
-        _timer -= Time.deltaTime;
-
-        if (!_hasAttacked &&
-            _timer <= 0.5f)
+        // プレイヤーが攻撃範囲から離れたら追跡へ戻る
+        if (!Enemy.Behaviour.IsAttackTargetInRange())
         {
-            _hasAttacked = true;
+            Enemy.StateMachine.ChangeState(
+                Enemy.HopState
+            );
 
-            Debug.Log("Player Damage");
+            return;
         }
 
-        if (_timer <= 0f)
+        _attackTimer -= Time.deltaTime;
+
+        if (_attackTimer <= 0f)
         {
-            Enemy.Behaviour.OnRestFinished();
+            Debug.Log("Player Damage");
+
+            // 次の攻撃まで待つ
+            _attackTimer = AttackInterval;
         }
     }
 
     public override void Exit()
     {
+        Enemy.Behaviour.StopAttackAnimation();
     }
 }

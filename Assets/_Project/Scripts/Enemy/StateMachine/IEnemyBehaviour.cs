@@ -27,7 +27,11 @@ public interface IEnemyBehaviour
 
     void PlayHitAnimation();
 
+    void StopAttackAnimation();
+
     void StopMoveAnimation();
 
     bool TryStartAttack();
+
+    bool IsAttackTargetInRange();
 }

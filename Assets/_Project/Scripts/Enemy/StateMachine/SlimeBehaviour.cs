@@ -13,8 +13,8 @@ public class SlimeBehaviour :
     private static readonly int IsMovingHash =
         Animator.StringToHash("IsMoving");
 
-    private static readonly int AttackHash =
-        Animator.StringToHash("Attack");
+    private static readonly int IsAttackingHash =
+        Animator.StringToHash("IsAttacking");
 
     private static readonly int HitHash =
         Animator.StringToHash("Hit");
@@ -44,7 +44,8 @@ public class SlimeBehaviour :
             return;
         }
 
-        _animator.SetTrigger(AttackHash);
+        _animator.SetBool(IsMovingHash, false);
+        _animator.SetBool(IsAttackingHash, true);
     }
 
     public void PlayHitAnimation()
@@ -67,7 +68,7 @@ public class SlimeBehaviour :
         _animator.SetBool(IsMovingHash, false);
     }
 
-    private bool IsInAttackRange()
+    public bool IsAttackTargetInRange()
     {
         Transform target = _context.GetCurrentTarget();
 
@@ -79,17 +80,10 @@ public class SlimeBehaviour :
         Vector3 difference =
             target.position - _context.Position;
 
-        // çÇí·ç∑Çãóó£îªíËÇ…ä‹ÇﬂÇ»Ç¢
         difference.y = 0f;
 
-        float distance = difference.magnitude;
-
-        Debug.Log(
-            $"Distance = {distance} " +
-            $"Range = {_context.AttackRange}"
-        );
-
-        return distance <= _context.AttackRange;
+        return difference.sqrMagnitude
+            <= _context.AttackRange * _context.AttackRange;
     }
 
     public void StartHop()
@@ -287,7 +281,7 @@ public class SlimeBehaviour :
 
     public bool TryStartAttack()
     {
-        if (!IsInAttackRange())
+        if (!IsAttackTargetInRange())
         {
             return false;
         }
@@ -299,5 +293,15 @@ public class SlimeBehaviour :
         );
 
         return true;
+    }
+
+    public void StopAttackAnimation()
+    {
+        if (_animator == null)
+        {
+            return;
+        }
+
+        _animator.SetBool(IsAttackingHash, false);
     }
 }

@@ -204,4 +204,15 @@ public class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
     {
         return false;
     }
+
+    public void StopAttackAnimation()
+    {
+    }
+
+
+    public bool IsAttackTargetInRange()
+    {
+        return false;
+    }
+
 }
