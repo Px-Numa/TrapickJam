@@ -159,6 +159,7 @@ public class FeedbackPlayer : MonoBehaviour
     private void PlayLightPulse(FeedbackCue cue, Vector3 position, int combo)
     {
         GameObject lightObject = new GameObject("FeedbackLightPulse");
+        lightObject.transform.SetParent(transform, false);
         lightObject.transform.position = position + cue.LightPulseOffset;
 
         Light light = lightObject.AddComponent<Light>();
@@ -169,6 +170,7 @@ public class FeedbackPlayer : MonoBehaviour
         light.shadows = LightShadows.None;
 
         StartCoroutine(LightPulseRoutine(light, cue.LightPulseDuration));
+        Destroy(lightObject, cue.LightPulseDuration + 0.1f);
     }
 
     private IEnumerator LightPulseRoutine(Light light, float duration)

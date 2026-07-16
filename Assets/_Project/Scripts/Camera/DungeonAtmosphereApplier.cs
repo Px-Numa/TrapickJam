@@ -13,23 +13,7 @@ public class DungeonAtmosphereApplier : MonoBehaviour
     [SerializeField] private bool _enableStopNaN = true;
     [SerializeField] private bool _enableDithering = true;
 
-    private void Awake()
-    {
-        if (_enableOnAwake)
-        {
-            Apply();
-        }
-    }
-
     private void OnEnable()
-    {
-        if (_enableOnAwake)
-        {
-            Apply();
-        }
-    }
-
-    private void Start()
     {
         if (_enableOnAwake)
         {

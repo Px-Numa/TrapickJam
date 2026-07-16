@@ -41,6 +41,11 @@ public class ComboDisplay : MonoBehaviour
         ComboTracker.OnAnyComboChanged -= HandleComboChanged;
     }
 
+    private void OnDestroy()
+    {
+        DestroyConfettiOverlay();
+    }
+
     private void Start()
     {
         if (_comboText == null)
@@ -92,15 +97,16 @@ public class ComboDisplay : MonoBehaviour
 
     private void BuildConfettiOverlay()
     {
-        Canvas canvas = GetComponentInParent<Canvas>();
-        if (canvas == null)
+        DestroyConfettiOverlay();
+
+        if (!(transform is RectTransform))
         {
             return;
         }
 
         GameObject rootObject = new GameObject("ComboConfettiOverlay", typeof(RectTransform), typeof(CanvasGroup));
         rootObject.layer = gameObject.layer;
-        rootObject.transform.SetParent(canvas.transform, false);
+        rootObject.transform.SetParent(transform, false);
         rootObject.transform.SetAsLastSibling();
 
         _confettiRoot = rootObject.GetComponent<RectTransform>();
@@ -132,6 +138,28 @@ public class ComboDisplay : MonoBehaviour
         }
     }
 
+    private void DestroyConfettiOverlay()
+    {
+        _confetti.Clear();
+
+        if (_confettiRoot == null)
+        {
+            return;
+        }
+
+        GameObject rootObject = _confettiRoot.gameObject;
+        _confettiRoot = null;
+
+        if (Application.isPlaying)
+        {
+            Destroy(rootObject);
+        }
+        else
+        {
+            DestroyImmediate(rootObject);
+        }
+    }
+
     private Image CreateConfettiImage(Transform parent)
     {
         GameObject imageObject = new GameObject("Confetti", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -140,6 +168,7 @@ public class ComboDisplay : MonoBehaviour
 
         Image image = imageObject.GetComponent<Image>();
         image.raycastTarget = false;
+        image.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
         image.color = Color.clear;
         return image;
     }
