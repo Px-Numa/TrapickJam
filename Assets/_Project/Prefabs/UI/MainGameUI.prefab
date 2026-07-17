@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4747882528077441784}
   - component: {fileID: 2740077887084330357}
+  - component: {fileID: 2740077887084330358}
   - component: {fileID: 6434757860264845828}
   - component: {fileID: 5461995782574571649}
   m_Layer: 5
@@ -53,8 +54,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 48525f22ce8e0954c85b99c3c698c157, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::UIController
+--- !u!114 &2740077887084330358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961645145392064327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 493a66ea0f654a2faa7c7efdd3d3235b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MiniMapDisplay
 --- !u!114 &6434757860264845828
 MonoBehaviour:
   m_ObjectHideFlags: 0

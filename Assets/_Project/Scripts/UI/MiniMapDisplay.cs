@@ -46,7 +46,8 @@ public sealed class MiniMapDisplay : MonoBehaviour
 
     private float MapRadius => Mathf.Min(_size.x, _size.y) * 0.5f;
     private float DotRadius => Mathf.Max(_playerDotSize, _enemyDotSize) * 0.5f;
-    private float MapScale => Mathf.Max(0f, MapRadius - 12f) / _worldRange;
+    private float WorldRange => Mathf.Max(1f, _worldRange);
+    private float MapScale => Mathf.Max(0f, MapRadius - 12f) / WorldRange;
 
     private void Awake()
     {
@@ -102,7 +103,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
 
         _enemies = _enemiesRoot != null
             ? _enemiesRoot.GetComponentsInChildren<EnemyController>(true)
-            : System.Array.Empty<EnemyController>();
+            : FindObjectsByType<EnemyController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         _enemyRefreshTimer = _enemyRefreshInterval;
     }
 
@@ -110,12 +111,9 @@ public sealed class MiniMapDisplay : MonoBehaviour
     {
         _wallBounds.Clear();
 
-        if (_wallsRoot == null)
-        {
-            return;
-        }
-
-        Collider[] colliders = _wallsRoot.GetComponentsInChildren<Collider>(true);
+        Collider[] colliders = _wallsRoot != null
+            ? _wallsRoot.GetComponentsInChildren<Collider>(true)
+            : FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (Collider collider in colliders)
         {
@@ -211,7 +209,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
 
             Vector3 offset = enemy.transform.position - playerPosition;
             Vector2 mapPosition = new(offset.x, offset.z);
-            mapPosition = mapPosition / _worldRange * maxRadius;
+            mapPosition = mapPosition / WorldRange * maxRadius;
 
             if (mapPosition.sqrMagnitude > maxRadius * maxRadius)
             {
