@@ -218,11 +218,9 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         // その場合はロックも取得しない（遷移が起きないため解放機会がなく、ロックが残り続けるのを防ぐ）。
         if (SceneController.Instance != null)
         {
-            // フェードアウト中にプレイヤー操作や敵の行動が続かないようゲームプレイをロックする。
-            // トークンは OnDestroy で解放する（GameplayLock はシーンロードでリセットされないため）。
-            _deathLock = GameplayLock.Acquire();
 
-            SceneController.Instance.GoTo(SceneType.Title);
+            SceneController.Instance.GoTo(SceneType.Gameover);
+
         }
         else
         {
