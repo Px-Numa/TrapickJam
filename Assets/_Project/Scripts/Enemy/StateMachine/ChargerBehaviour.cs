@@ -184,4 +184,32 @@ public class ChargerBehaviour : MonoBehaviour, IEnemyBehaviour
             _context.IdleState
         );
     }
+
+    public void PlayAttackAnimation()
+    {
+    }
+
+    public void PlayHitAnimation()
+    {
+    }
+
+    public void StopMoveAnimation()
+    {
+    }
+
+    public bool TryStartAttack()
+    {
+        return false;
+    }
+
+    public void StopAttackAnimation()
+    {
+    }
+
+
+    public bool IsAttackTargetInRange()
+    {
+        return false;
+    }
+
 }
