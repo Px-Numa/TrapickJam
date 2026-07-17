@@ -2,31 +2,37 @@ using UnityEngine;
 
 public class HopState : EnemyStateBase
 {
-    private float _timer;
-
     public HopState(EnemyController enemy)
-        : base(enemy)
+       : base(enemy)
     {
     }
 
     public override void Enter()
     {
-
         Enemy.Behaviour.StartHop();
-
-        _timer = Enemy.HopMinDuration;
     }
 
     public override void Tick()
     {
-        _timer -= Time.deltaTime;
+        // 索敵範囲外なら待機状態へ戻る
+        if (!Enemy.IsPlayerInRange())
+        {
+            Enemy.Behaviour.StopMoveAnimation();
 
+            Enemy.StateMachine.ChangeState(
+                Enemy.IdleState
+            );
+
+            return;
+        }
+
+        // プレイヤーを追跡しながら移動
         Enemy.Behaviour.DoHopMovement();
 
-
-        if (_timer <= 0f && Enemy.IsGrounded())
+        // 攻撃可能ならAttackStateへ遷移
+        if (Enemy.Behaviour.TryStartAttack())
         {
-            Enemy.Behaviour.OnHopFinished();
+            return;
         }
     }
 

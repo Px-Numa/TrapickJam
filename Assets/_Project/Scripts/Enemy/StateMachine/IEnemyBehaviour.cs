@@ -22,4 +22,16 @@ public interface IEnemyBehaviour
     void OnWindupFinished();
     void OnChargeFinished();
     void OnRestFinished();
+
+    void PlayAttackAnimation();
+
+    void PlayHitAnimation();
+
+    void StopAttackAnimation();
+
+    void StopMoveAnimation();
+
+    bool TryStartAttack();
+
+    bool IsAttackTargetInRange();
 }
