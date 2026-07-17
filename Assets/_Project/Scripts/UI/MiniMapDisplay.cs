@@ -1,0 +1,384 @@
+using UnityEngine;
+using UnityEngine.UI;
+using System.Collections.Generic;
+
+public sealed class MiniMapDisplay : MonoBehaviour
+{
+    [Header("Layout")]
+    [SerializeField] private Vector2 _size = new(292f, 292f);
+    [SerializeField] private Vector2 _screenMargin = new(24f, 24f);
+    [SerializeField, Min(1f)] private float _worldRange = 42f;
+
+    [Header("Walls")]
+    [SerializeField] private LayerMask _wallLayerMask = 1 << 3;
+    [SerializeField, Min(0.1f)] private float _minimumWallHeight = 0.6f;
+    [SerializeField, Min(1)] private int _maxVisibleWalls = 160;
+    [SerializeField] private string _wallsRootName = "Walls";
+    [SerializeField] private string _enemiesRootName = "Enemies";
+
+    [Header("Dots")]
+    [SerializeField, Min(2f)] private float _playerDotSize = 14f;
+    [SerializeField, Min(2f)] private float _enemyDotSize = 10f;
+    [SerializeField, Min(1)] private int _maxEnemyDots = 24;
+    [SerializeField, Min(0.1f)] private float _enemyRefreshInterval = 1.0f;
+
+    [Header("Colors")]
+    [SerializeField] private Color _backgroundColor = new(0.12f, 0.18f, 0.20f, 0.78f);
+    [SerializeField] private Color _innerRingColor = new(1.0f, 0.93f, 0.72f, 0.92f);
+    [SerializeField] private Color _outerRingColor = new(0.35f, 0.50f, 0.50f, 1.0f);
+    [SerializeField] private Color _wallColor = new(0.72f, 0.78f, 0.74f, 1.0f);
+    [SerializeField] private Color _playerColor = new(0.45f, 0.95f, 1.0f, 1.0f);
+    [SerializeField] private Color _enemyColor = new(1.0f, 0.30f, 0.35f, 1.0f);
+
+    private RectTransform _mapRect;
+    private RectTransform _clipRoot;
+    private RectTransform _wallRoot;
+    private RectTransform _dotRoot;
+    private RectTransform _playerDot;
+    private RectTransform[] _wallRects;
+    private RectTransform[] _enemyDots;
+    private PlayerMovement _player;
+    private EnemyController[] _enemies = System.Array.Empty<EnemyController>();
+    private readonly List<Bounds> _wallBounds = new();
+    private Transform _wallsRoot;
+    private Transform _enemiesRoot;
+    private float _enemyRefreshTimer;
+
+    private float MapRadius => Mathf.Min(_size.x, _size.y) * 0.5f;
+    private float DotRadius => Mathf.Max(_playerDotSize, _enemyDotSize) * 0.5f;
+    private float MapScale => Mathf.Max(0f, MapRadius - 12f) / _worldRange;
+
+    private void Awake()
+    {
+        BuildUi();
+    }
+
+    private void Start()
+    {
+        ResolveSceneRoots();
+        ResolvePlayer();
+        BuildWallCache();
+        ApplyWallRects();
+        RefreshEnemies();
+        SetVisible(true);
+        SetDotsVisible(_player != null);
+    }
+
+    private void Update()
+    {
+        if (_player == null)
+        {
+            ResolvePlayer();
+            SetDotsVisible(_player != null);
+
+            if (_player == null)
+            {
+                return;
+            }
+        }
+
+        UpdateWallRoot();
+
+        _enemyRefreshTimer -= Time.unscaledDeltaTime;
+        if (_enemyRefreshTimer <= 0f)
+        {
+            RefreshEnemies();
+        }
+
+        UpdateDots();
+    }
+
+    private void ResolvePlayer()
+    {
+        _player = FindFirstObjectByType<PlayerMovement>();
+    }
+
+    private void RefreshEnemies()
+    {
+        if (_enemiesRoot == null)
+        {
+            _enemiesRoot = FindSceneRoot(_enemiesRootName);
+        }
+
+        _enemies = _enemiesRoot != null
+            ? _enemiesRoot.GetComponentsInChildren<EnemyController>(true)
+            : System.Array.Empty<EnemyController>();
+        _enemyRefreshTimer = _enemyRefreshInterval;
+    }
+
+    private void BuildWallCache()
+    {
+        _wallBounds.Clear();
+
+        if (_wallsRoot == null)
+        {
+            return;
+        }
+
+        Collider[] colliders = _wallsRoot.GetComponentsInChildren<Collider>(true);
+
+        foreach (Collider collider in colliders)
+        {
+            if (!IsWallCollider(collider))
+            {
+                continue;
+            }
+
+            _wallBounds.Add(collider.bounds);
+        }
+    }
+
+    private void ApplyWallRects()
+    {
+        if (_wallRects == null)
+        {
+            return;
+        }
+
+        int usedWalls = Mathf.Min(_wallBounds.Count, _wallRects.Length);
+
+        for (int i = 0; i < usedWalls; i++)
+        {
+            Bounds bounds = _wallBounds[i];
+            Vector2 wallCenter = new(bounds.center.x, bounds.center.z);
+
+            RectTransform wall = _wallRects[i];
+            wall.gameObject.SetActive(true);
+            wall.anchoredPosition = wallCenter * MapScale;
+            wall.sizeDelta = new Vector2(
+                Mathf.Max(3f, bounds.size.x * MapScale),
+                Mathf.Max(3f, bounds.size.z * MapScale));
+        }
+
+        for (int i = usedWalls; i < _wallRects.Length; i++)
+        {
+            _wallRects[i].gameObject.SetActive(false);
+        }
+    }
+
+    private void UpdateWallRoot()
+    {
+        if (_wallRoot == null || _player == null)
+        {
+            return;
+        }
+
+        Vector3 playerPosition = _player.transform.position;
+        _wallRoot.anchoredPosition = new Vector2(-playerPosition.x, -playerPosition.z) * MapScale;
+    }
+
+    private bool IsWallCollider(Collider hit)
+    {
+        if (hit == null || hit.isTrigger)
+        {
+            return false;
+        }
+
+        if ((_wallLayerMask.value & (1 << hit.gameObject.layer)) == 0)
+        {
+            return false;
+        }
+
+        if (hit.GetComponentInParent<PlayerMovement>() != null
+            || hit.GetComponentInParent<EnemyController>() != null
+            || hit.GetComponentInParent<TrapInstance>() != null
+            || hit.GetComponentInParent<TrapDropPickup>() != null
+            || hit.GetComponentInParent<DecoyController>() != null)
+        {
+            return false;
+        }
+
+        Bounds bounds = hit.bounds;
+        return bounds.size.y >= _minimumWallHeight;
+    }
+
+    private void UpdateDots()
+    {
+        Vector3 playerPosition = _player.transform.position;
+        _playerDot.anchoredPosition = Vector2.zero;
+
+        int usedDots = 0;
+        float maxRadius = Mathf.Max(0f, MapRadius - DotRadius - 8f);
+
+        for (int i = 0; i < _enemies.Length && usedDots < _enemyDots.Length; i++)
+        {
+            EnemyController enemy = _enemies[i];
+
+            if (enemy == null || !enemy.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            Vector3 offset = enemy.transform.position - playerPosition;
+            Vector2 mapPosition = new(offset.x, offset.z);
+            mapPosition = mapPosition / _worldRange * maxRadius;
+
+            if (mapPosition.sqrMagnitude > maxRadius * maxRadius)
+            {
+                mapPosition = mapPosition.normalized * maxRadius;
+            }
+
+            RectTransform dot = _enemyDots[usedDots];
+            dot.gameObject.SetActive(true);
+            dot.anchoredPosition = mapPosition;
+            usedDots++;
+        }
+
+        for (int i = usedDots; i < _enemyDots.Length; i++)
+        {
+            _enemyDots[i].gameObject.SetActive(false);
+        }
+    }
+
+    private void BuildUi()
+    {
+        GameObject canvasObject = new("MiniMapCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        canvasObject.transform.SetParent(transform, false);
+
+        RectTransform canvasRect = canvasObject.GetComponent<RectTransform>();
+        canvasRect.anchorMin = Vector2.zero;
+        canvasRect.anchorMax = Vector2.one;
+        canvasRect.pivot = new Vector2(0.5f, 0.5f);
+        canvasRect.anchoredPosition = Vector2.zero;
+        canvasRect.sizeDelta = Vector2.zero;
+        canvasRect.localScale = Vector3.one;
+
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = (int)CanvasLayer.HUD + 1;
+
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        _mapRect = CreateRect("MiniMap", canvasObject.transform, _size);
+        _mapRect.anchorMin = Vector2.one;
+        _mapRect.anchorMax = Vector2.one;
+        _mapRect.pivot = Vector2.one;
+        _mapRect.anchoredPosition = new Vector2(-_screenMargin.x, -_screenMargin.y);
+
+        CreateCircle("Background", _mapRect, _size, _backgroundColor, 0f);
+        CreateRing("OuterRing", _mapRect, _size + Vector2.one * 6f, _outerRingColor, 7f);
+        CreateRing("InnerRing", _mapRect, _size - Vector2.one * 10f, _innerRingColor, 4f);
+
+        _clipRoot = CreateCircle("ClipMask", _mapRect, _size - Vector2.one * 12f, Color.white, 0f);
+        Mask mask = _clipRoot.gameObject.AddComponent<Mask>();
+        mask.showMaskGraphic = false;
+
+        _wallRoot = CreateRect("MiniMapWalls", _clipRoot, _size);
+        _wallRoot.anchorMin = new Vector2(0.5f, 0.5f);
+        _wallRoot.anchorMax = new Vector2(0.5f, 0.5f);
+        _wallRoot.pivot = new Vector2(0.5f, 0.5f);
+        _wallRoot.anchoredPosition = Vector2.zero;
+
+        _dotRoot = CreateRect("Dots", _clipRoot, _size);
+        _dotRoot.anchorMin = new Vector2(0.5f, 0.5f);
+        _dotRoot.anchorMax = new Vector2(0.5f, 0.5f);
+        _dotRoot.pivot = new Vector2(0.5f, 0.5f);
+        _dotRoot.anchoredPosition = Vector2.zero;
+
+        BuildWallRects();
+
+        _playerDot = CreateCircle("PlayerDot", _dotRoot, Vector2.one * _playerDotSize, _playerColor, 0f);
+        _enemyDots = new RectTransform[_maxEnemyDots];
+
+        for (int i = 0; i < _enemyDots.Length; i++)
+        {
+            RectTransform dot = CreateCircle($"EnemyDot_{i:00}", _dotRoot, Vector2.one * _enemyDotSize, _enemyColor, 0f);
+            dot.gameObject.SetActive(false);
+            _enemyDots[i] = dot;
+        }
+    }
+
+    private void BuildWallRects()
+    {
+        _wallRects = new RectTransform[_maxVisibleWalls];
+
+        for (int i = 0; i < _wallRects.Length; i++)
+        {
+            RectTransform wall = CreateSquare($"Wall_{i:000}", _wallRoot, Vector2.one * 4f, _wallColor);
+            wall.gameObject.SetActive(false);
+            _wallRects[i] = wall;
+        }
+    }
+
+    private static RectTransform CreateRect(string objectName, Transform parent, Vector2 size)
+    {
+        GameObject rectObject = new(objectName, typeof(RectTransform));
+        rectObject.transform.SetParent(parent, false);
+
+        RectTransform rect = rectObject.GetComponent<RectTransform>();
+        rect.sizeDelta = size;
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+
+        return rect;
+    }
+
+    private static RectTransform CreateCircle(string objectName, Transform parent, Vector2 size, Color color, float thickness)
+    {
+        RectTransform rect = CreateRect(objectName, parent, size);
+        rect.gameObject.AddComponent<CanvasRenderer>();
+        MiniMapCircleGraphic graphic = rect.gameObject.AddComponent<MiniMapCircleGraphic>();
+        graphic.color = color;
+        graphic.Thickness = thickness;
+        graphic.raycastTarget = false;
+        return rect;
+    }
+
+    private static RectTransform CreateRing(string objectName, Transform parent, Vector2 size, Color color, float thickness)
+    {
+        return CreateCircle(objectName, parent, size, color, thickness);
+    }
+
+    private static RectTransform CreateSquare(string objectName, Transform parent, Vector2 size, Color color)
+    {
+        RectTransform rect = CreateRect(objectName, parent, size);
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return rect;
+    }
+
+    private void SetVisible(bool visible)
+    {
+        if (_mapRect != null)
+        {
+            _mapRect.gameObject.SetActive(visible);
+        }
+    }
+
+    private void SetDotsVisible(bool visible)
+    {
+        if (_dotRoot != null)
+        {
+            _dotRoot.gameObject.SetActive(visible);
+        }
+    }
+
+    private void ResolveSceneRoots()
+    {
+        _wallsRoot = FindSceneRoot(_wallsRootName);
+        _enemiesRoot = FindSceneRoot(_enemiesRootName);
+    }
+
+    private Transform FindSceneRoot(string rootName)
+    {
+        Transform[] transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        foreach (Transform candidate in transforms)
+        {
+            if (candidate == null || candidate.name != rootName || candidate.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            return candidate;
+        }
+
+        return null;
+    }
+}
