@@ -216,7 +216,7 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         // シーン単体再生などで SceneController が存在しない場合は警告のみ出して遷移しない。
         if (SceneController.Instance != null)
         {
-            SceneController.Instance.GoTo(SceneType.Title);
+            SceneController.Instance.GoTo(SceneType.Gameover);
         }
         else
         {
