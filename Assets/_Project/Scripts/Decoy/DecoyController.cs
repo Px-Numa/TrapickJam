@@ -17,6 +17,13 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class DecoyController : MonoBehaviour, IChargeDamageable
 {
+    [Header("Progress Gauge")]
+    [SerializeField] private CircularProgressGauge _lifetimeGaugePrefab;
+    [SerializeField] private Transform _lifetimeGaugeTarget;
+    [SerializeField] private CircularProgressGaugeStyle _lifetimeGaugeStyle = CircularProgressGaugeStyle.DecoyLifetime();
+
+    private CircularProgressGauge _lifetimeGauge;
+
     // 現在シーン上に存在する全デコイ。敵が最寄りデコイを探すために参照する。
     // OnEnable で登録し、OnDisable で解除することで常に「生存中」のものだけが残る。
     private static readonly List<DecoyController> ActiveDecoys = new List<DecoyController>();
@@ -54,6 +61,11 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
         ActiveDecoys.Add(this);
     }
 
+    private void Start()
+    {
+        StartLifetimeGauge();
+    }
+
     private void OnDisable()
     {
         // 破棄・非アクティブ化されたら登録から外す（敵が消えたデコイを標的にしないように）。
@@ -69,9 +81,29 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
         }
 
         _remainingLifetime -= Time.deltaTime;
+        UpdateLifetimeGauge();
 
         if (_remainingLifetime <= 0f)
         {
+            CompleteLifetimeGauge();
+            DestroySelf();
+        }
+    }
+
+    public void ReduceRemainingLifetime(float seconds)
+    {
+        if (_isDestroyed || seconds <= 0f)
+        {
+            return;
+        }
+
+        _remainingLifetime = Mathf.Max(0f, _remainingLifetime - seconds);
+        UpdateLifetimeGauge();
+        _lifetimeGauge?.PlayImpact();
+
+        if (_remainingLifetime <= 0f)
+        {
+            CompleteLifetimeGauge();
             DestroySelf();
         }
     }
@@ -105,7 +137,52 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
 
         _isDestroyed = true;
         OnDied?.Invoke();
+        CancelLifetimeGauge();
         Destroy(gameObject);
+    }
+
+    private void StartLifetimeGauge()
+    {
+        Transform target = _lifetimeGaugeTarget != null ? _lifetimeGaugeTarget : transform;
+        _lifetimeGaugeStyle.EnsureMinimumVisibility(1.05f, 88f);
+        _lifetimeGauge = CircularProgressGauge.Create(target, _lifetimeGaugeStyle, _lifetimeGaugePrefab);
+        UpdateLifetimeGauge();
+    }
+
+    private void UpdateLifetimeGauge()
+    {
+        _lifetimeGauge?.SetRemaining(_remainingLifetime, _lifetime);
+    }
+
+    private void CompleteLifetimeGauge()
+    {
+        if (_lifetimeGauge == null)
+        {
+            return;
+        }
+
+        _lifetimeGauge.Complete();
+        _lifetimeGauge = null;
+    }
+
+    private void CancelLifetimeGauge()
+    {
+        if (_lifetimeGauge == null)
+        {
+            return;
+        }
+
+        _lifetimeGauge.Cancel();
+        _lifetimeGauge = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (_lifetimeGauge != null)
+        {
+            _lifetimeGauge.HideImmediate();
+            _lifetimeGauge = null;
+        }
     }
 
     /// <summary>
