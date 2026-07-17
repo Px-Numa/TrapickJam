@@ -98,6 +98,11 @@ public class FeedbackPlayer : MonoBehaviour
             PlayEffect(cue, position, direction);
         }
 
+        if (cue.HasLightPulse)
+        {
+            PlayLightPulse(cue, position, combo);
+        }
+
         if (cue.HasHitStop)
         {
             PlayHitStop(cue.GetHitStopDuration(combo), cue.HitStopTimeScale);
@@ -149,6 +154,47 @@ public class FeedbackPlayer : MonoBehaviour
         );
 
         Destroy(effect.gameObject, GetParticleLifetime(effect));
+    }
+
+    private void PlayLightPulse(FeedbackCue cue, Vector3 position, int combo)
+    {
+        GameObject lightObject = new GameObject("FeedbackLightPulse");
+        lightObject.transform.SetParent(transform, false);
+        lightObject.transform.position = position + cue.LightPulseOffset;
+
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = cue.LightPulseColor;
+        light.range = cue.LightPulseRange;
+        light.intensity = cue.GetLightPulseIntensity(combo);
+        light.shadows = LightShadows.None;
+
+        StartCoroutine(LightPulseRoutine(light, cue.LightPulseDuration));
+        Destroy(lightObject, cue.LightPulseDuration + 0.1f);
+    }
+
+    private IEnumerator LightPulseRoutine(Light light, float duration)
+    {
+        if (light == null)
+        {
+            yield break;
+        }
+
+        float startIntensity = light.intensity;
+        float elapsed = 0f;
+
+        while (elapsed < duration && light != null)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(elapsed / Mathf.Max(0.001f, duration));
+            light.intensity = startIntensity * (1f - Mathf.SmoothStep(0f, 1f, progress));
+            yield return null;
+        }
+
+        if (light != null)
+        {
+            Destroy(light.gameObject);
+        }
     }
 
     private void PlayHitStop(float duration, float hitStopTimeScale)
