@@ -128,7 +128,12 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         }
 
         _currentHp = Mathf.Max(0, _currentHp - amount);
-        Debug.Log($"プレイヤーが {amount} ダメージを受けた（残りHP: {_currentHp}/{_maxHp}）");
+
+        // 被弾は高頻度で起こり得るため、ログはエディター・開発ビルドのみに絞る（リリースビルドでのスパム防止）。
+        if (Debug.isDebugBuild)
+        {
+            Debug.Log($"プレイヤーが {amount} ダメージを受けた（残りHP: {_currentHp}/{_maxHp}）");
+        }
 
         OnHealthChanged?.Invoke();
 
@@ -209,14 +214,13 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
 
         OnDied?.Invoke();
 
-        // フェードアウト中にプレイヤー操作や敵の行動が続かないようゲームプレイをロックする。
-        // トークンは OnDestroy で解放する（GameplayLock はシーンロードでリセットされないため）。
-        _deathLock = GameplayLock.Acquire();
-
         // シーン単体再生などで SceneController が存在しない場合は警告のみ出して遷移しない。
+        // その場合はロックも取得しない（遷移が起きないため解放機会がなく、ロックが残り続けるのを防ぐ）。
         if (SceneController.Instance != null)
         {
+
             SceneController.Instance.GoTo(SceneType.Gameover);
+
         }
         else
         {
