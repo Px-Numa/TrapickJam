@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4747882528077441784}
-  - component: {fileID: 2740077887084330357}
   - component: {fileID: 6434757860264845828}
+  - component: {fileID: 7506531604029701771}
   m_Layer: 5
   m_Name: BaseUI
   m_TagString: Untagged
@@ -39,18 +39,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!114 &2740077887084330357
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 961645145392064327}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 48525f22ce8e0954c85b99c3c698c157, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIController
 --- !u!114 &6434757860264845828
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63,6 +51,45 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 640727d300157024fa3d56ad6ab3d718, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
+--- !u!114 &7506531604029701771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961645145392064327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 493a66ea0f654a2faa7c7efdd3d3235b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiniMapDisplay
+  _size: {x: 292, y: 292}
+  _screenMargin: {x: 24, y: 24}
+  _worldRange: 42
+  _wallLayerMask:
+    serializedVersion: 2
+    m_Bits: 8
+  _minimumWallHeight: 0.6
+  _maxVisibleWalls: 160
+  _wallsRootName: Walls
+  _enemiesRootName: Enemies
+  _playerDotSize: 14
+  _enemyDotSize: 10
+  _trapDotSize: 8
+  _maxEnemyDots: 24
+  _maxTrapDots: 32
+  _enemyRefreshInterval: 1
+  _trapRefreshInterval: 0.25
+  _trapLayerMask:
+    serializedVersion: 2
+    m_Bits: 640
+  _backgroundColor: {r: 0.12, g: 0.18, b: 0.2, a: 0.78}
+  _innerRingColor: {r: 1, g: 0.93, b: 0.72, a: 0.92}
+  _outerRingColor: {r: 0.35, g: 0.5, b: 0.5, a: 1}
+  _wallColor: {r: 0.72, g: 0.78, b: 0.74, a: 1}
+  _playerColor: {r: 0.45, g: 0.95, b: 1, a: 1}
+  _enemyColor: {r: 1, g: 0.3, b: 0.35, a: 1}
+  _trapColor: {r: 1, g: 0.92, b: 0.05, a: 1}
 --- !u!1 &5438247013283110822
 GameObject:
   m_ObjectHideFlags: 0
