@@ -168,7 +168,7 @@ public class ComboDisplay : MonoBehaviour
 
         Image image = imageObject.GetComponent<Image>();
         image.raycastTarget = false;
-        image.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
+        image.sprite = null;
         image.color = Color.clear;
         return image;
     }
