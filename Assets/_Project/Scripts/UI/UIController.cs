@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class UIController: MonoBehaviour
+[RequireComponent(typeof(MiniMapDisplay))]
+public class UIController : MonoBehaviour
 {
-    
 }
