@@ -5,7 +5,7 @@ public class GameoverUIInputController : MonoBehaviour
 {
     [SerializeField] private UIWindowManager _uiManager;
 
-    [SerializeField] private ConfirmDialogWindow _confirmDialogWindow; //ポーズ画面
+    [SerializeField] private ConfirmDialogWindow _confirmDialogWindow; //タイトルに戻る確認ダイアログ
 
     /// <summary>
     /// 毎フレーム入力を監視する。
