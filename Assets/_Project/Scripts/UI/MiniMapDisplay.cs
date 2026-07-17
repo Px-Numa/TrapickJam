@@ -19,8 +19,12 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [Header("Dots")]
     [SerializeField, Min(2f)] private float _playerDotSize = 14f;
     [SerializeField, Min(2f)] private float _enemyDotSize = 10f;
+    [SerializeField, Min(2f)] private float _trapDotSize = 8f;
     [SerializeField, Min(1)] private int _maxEnemyDots = 24;
+    [SerializeField, Min(1)] private int _maxTrapDots = 32;
     [SerializeField, Min(0.1f)] private float _enemyRefreshInterval = 1.0f;
+    [SerializeField, Min(0.05f)] private float _trapRefreshInterval = 0.25f;
+    [SerializeField] private LayerMask _trapLayerMask = (1 << 7) | (1 << 9);
 
     [Header("Colors")]
     [SerializeField] private Color _backgroundColor = new(0.12f, 0.18f, 0.20f, 0.78f);
@@ -29,6 +33,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField] private Color _wallColor = new(0.72f, 0.78f, 0.74f, 1.0f);
     [SerializeField] private Color _playerColor = new(0.45f, 0.95f, 1.0f, 1.0f);
     [SerializeField] private Color _enemyColor = new(1.0f, 0.30f, 0.35f, 1.0f);
+    [SerializeField] private Color _trapColor = new(1.0f, 0.92f, 0.05f, 1.0f);
 
     private RectTransform _mapRect;
     private RectTransform _clipRoot;
@@ -37,15 +42,18 @@ public sealed class MiniMapDisplay : MonoBehaviour
     private RectTransform _playerDot;
     private RectTransform[] _wallRects;
     private RectTransform[] _enemyDots;
+    private RectTransform[] _trapDots;
     private PlayerMovement _player;
     private EnemyController[] _enemies = System.Array.Empty<EnemyController>();
+    private TrapInstance[] _traps = System.Array.Empty<TrapInstance>();
     private readonly List<Bounds> _wallBounds = new();
     private Transform _wallsRoot;
     private Transform _enemiesRoot;
     private float _enemyRefreshTimer;
+    private float _trapRefreshTimer;
 
     private float MapRadius => Mathf.Min(_size.x, _size.y) * 0.5f;
-    private float DotRadius => Mathf.Max(_playerDotSize, _enemyDotSize) * 0.5f;
+    private float DotRadius => Mathf.Max(Mathf.Max(_playerDotSize, _enemyDotSize), _trapDotSize) * 0.5f;
     private float WorldRange => Mathf.Max(1f, _worldRange);
     private float MapScale => Mathf.Max(0f, MapRadius - 12f) / WorldRange;
 
@@ -61,6 +69,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
         BuildWallCache();
         ApplyWallRects();
         RefreshEnemies();
+        RefreshTraps();
         SetVisible(true);
         SetDotsVisible(_player != null);
     }
@@ -86,6 +95,12 @@ public sealed class MiniMapDisplay : MonoBehaviour
             RefreshEnemies();
         }
 
+        _trapRefreshTimer -= Time.unscaledDeltaTime;
+        if (_trapRefreshTimer <= 0f)
+        {
+            RefreshTraps();
+        }
+
         UpdateDots();
     }
 
@@ -105,6 +120,12 @@ public sealed class MiniMapDisplay : MonoBehaviour
             ? _enemiesRoot.GetComponentsInChildren<EnemyController>(true)
             : FindObjectsByType<EnemyController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         _enemyRefreshTimer = _enemyRefreshInterval;
+    }
+
+    private void RefreshTraps()
+    {
+        _traps = FindObjectsByType<TrapInstance>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        _trapRefreshTimer = _trapRefreshInterval;
     }
 
     private void BuildWallCache()
@@ -198,6 +219,28 @@ public sealed class MiniMapDisplay : MonoBehaviour
         int usedDots = 0;
         float maxRadius = Mathf.Max(0f, MapRadius - DotRadius - 8f);
 
+        int usedTrapDots = 0;
+
+        for (int i = 0; i < _traps.Length && usedTrapDots < _trapDots.Length; i++)
+        {
+            TrapInstance trap = _traps[i];
+
+            if (!ShouldShowTrapDot(trap))
+            {
+                continue;
+            }
+
+            RectTransform dot = _trapDots[usedTrapDots];
+            dot.gameObject.SetActive(true);
+            dot.anchoredPosition = GetClampedMapPosition(trap.transform.position, playerPosition, maxRadius);
+            usedTrapDots++;
+        }
+
+        for (int i = usedTrapDots; i < _trapDots.Length; i++)
+        {
+            _trapDots[i].gameObject.SetActive(false);
+        }
+
         for (int i = 0; i < _enemies.Length && usedDots < _enemyDots.Length; i++)
         {
             EnemyController enemy = _enemies[i];
@@ -207,18 +250,9 @@ public sealed class MiniMapDisplay : MonoBehaviour
                 continue;
             }
 
-            Vector3 offset = enemy.transform.position - playerPosition;
-            Vector2 mapPosition = new(offset.x, offset.z);
-            mapPosition = mapPosition / WorldRange * maxRadius;
-
-            if (mapPosition.sqrMagnitude > maxRadius * maxRadius)
-            {
-                mapPosition = mapPosition.normalized * maxRadius;
-            }
-
             RectTransform dot = _enemyDots[usedDots];
             dot.gameObject.SetActive(true);
-            dot.anchoredPosition = mapPosition;
+            dot.anchoredPosition = GetClampedMapPosition(enemy.transform.position, playerPosition, maxRadius);
             usedDots++;
         }
 
@@ -226,6 +260,30 @@ public sealed class MiniMapDisplay : MonoBehaviour
         {
             _enemyDots[i].gameObject.SetActive(false);
         }
+    }
+
+    private bool ShouldShowTrapDot(TrapInstance trap)
+    {
+        if (trap == null || !trap.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        return (_trapLayerMask.value & (1 << trap.gameObject.layer)) != 0;
+    }
+
+    private Vector2 GetClampedMapPosition(Vector3 worldPosition, Vector3 playerPosition, float maxRadius)
+    {
+        Vector3 offset = worldPosition - playerPosition;
+        Vector2 mapPosition = new(offset.x, offset.z);
+        mapPosition = mapPosition / WorldRange * maxRadius;
+
+        if (mapPosition.sqrMagnitude > maxRadius * maxRadius)
+        {
+            mapPosition = mapPosition.normalized * maxRadius;
+        }
+
+        return mapPosition;
     }
 
     private void BuildUi()
@@ -280,7 +338,15 @@ public sealed class MiniMapDisplay : MonoBehaviour
         BuildWallRects();
 
         _playerDot = CreateCircle("PlayerDot", _dotRoot, Vector2.one * _playerDotSize, _playerColor, 0f);
+        _trapDots = new RectTransform[_maxTrapDots];
         _enemyDots = new RectTransform[_maxEnemyDots];
+
+        for (int i = 0; i < _trapDots.Length; i++)
+        {
+            RectTransform dot = CreateCircle($"TrapDot_{i:00}", _dotRoot, Vector2.one * _trapDotSize, _trapColor, 0f);
+            dot.gameObject.SetActive(false);
+            _trapDots[i] = dot;
+        }
 
         for (int i = 0; i < _enemyDots.Length; i++)
         {
