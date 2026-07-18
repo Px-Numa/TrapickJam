@@ -1227,6 +1227,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ResultPanel
       objectReference: {fileID: 0}
+    - target: {fileID: 8151932274674206221, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
+      propertyPath: _uiManager
+      value: 
+      objectReference: {fileID: 6434757860264845828}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
