@@ -81,6 +81,12 @@ public class TrapPlacementController : MonoBehaviour
     // マウスエイムを適用する、プレビュー位置からカーソル投影点までの最小距離（メートル）。
     // カーソルがプレビュー直上にあると方向が不安定になるため、近すぎる場合は無視する。
     [Min(0.01f)] [SerializeField] private float _mouseAimMinDistance = 0.3f;
+    // スペースキー回転の直後にマウスエイムを抑制する時間（秒）。
+    // 手ぶれ程度のマウス移動でスペースキーの回転が即座に上書きされるのを防ぐ。
+    [Min(0f)] [SerializeField] private float _mouseAimSuppressDuration = 1.5f;
+    // 抑制時間内でもマウスエイムを再開させるマウス移動量の閾値（ピクセル/フレーム）。
+    // 明確に大きくマウスを動かした場合は、抑制中でもマウスエイムを優先する。
+    [Min(0f)] [SerializeField] private float _mouseAimResumeDeltaThreshold = 20f;
 
     [SerializeField] private InventoryModelProvider _inventoryModelProvider;
 
@@ -96,6 +102,10 @@ public class TrapPlacementController : MonoBehaviour
 
     // マウスエイムのカーソル投影に使うメインカメラのキャッシュ（毎フレームの Camera.main 呼び出しを避ける）
     private Camera _mainCamera;
+
+    // 最後にスペースキーで回転した時刻。マウスエイム抑制時間の起点として使う。
+    // 初期値は負の無限大とし、起動直後からマウスエイムが機能するようにする。
+    private float _lastSpaceRotateTime = float.NegativeInfinity;
 
     private bool _canPlace;
     private bool _hasPlacementPosition;
@@ -180,6 +190,9 @@ public class TrapPlacementController : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && _previewTransform != null)
         {
             _rotationOffsetDeg = (_rotationOffsetDeg + _rotationStepDeg) % 360f;
+
+            // 直後のわずかなマウス移動で回転が上書きされないよう、マウスエイムの抑制起点を記録する
+            _lastSpaceRotateTime = Time.time;
         }
 
         UpdatePlacementPreview();
@@ -759,6 +772,14 @@ public class TrapPlacementController : MonoBehaviour
             return;
         }
 
+        // スペースキー回転の直後は、手ぶれ程度のマウス移動で回転が上書きされないよう抑制する。
+        // ただし抑制時間内でも、再開閾値以上の明確なマウス移動があればマウスエイムを優先する。
+        if (Time.time - _lastSpaceRotateTime < _mouseAimSuppressDuration
+            && mouseDelta.sqrMagnitude < _mouseAimResumeDeltaThreshold * _mouseAimResumeDeltaThreshold)
+        {
+            return;
+        }
+
         // メインカメラは Start 時点で未生成の場合もあるため、未取得なら遅延取得する
         if (_mainCamera == null)
         {
@@ -793,7 +814,7 @@ public class TrapPlacementController : MonoBehaviour
         // （_rotationStepDeg は [Min(1f)] 属性により0にならないため、0除算は発生しない）
         float signedAngleDeg = Vector3.SignedAngle(baseDirection, aimDirection, Vector3.up);
         float snappedDeg = Mathf.Round(signedAngleDeg / _rotationStepDeg) * _rotationStepDeg;
-        _rotationOffsetDeg = (snappedDeg % 360f + 360f) % 360f;
+        _rotationOffsetDeg = Mathf.Repeat(snappedDeg, 360f);
     }
 
     private Vector3 GetPlayerForwardDirection()
