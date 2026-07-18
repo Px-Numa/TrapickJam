@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 敵が接触すると爆発し、トラップの forward 方向へ山なり軌道で吹っ飛ばすトラップ。
-// 着地位置はトラップ設置時の回転（R キー）で指定する。
+// 着地位置はトラップ設置時の回転（スペースキー）で指定する。
 // 吹っ飛ばしの飛翔パラメータと予告線対応（ILaunchPreviewProvider）は、
 // 同じ GameObject にアタッチする LaunchSettings コンポーネントが一元的に担う。
 [RequireComponent(typeof(Collider))]
@@ -13,6 +13,9 @@ public class BombTrap : MonoBehaviour
     [SerializeField] private FeedbackCue _triggerFeedback;
     private TrapInstance _trapInstance;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
+    // 発動済みフラグ。ワープ時の CharacterController 再有効化などで
+    // 破棄前に OnTriggerEnter が再発火しても、二重発動（コンボ・ダメージの二重加算）を防ぐ。
+    private bool _hasTriggered;
 
     private void Awake()
     {
@@ -30,11 +33,20 @@ public class BombTrap : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        // 発動済みなら何もしない（破棄前の再発火による二重発動防止）
+        if (_hasTriggered) return;
+
         EnemyController enemy = other.GetComponent<EnemyController>();
         if (enemy == null) return;
 
         // LaunchSettings 未設定時は発動させない（中途半端に動かして設定ミスを隠さない）
         if (_launchSettings == null) return;
+
+        _hasTriggered = true;
+
+        // トリガーのどこに触れても同一軌道で吹っ飛ぶよう、被弾処理の前にトラップ中央（接地点）へワープさせる。
+        // y は接地点に補正されるため敵が宙に浮かず、予告線の起点とも水平位置が一致する。
+        _trapInstance?.CenterEnemy(enemy);
 
         // 実際の吹っ飛ばしに使う LaunchMovement を LaunchSettings から生成する。
         // 予告線の距離計算（LaunchSettings.GetPredictedLaunchDistance）と同一パラメータが保証される。
