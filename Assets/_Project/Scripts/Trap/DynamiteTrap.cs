@@ -9,7 +9,14 @@ public class DynamiteTrap : MonoBehaviour
     [SerializeField] private int _damage = 100;
     [SerializeField] private float _explosionRadius = 3f;
     [SerializeField] private float _launchDistance = 3f;
+    // 設置から点火までの遅延（秒）。
+    // _autoIgniteOnPlaced が true のとき: 設置からこの秒数後に自動点火する（0 なら設置した瞬間に点火）。
+    // _autoIgniteOnPlaced が false のとき: この秒数が経過するまでプレイヤー接触による点火を受け付けない。
     [SerializeField] private float _igniteDelayAfterPlaced = 0.5f;
+    // true のとき、プレイヤーの接触を待たずに設置から _igniteDelayAfterPlaced 秒後に自動点火する。
+    // false にすると従来の「踏んだら点火」（遅延経過後のプレイヤー接触で点火）に戻る。
+    // 現仕様の DynamiteTrap.prefab は true ＋ 遅延 0 秒（＝設置直後に自動点火）。
+    [SerializeField] private bool _autoIgniteOnPlaced = false;
     [SerializeField] private Animator _animator;
     [SerializeField] private FeedbackCue _explosionFeedback;
     [Header("Progress Gauge")]
@@ -51,6 +58,12 @@ public class DynamiteTrap : MonoBehaviour
 
     private void Update()
     {
+        // 自動点火モード: 設置から遅延時間が経過したら、プレイヤー接触を待たず自動で点火する
+        if (_autoIgniteOnPlaced && !_isIgnited && Time.time >= _placedTime + _igniteDelayAfterPlaced)
+        {
+            Ignite();
+        }
+
         if (!_isIgnited || _hasExploded)
         {
             return;
@@ -65,6 +78,12 @@ public class DynamiteTrap : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (_isIgnited)
+        {
+            return;
+        }
+
+        // 自動点火モードでは接触点火は使わない（点火タイミングを設置後タイマーに一本化する）
+        if (_autoIgniteOnPlaced)
         {
             return;
         }

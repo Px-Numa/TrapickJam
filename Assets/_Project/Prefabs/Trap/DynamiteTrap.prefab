@@ -362,6 +362,7 @@ MonoBehaviour:
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 0
   _overview: 
+  _placementDistanceOverride: 1.6
   _sourcePrefab: {fileID: 2835406284528670405}
 --- !u!114 &8880023004492972840
 MonoBehaviour:
@@ -378,9 +379,25 @@ MonoBehaviour:
   _damage: 100
   _explosionRadius: 3
   _launchDistance: 3
-  _igniteDelayAfterPlaced: 0.5
+  _igniteDelayAfterPlaced: 0
+  _autoIgniteOnPlaced: 1
   _animator: {fileID: 4075644708834864099}
   _explosionFeedback: {fileID: 11400000, guid: 096dc787f01040878468cfdcb9fab303, type: 2}
+  _progressGaugePrefab: {fileID: 0}
+  _progressGaugeTarget: {fileID: 0}
+  _explosionGaugeStyle:
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0.9}
+    _backgroundColor: {r: 0, g: 0, b: 0, a: 0.7}
+    _progressColor: {r: 1, g: 0.55, b: 0.08, a: 0.95}
+    _warningColor: {r: 1, g: 0.08, b: 0.03, a: 1}
+    _warningThreshold: 0.55
+    _worldOffset: {x: 0, y: 0.8, z: 0}
+    _screenOffsetPixels: {x: 0, y: 92}
+    _worldDiameter: 1.15
+    _pulseNearComplete: 1
+    _pulseThreshold: 0.7
+    _pulseScale: 0.16
+  _explosionGaugeDurationFallback: 1.5
 --- !u!114 &2358486285684930539
 MonoBehaviour:
   m_ObjectHideFlags: 0
