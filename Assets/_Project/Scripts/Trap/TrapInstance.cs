@@ -138,6 +138,25 @@ public class TrapInstance : MonoBehaviour
         Destroy(gameObject);
     }
 
+    // 発動したトラップの中央へ敵を引き寄せる共通処理。
+    // トリガーのどこに触れても同一位置から効果（吹っ飛ばし・拘束など）が始まるよう、
+    // 各トラップの発動処理の冒頭（効果適用の前）から呼ぶ。
+    // トラップのルートは設置時に「接地点 + _halfExtents.y」の高さに置かれる
+    // （TrapPlacementController.UpdatePlacementPreview 参照）ため、
+    // ルート y から _halfExtents.y を引いた接地点へワープさせることで、
+    // 足元ピボットの敵が宙に浮かず、吹っ飛び予告線の起点とも水平位置が一致する。
+    public void CenterEnemy(EnemyController enemy)
+    {
+        if (enemy == null)
+        {
+            return;
+        }
+
+        Vector3 destination = transform.position;
+        destination.y -= _halfExtents.y;
+        enemy.WarpTo(destination);
+    }
+
     // 自身および子オブジェクト全体の Renderer を取得し、
     // 各 Renderer が現在持つ sharedMaterials をキャッシュする。
     // GetComponentsInChildren は比較的重い処理のため、呼び出しを Awake の1回に限定している。
