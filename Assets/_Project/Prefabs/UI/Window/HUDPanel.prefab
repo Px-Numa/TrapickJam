@@ -94,7 +94,7 @@ MonoBehaviour:
   _slotPrefab: {fileID: 4341751462431112549, guid: 016f4ca7bae382549b3d316098627124, type: 3}
   _inventoryModelProvider: {fileID: 0}
   _gridParent: {fileID: 4199737386629858829}
-  _slotSize: {x: 50, y: 50}
+  _slotSize: {x: 150, y: 150}
 --- !u!114 &8092264951729977331
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -159,7 +159,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 100, y: -20}
+  m_AnchoredPosition: {x: 60, y: -40}
   m_SizeDelta: {x: 260, y: 24}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &4554376957356526527
@@ -182,7 +182,7 @@ MonoBehaviour:
   m_ChildAlignment: 3
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 24, y: 24}
+  m_CellSize: {x: 60, y: 60}
   m_Spacing: {x: 2, y: 0}
   m_Constraint: 2
   m_ConstraintCount: 1
@@ -199,10 +199,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeartDisplay
   _screenCorner: 0
-  _screenMargin: {x: 100, y: 20}
+  _screenMargin: {x: 60, y: 40}
   _heartIconPrefab: {fileID: 5848249447173192624, guid: 579a64e17bad5f3478cc7c9db1c3fde6, type: 3}
   _gridParent: {fileID: 1665559387279604260}
-  _heartSize: {x: 24, y: 24}
+  _heartSize: {x: 60, y: 60}
   _hpPerHeart: 2
   _fullHeartSprite: {fileID: 21300000, guid: ac9b3f08e0636ed4cbba8bbf04e78f92, type: 3}
   _halfHeartSprite: {fileID: 21300000, guid: 7605b843434a61f4297c32d0cb980ebe, type: 3}
@@ -210,7 +210,16 @@ MonoBehaviour:
   _fullColor: {r: 1, g: 1, b: 1, a: 1}
   _halfColor: {r: 1, g: 1, b: 1, a: 1}
   _emptyColor: {r: 1, g: 1, b: 1, a: 1}
+  _shakeDuration: 0.35
+  _shakeStrength: 6
+  _shakeVibrato: 30
+  _punchScale: 0.4
+  _punchDuration: 0.3
   _flashMaterial: {fileID: 2100000, guid: 9d3c6a1e5b7f42d8a0c4e2b6f8d91c35, type: 2}
+  _flashDuration: 0.25
+  _lowHpThreshold: 4
+  _pulseScale: 1.08
+  _pulseHalfDuration: 0.5
 --- !u!1 &7702736772271240712
 GameObject:
   m_ObjectHideFlags: 0
@@ -244,7 +253,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 50}
+  m_AnchoredPosition: {x: 0, y: 100}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3337680365180637679
