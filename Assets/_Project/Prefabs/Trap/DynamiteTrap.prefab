@@ -321,7 +321,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 20, y: 3.7710373, z: 20}
+  m_Size: {x: 6.037005, y: 3.7710373, z: 4.120962}
   m_Center: {x: 0.006825662, y: 0.8531509, z: -0.98715967}
 --- !u!95 &4075644708834864099
 Animator:
@@ -380,6 +380,7 @@ MonoBehaviour:
   _explosionRadius: 3
   _launchDistance: 3
   _igniteDelayAfterPlaced: 0
+  _autoIgniteOnPlaced: 1
   _animator: {fileID: 4075644708834864099}
   _explosionFeedback: {fileID: 11400000, guid: 096dc787f01040878468cfdcb9fab303, type: 2}
   _progressGaugePrefab: {fileID: 0}
