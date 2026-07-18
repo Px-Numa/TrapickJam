@@ -123,6 +123,7 @@ MonoBehaviour:
   _uiManager: {fileID: 6434757860264845828}
   _inventoryWindow: {fileID: 4335897087461999816}
   _pauseMenuWindow: {fileID: 3443028139995495355}
+  _resultWindow: {fileID: 1360600906780906483}
 --- !u!1 &2280692071691708723
 GameObject:
   m_ObjectHideFlags: 0
@@ -1227,6 +1228,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ResultPanel
       objectReference: {fileID: 0}
+    - target: {fileID: 6540926380559952131, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
+      propertyPath: _uiManager
+      value: 
+      objectReference: {fileID: 6434757860264845828}
     - target: {fileID: 8151932274674206221, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
       propertyPath: _uiManager
       value: 
@@ -1236,6 +1241,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
+--- !u!114 &1360600906780906483 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6540926380559952131, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
+  m_PrefabInstance: {fileID: 5199364759950064368}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60da4ca70d9ab4c4d8584479a4a22e7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResultWindow
 --- !u!224 &6812209805942725381 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1634259152843301365, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
