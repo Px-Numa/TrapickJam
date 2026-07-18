@@ -1128,7 +1128,7 @@ PrefabInstance:
       objectReference: {fileID: 5433206253282396659, guid: 3f1c834eb86e4e743a0262174dd03ebe, type: 3}
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[0]._bgm
@@ -1138,6 +1138,10 @@ PrefabInstance:
       propertyPath: _sceneDefinitions.Array.data[1]._bgm
       value: 
       objectReference: {fileID: 8300000, guid: 1850f05bfd430524089e1072c88cb340, type: 3}
+    - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
+      propertyPath: _sceneDefinitions.Array.data[2]._bgm
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[0]._sceneName
       value: TitleTestScene
@@ -1149,6 +1153,14 @@ PrefabInstance:
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[1]._sceneType
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
+      propertyPath: _sceneDefinitions.Array.data[2]._sceneName
+      value: GameoverScene
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
+      propertyPath: _sceneDefinitions.Array.data[2]._sceneType
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8354930443984141494, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: m_Name
