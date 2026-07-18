@@ -1131,6 +1131,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+--- !u!114 &2748724732353842689 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2294195329790730023, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+  m_PrefabInstance: {fileID: 4175946175448437030}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 773d98a5a967da44c8e3c6ae3b43c42d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConfirmDialogWindow
 --- !u!224 &7182473714593970018 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6511841269297538628, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
@@ -1232,6 +1243,10 @@ PrefabInstance:
       propertyPath: _uiManager
       value: 
       objectReference: {fileID: 6434757860264845828}
+    - target: {fileID: 6540926380559952131, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
+      propertyPath: _confirmDialogWindow
+      value: 
+      objectReference: {fileID: 2748724732353842689}
     - target: {fileID: 8151932274674206221, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
       propertyPath: _uiManager
       value: 
