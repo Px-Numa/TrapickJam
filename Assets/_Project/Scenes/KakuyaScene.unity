@@ -13170,6 +13170,19 @@ MonoBehaviour:
   _pickupDetectionDistance: 1.3
   _pickupDetectionHalfExtents: {x: 0.7, y: 0.7, z: 0.7}
   _pickupTargetMaterial: {fileID: 2100000, guid: 6f63dfbe51a18f847a5114cdb52d378a, type: 2}
+  _pickupGaugePrefab: {fileID: 0}
+  _pickupGaugeStyle:
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0.9}
+    _backgroundColor: {r: 0, g: 0, b: 0, a: 0.7}
+    _progressColor: {r: 0.05, g: 0.95, b: 0.65, a: 0.95}
+    _warningColor: {r: 0.75, g: 1, b: 0.2, a: 1}
+    _warningThreshold: 0.8
+    _worldOffset: {x: 0, y: 0.7, z: 0}
+    _screenOffsetPixels: {x: 0, y: 84}
+    _worldDiameter: 1
+    _pulseNearComplete: 1
+    _pulseThreshold: 0.9
+    _pulseScale: 0.08
   _placeFeedback: {fileID: 0}
   _recoverFeedback: {fileID: 0}
   _groundLayerMask:
@@ -13634,6 +13647,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1486737167}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1495916783
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.38087
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.91493
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.17661
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2450141474183116069, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6772429574238941721, guid: 4680556098fcc68428d183c6665534a2, type: 3}
+      propertyPath: m_Name
+      value: GolemEnemy
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4680556098fcc68428d183c6665534a2, type: 3}
 --- !u!43 &1541636861
 Mesh:
   m_ObjectHideFlags: 0
@@ -21374,3 +21444,4 @@ SceneRoots:
   - {fileID: 2019358809}
   - {fileID: 910463689}
   - {fileID: 1739294012}
+  - {fileID: 1495916783}
