@@ -53,6 +53,10 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private float _groundCheckStartHeight = 5.0f;
     [SerializeField] private float _groundCheckDistance = 10.0f;
     [SerializeField] private string _placedTrapLayerName = "Trap";
+    // 設置時のレイヤー一括変更（SetLayerRecursively）から除外する、トラップ専用センサーのレイヤー名。
+    // クロスボウの SensorArea のように「Trap レイヤーに含めたくない監視用トリガー」がこのレイヤーを使う。
+    // ここで除外しないと設置の瞬間に Trap レイヤーへ上書きされ、回収判定などに監視エリアが写り込んでしまう
+    [SerializeField] private string _sensorLayerName = "TrapSensor";
 
     [Header("Pickup")]
     [SerializeField] private float _pickupDuration = 1.2f;
@@ -592,7 +596,9 @@ public class TrapPlacementController : MonoBehaviour
 
         if (trapLayer >= 0)
         {
-            SetLayerRecursively(trapObject, trapLayer);
+            // センサーレイヤーはループ内で毎回 NameToLayer を呼ばないよう、ここで一度だけ解決して渡す
+            int sensorLayer = LayerMask.NameToLayer(_sensorLayerName);
+            SetLayerRecursively(trapObject, trapLayer, sensorLayer);
         }
 
         if (placedTrap != null)
@@ -701,13 +707,22 @@ public class TrapPlacementController : MonoBehaviour
         _pickupGauge = null;
     }
 
-    private void SetLayerRecursively(GameObject target, int layer)
+    // 対象以下のレイヤーを一括変更する。
+    // excludedLayer（トラップ専用センサーのレイヤー）のノードはサブツリーごとスキップし、
+    // クロスボウの SensorArea のような監視用トリガーのレイヤーを設置時に潰さないようにする。
+    // excludedLayer が -1（レイヤー未定義）の場合は何も除外しない
+    private void SetLayerRecursively(GameObject target, int layer, int excludedLayer)
     {
+        if (excludedLayer >= 0 && target.layer == excludedLayer)
+        {
+            return;
+        }
+
         target.layer = layer;
 
         foreach (Transform child in target.transform)
         {
-            SetLayerRecursively(child.gameObject, layer);
+            SetLayerRecursively(child.gameObject, layer, excludedLayer);
         }
     }
 
