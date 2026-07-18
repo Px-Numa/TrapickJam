@@ -14,7 +14,6 @@ public class LegTrap : MonoBehaviour
     private Collider _triggerCollider;
     private EnemyController _capturedEnemy;
     private bool _hasTriggered;
-    private bool _effectApplied;
     private static readonly int ActivateHash = Animator.StringToHash("Activate");
 
     private void Awake()
@@ -41,8 +40,8 @@ public class LegTrap : MonoBehaviour
         _capturedEnemy = enemy;
         _triggerCollider.enabled = false;
 
-        // トリガーのどこに触れても罠の中心で挟まれて見えるよう、作動アニメーションの前にトラップ中央へワープさせる。
-        enemy.WarpTo(transform.position);
+        // トリガーのどこに触れても罠の中心で挟まれて見えるよう、作動アニメーションの前にトラップ中央（接地点）へワープさせる。
+        _trapInstance?.CenterEnemy(enemy);
 
         // 作動アニメーションは見た目の演出として再生する（効果適用はアニメーションイベントを待たない）
         if (_animator != null)
@@ -53,27 +52,13 @@ public class LegTrap : MonoBehaviour
 
         // 突進中の敵が通り過ぎてから拘束される問題を防ぐため、
         // アニメーションイベントを待たずにその場で即時に拘束・ダメージを適用する。
-        // （アニメーションイベント経由の ApplyTrapEffect は _effectApplied ガードで空振りになる）
         ApplyTrapEffect();
     }
 
-    // トラップ効果（ダメージ＋スタン拘束）を適用する。
-    // OnTriggerEnter から即時に呼ばれるほか、作動アニメーションのイベントからも呼ばれるが、
-    // _effectApplied ガードにより効果が二重適用されることはない。
-    public void ApplyTrapEffect()
+    // トラップ効果（ダメージ＋スタン拘束）を適用する。OnTriggerEnter から1回だけ呼ばれる。
+    // 吹っ飛び中（Launched）の敵に対しては ApplyStun がスタンを予約扱いにするため、拘束は着地時に適用される。
+    private void ApplyTrapEffect()
     {
-        if (!_hasTriggered)
-        {
-            return;
-        }
-
-        if (_effectApplied)
-        {
-            return;
-        }
-
-        _effectApplied = true;
-
         if (_capturedEnemy != null)
         {
             // 他トラップ（ArrowTrap 等）と同様にコンボを加算し、HIT 表示・演出へコンボ数を渡す
