@@ -333,6 +333,17 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         Destroy(gameObject);
     }
 
+    // 敵を指定ワールド座標へ瞬間移動させる（トラップ被弾時にトラップ中央へ揃える用途）。
+    // CharacterController が有効なまま transform.position を書き換えると、
+    // 内部キャッシュ位置との食い違いで次の Move 時に位置が巻き戻るため、一時的に無効化してから移動する。
+    // （同パターンの既存実装: TutorialController.TeleportPlayer）
+    public void WarpTo(Vector3 destination)
+    {
+        _characterController.enabled = false;
+        transform.position = destination;
+        _characterController.enabled = true;
+    }
+
     public void BeginExternalMovement(
     IEnemyMovement movement,
     float minAirTime = 0f)

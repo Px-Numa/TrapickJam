@@ -23,12 +23,17 @@ public class TrapInstance : MonoBehaviour
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
     [SerializeField] private string _overview;
+    // このトラップ固有の設置距離（メートル）。0 のときは TrapPlacementController 側の共通既定値を使う。
+    // ダイナマイトのように「設置直後に自分で踏んで点火してしまう事故」を避けたいトラップで、
+    // 共通値より遠い距離を Prefab ごとに指定するために使う。
+    [Min(0f)] [SerializeField] private float _placementDistanceOverride = 0f;
 
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
     public Vector3 HalfExtents => _halfExtents;
     public TrapCategory Category => _category;
     public string Overview => _overview;
+    public float PlacementDistanceOverride => _placementDistanceOverride;
 
     // 子オブジェクトを含む全 Renderer のキャッシュ。
     // ハイライト処理で毎フレーム GetComponentsInChildren を呼ばないようにするため Awake で取得する。
@@ -131,6 +136,25 @@ public class TrapInstance : MonoBehaviour
     public void Collect()
     {
         Destroy(gameObject);
+    }
+
+    // 発動したトラップの中央へ敵を引き寄せる共通処理。
+    // トリガーのどこに触れても同一位置から効果（吹っ飛ばし・拘束など）が始まるよう、
+    // 各トラップの発動処理の冒頭（効果適用の前）から呼ぶ。
+    // トラップのルートは設置時に「接地点 + _halfExtents.y」の高さに置かれる
+    // （TrapPlacementController.UpdatePlacementPreview 参照）ため、
+    // ルート y から _halfExtents.y を引いた接地点へワープさせることで、
+    // 足元ピボットの敵が宙に浮かず、吹っ飛び予告線の起点とも水平位置が一致する。
+    public void CenterEnemy(EnemyController enemy)
+    {
+        if (enemy == null)
+        {
+            return;
+        }
+
+        Vector3 destination = transform.position;
+        destination.y -= _halfExtents.y;
+        enemy.WarpTo(destination);
     }
 
     // 自身および子オブジェクト全体の Renderer を取得し、
