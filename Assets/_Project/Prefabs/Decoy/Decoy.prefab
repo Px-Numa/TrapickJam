@@ -70,8 +70,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e52e26ffc1d7054c9a8f7802dd4896c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DecoyController
-  _maxHp: 3
+  _lifetimeGaugePrefab: {fileID: 0}
+  _lifetimeGaugeTarget: {fileID: 0}
+  _lifetimeGaugeStyle:
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0.9}
+    _backgroundColor: {r: 0, g: 0, b: 0, a: 0.7}
+    _progressColor: {r: 0.65, g: 0.92, b: 1, a: 0.95}
+    _warningColor: {r: 1, g: 0.82, b: 0.12, a: 1}
+    _warningThreshold: 0.7
+    _worldOffset: {x: 0, y: 0.9, z: 0}
+    _screenOffsetPixels: {x: 0, y: 88}
+    _worldDiameter: 1.05
+    _pulseNearComplete: 1
+    _pulseThreshold: 0.85
+    _pulseScale: 0.1
   _lifetime: 8
+  _lifetimePenaltyPerHit: 0.6
+  _invincibleDuration: 1
+  _blinkInterval: 0.1
+  _visualRoot: {fileID: 0}
 --- !u!54 &8415464645409460001
 Rigidbody:
   m_ObjectHideFlags: 0

@@ -73,6 +73,20 @@ public class TrapPlacementController : MonoBehaviour
 
     [Header("Input")]
     [SerializeField] private bool _inputEnabled = true;
+    // 回転の刻み角度（度）。スペースキー回転とマウスエイムのスナップの両方で使う。
+    [Min(1f)] [SerializeField] private float _rotationStepDeg = 90f;
+    // マウスエイムを発動させるマウス移動量の閾値（ピクセル/フレーム）。
+    // 動いていないフレームでは回転を更新せず、スペースキーによる回転を上書きしないようにする。
+    [Min(0f)] [SerializeField] private float _mouseAimDeltaThreshold = 0.5f;
+    // マウスエイムを適用する、プレビュー位置からカーソル投影点までの最小距離（メートル）。
+    // カーソルがプレビュー直上にあると方向が不安定になるため、近すぎる場合は無視する。
+    [Min(0.01f)] [SerializeField] private float _mouseAimMinDistance = 0.3f;
+    // スペースキー回転の直後にマウスエイムを抑制する時間（秒）。
+    // 手ぶれ程度のマウス移動でスペースキーの回転が即座に上書きされるのを防ぐ。
+    [Min(0f)] [SerializeField] private float _mouseAimSuppressDuration = 1.5f;
+    // 抑制時間内でもマウスエイムを再開させるマウス移動量の閾値（ピクセル/フレーム）。
+    // 明確に大きくマウスを動かした場合は、抑制中でもマウスエイムを優先する。
+    [Min(0f)] [SerializeField] private float _mouseAimResumeDeltaThreshold = 20f;
 
     [SerializeField] private InventoryModelProvider _inventoryModelProvider;
 
@@ -85,6 +99,13 @@ public class TrapPlacementController : MonoBehaviour
     private KnockbackPredictionLine _predictionLine;
     private Transform _previewTransform;
     private TrapInstance _currentPreviewTrap;
+
+    // マウスエイムのカーソル投影に使うメインカメラのキャッシュ（毎フレームの Camera.main 呼び出しを避ける）
+    private Camera _mainCamera;
+
+    // 最後にスペースキーで回転した時刻。マウスエイム抑制時間の起点として使う。
+    // 初期値は負の無限大とし、起動直後からマウスエイムが機能するようにする。
+    private float _lastSpaceRotateTime = float.NegativeInfinity;
 
     private bool _canPlace;
     private bool _hasPlacementPosition;
@@ -165,9 +186,13 @@ public class TrapPlacementController : MonoBehaviour
 
         UpdatePreviewObject();
 
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && _previewTransform != null)
+        // スペースキーで設置プレビューを刻み角度（90度）ずつ回転させる
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && _previewTransform != null)
         {
-            _rotationOffsetDeg = (_rotationOffsetDeg + 90f) % 360f;
+            _rotationOffsetDeg = (_rotationOffsetDeg + _rotationStepDeg) % 360f;
+
+            // 直後のわずかなマウス移動で回転が上書きされないよう、マウスエイムの抑制起点を記録する
+            _lastSpaceRotateTime = Time.time;
         }
 
         UpdatePlacementPreview();
@@ -312,7 +337,12 @@ public class TrapPlacementController : MonoBehaviour
 
         Vector3 direction = GetPlayerForwardDirection();
 
-        Vector3 candidatePosition = _playerMovement.transform.position + direction * _placementDistance;
+        // トラップ固有の設置距離が指定されていればそちらを優先する（0 のときは共通の既定値）。
+        float placementDistance = _selectedTrap.PlacementDistanceOverride > 0f
+            ? _selectedTrap.PlacementDistanceOverride
+            : _placementDistance;
+
+        Vector3 candidatePosition = _playerMovement.transform.position + direction * placementDistance;
 
         if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
         {
@@ -325,6 +355,10 @@ public class TrapPlacementController : MonoBehaviour
         Vector3 halfExtents = CurrentHalfExtents;
 
         _placementPosition = groundPoint + Vector3.up * halfExtents.y;
+
+        // マウスが動いたフレームでは、カーソル方向に基づいて回転オフセットをスナップ更新する
+        UpdateMouseAimOffset(direction);
+
         _placementRotation = Quaternion.LookRotation(direction, Vector3.up) * Quaternion.Euler(0f, _rotationOffsetDeg, 0f);
         _hasPlacementPosition = true;
 
@@ -714,6 +748,73 @@ public class TrapPlacementController : MonoBehaviour
         Gizmos.DrawWireCube(Vector3.zero, _pickupDetectionHalfExtents * 2.0f);
 
         Gizmos.matrix = oldMatrix;
+    }
+
+    // マウスカーソルの方向へ設置プレビューを向けるための回転オフセットを更新する。
+    // カーソルを設置面の高さの水平面へ投影し、基準方向（プレイヤーの向き）との差分角を
+    // 刻み角度（_rotationStepDeg、既定90度）に丸めてオフセットに設定する。
+    // これにより、マウスをぐるぐる回すとトラップも追従して回るが、
+    // 向き自体は従来のスペースキー回転で再現できる方向（基準±90度の倍数）にしかならない。
+    private void UpdateMouseAimOffset(Vector3 baseDirection)
+    {
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null)
+        {
+            return;
+        }
+
+        // マウスが動いていないフレームでは更新しない（スペースキーによる回転を上書きしないため）
+        Vector2 mouseDelta = mouse.delta.ReadValue();
+
+        if (mouseDelta.sqrMagnitude < _mouseAimDeltaThreshold * _mouseAimDeltaThreshold)
+        {
+            return;
+        }
+
+        // スペースキー回転の直後は、手ぶれ程度のマウス移動で回転が上書きされないよう抑制する。
+        // ただし抑制時間内でも、再開閾値以上の明確なマウス移動があればマウスエイムを優先する。
+        if (Time.time - _lastSpaceRotateTime < _mouseAimSuppressDuration
+            && mouseDelta.sqrMagnitude < _mouseAimResumeDeltaThreshold * _mouseAimResumeDeltaThreshold)
+        {
+            return;
+        }
+
+        // メインカメラは Start 時点で未生成の場合もあるため、未取得なら遅延取得する
+        if (_mainCamera == null)
+        {
+            _mainCamera = Camera.main;
+
+            if (_mainCamera == null)
+            {
+                return;
+            }
+        }
+
+        // カーソルを設置面の高さの水平面へ投影する（地形レイヤーに依存せず常に交点が求まる）
+        Ray cursorRay = _mainCamera.ScreenPointToRay(mouse.position.ReadValue());
+        Plane placementPlane = new Plane(Vector3.up, _placementPosition);
+
+        if (!placementPlane.Raycast(cursorRay, out float enterDistance))
+        {
+            return;
+        }
+
+        Vector3 aimPoint = cursorRay.GetPoint(enterDistance);
+        Vector3 aimDirection = aimPoint - _placementPosition;
+        aimDirection.y = 0f;
+
+        // カーソルがプレビューに近すぎると方向が不安定になるため無視する
+        if (aimDirection.sqrMagnitude < _mouseAimMinDistance * _mouseAimMinDistance)
+        {
+            return;
+        }
+
+        // 基準方向からの符号付き角度を刻み角度に丸め、0〜360度に正規化してオフセットに設定する
+        // （_rotationStepDeg は [Min(1f)] 属性により0にならないため、0除算は発生しない）
+        float signedAngleDeg = Vector3.SignedAngle(baseDirection, aimDirection, Vector3.up);
+        float snappedDeg = Mathf.Round(signedAngleDeg / _rotationStepDeg) * _rotationStepDeg;
+        _rotationOffsetDeg = Mathf.Repeat(snappedDeg, 360f);
     }
 
     private Vector3 GetPlayerForwardDirection()
