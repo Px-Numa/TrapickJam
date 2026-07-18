@@ -32,6 +32,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 8841376640965312052}
   - {fileID: 4199737386629858829}
   - {fileID: 1665559387279604260}
   m_Father: {fileID: 0}
@@ -125,6 +126,72 @@ MonoBehaviour:
   m_DefaultActionMap: New action map
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!1 &7932982243240658771
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8841376640965312052}
+  - component: {fileID: 3284284383679087801}
+  m_Layer: 5
+  m_Name: PlayerFaceFeedback
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8841376640965312052
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7932982243240658771}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3338142557819667161}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 18, y: -18}
+  m_SizeDelta: {x: 192, y: 192}
+  m_Pivot: {x: 0, y: 1}
+--- !u!114 &3284284383679087801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7932982243240658771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba42698dd20647558408346e0cc38f1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFaceFeedback
+  _faceImage: {fileID: 0}
+  _shakeRoot: {fileID: 8841376640965312052}
+  _normalSprite: {fileID: 21300000, guid: a75ce38bebd006147a5af96373a539e5, type: 3}
+  _pinchSprite: {fileID: 21300000, guid: fe3f2a1b00c8eaa4bab6e68a626d2c96, type: 3}
+  _damageSprite: {fileID: 21300000, guid: 94cc1c1977f49a64f9f6ebe253244269, type: 3}
+  _screenMargin: {x: 18, y: 18}
+  _diameter: 192
+  _backgroundColor: {r: 0.08, g: 0.08, b: 0.1, a: 0.72}
+  _pinchBackgroundColor: {r: 0.42, g: 0.04, b: 0.06, a: 0.28}
+  _pinchPulseColor: {r: 0.72, g: 0.07, b: 0.08, a: 0.42}
+  _ringColor: {r: 1, g: 1, b: 1, a: 0.82}
+  _ringThickness: 5
+  _pinchHpRatio: 0.5
+  _pinchPulseHalfDuration: 0.55
+  _damageFaceDuration: 0.45
+  _shakeDuration: 0.35
+  _shakeStrength: 7
+  _shakeVibrato: 30
 --- !u!1 &7205311428835412932
 GameObject:
   m_ObjectHideFlags: 0
@@ -159,8 +226,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 60, y: -40}
-  m_SizeDelta: {x: 260, y: 24}
+  m_AnchoredPosition: {x: 228, y: -66}
+  m_SizeDelta: {x: 640, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &4554376957356526527
 MonoBehaviour:
@@ -199,7 +266,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeartDisplay
   _screenCorner: 0
-  _screenMargin: {x: 60, y: 40}
+  _screenMargin: {x: 228, y: 66}
   _heartIconPrefab: {fileID: 5848249447173192624, guid: 579a64e17bad5f3478cc7c9db1c3fde6, type: 3}
   _gridParent: {fileID: 1665559387279604260}
   _heartSize: {x: 60, y: 60}

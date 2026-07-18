@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/GameoverScene.unity
     guid: faf9a1eeac91c334b9d2e610c29fef9b
+  - enabled: 1
+    path: Assets/_Project/Scenes/FuseScene.unity
+    guid: b72500e1a9906ee40b196038a8a272a9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
