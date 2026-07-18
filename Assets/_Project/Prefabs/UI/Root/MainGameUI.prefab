@@ -357,7 +357,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 059ab6d2fa210d347923c82d989921d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CanvasSortingSetter
-  _canvasLayer: 900
+  _canvasLayer: 200
 --- !u!1 &5438247013283110822
 GameObject:
   m_ObjectHideFlags: 0
