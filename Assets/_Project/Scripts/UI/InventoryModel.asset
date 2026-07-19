@@ -32,8 +32,8 @@ MonoBehaviour:
     _count: 5
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
     _count: 1
-  - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
-    _count: 1
+  - _trapPrefab: {fileID: 3021494185123162522, guid: 23824b48f67f24044a8f2baa2d6ba230, type: 3}
+    _count: 10
   _inventorySlots:
   - _trapPrefab: {fileID: 1140000, guid: 0f3e9444ac458ad46af6f19860874ab8, type: 3}
     _count: 5

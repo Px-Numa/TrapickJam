@@ -35,8 +35,18 @@ public class LaunchSettings : MonoBehaviour, ILaunchPreviewProvider
     // 必ずここを通るため、「予告線の長さ」と「実際の吹っ飛び距離」が同じパラメータで計算される。
     public LaunchMovement BuildLaunchMovement()
     {
-        // 水平方向（Y成分を除いた transform.forward）と縦方向角度から飛翔方向を計算する
-        Vector3 horizontal = new Vector3(transform.forward.x, 0f, transform.forward.z).normalized;
+        return BuildLaunchMovement(transform.forward);
+    }
+
+    // 見た目のパーツなど、ルート以外が向いている方向へ飛ばすトラップ用。
+    public LaunchMovement BuildLaunchMovement(Vector3 forwardDirection)
+    {
+        Vector3 horizontal = Vector3.ProjectOnPlane(forwardDirection, Vector3.up).normalized;
+        if (horizontal.sqrMagnitude < 0.001f)
+        {
+            horizontal = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        }
+
         float angleRad = _launchAngleDeg * Mathf.Deg2Rad;
         Vector3 launchDirection = Mathf.Cos(angleRad) * horizontal + Mathf.Sin(angleRad) * Vector3.up;
 
