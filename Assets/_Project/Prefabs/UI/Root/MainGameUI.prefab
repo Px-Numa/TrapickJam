@@ -402,6 +402,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 505237f03e0943b40ac169e115cb8cef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameClearEvent
+  _clearBgm: {fileID: 8300000, guid: 5e039064ed6acbf489fd11ee3b9c4b3f, type: 3}
+  _uiManager: {fileID: 6434757860264845828}
+  _resultWindow: {fileID: 1360600906780906483}
 --- !u!1 &5438247013283110822
 GameObject:
   m_ObjectHideFlags: 0
@@ -1300,6 +1303,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
+--- !u!114 &1360600906780906483 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6540926380559952131, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
+  m_PrefabInstance: {fileID: 5199364759950064368}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60da4ca70d9ab4c4d8584479a4a22e7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResultWindow
 --- !u!224 &6812209805942725381 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1634259152843301365, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}

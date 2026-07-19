@@ -1,9 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System;
+using System.Collections;
 
 public class GameClearEvent : MonoBehaviour
 {
+    [SerializeField] private AudioClip _clearBgm;
+    [SerializeField] private UIWindowManager _uiManager;
+    [SerializeField] private ResultWindow _resultWindow;
     private IDisposable _gameplayLockToken;
     private void Start()
     {
@@ -22,14 +26,44 @@ public class GameClearEvent : MonoBehaviour
         if (keyboard == null) return;
         if (keyboard.lKey.wasPressedThisFrame)
         {
-            GameClear();
+            StartCoroutine(GameClear());
         }
     }
 
-    private void GameClear()
+    private IEnumerator GameClear()
     {
-        Debug.Log("ゲームクリア!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+        Debug.Log("ゲームクリア演出発動");
+
+        //キャラクターの動きを停止
         _gameplayLockToken = GameplayLock.Acquire();
-        return;
+
+        //BGMをフェードアウト
+        yield return BGMManager.Instance.FadeOutAsync(1.0f);
+        Debug.Log("フェードアウト完了");
+
+        //間を発生
+        yield return new WaitForSeconds(2.0f);
+        Debug.Log("無音完了");
+
+        //クリアBGMを流す
+        yield return BGMManager.Instance.FadeInAsync(_clearBgm, 0.0f);
+
+        //間を発生
+        yield return new WaitForSeconds(2.0f);
+        Debug.Log("無音完了");
+
+        //リザルト画面を開く
+        OpenResultWindow();
+    }
+
+    private void OpenResultWindow()
+    {
+        if (!_resultWindow.IsOpen)
+        {
+            _uiManager.OpenWindow(_resultWindow);
+        }else
+        {
+            Debug.LogError("リザルト画面が既に開いています。意図していない挙動が発生している可能性があります。");
+        }
     }
 }
