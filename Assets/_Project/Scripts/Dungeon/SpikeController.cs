@@ -45,19 +45,35 @@ public class SpikeController : MonoBehaviour
 
             enemy.TakeDamage(damage);
             PlayHitFeedback(enemy.transform.position, combo);
-
             return;
         }
 
         PlayerHealth playerHealth =
             other.GetComponentInParent<PlayerHealth>();
 
+        if (playerHealth != null)
+        {
+            DamagePlayer(playerHealth);
+        }
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        PlayerHealth playerHealth =
+        other.GetComponentInParent<PlayerHealth>();
+
         if (playerHealth == null)
         {
             return;
         }
 
+        DamagePlayer(playerHealth);
+    }
+
+    private void DamagePlayer(PlayerHealth playerHealth)
+    {
         int hpBeforeDamage = playerHealth.CurrentHp;
+
         playerHealth.TakeDamage(_playerDamage);
 
         if (playerHealth.CurrentHp < hpBeforeDamage)
