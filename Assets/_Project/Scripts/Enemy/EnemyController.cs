@@ -46,6 +46,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public event Action OnDamaged;
     public event Action OnDied;
+    public static event Action<EnemyController> OnAnyEnemyDied;
 
     public IdleState IdleState { get; private set; }
     public HopState HopState { get; private set; }
@@ -329,6 +330,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         _isDead = true;
+        OnAnyEnemyDied?.Invoke(this);
         OnDied?.Invoke();
         Destroy(gameObject);
     }
