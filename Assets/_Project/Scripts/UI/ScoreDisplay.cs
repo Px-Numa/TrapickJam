@@ -24,6 +24,18 @@ public class ScoreDisplay : MonoBehaviour
     [SerializeField, Min(1f)] private float _labelFontSize = 34f;
     [SerializeField, Min(1f)] private float _fontSize = 46f;
 
+    [Header("Layout")]
+    [SerializeField] private Vector2 _hudPosition = new Vector2(228f, -126f);
+    [SerializeField] private Vector2 _hudSize = new Vector2(560f, 68f);
+    [SerializeField] private Vector2 _labelPosition = new Vector2(0f, -4f);
+    [SerializeField] private Vector2 _labelSize = new Vector2(132f, 58f);
+    [SerializeField] private Vector2 _scoreTextPosition = new Vector2(150f, 0f);
+    [SerializeField] private Vector2 _scoreTextSize = new Vector2(-150f, 64f);
+    [SerializeField] private Vector2 _gainTextPosition = new Vector2(340f, -4f);
+    [SerializeField] private Vector2 _gainTextSize = new Vector2(250f, 54f);
+    [SerializeField] private Color _gainOutlineColor = new Color(0.1f, 0.04f, 0.02f, 0.95f);
+    [SerializeField, Min(0f)] private float _gainOutlineWidth = 0.16f;
+
     [Header("Feedback")]
     [SerializeField, Min(0)] private int _largeGainThreshold = 300;
     [SerializeField, Min(0.01f)] private float _countDuration = 0.28f;
@@ -31,6 +43,14 @@ public class ScoreDisplay : MonoBehaviour
     [SerializeField, Min(1)] private int _countStep = 1;
     [SerializeField, Min(0.01f)] private float _gainPopupDuration = 1.05f;
     [SerializeField, Min(0f)] private float _gainPopupRise = 30f;
+    [SerializeField, Min(0f)] private float _smallPulseScale = 0.055f;
+    [SerializeField, Min(0f)] private float _largePulseScale = 0.11f;
+    [SerializeField, Min(0.01f)] private float _pulseDuration = 0.24f;
+    [SerializeField, Min(0)] private int _pulseVibrato = 8;
+    [SerializeField, Min(0f)] private float _pulseElasticity = 0.55f;
+    [SerializeField, Min(0.01f)] private float _normalGainScale = 1f;
+    [SerializeField, Min(0.01f)] private float _largeGainScale = 1.12f;
+    [SerializeField, Min(1)] private int _gainTextSizePercent = 112;
 
     private RectTransform _rectTransform;
     private RectTransform _gainRect;
@@ -51,9 +71,10 @@ public class ScoreDisplay : MonoBehaviour
 
     public static void EnsureInScene()
     {
-        if (FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include) != null)
+        ScoreDisplay existingDisplay = FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include);
+        if (existingDisplay != null)
         {
-            FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include)?.AttachToHudParent();
+            existingDisplay.AttachToHudParent();
             return;
         }
 
@@ -63,16 +84,12 @@ public class ScoreDisplay : MonoBehaviour
             return;
         }
 
-        GameObject displayObject = new GameObject("ScoreDisplay", typeof(RectTransform), typeof(ScoreDisplay));
+        GameObject displayObject = new GameObject("ScoreDisplay", typeof(RectTransform));
         displayObject.layer = face.gameObject.layer;
         displayObject.transform.SetParent(face.transform.parent, false);
 
-        RectTransform rect = displayObject.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(0f, 1f);
-        rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(228f, -126f);
-        rect.sizeDelta = new Vector2(560f, 68f);
+        ScoreDisplay display = displayObject.AddComponent<ScoreDisplay>();
+        display.ApplyDefaultLayoutIfNeeded();
     }
 
     private void Awake()
@@ -136,11 +153,16 @@ public class ScoreDisplay : MonoBehaviour
 
     private void ApplyDefaultLayoutIfNeeded()
     {
+        if (_rectTransform == null)
+        {
+            _rectTransform = (RectTransform)transform;
+        }
+
         _rectTransform.anchorMin = new Vector2(0f, 1f);
         _rectTransform.anchorMax = new Vector2(0f, 1f);
         _rectTransform.pivot = new Vector2(0f, 1f);
-        _rectTransform.anchoredPosition = new Vector2(228f, -126f);
-        _rectTransform.sizeDelta = new Vector2(560f, 68f);
+        _rectTransform.anchoredPosition = _hudPosition;
+        _rectTransform.sizeDelta = _hudSize;
     }
 
     private void AttachToHudParent()
@@ -172,8 +194,8 @@ public class ScoreDisplay : MonoBehaviour
         rect.anchorMin = new Vector2(0f, 1f);
         rect.anchorMax = new Vector2(0f, 1f);
         rect.pivot = new Vector2(0f, 1f);
-        rect.anchoredPosition = new Vector2(0f, -4f);
-        rect.sizeDelta = new Vector2(132f, 58f);
+        rect.anchoredPosition = _labelPosition;
+        rect.sizeDelta = _labelSize;
 
         _labelText.text = _label;
         _labelText.alignment = TextAlignmentOptions.Left;
@@ -187,19 +209,17 @@ public class ScoreDisplay : MonoBehaviour
 
     private void EnsureScoreText()
     {
-        if (_scoreText != null)
+        if (_scoreText == null)
         {
-            return;
+            _scoreText = CreateText("ScoreText");
         }
-
-        _scoreText = CreateText("ScoreText");
 
         RectTransform textRect = _scoreText.rectTransform;
         textRect.anchorMin = new Vector2(0f, 1f);
         textRect.anchorMax = new Vector2(1f, 1f);
         textRect.pivot = new Vector2(0f, 1f);
-        textRect.anchoredPosition = new Vector2(150f, 0f);
-        textRect.sizeDelta = new Vector2(-150f, 64f);
+        textRect.anchoredPosition = _scoreTextPosition;
+        textRect.sizeDelta = _scoreTextSize;
 
         _scoreText.alignment = TextAlignmentOptions.Left;
         _scoreText.color = _textColor;
@@ -223,16 +243,16 @@ public class ScoreDisplay : MonoBehaviour
         _gainRect.anchorMin = new Vector2(0f, 1f);
         _gainRect.anchorMax = new Vector2(0f, 1f);
         _gainRect.pivot = new Vector2(0f, 1f);
-        _gainRect.anchoredPosition = new Vector2(340f, -4f);
-        _gainRect.sizeDelta = new Vector2(250f, 54f);
+        _gainRect.anchoredPosition = _gainTextPosition;
+        _gainRect.sizeDelta = _gainTextSize;
 
         _gainText.alignment = TextAlignmentOptions.Left;
         _gainText.color = _gainColor;
         _gainText.fontSize = 38f;
         _gainText.fontStyle = FontStyles.Bold;
         _gainText.richText = true;
-        _gainText.outlineColor = new Color(0.1f, 0.04f, 0.02f, 0.95f);
-        _gainText.outlineWidth = 0.16f;
+        _gainText.outlineColor = _gainOutlineColor;
+        _gainText.outlineWidth = _gainOutlineWidth;
         _gainText.enableAutoSizing = true;
         _gainText.fontSizeMin = 18f;
         _gainText.fontSizeMax = 44f;
@@ -277,8 +297,8 @@ public class ScoreDisplay : MonoBehaviour
     {
         _pulseTween?.Kill();
         _rectTransform.localScale = Vector3.one;
-        Vector3 punch = Vector3.one * (isLargeGain ? 0.11f : 0.055f);
-        _pulseTween = _rectTransform.DOPunchScale(punch, 0.24f, 8, 0.55f)
+        Vector3 punch = Vector3.one * (isLargeGain ? _largePulseScale : _smallPulseScale);
+        _pulseTween = _rectTransform.DOPunchScale(punch, _pulseDuration, _pulseVibrato, _pulseElasticity)
             .SetUpdate(true)
             .SetLink(gameObject);
     }
@@ -289,8 +309,8 @@ public class ScoreDisplay : MonoBehaviour
 
         _gainText.text = FormatGainText(gain);
         _gainText.color = isLargeGain ? _largeGainColor : _gainColor;
-        _gainRect.anchoredPosition = new Vector2(340f, -4f);
-        _gainRect.localScale = Vector3.one * (isLargeGain ? 1.12f : 1f);
+        _gainRect.anchoredPosition = _gainTextPosition;
+        _gainRect.localScale = Vector3.one * (isLargeGain ? _largeGainScale : _normalGainScale);
         _gainGroup.alpha = 0f;
 
         _gainSequence = DOTween.Sequence()
@@ -336,7 +356,7 @@ public class ScoreDisplay : MonoBehaviour
 
     private string FormatGainText(int gain)
     {
-        return $"<size=112%>{string.Format(_gainFormat, gain)}</size>";
+        return $"<size={_gainTextSizePercent}%>{string.Format(_gainFormat, gain)}</size>";
     }
 
     private void SetScoreText(int score)
