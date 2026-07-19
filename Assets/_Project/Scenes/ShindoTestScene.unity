@@ -8913,7 +8913,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ComboDisplay
   _comboText: {fileID: 765488025}
+  _multiplierText: {fileID: 0}
   _hideDelay: 1.5
+  _resultSummaryHoldDuration: 4.6
+  _fadeOutDuration: 0.9
+  _settledAlpha: 0.82
+  _singleHitColor: {r: 0.98, g: 0.86, b: 0.56, a: 1}
+  _comboHitColor: {r: 1, g: 0.63, b: 0.22, a: 1}
+  _highComboColor: {r: 1, g: 0.93, b: 0.43, a: 1}
+  _multiplierColor: {r: 0.82, g: 0.92, b: 1, a: 0.98}
+  _bonusLabelColor: {r: 1, g: 0.62, b: 0.22, a: 1}
+  _bonusValueColor: {r: 1, g: 0.96, b: 0.42, a: 1}
+  _outlineColor: {r: 0.08, g: 0.045, b: 0.025, a: 0.98}
+  _outlineWidth: 0.28
+  _revealDuration: 0.26
   _enableConfetti: 1
   _confettiComboStart: 2
   _confettiOpacity: 0.78
@@ -10478,6 +10491,10 @@ PrefabInstance:
     - target: {fileID: 4747882528077441784, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6453423294444160227, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_Color.a
+      value: 0.43137255
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

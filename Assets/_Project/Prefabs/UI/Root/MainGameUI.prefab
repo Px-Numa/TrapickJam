@@ -69,6 +69,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 493a66ea0f654a2faa7c7efdd3d3235b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MiniMapDisplay
+  _hudCanvas: {fileID: 6942446413562952538}
   _size: {x: 292, y: 292}
   _screenMargin: {x: 24, y: 24}
   _worldRange: 42
