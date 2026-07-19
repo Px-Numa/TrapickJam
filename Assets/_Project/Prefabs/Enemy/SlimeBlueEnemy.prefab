@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 4519733892529087429}
   - component: {fileID: 3050370449324846192}
   - component: {fileID: 7892114377562216712}
+  - component: {fileID: 781120001000000003}
   m_Layer: 8
   m_Name: SlimeBlueEnemy
   m_TagString: Enemy
@@ -487,3 +488,18 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f19de1b7d23b1e542b312bdc6f85fa5b, type: 3}
   m_PrefabInstance: {fileID: 8037990147495632612}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &781120001000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3729795784518234566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5307530ff044ca9a95d6d72133c5195, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RimLightApplier
+  _settings: {fileID: 11400000, guid: 2df84cc5e9f64f8e9fc8ffbb1fda842b, type: 2}
+  _includeInactive: 1
+  _ignoreParticleRenderers: 1

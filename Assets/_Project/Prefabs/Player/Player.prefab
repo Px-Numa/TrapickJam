@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 8688541256863211029}
   - component: {fileID: 3786438906539033930}
   - component: {fileID: 2747700965576588420}
+  - component: {fileID: 781120001000000001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -355,3 +356,18 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: e7abbd6a259b1ee41beebbf8098d73a9, type: 3}
   m_PrefabInstance: {fileID: 273468359765360741}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &781120001000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956643888689457817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5307530ff044ca9a95d6d72133c5195, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RimLightApplier
+  _settings: {fileID: 11400000, guid: 7d8d5d4979704d7db08fd54f2c8f5745, type: 2}
+  _includeInactive: 1
+  _ignoreParticleRenderers: 1
