@@ -114,9 +114,12 @@ Shader "TrapCollector/TrapGhostPreview"
                 // 均一に光らせ、ホログラムらしさを出す。色はリム色を流用（可:青白/不可:赤）。
                 rgb += _RimColor.rgb * _GlowStrength;
 
-                // 不透明度は元テクスチャのアルファに依存させず、_BaseColor.a（全体の不透明度）で決める。
+                // 不透明度の基本は _BaseColor.a（全体の不透明度）とし、
                 // 縁のリム分と全体発光分だけアルファを持ち上げ、発光部分の視認性を上げる。
-                half alpha = saturate(_BaseColor.a + (rim + _GlowStrength) * _RimColor.a);
+                // さらに元テクスチャのアルファを乗算し、アルファに柄を持つテクスチャ
+                // （クロスボウの中心線点線など）の抜き部分をプレビューでも透明にする。
+                // 通常のトラップビジュアルはアルファ=1のため、この乗算で見た目は変わらない。
+                half alpha = saturate(_BaseColor.a + (rim + _GlowStrength) * _RimColor.a) * baseTex.a;
 
                 return half4(rgb, alpha);
             }
