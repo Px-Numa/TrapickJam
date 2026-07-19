@@ -45,6 +45,9 @@ public class GameplayResultTracker : MonoBehaviour
     [SerializeField, Min(0)] private int _enemyDefeatBaseScore = 100;
     [SerializeField] private float[] _comboScoreMultipliers = { 1f, 3f, 6f, 10f, 20f, 30f, 50f, 80f, 100f };
 
+    [Header("Debug")]
+    [SerializeField] private KeyCode _debugResultLogKey = KeyCode.F9;
+
     private int _totalScore;
     private int _maxCombo;
     private int _lastActiveCombo;
@@ -96,6 +99,14 @@ public class GameplayResultTracker : MonoBehaviour
         ComboTracker.OnAnyComboChanged -= HandleComboChanged;
         EnemyController.OnAnyEnemyDied -= HandleEnemyDied;
         SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(_debugResultLogKey))
+        {
+            LogCurrentResult();
+        }
     }
 
     public void BeginRun()
@@ -245,6 +256,18 @@ public class GameplayResultTracker : MonoBehaviour
     private GameplayResultSnapshot BuildSnapshot(float clearTime)
     {
         return new GameplayResultSnapshot(_totalScore, _maxCombo, _defeatedEnemyCount, clearTime);
+    }
+
+    private void LogCurrentResult()
+    {
+        GameplayResultSnapshot result = CurrentResult;
+        Debug.Log(
+            "[GameplayResult] "
+            + $"TotalScore={result.TotalScore:N0}, "
+            + $"MaxCombo={result.MaxCombo}, "
+            + $"DefeatedEnemies={result.DefeatedEnemyCount}, "
+            + $"ClearTime={result.ClearTime:0.00}s",
+            this);
     }
 
     private void RaiseResultChanged()

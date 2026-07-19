@@ -74,6 +74,7 @@ MonoBehaviour:
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
   _overview: 
+  _placementDistanceOverride: 0
   _sourcePrefab: {fileID: 3451622607055684007}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
@@ -87,7 +88,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b793e1671df91044a8a23d947bb46cc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
-  _damage: 30
+  _damage: 1
   _stunDuration: 2
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
   _hitFeedback: {fileID: 11400000, guid: c167c5e5162f45bcb6532bfa97a2eede, type: 2}
