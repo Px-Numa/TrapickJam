@@ -1,20 +1,35 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System;
 
 public class GameClearEvent : MonoBehaviour
 {
-    void Start()
+    private IDisposable _gameplayLockToken;
+    private void Start()
     {
         
     }
 
-    void Update()
+    private void OnDestroy()
+    {
+        _gameplayLockToken?.Dispose();
+        _gameplayLockToken = null;
+    }
+
+    private void Update()
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
         if (keyboard.lKey.wasPressedThisFrame)
         {
-            Debug.Log("ゲームクリア");
+            GameClear();
         }
+    }
+
+    private void GameClear()
+    {
+        Debug.Log("ゲームクリア!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+        _gameplayLockToken = GameplayLock.Acquire();
+        return;
     }
 }
