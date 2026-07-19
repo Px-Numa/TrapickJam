@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16c583b2ccbe49829f93671625cf8184, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CrossbowBeamVisual
-  _lifetime: 0.25
+  _lifetime: 0.4
   _startWidth: 1
 --- !u!1 &1100000000000000011
 GameObject:
