@@ -123,7 +123,6 @@ MonoBehaviour:
   _uiManager: {fileID: 6434757860264845828}
   _inventoryWindow: {fileID: 4335897087461999816}
   _pauseMenuWindow: {fileID: 3443028139995495355}
-  _resultWindow: {fileID: 1360600906780906483}
 --- !u!1 &2280692071691708723
 GameObject:
   m_ObjectHideFlags: 0
@@ -273,6 +272,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 3560181896404454490}
   - {fileID: 6812209805942725381}
   - {fileID: 7182473714593970018}
   m_Father: {fileID: 4747882528077441784}
@@ -358,6 +358,50 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CanvasSortingSetter
   _canvasLayer: 200
+--- !u!1 &4118166032710043248
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3560181896404454490}
+  - component: {fileID: 6557024935472992978}
+  m_Layer: 0
+  m_Name: ResultSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3560181896404454490
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4118166032710043248}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 82.11536, y: 20.698547, z: -574.9233}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2332531504999806001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6557024935472992978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4118166032710043248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 505237f03e0943b40ac169e115cb8cef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameClearEvent
 --- !u!1 &5438247013283110822
 GameObject:
   m_ObjectHideFlags: 0
@@ -1256,17 +1300,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
---- !u!114 &1360600906780906483 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6540926380559952131, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
-  m_PrefabInstance: {fileID: 5199364759950064368}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 60da4ca70d9ab4c4d8584479a4a22e7f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResultWindow
 --- !u!224 &6812209805942725381 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1634259152843301365, guid: 6c0e313711fbcf645b0c4d9bf2b596d7, type: 3}
