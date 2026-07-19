@@ -3,6 +3,9 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 public class ComboDisplay : MonoBehaviour
 {
@@ -29,9 +32,20 @@ public class ComboDisplay : MonoBehaviour
     [SerializeField] private bool _enableConfetti = true;
     [SerializeField] private int _confettiComboStart = 2;
     [SerializeField, Range(0f, 1f)] private float _confettiOpacity = 0.78f;
-    [SerializeField, Min(0)] private int _maxConfetti = 80;
+    [SerializeField, Min(0)] private int _maxConfetti = 150;
     [SerializeField] private Vector2 _confettiSizeRange = new Vector2(9f, 20f);
     [SerializeField] private float _confettiLifetime = 1.05f;
+
+    [Header("Cheer Stickmen")]
+    [SerializeField] private bool _enableCheerStickmen = true;
+    [SerializeField] private Sprite _cheerStickmanSprite;
+    [SerializeField] private Material _cheerStickmanMaterial;
+    [SerializeField, Min(0)] private int _maxCheerStickmen = 48;
+    [SerializeField] private Vector2 _cheerStickmanSizeRange = new Vector2(190f, 270f);
+    [SerializeField] private Vector2 _cheerStickmanLifetimeRange = new Vector2(1.15f, 1.75f);
+    [SerializeField] private Vector2 _cheerStickmanOpacityRange = new Vector2(0.42f, 0.66f);
+    [SerializeField, Range(0.02f, 0.4f)] private float _cheerStickmanVisibleRiseRatio = 0.095f;
+    [SerializeField, Range(0.02f, 0.25f)] private float _cheerStickmanEdgeInsetRatio = 0.05f;
 
     private static readonly Color[] ConfettiColors =
     {
@@ -45,11 +59,15 @@ public class ComboDisplay : MonoBehaviour
 
     private static readonly Vector2 HudPosition = new Vector2(228f, -198f);
     private static readonly Vector2 DisplaySize = new Vector2(430f, 58f);
+    private const string ComboManAssetPath = "Assets/_Project/Images/ComboMan/ComboMan.png";
+    private const int CheerStickmanDefeatComboStart = 2;
 
     private readonly List<ConfettiPiece> _confetti = new List<ConfettiPiece>();
+    private readonly List<CheerStickman> _cheerStickmen = new List<CheerStickman>();
     private RectTransform _hudRoot;
     private RectTransform _textRect;
     private RectTransform _multiplierRect;
+    private RectTransform _cheerStickmanRoot;
     private RectTransform _confettiRoot;
     private CanvasGroup _textGroup;
     private CanvasGroup _multiplierGroup;
@@ -57,6 +75,7 @@ public class ComboDisplay : MonoBehaviour
     private Sequence _hideSequence;
     private Tween _settleTween;
     private Tween _resultFlushTween;
+    private Material _generatedCheerStickmanMaterial;
     private Vector2 _baseTextPosition;
     private Vector2 _baseMultiplierPosition;
     private int _pendingResultCombo;
@@ -69,6 +88,7 @@ public class ComboDisplay : MonoBehaviour
         ComboTracker.OnAnyComboChanged += HandleComboChanged;
         GameplayResultTracker.OnComboEnded += HandleComboEnded;
         GameplayResultTracker.OnEnemyDefeatScoreAdded += HandleEnemyDefeatScoreAdded;
+        GameplayResultTracker.OnEnemyDefeatedWithCombo += HandleEnemyDefeatedWithCombo;
     }
 
     private void OnDisable()
@@ -76,12 +96,14 @@ public class ComboDisplay : MonoBehaviour
         ComboTracker.OnAnyComboChanged -= HandleComboChanged;
         GameplayResultTracker.OnComboEnded -= HandleComboEnded;
         GameplayResultTracker.OnEnemyDefeatScoreAdded -= HandleEnemyDefeatScoreAdded;
+        GameplayResultTracker.OnEnemyDefeatedWithCombo -= HandleEnemyDefeatedWithCombo;
         KillTweens();
     }
 
     private void OnDestroy()
     {
         KillTweens();
+        DestroyCheerStickmanOverlay();
         DestroyConfettiOverlay();
     }
 
@@ -98,6 +120,12 @@ public class ComboDisplay : MonoBehaviour
         EnsureRichTextStyle();
         EnsureMultiplierText();
         ApplyHudLayout();
+        EnsureCheerStickmanSprite();
+
+        if (_enableCheerStickmen)
+        {
+            BuildCheerStickmanOverlay();
+        }
 
         if (_enableConfetti)
         {
@@ -120,6 +148,7 @@ public class ComboDisplay : MonoBehaviour
             }
         }
 
+        UpdateCheerStickmen(dt);
         UpdateConfetti(dt);
     }
 
@@ -298,6 +327,16 @@ public class ComboDisplay : MonoBehaviour
         ScheduleResultSummary();
     }
 
+    private void HandleEnemyDefeatedWithCombo(int combo)
+    {
+        if (!_enableCheerStickmen || combo < CheerStickmanDefeatComboStart)
+        {
+            return;
+        }
+
+        SpawnCheerStickmen(GetCheerStickmanBurstCount(combo), combo);
+    }
+
     private void ScheduleResultSummary()
     {
         if (_resultFlushTween != null && _resultFlushTween.IsActive())
@@ -452,6 +491,113 @@ public class ComboDisplay : MonoBehaviour
         _hudRoot = rootObject.GetComponent<RectTransform>();
     }
 
+    private void BuildCheerStickmanOverlay()
+    {
+        DestroyCheerStickmanOverlay();
+
+        RectTransform overlayParent = GetCheerStickmanOverlayParent();
+        if (overlayParent == null)
+        {
+            return;
+        }
+
+        GameObject rootObject = new GameObject("ComboCheerStickmanOverlay", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+        rootObject.layer = gameObject.layer;
+        rootObject.transform.SetParent(overlayParent, false);
+        rootObject.transform.SetAsFirstSibling();
+
+        _cheerStickmanRoot = rootObject.GetComponent<RectTransform>();
+        _cheerStickmanRoot.anchorMin = Vector2.zero;
+        _cheerStickmanRoot.anchorMax = Vector2.one;
+        _cheerStickmanRoot.offsetMin = Vector2.zero;
+        _cheerStickmanRoot.offsetMax = Vector2.zero;
+        _cheerStickmanRoot.pivot = new Vector2(0.5f, 0.5f);
+
+        Canvas overlayCanvas = rootObject.GetComponent<Canvas>();
+        Canvas parentCanvas = overlayParent.GetComponentInParent<Canvas>();
+        overlayCanvas.overrideSorting = true;
+        overlayCanvas.sortingOrder = parentCanvas != null ? parentCanvas.sortingOrder - 1 : (int)CanvasLayer.HUD - 1;
+        if (parentCanvas != null)
+        {
+            overlayCanvas.sortingLayerID = parentCanvas.sortingLayerID;
+        }
+
+        CanvasGroup group = rootObject.GetComponent<CanvasGroup>();
+        group.blocksRaycasts = false;
+        group.interactable = false;
+        group.alpha = 1f;
+
+        for (int i = 0; i < _maxCheerStickmen; i++)
+        {
+            Image image = CreateStickmanImage(_cheerStickmanRoot);
+            RectTransform rect = image.rectTransform;
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.gameObject.SetActive(false);
+
+            _cheerStickmen.Add(new CheerStickman
+            {
+                Rect = rect,
+                Image = image
+            });
+        }
+    }
+
+    private RectTransform GetCheerStickmanOverlayParent()
+    {
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas != null && canvas.transform is RectTransform canvasRect)
+        {
+            return canvasRect;
+        }
+
+        if (transform.parent is RectTransform parentRect)
+        {
+            return parentRect;
+        }
+
+        return transform as RectTransform;
+    }
+
+    private void DestroyCheerStickmanOverlay()
+    {
+        _cheerStickmen.Clear();
+
+        if (_cheerStickmanRoot == null)
+        {
+            return;
+        }
+
+        GameObject rootObject = _cheerStickmanRoot.gameObject;
+        _cheerStickmanRoot = null;
+
+        if (Application.isPlaying)
+        {
+            Destroy(rootObject);
+        }
+        else
+        {
+            DestroyImmediate(rootObject);
+        }
+    }
+
+    private Image CreateStickmanImage(Transform parent)
+    {
+        GameObject stickmanObject = new GameObject("CheerStickman", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        stickmanObject.layer = gameObject.layer;
+        stickmanObject.transform.SetParent(parent, false);
+
+        Image image = stickmanObject.GetComponent<Image>();
+        image.raycastTarget = false;
+        image.type = Image.Type.Simple;
+        image.preserveAspect = true;
+        image.sprite = _cheerStickmanSprite;
+        image.material = GetCheerStickmanMaterial();
+        image.color = Color.clear;
+        return image;
+    }
+
     private void BuildConfettiOverlay()
     {
         DestroyConfettiOverlay();
@@ -530,6 +676,64 @@ public class ComboDisplay : MonoBehaviour
         return image;
     }
 
+    private void SpawnCheerStickmen(int count, int combo)
+    {
+        EnsureCheerStickmanSprite();
+        if (_cheerStickmanRoot == null || _cheerStickmanSprite == null)
+        {
+            return;
+        }
+
+        Vector2 size = _cheerStickmanRoot.rect.size;
+        if (size.x <= 0f || size.y <= 0f)
+        {
+            return;
+        }
+
+        float combo01 = Mathf.Clamp01((combo - CheerStickmanDefeatComboStart) / 5f);
+
+        for (int i = 0; i < count; i++)
+        {
+            CheerStickman stickman = GetInactiveCheerStickman();
+            if (stickman == null)
+            {
+                return;
+            }
+
+            CheerStickmanSide side = ChooseCheerStickmanSide(i, count, combo);
+            float sideScale = side == CheerStickmanSide.Bottom ? 0.72f : 0.78f;
+            float visualSize = RandomRange(_cheerStickmanSizeRange) * sideScale * Mathf.Lerp(1f, 1.12f, combo01) * Random.Range(0.92f, 1.08f);
+            float rowPosition = count <= 1 ? 0.5f : (float)i / (count - 1);
+            Vector2 start;
+            Vector2 target;
+            GetCheerStickmanPopPositions(side, rowPosition, combo01, size, visualSize, out start, out target);
+
+            Color baseColor = GetCheerStickmanColor(combo01, rowPosition);
+
+            stickman.Active = true;
+            stickman.Age = 0f;
+            stickman.Lifetime = Mathf.Max(0.1f, RandomRange(_cheerStickmanLifetimeRange));
+            stickman.StartPosition = start;
+            stickman.TargetPosition = target;
+            stickman.BaseAlpha = Mathf.Clamp01(RandomRange(_cheerStickmanOpacityRange));
+            stickman.BaseRotation = GetCheerStickmanBaseRotation(side);
+            stickman.WavePhase = Random.Range(0f, Mathf.PI * 2f);
+            stickman.BaseColor = baseColor;
+            stickman.StartScale = Random.Range(0.94f, 1.02f);
+            stickman.PeakScale = Random.Range(1.03f, 1.1f);
+            stickman.Side = side;
+
+            stickman.Rect.gameObject.SetActive(true);
+            stickman.Rect.sizeDelta = new Vector2(visualSize, visualSize);
+            stickman.Rect.anchoredPosition = start;
+            stickman.Rect.localScale = Vector3.one * stickman.StartScale;
+            stickman.Rect.localEulerAngles = new Vector3(0f, 0f, stickman.BaseRotation);
+            stickman.Image.sprite = _cheerStickmanSprite;
+            stickman.Image.material = GetCheerStickmanMaterial();
+            stickman.Image.color = WithAlpha(baseColor, 0f);
+        }
+    }
+
     private void SpawnConfetti(int count, int combo)
     {
         if (_confettiRoot == null)
@@ -584,6 +788,165 @@ public class ComboDisplay : MonoBehaviour
         return null;
     }
 
+    private CheerStickmanSide ChooseCheerStickmanSide(int index, int count, int combo)
+    {
+        float rowPosition = count <= 1 ? 0.5f : (float)index / (count - 1);
+        float sideBand = combo >= CheerStickmanDefeatComboStart + 3 ? 0.16f : 0.11f;
+        if (rowPosition < sideBand)
+        {
+            return CheerStickmanSide.Left;
+        }
+
+        if (rowPosition > 1f - sideBand)
+        {
+            return CheerStickmanSide.Right;
+        }
+
+        return CheerStickmanSide.Bottom;
+    }
+
+    private void GetCheerStickmanPopPositions(
+        CheerStickmanSide side,
+        float rowPosition,
+        float combo01,
+        Vector2 canvasSize,
+        float visualSize,
+        out Vector2 start,
+        out Vector2 target)
+    {
+        float visibleRise = visualSize * _cheerStickmanVisibleRiseRatio;
+        float edgeInsetX = canvasSize.x * _cheerStickmanEdgeInsetRatio;
+        float edgeInsetY = canvasSize.y * _cheerStickmanEdgeInsetRatio;
+
+        switch (side)
+        {
+            case CheerStickmanSide.Left:
+            {
+                float sideT = Mathf.InverseLerp(0f, 0.16f, rowPosition);
+                float y = Mathf.Lerp(-canvasSize.y * 0.02f, -canvasSize.y * 0.5f, sideT) + Random.Range(-14f, 12f);
+                float shownX = -canvasSize.x * 0.5f - visualSize * 0.08f + edgeInsetX * 0.18f + Random.Range(-18f, 2f);
+                target = new Vector2(shownX, y);
+                start = new Vector2(-canvasSize.x * 0.5f - visualSize * 0.7f, y - visualSize * 0.26f);
+                break;
+            }
+            case CheerStickmanSide.Right:
+            {
+                float sideT = Mathf.InverseLerp(0.84f, 1f, rowPosition);
+                float y = Mathf.Lerp(-canvasSize.y * 0.5f, -canvasSize.y * 0.02f, sideT) + Random.Range(-14f, 12f);
+                float shownX = canvasSize.x * 0.5f + visualSize * 0.08f - edgeInsetX * 0.18f + Random.Range(-2f, 18f);
+                target = new Vector2(shownX, y);
+                start = new Vector2(canvasSize.x * 0.5f + visualSize * 0.7f, y - visualSize * 0.26f);
+                break;
+            }
+            default:
+            {
+                float bottomT = Mathf.InverseLerp(0.11f, 0.89f, rowPosition);
+                float x = Mathf.Lerp(-canvasSize.x * 0.48f, canvasSize.x * 0.48f, bottomT) + Random.Range(-22f, 22f);
+                float rowLift = Random.value < Mathf.Lerp(0.08f, 0.2f, combo01) ? Random.Range(8f, 22f) : 0f;
+                float centerDip = (1f - Mathf.Abs(bottomT - 0.5f) * 2f);
+                centerDip = Mathf.SmoothStep(0f, 1f, centerDip);
+                float shownY = -canvasSize.y * 0.5f + visibleRise * 0.74f + edgeInsetY + rowLift + Random.Range(-12f, 2f);
+                shownY -= centerDip * visualSize * 0.22f;
+                target = new Vector2(x, shownY);
+                start = new Vector2(x + Random.Range(-14f, 14f), -canvasSize.y * 0.5f - visualSize * 0.58f);
+                break;
+            }
+        }
+    }
+
+    private static float GetCheerStickmanBaseRotation(CheerStickmanSide side)
+    {
+        switch (side)
+        {
+            case CheerStickmanSide.Left:
+                return Random.Range(-58f, -44f);
+            case CheerStickmanSide.Right:
+                return Random.Range(44f, 58f);
+            default:
+                return Random.Range(-4f, 4f);
+        }
+    }
+
+    private static Vector2 GetCheerStickmanBobOffset(CheerStickmanSide side, float bob)
+    {
+        switch (side)
+        {
+            case CheerStickmanSide.Left:
+                return new Vector2(Mathf.Abs(bob) * 7f, bob * 7f);
+            case CheerStickmanSide.Right:
+                return new Vector2(-Mathf.Abs(bob) * 7f, bob * 7f);
+            default:
+                return new Vector2(bob * 6f, Mathf.Abs(bob) * 10f);
+        }
+    }
+
+    private static Color GetCheerStickmanColor(float combo01, float rowPosition)
+    {
+        Color lime = new Color(0.46f, 1.00f, 0.46f, 1f);
+        Color mint = new Color(0.68f, 1.00f, 0.62f, 1f);
+        Color yellow = new Color(1.00f, 0.92f, 0.12f, 1f);
+        Color warmYellow = new Color(1.00f, 0.78f, 0.08f, 1f);
+        float colorT = Mathf.PingPong(combo01 * 0.55f + rowPosition * 0.9f + Random.Range(-0.18f, 0.18f), 1f);
+        Color baseColor = colorT < 0.5f
+            ? Color.Lerp(lime, mint, colorT * 2f)
+            : Color.Lerp(yellow, warmYellow, (colorT - 0.5f) * 2f);
+        baseColor.a = 1f;
+        return baseColor;
+    }
+
+    private CheerStickman GetInactiveCheerStickman()
+    {
+        for (int i = 0; i < _cheerStickmen.Count; i++)
+        {
+            if (!_cheerStickmen[i].Active)
+            {
+                return _cheerStickmen[i];
+            }
+        }
+
+        return null;
+    }
+
+    private void UpdateCheerStickmen(float dt)
+    {
+        for (int i = 0; i < _cheerStickmen.Count; i++)
+        {
+            CheerStickman stickman = _cheerStickmen[i];
+            if (!stickman.Active)
+            {
+                continue;
+            }
+
+            stickman.Age += dt;
+            if (stickman.Age >= stickman.Lifetime)
+            {
+                stickman.Active = false;
+                stickman.Rect.gameObject.SetActive(false);
+                continue;
+            }
+
+            float normalizedAge = stickman.Age / stickman.Lifetime;
+            float emerge = EaseOutBack(Mathf.Clamp01(normalizedAge / 0.22f));
+            float sink = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((normalizedAge - 0.76f) / 0.24f));
+            Vector2 position = Vector2.LerpUnclamped(stickman.StartPosition, stickman.TargetPosition, emerge);
+            position = Vector2.LerpUnclamped(position, stickman.StartPosition, sink);
+
+            float wave = Mathf.Sin(normalizedAge * 20f + stickman.WavePhase);
+            float bob = Mathf.Sin((normalizedAge * 6.5f + stickman.WavePhase) * Mathf.PI);
+            Vector2 cheerOffset = GetCheerStickmanBobOffset(stickman.Side, bob);
+            position += cheerOffset * (1f - sink);
+
+            float alpha = stickman.BaseAlpha * Mathf.Clamp01(emerge) * (1f - Mathf.SmoothStep(0.82f, 1f, normalizedAge));
+            float settle = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(normalizedAge / 0.16f));
+            float scale = Mathf.Lerp(stickman.StartScale, stickman.PeakScale, settle) + bob * 0.035f;
+
+            stickman.Rect.anchoredPosition = position;
+            stickman.Rect.localScale = Vector3.one * Mathf.Max(0.05f, scale);
+            stickman.Rect.localEulerAngles = new Vector3(0f, 0f, stickman.BaseRotation + wave * 3f);
+            stickman.Image.color = WithAlpha(stickman.BaseColor, alpha);
+        }
+    }
+
     private void UpdateConfetti(float dt)
     {
         for (int i = 0; i < _confetti.Count; i++)
@@ -613,8 +976,68 @@ public class ComboDisplay : MonoBehaviour
 
     private int GetConfettiBurstCount(int combo)
     {
-        int bonus = Mathf.Clamp(combo - _confettiComboStart, 0, 3) * 5;
-        return 14 + bonus;
+        int bonus = Mathf.Clamp(combo - _confettiComboStart, 0, 5) * 9;
+        int highComboBonus = combo >= 5 ? 42 : 0;
+        return 14 + bonus + highComboBonus;
+    }
+
+    private int GetCheerStickmanBurstCount(int combo)
+    {
+        if (combo <= 3)
+        {
+            return Random.Range(8, 12);
+        }
+
+        if (combo <= 4)
+        {
+            return Random.Range(12, 17);
+        }
+
+        int highComboBonus = Mathf.Clamp(combo - 5, 0, 5);
+        return Random.Range(18, 24) + highComboBonus;
+    }
+
+    private void EnsureCheerStickmanSprite()
+    {
+        if (_cheerStickmanSprite != null)
+        {
+            return;
+        }
+
+#if UNITY_EDITOR
+        _cheerStickmanSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ComboManAssetPath);
+#endif
+    }
+
+    private Material GetCheerStickmanMaterial()
+    {
+        if (_cheerStickmanMaterial != null)
+        {
+            return _cheerStickmanMaterial;
+        }
+
+        if (_generatedCheerStickmanMaterial != null)
+        {
+            return _generatedCheerStickmanMaterial;
+        }
+
+        Shader shader = Shader.Find("UI/ComboManKeyed");
+        if (shader == null)
+        {
+            return null;
+        }
+
+        _generatedCheerStickmanMaterial = new Material(shader)
+        {
+            name = "Generated Combo Man Keyed",
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        return _generatedCheerStickmanMaterial;
+    }
+
+    private static float RandomRange(Vector2 range)
+    {
+        return Random.Range(Mathf.Min(range.x, range.y), Mathf.Max(range.x, range.y));
     }
 
     private Color WithAlpha(Color color, float alpha)
@@ -681,6 +1104,13 @@ public class ComboDisplay : MonoBehaviour
         return $"x{Mathf.RoundToInt(Mathf.Max(1f, multiplier))}";
     }
 
+    private static float EaseOutBack(float value)
+    {
+        const float overshoot = 1.70158f;
+        float shifted = value - 1f;
+        return 1f + shifted * shifted * ((overshoot + 1f) * shifted + overshoot);
+    }
+
     private static void ConfigureTextShadow(TextMeshProUGUI text, Vector2 distance, float alpha)
     {
         Shadow shadow = text.GetComponent<Shadow>();
@@ -705,5 +1135,30 @@ public class ComboDisplay : MonoBehaviour
         public float Lifetime;
         public float Age;
         public bool Active;
+    }
+
+    private sealed class CheerStickman
+    {
+        public RectTransform Rect;
+        public Image Image;
+        public Vector2 StartPosition;
+        public Vector2 TargetPosition;
+        public Color BaseColor;
+        public float BaseAlpha;
+        public float BaseRotation;
+        public float WavePhase;
+        public float StartScale;
+        public float PeakScale;
+        public float Lifetime;
+        public float Age;
+        public bool Active;
+        public CheerStickmanSide Side;
+    }
+
+    private enum CheerStickmanSide
+    {
+        Bottom,
+        Left,
+        Right
     }
 }
