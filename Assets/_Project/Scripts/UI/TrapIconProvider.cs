@@ -78,6 +78,10 @@ public static class TrapIconProvider
             captureRoot.transform.position = GetCapturePosition();
 
             visualCopy = Object.Instantiate(sourceRoot, captureRoot.transform);
+
+            // TrapIconExcluded 付きのオブジェクトをサブツリーごと破棄して撮影範囲から除外する。
+            // StripNonVisualComponents が先に走るとマーカー自体が剥がされて検索不能になるため、必ずこの順序で呼ぶ
+            DestroyIconExcludedObjects(visualCopy);
             StripNonVisualComponents(visualCopy);
             SetLayerRecursively(visualCopy, CaptureLayer);
             captureRoot.SetActive(true);
@@ -231,6 +235,27 @@ public static class TrapIconProvider
         }
 
         return hasBounds;
+    }
+
+    // TrapIconExcluded マーカーが付いた GameObject をサブツリーごと破棄する。
+    // クロスボウの中心線点線のような長大なビジュアルが Renderer バウンズを引き伸ばし、
+    // アイコンのフレーミングで本体が小さく写ってしまうのを防ぐ
+    private static void DestroyIconExcludedObjects(GameObject target)
+    {
+        TrapIconExcluded[] excludedMarkers = target.GetComponentsInChildren<TrapIconExcluded>(true);
+
+        for (int i = 0; i < excludedMarkers.Length; i++)
+        {
+            // マーカー付きオブジェクトが入れ子になっている場合、先に親側を破棄した時点で
+            // 子側のマーカーも一緒に消えている。破棄済みマーカーの gameObject へアクセスすると
+            // MissingReferenceException になるため、Unity の破棄チェック（== null）で必ずスキップする
+            if (excludedMarkers[i] == null)
+            {
+                continue;
+            }
+
+            Object.DestroyImmediate(excludedMarkers[i].gameObject);
+        }
     }
 
     private static void StripNonVisualComponents(GameObject target)

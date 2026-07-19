@@ -46,6 +46,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public event Action OnDamaged;
     public event Action OnDied;
+    public static event Action<EnemyController> OnAnyEnemyDied;
 
     public IdleState IdleState { get; private set; }
     public HopState HopState { get; private set; }
@@ -329,6 +330,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         _isDead = true;
+        OnAnyEnemyDied?.Invoke(this);
         OnDied?.Invoke();
         Destroy(gameObject);
     }
@@ -342,6 +344,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _characterController.enabled = false;
         transform.position = destination;
         _characterController.enabled = true;
+
+        // Project Settings の AutoSyncTransforms が無効（DynamicsManager.m_AutoSyncTransforms: 0）のため、
+        // 直後の物理処理（吹っ飛び移動や物理クエリ）が古い位置を参照しないよう明示的に同期する
+        Physics.SyncTransforms();
     }
 
     public void BeginExternalMovement(
