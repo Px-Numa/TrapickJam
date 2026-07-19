@@ -11,6 +11,7 @@ public class GameClearEvent : MonoBehaviour
     [SerializeField] private UIWindowManager _uiManager;
     [SerializeField] private ResultWindow _resultWindow;
     [SerializeField] private Volume _volume;
+    [SerializeField] private UISlideHider _hider;
     DepthOfField dof;
     private IDisposable _gameplayLockToken;
     private void Start()
@@ -44,6 +45,9 @@ public class GameClearEvent : MonoBehaviour
         //BGMをフェードアウト
         yield return BGMManager.Instance.FadeOutAsync(1.0f);
         Debug.Log("フェードアウト完了");
+
+        //HUDのUIを隠す
+        _hider.HideAllChildren();
 
         //間を発生
         yield return new WaitForSeconds(2.0f);

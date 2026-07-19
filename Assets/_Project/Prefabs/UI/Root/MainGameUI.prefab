@@ -407,6 +407,7 @@ MonoBehaviour:
   _uiManager: {fileID: 6434757860264845828}
   _resultWindow: {fileID: 1360600906780906483}
   _volume: {fileID: 1348682916507475372}
+  _hider: {fileID: 979160261528166638}
 --- !u!1 &5438247013283110822
 GameObject:
   m_ObjectHideFlags: 0
@@ -1462,6 +1463,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5036357507497462434, guid: 5d8b5ebe7695ba14aa68109c5618d49f, type: 3}
+      propertyPath: _canvas
+      value: 
+      objectReference: {fileID: 5667823882187113774}
     - target: {fileID: 5748912790612915456, guid: 5d8b5ebe7695ba14aa68109c5618d49f, type: 3}
       propertyPath: _inventoryModelProvider
       value: 
@@ -1475,6 +1480,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5d8b5ebe7695ba14aa68109c5618d49f, type: 3}
+--- !u!114 &979160261528166638 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5036357507497462434, guid: 5d8b5ebe7695ba14aa68109c5618d49f, type: 3}
+  m_PrefabInstance: {fileID: 5220254064147868236}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 846fe03c02e22e34cad3bdbadc86e0d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UISlideHider
 --- !u!224 &7359277141028382869 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3338142557819667161, guid: 5d8b5ebe7695ba14aa68109c5618d49f, type: 3}
