@@ -246,6 +246,14 @@ public static class TrapIconProvider
 
         for (int i = 0; i < excludedMarkers.Length; i++)
         {
+            // マーカー付きオブジェクトが入れ子になっている場合、先に親側を破棄した時点で
+            // 子側のマーカーも一緒に消えている。破棄済みマーカーの gameObject へアクセスすると
+            // MissingReferenceException になるため、Unity の破棄チェック（== null）で必ずスキップする
+            if (excludedMarkers[i] == null)
+            {
+                continue;
+            }
+
             Object.DestroyImmediate(excludedMarkers[i].gameObject);
         }
     }
