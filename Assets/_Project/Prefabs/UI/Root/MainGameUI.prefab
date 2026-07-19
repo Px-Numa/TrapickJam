@@ -273,6 +273,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3560181896404454490}
+  - {fileID: 852635064764867996}
   - {fileID: 6812209805942725381}
   - {fileID: 7182473714593970018}
   m_Father: {fileID: 4747882528077441784}
@@ -405,6 +406,7 @@ MonoBehaviour:
   _clearBgm: {fileID: 8300000, guid: 5e039064ed6acbf489fd11ee3b9c4b3f, type: 3}
   _uiManager: {fileID: 6434757860264845828}
   _resultWindow: {fileID: 1360600906780906483}
+  _volume: {fileID: 1348682916507475372}
 --- !u!1 &5438247013283110822
 GameObject:
   m_ObjectHideFlags: 0
@@ -650,6 +652,55 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CanvasSortingSetter
   _canvasLayer: 10
+--- !u!1 &7592401142605060547
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 852635064764867996}
+  - component: {fileID: 1348682916507475372}
+  m_Layer: 0
+  m_Name: BlurVolume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &852635064764867996
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7592401142605060547}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -908.6942, y: -540, z: 42.63403}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2332531504999806001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1348682916507475372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7592401142605060547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 388e4d9f7ccd7d74fa11fdf088720a22, type: 2}
 --- !u!1 &7936690174950281206
 GameObject:
   m_ObjectHideFlags: 0

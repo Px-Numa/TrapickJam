@@ -2,16 +2,20 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using System;
 using System.Collections;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 public class GameClearEvent : MonoBehaviour
 {
     [SerializeField] private AudioClip _clearBgm;
     [SerializeField] private UIWindowManager _uiManager;
     [SerializeField] private ResultWindow _resultWindow;
+    [SerializeField] private Volume _volume;
+    DepthOfField dof;
     private IDisposable _gameplayLockToken;
     private void Start()
     {
-        
+        _volume.profile.TryGet(out dof);
     }
 
     private void OnDestroy()
@@ -52,6 +56,9 @@ public class GameClearEvent : MonoBehaviour
         yield return new WaitForSeconds(2.0f);
         Debug.Log("無音完了");
 
+        //3D空間をぼかす
+        EnableBlur();
+
         //リザルト画面を開く
         OpenResultWindow();
     }
@@ -65,5 +72,18 @@ public class GameClearEvent : MonoBehaviour
         {
             Debug.LogError("リザルト画面が既に開いています。意図していない挙動が発生している可能性があります。");
         }
+    }
+
+    private void EnableBlur()
+    {
+        dof.active = true;
+        dof.gaussianStart.value = 0f;
+        dof.gaussianEnd.value = 2.0f;
+        dof.gaussianMaxRadius.value = 2.0f;
+    }
+
+    private void DisableBlur()
+    {
+        dof.active = false;
     }
 }
