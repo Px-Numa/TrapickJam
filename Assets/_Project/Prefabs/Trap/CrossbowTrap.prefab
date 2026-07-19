@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5000000000000000004}
   - component: {fileID: 5000000000000000005}
   - component: {fileID: 5000000000000000006}
+  - component: {fileID: 781120001000000006}
   m_Layer: 7
   m_Name: CrossbowTrap
   m_TagString: Trap
@@ -70,7 +71,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9fc42406614951040a50e295a72ca315, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
   _displayName: "\u30AF\u30ED\u30B9\u30DC\u30A6"
   _icon: {fileID: 21300000, guid: 1007fbb79af11324bb1dc89659362265, type: 3}
@@ -89,7 +90,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8652974faf3c47c18d5d8d521cffddc8, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CrossbowTrap
   _damage: 30
   _stunDuration: 2
@@ -123,7 +124,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3aca257667d5ea64bb73a24870aa4e8f, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ElementComponent
   _element: {fileID: 0}
 --- !u!1 &5000000000000000021
@@ -259,7 +260,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3f8de1c204b14aa79d02b6f5c1a9e801, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::TrapIconExcluded
 --- !u!114 &5000000000000000046
 MonoBehaviour:
@@ -271,7 +272,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c1d5e8f7a2b34c6d8e9f0a1b2c3d4e5f, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CrossbowCenterLineVisual
   _scrollSpeed: 1.5
   _pulsePeriod: 1.2
@@ -341,7 +342,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9ab4c7e5d2f04b3893c1e6a7f5d20b42, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CrossbowSensorRelay
 --- !u!1001 &6945284012531219120
 PrefabInstance:
@@ -446,8 +447,23 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage: 
+  m_WarningMessage:
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &781120001000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5000000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5307530ff044ca9a95d6d72133c5195, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RimLightApplier
+  _settings: {fileID: 11400000, guid: 35a8c944cf6a482d9983566a6f4eaa71, type: 2}
+  _includeInactive: 1
+  _ignoreParticleRenderers: 1
