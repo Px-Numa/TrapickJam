@@ -6,12 +6,16 @@ public class GolemBehaviour :
 {
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 1.5f;
+    [SerializeField] private float _attackRange = 2.0f;
 
     private IEnemyContext _context;
     private Vector3 _moveDirection;
 
     private static readonly int IsMovingHash =
         Animator.StringToHash("IsMoving");
+
+    private static readonly int IsAttackingHash =
+        Animator.StringToHash("IsAttacking");
 
     public void Initialize(IEnemyContext context)
     {
@@ -75,6 +79,8 @@ public class GolemBehaviour :
 
     public void StopMoveAnimation()
     {
+        Debug.Log("StopMoveAnimation");
+
         if (_animator != null)
         {
             _animator.SetBool(IsMovingHash, false);
@@ -90,12 +96,34 @@ public class GolemBehaviour :
 
     public bool TryStartAttack()
     {
-        return false;
+        if (!IsAttackTargetInRange())
+        {
+            return false;
+        }
+
+        _context.StateMachine.ChangeState(
+            _context.SlimeAttackState
+        );
+
+        return true;
     }
 
     public bool IsAttackTargetInRange()
     {
-        return false;
+        Transform target = _context.GetCurrentTarget();
+
+        if (target == null)
+        {
+            return false;
+        }
+
+        Vector3 offset =
+            target.position - _context.Position;
+
+        offset.y = 0f;
+
+        return offset.sqrMagnitude
+            <= _attackRange * _attackRange;
     }
 
     public void OnHopFinished()
@@ -104,6 +132,14 @@ public class GolemBehaviour :
 
     public void PlayAttackAnimation()
     {
+        if (_animator == null)
+        {
+            return;
+        }
+
+        _animator.SetBool(IsMovingHash, false);
+        _animator.ResetTrigger(IsAttackingHash);
+        _animator.SetTrigger(IsAttackingHash);
     }
 
     public void StopAttackAnimation()
