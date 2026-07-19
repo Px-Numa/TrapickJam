@@ -184,7 +184,6 @@ public class DynamiteTrap : MonoBehaviour
     {
         Collider[] hits = Physics.OverlapSphere(transform.position, _explosionRadius);
         HashSet<EnemyController> damagedEnemies = new HashSet<EnemyController>();
-        int maxCombo = 0;
 
         foreach (Collider hit in hits)
         {
@@ -193,13 +192,21 @@ public class DynamiteTrap : MonoBehaviour
             {
                 continue;
             }
+        }
 
-            LaunchEnemy(enemy);
-            enemy.ComboTracker?.IncrementCombo();
-            if (enemy.ComboTracker != null)
+        List<ComboTracker> comboTrackers = new List<ComboTracker>(damagedEnemies.Count);
+        foreach (EnemyController enemy in damagedEnemies)
+        {
+            if (enemy != null && enemy.ComboTracker != null)
             {
-                maxCombo = Mathf.Max(maxCombo, enemy.ComboTracker.CurrentCombo);
+                comboTrackers.Add(enemy.ComboTracker);
             }
+        }
+
+        int maxCombo = ComboTracker.IncrementComboGroup(comboTrackers);
+        foreach (EnemyController enemy in damagedEnemies)
+        {
+            LaunchEnemy(enemy);
             enemy.TakeDamage(_damage);
         }
 
