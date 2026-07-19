@@ -11,15 +11,22 @@ public class BombTrap : MonoBehaviour
     [SerializeField] private ParticleSystem _explosionEffect;       // 爆発時に生成するパーティクルエフェクト
 
     [SerializeField] private FeedbackCue _triggerFeedback;
+    [SerializeField] private Animator _animator;
     private TrapInstance _trapInstance;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
     // 発動済みフラグ。ワープ時の CharacterController 再有効化などで
     // 破棄前に OnTriggerEnter が再発火しても、二重発動（コンボ・ダメージの二重加算）を防ぐ。
     private bool _hasTriggered;
 
+    private Collider _triggerCollider;
+    private bool _wasColliderEnabled;
+    private static readonly int ActivateHash = Animator.StringToHash("Activate");
+
     private void Awake()
     {
-        GetComponent<Collider>().isTrigger = true;
+        _triggerCollider = GetComponent<Collider>();
+        _triggerCollider.isTrigger = true;
+        _wasColliderEnabled = false;
         _trapInstance = GetComponentInParent<TrapInstance>();
         _launchSettings = GetComponent<LaunchSettings>();
 
@@ -29,6 +36,29 @@ public class BombTrap : MonoBehaviour
         {
             Debug.LogError("BombTrap: LaunchSettings がアタッチされていません。同じ GameObject に LaunchSettings を追加してください。", this);
         }
+    }
+
+    private void OnEnable()
+    {
+        UpdateColliderActivation();
+    }
+
+    private void Update()
+    {
+        UpdateColliderActivation();
+    }
+
+    private void UpdateColliderActivation()
+    {
+        bool colliderEnabled = _triggerCollider != null && _triggerCollider.enabled;
+
+        if (colliderEnabled && !_wasColliderEnabled && _animator != null)
+        {
+            _animator.ResetTrigger(ActivateHash);
+            _animator.SetTrigger(ActivateHash);
+        }
+
+        _wasColliderEnabled = colliderEnabled;
     }
 
     private void OnTriggerEnter(Collider other)
