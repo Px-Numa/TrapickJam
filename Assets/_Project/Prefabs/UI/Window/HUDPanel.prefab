@@ -179,11 +179,14 @@ MonoBehaviour:
   _normalSprite: {fileID: 21300000, guid: a75ce38bebd006147a5af96373a539e5, type: 3}
   _pinchSprite: {fileID: 21300000, guid: fe3f2a1b00c8eaa4bab6e68a626d2c96, type: 3}
   _damageSprite: {fileID: 21300000, guid: 94cc1c1977f49a64f9f6ebe253244269, type: 3}
+  _defeatSprite: {fileID: 21300000, guid: 18a5b6f2b3f52de43bce1187b8b3157d, type: 3}
   _screenMargin: {x: 18, y: 18}
   _diameter: 192
   _backgroundColor: {r: 0.08, g: 0.08, b: 0.1, a: 0.72}
   _pinchBackgroundColor: {r: 0.42, g: 0.04, b: 0.06, a: 0.28}
   _pinchPulseColor: {r: 0.72, g: 0.07, b: 0.08, a: 0.42}
+  _defeatBackgroundColor: {r: 0.98, g: 0.78, b: 0.24, a: 0.42}
+  _defeatFlashColor: {r: 1, g: 0.96, b: 0.64, a: 0.82}
   _ringColor: {r: 1, g: 1, b: 1, a: 0.82}
   _ringThickness: 5
   _pinchHpRatio: 0.5
@@ -192,6 +195,9 @@ MonoBehaviour:
   _shakeDuration: 0.35
   _shakeStrength: 7
   _shakeVibrato: 30
+  _defeatFaceDuration: 2
+  _defeatFlashInDuration: 0.08
+  _defeatFlashOutDuration: 0.34
 --- !u!1 &7205311428835412932
 GameObject:
   m_ObjectHideFlags: 0
