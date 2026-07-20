@@ -38,6 +38,7 @@ public class GameplayResultTracker : MonoBehaviour
     public static event Action<GameplayResultSnapshot> OnRunCompleted;
     public static event Action<int, ScoreGainType> OnScoreAdded;
     public static event Action<int> OnEnemyDefeatScoreAdded;
+    public static event Action<int> OnEnemyDefeatedWithCombo;
     public static event Action<int> OnComboEnded;
 
     [Header("Score")]
@@ -175,13 +176,16 @@ public class GameplayResultTracker : MonoBehaviour
             ? enemy.ComboTracker.CurrentCombo
             : 0;
 
-        _maxCombo = Mathf.Max(_maxCombo, combo);
+        int defeatedCombo = Mathf.Max(combo, _lastActiveCombo);
+
+        _maxCombo = Mathf.Max(_maxCombo, defeatedCombo);
         _defeatedEnemyCount++;
         int addedScore = CalculateEnemyDefeatScore();
         _totalScore += addedScore;
         OnScoreAdded?.Invoke(addedScore, ScoreGainType.EnemyDefeat);
         OnEnemyDefeatScoreAdded?.Invoke(addedScore);
-        PublishComboEnded(combo);
+        OnEnemyDefeatedWithCombo?.Invoke(defeatedCombo);
+        PublishComboEnded(defeatedCombo);
         RaiseResultChanged();
     }
 

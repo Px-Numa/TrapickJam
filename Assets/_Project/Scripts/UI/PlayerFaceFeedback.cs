@@ -11,6 +11,7 @@ public class PlayerFaceFeedback : MonoBehaviour
         Normal,
         Pinch,
         Damage,
+        Defeat,
     }
 
     [Header("References")]
@@ -21,6 +22,7 @@ public class PlayerFaceFeedback : MonoBehaviour
     [SerializeField] private Sprite _normalSprite;
     [SerializeField] private Sprite _pinchSprite;
     [SerializeField] private Sprite _damageSprite;
+    [SerializeField] private Sprite _defeatSprite;
 
     [Header("Layout")]
     [SerializeField] private Vector2 _screenMargin = new Vector2(18f, 18f);
@@ -28,6 +30,8 @@ public class PlayerFaceFeedback : MonoBehaviour
     [SerializeField] private Color _backgroundColor = new Color(0.08f, 0.08f, 0.1f, 0.72f);
     [SerializeField] private Color _pinchBackgroundColor = new Color(0.42f, 0.04f, 0.06f, 0.28f);
     [SerializeField] private Color _pinchPulseColor = new Color(0.72f, 0.07f, 0.08f, 0.42f);
+    [SerializeField] private Color _defeatBackgroundColor = new Color(0.98f, 0.78f, 0.24f, 0.42f);
+    [SerializeField] private Color _defeatFlashColor = new Color(1f, 0.96f, 0.64f, 0.82f);
     [SerializeField] private Color _ringColor = new Color(1f, 1f, 1f, 0.82f);
     [SerializeField, Min(0f)] private float _ringThickness = 5f;
     [SerializeField, Range(0.05f, 1f)] private float _pinchHpRatio = 0.5f;
@@ -39,6 +43,11 @@ public class PlayerFaceFeedback : MonoBehaviour
     [SerializeField, Min(0f)] private float _shakeStrength = 7f;
     [SerializeField, Min(1)] private int _shakeVibrato = 30;
 
+    [Header("Defeat Feedback")]
+    [SerializeField, Min(0.05f)] private float _defeatFaceDuration = 2f;
+    [SerializeField, Min(0.01f)] private float _defeatFlashInDuration = 0.08f;
+    [SerializeField, Min(0.01f)] private float _defeatFlashOutDuration = 0.34f;
+
     private PlayerHealth _playerHealth;
     private RectTransform _rectTransform;
     private MiniMapCircleGraphic _background;
@@ -46,8 +55,9 @@ public class PlayerFaceFeedback : MonoBehaviour
     private Tween _shakeTween;
     private Tween _returnNormalTween;
     private Tween _pinchPulseTween;
+    private Tween _backgroundFlashTween;
     private FaceState _currentState;
-    private bool _isShowingTemporaryDamage;
+    private bool _isShowingTemporaryFace;
 
     private void Awake()
     {
@@ -72,6 +82,7 @@ public class PlayerFaceFeedback : MonoBehaviour
 
         _playerHealth.OnHealthChanged += RefreshBaseState;
         _playerHealth.OnDamaged += OnPlayerDamaged;
+        EnemyController.OnAnyEnemyDied += OnAnyEnemyDied;
         RefreshBaseState();
     }
 
@@ -83,9 +94,11 @@ public class PlayerFaceFeedback : MonoBehaviour
             _playerHealth.OnDamaged -= OnPlayerDamaged;
         }
 
+        EnemyController.OnAnyEnemyDied -= OnAnyEnemyDied;
         _shakeTween?.Kill();
         _returnNormalTween?.Kill();
         _pinchPulseTween?.Kill();
+        _backgroundFlashTween?.Kill();
     }
 
     public void SetFace(FaceState state, bool restartTemporaryTimer = true)
@@ -106,9 +119,9 @@ public class PlayerFaceFeedback : MonoBehaviour
         }
 
         _returnNormalTween?.Kill();
-        _returnNormalTween = DOVirtual.DelayedCall(_damageFaceDuration, () =>
+        _returnNormalTween = DOVirtual.DelayedCall(GetTemporaryDuration(state), () =>
             {
-                _isShowingTemporaryDamage = false;
+                _isShowingTemporaryFace = false;
                 RefreshBaseState();
             })
             .SetLink(gameObject);
@@ -116,7 +129,7 @@ public class PlayerFaceFeedback : MonoBehaviour
 
     private void OnPlayerDamaged()
     {
-        _isShowingTemporaryDamage = true;
+        _isShowingTemporaryFace = true;
         SetFace(FaceState.Damage);
 
         if (_shakeRoot == null)
@@ -131,19 +144,31 @@ public class PlayerFaceFeedback : MonoBehaviour
             .SetLink(gameObject);
     }
 
+    private void OnAnyEnemyDied(EnemyController enemy)
+    {
+        _isShowingTemporaryFace = true;
+        SetFace(FaceState.Defeat);
+    }
+
     private Sprite GetSprite(FaceState state)
     {
         return state switch
         {
+            FaceState.Defeat => _defeatSprite != null ? _defeatSprite : _normalSprite,
             FaceState.Damage => _damageSprite,
             FaceState.Pinch => _pinchSprite != null ? _pinchSprite : _normalSprite,
             _ => _normalSprite,
         };
     }
 
+    private float GetTemporaryDuration(FaceState state)
+    {
+        return state == FaceState.Defeat ? _defeatFaceDuration : _damageFaceDuration;
+    }
+
     private void RefreshBaseState()
     {
-        if (_isShowingTemporaryDamage)
+        if (_isShowingTemporaryFace)
         {
             return;
         }
@@ -192,7 +217,33 @@ public class PlayerFaceFeedback : MonoBehaviour
             _pinchPulseTween = null;
         }
 
+        if (state == FaceState.Defeat)
+        {
+            PlayDefeatBackgroundFlash();
+            return;
+        }
+
+        _backgroundFlashTween?.Kill();
         _background.color = state == FaceState.Damage ? _pinchPulseColor : _backgroundColor;
+    }
+
+    private void PlayDefeatBackgroundFlash()
+    {
+        _backgroundFlashTween?.Kill();
+        _background.color = _defeatFlashColor;
+        _backgroundFlashTween = DOTween.Sequence()
+            .Append(DOTween.To(
+                () => _background.color,
+                value => _background.color = value,
+                _defeatBackgroundColor,
+                _defeatFlashInDuration))
+            .Append(DOTween.To(
+                () => _background.color,
+                value => _background.color = value,
+                _backgroundColor,
+                _defeatFlashOutDuration))
+            .SetEase(Ease.OutQuad)
+            .SetLink(gameObject);
     }
 
     private void ApplyLayout()

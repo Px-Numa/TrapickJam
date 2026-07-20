@@ -6,6 +6,7 @@ public enum CanvasLayer
     WorldSpace = 0, 
     HUD = 10,
     Inventory = 100,
+    Result = 200,
     PauseDisplay = 900,
     Fade = 1000,
 }

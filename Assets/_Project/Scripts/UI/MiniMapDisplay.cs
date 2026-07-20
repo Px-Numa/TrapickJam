@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 public sealed class MiniMapDisplay : MonoBehaviour
 {
+    [SerializeField] private GameObject _hudCanvas;
     [Header("Layout")]
     [SerializeField] private Vector2 _size = new(292f, 292f);
     [SerializeField] private Vector2 _screenMargin = new(24f, 24f);
@@ -288,7 +289,8 @@ public sealed class MiniMapDisplay : MonoBehaviour
 
     private void BuildUi()
     {
-        GameObject canvasObject = new("MiniMapCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        //GameObject canvasObject = new("MiniMapCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        GameObject canvasObject = _hudCanvas;
         canvasObject.transform.SetParent(transform, false);
 
         RectTransform canvasRect = canvasObject.GetComponent<RectTransform>();
@@ -302,14 +304,14 @@ public sealed class MiniMapDisplay : MonoBehaviour
         Canvas canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.overrideSorting = true;
-        canvas.sortingOrder = (int)CanvasLayer.HUD + 1;
+        //canvas.sortingOrder = (int)CanvasLayer.HUD + 1;
 
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        _mapRect = CreateRect("MiniMap", canvasObject.transform, _size);
+        _mapRect = CreateRect("MiniMap", canvasObject.transform.GetChild(0), _size);
         _mapRect.anchorMin = Vector2.one;
         _mapRect.anchorMax = Vector2.one;
         _mapRect.pivot = Vector2.one;

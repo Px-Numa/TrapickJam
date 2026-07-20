@@ -8,6 +8,8 @@ public class TrapPlacementController : MonoBehaviour
     public event Action<TrapInstance> TrapRecovered;
 
     public Func<Vector3, Quaternion, TrapInstance, bool> AdditionalPlacementValidator { get; set; }
+    public bool HasRecoverableTrapTarget => _currentPickupTarget != null;
+    public bool HasSelectedTrap => _selectedTrap != null;
 
     [Header("References")]
     [SerializeField] private PlayerMovement _playerMovement;
