@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3451622607055684007}
   - component: {fileID: 3960287976578727258}
   - component: {fileID: 4128570781030442201}
+  - component: {fileID: 781120001000000004}
   m_Layer: 7
   m_Name: ArrowTrap
   m_TagString: Trap
@@ -88,7 +89,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b793e1671df91044a8a23d947bb46cc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
-  _damage: 30
+  _damage: 10
   _stunDuration: 2
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
   _hitFeedback: {fileID: 11400000, guid: c167c5e5162f45bcb6532bfa97a2eede, type: 2}
@@ -109,6 +110,21 @@ MonoBehaviour:
   _deceleration: 18
   _terminalSpeed: 0
   _minAirTime: 0
+--- !u!114 &781120001000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897023300512336677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5307530ff044ca9a95d6d72133c5195, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RimLightApplier
+  _settings: {fileID: 11400000, guid: 35a8c944cf6a482d9983566a6f4eaa71, type: 2}
+  _includeInactive: 1
+  _ignoreParticleRenderers: 1
 --- !u!1001 &3590173967005310897
 PrefabInstance:
   m_ObjectHideFlags: 0
