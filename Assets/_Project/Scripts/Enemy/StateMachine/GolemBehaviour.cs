@@ -80,7 +80,6 @@ public class GolemBehaviour :
 
     public void StopMoveAnimation()
     {
-        Debug.Log("StopMoveAnimation");
 
         if (_animator != null)
         {

@@ -11,10 +11,8 @@ public class IdleState : EnemyStateBase
     {
         Debug.Log("Enter IdleState");
 
-        // ÀÛ‚ÌˆÚ“®‘¬“x‚ğ~‚ß‚é
         Enemy.StopMovement();
 
-        // Walkƒ‚[ƒVƒ‡ƒ“‚ğ~‚ß‚ÄIdle‚Ö–ß‚·
         Enemy.Behaviour.StopMoveAnimation();
     }
 
