@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
+using TMPro;
 
 /// <summary>
 /// HUDを制御するコンポーネント。
@@ -28,11 +29,18 @@ public class HUDController : MonoBehaviour
     /// <summary>
     /// HUDのスロットのサイズ。
     /// </summary>
-    [SerializeField] private Vector2 _slotSize = new Vector2(96f, 96f);
+    [SerializeField] private Vector2 _slotSize = new Vector2(108f, 108f);
+    [SerializeField] private Vector2 _descriptionPanelSize = new Vector2(410f, 190f);
+    [SerializeField] private Vector2 _descriptionPanelOffset = new Vector2(-28f, 34f);
+    [SerializeField, Min(12f)] private float _descriptionTitleSize = 24f;
+    [SerializeField, Min(12f)] private float _descriptionBodySize = 22f;
 
     private HUDSlot[] _slots; //アイテムバーのスロット群
     private int _slotCount; //アイテムバーのスロットの数
     private int _currentSlotIndex = 0;
+    private RectTransform _descriptionPanel;
+    private TextMeshProUGUI _descriptionTitleText;
+    private TextMeshProUGUI _descriptionBodyText;
 
     public int CurrentSlotIndex => _currentSlotIndex;
     public event System.Action<int> OnCurrentSlotChanged;
@@ -102,6 +110,9 @@ public class HUDController : MonoBehaviour
         {
             _slots[_currentSlotIndex].SwitchFocus();
         }
+
+        CreateDescriptionPanel();
+        UpdateDescriptionPanel();
     }
 
     private void Update()
@@ -155,6 +166,7 @@ public class HUDController : MonoBehaviour
         // ホットバー選択を変更した瞬間に配置Controllerへ同期する。
         // Update順序に依存すると、見た目と消費スロットが1フレームずれる可能性がある。
         OnCurrentSlotChanged?.Invoke(_currentSlotIndex);
+        UpdateDescriptionPanel();
     }
 
     private int GetPreviousSlotIndex()
@@ -203,5 +215,93 @@ public class HUDController : MonoBehaviour
         
         // HUDはホットバー表示のみ更新し、所持数や移動ルールには関与しない。
         _slots[index].Refresh();
+
+        if (index == _currentSlotIndex)
+        {
+            UpdateDescriptionPanel();
+        }
+    }
+
+    private void CreateDescriptionPanel()
+    {
+        if (_descriptionPanel != null)
+        {
+            return;
+        }
+
+        GameObject panelObject = new GameObject("HotbarTrapDescription", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        panelObject.transform.SetParent(transform, false);
+
+        _descriptionPanel = panelObject.GetComponent<RectTransform>();
+        _descriptionPanel.anchorMin = new Vector2(1f, 0f);
+        _descriptionPanel.anchorMax = new Vector2(1f, 0f);
+        _descriptionPanel.pivot = new Vector2(1f, 0f);
+        _descriptionPanel.anchoredPosition = _descriptionPanelOffset;
+        _descriptionPanel.sizeDelta = _descriptionPanelSize;
+        _descriptionPanel.SetAsLastSibling();
+
+        Image background = panelObject.GetComponent<Image>();
+        background.color = new Color(0f, 0f, 0f, 0.56f);
+        background.raycastTarget = false;
+
+        _descriptionTitleText = CreateDescriptionText("Title", _descriptionPanel, _descriptionTitleSize, FontStyles.Bold);
+        RectTransform titleRect = _descriptionTitleText.rectTransform;
+        titleRect.anchorMin = new Vector2(0f, 0.66f);
+        titleRect.anchorMax = new Vector2(1f, 1f);
+        titleRect.offsetMin = new Vector2(16f, 0f);
+        titleRect.offsetMax = new Vector2(-16f, -10f);
+        _descriptionTitleText.alignment = TextAlignmentOptions.BottomLeft;
+        _descriptionTitleText.color = new Color(1f, 0.88f, 0.48f);
+
+        _descriptionBodyText = CreateDescriptionText("Body", _descriptionPanel, _descriptionBodySize, FontStyles.Normal);
+        RectTransform bodyRect = _descriptionBodyText.rectTransform;
+        bodyRect.anchorMin = new Vector2(0f, 0f);
+        bodyRect.anchorMax = new Vector2(1f, 0.7f);
+        bodyRect.offsetMin = new Vector2(16f, 14f);
+        bodyRect.offsetMax = new Vector2(-16f, 0f);
+        _descriptionBodyText.alignment = TextAlignmentOptions.TopLeft;
+        _descriptionBodyText.color = Color.white;
+        _descriptionBodyText.lineSpacing = 8f;
+    }
+
+    private static TextMeshProUGUI CreateDescriptionText(string objectName, Transform parent, float fontSize, FontStyles style)
+    {
+        GameObject textObject = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
+        textObject.transform.SetParent(parent, false);
+
+        TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+        text.fontSize = fontSize;
+        text.fontSizeMin = Mathf.Max(12f, fontSize - 6f);
+        text.fontSizeMax = fontSize + 2f;
+        text.enableAutoSizing = true;
+        text.fontStyle = style;
+        text.enableWordWrapping = true;
+        text.overflowMode = TextOverflowModes.Ellipsis;
+        text.raycastTarget = false;
+        text.richText = true;
+
+        return text;
+    }
+
+    private void UpdateDescriptionPanel()
+    {
+        if (_descriptionPanel == null || Model == null || _currentSlotIndex < 0 || _currentSlotIndex >= Model.HotbarSlots.Length)
+        {
+            return;
+        }
+
+        TrapSlot slot = Model.GetHotbarSlot(_currentSlotIndex);
+        TrapInstance trap = slot != null && !slot.IsEmpty ? slot.TrapPrefab : null;
+        bool shouldShow = trap != null;
+
+        _descriptionPanel.gameObject.SetActive(shouldShow);
+
+        if (!shouldShow)
+        {
+            return;
+        }
+
+        _descriptionTitleText.SetText(trap.DisplayName);
+        _descriptionBodyText.SetText(TrapDescriptionFormatter.BuildShortOverviewText(trap));
     }
 }

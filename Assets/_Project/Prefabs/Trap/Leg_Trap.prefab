@@ -505,7 +505,8 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 983276b4d4f46be4d82b2b99034ca5dd, type: 3}
   _halfExtents: {x: 2.15, y: 0.15, z: 1.45}
   _category: 1
-  _overview: 
+  _overview: "\u30E2\u30F3\u30B9\u30BF\u30FC\u304C\u4E57\u3063\u305F\u77AC\u9593\u5203\u304C\u9589\u3058\u3066\u30E2\u30F3\u30B9\u30BF\u30FC\u3092\u9589\u3058\u8FBC\u3081\u308B\u7F60\u3060\u3088\u3002\n\u75DB\u305D\u3046\u3060\u306D\u3002\u79C1\u306B\u306F\u95A2\u4FC2\u306A\u3044\u3051\u3069\u3002\n\u52D5\u3051\u306A\u3044\u9593\u306B\u3044\u3063\u3071\u3044\u30B3\u30F3\u30DC\u7D44\u3093\u3058\u3083\u3048\uFF01"
+  _placementDistanceOverride: 0
   _sourcePrefab: {fileID: 7189087718735058201}
 --- !u!114 &4018773921657088405
 MonoBehaviour:

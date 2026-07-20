@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: -1088357251652097615}
   - component: {fileID: 8688541256863211029}
   - component: {fileID: 3786438906539033930}
+  - component: {fileID: 781120001000000002}
   - component: {fileID: 2747700965576588420}
   - component: {fileID: 781120001000000001}
   m_Layer: 0
@@ -151,6 +152,24 @@ MonoBehaviour:
   _blinkInterval: 0.1
   _visualRoot: {fileID: 8469036846551904783}
   _damageReaction: {fileID: 4927659641956771233}
+--- !u!114 &781120001000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956643888689457817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ea8b7efbc7444cb9a58a6b85e2d7c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageFeedback
+  _playerHealth: {fileID: 3786438906539033930}
+  _damageFeedback: {fileID: 11400000, guid: 74b65cecf3cb4be0823f848c157aafcf, type: 2}
+  _accentEffectPrefab: {fileID: 19844928, guid: 471088445f741e64c82f447ba7849c30, type: 3}
+  _accentEffectOffset: {x: 0, y: 0.95, z: 0}
+  _accentEffectScale: 0.72
+  _accentEffectLifetime: 1.2
 --- !u!114 &2747700965576588420
 MonoBehaviour:
   m_ObjectHideFlags: 0

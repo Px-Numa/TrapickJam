@@ -22,7 +22,7 @@ public class TrapInstance : MonoBehaviour
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
-    [SerializeField] private string _overview;
+    [SerializeField, TextArea(2, 5)] private string _overview;
     // このトラップ固有の設置距離（メートル）。0 のときは TrapPlacementController 側の共通既定値を使う。
     // ダイナマイトのように「設置直後に自分で踏んで点火してしまう事故」を避けたいトラップで、
     // 共通値より遠い距離を Prefab ごとに指定するために使う。
