@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class MouseCursorManager : MonoBehaviour
 {
     private const string SettingsResourcePath = "MouseCursorSettings";
+    private const int CursorSortingOrder = 31000;
 
     public static MouseCursorManager Instance { get; private set; }
 
@@ -218,7 +219,7 @@ public class MouseCursorManager : MonoBehaviour
         _softwareCursorCanvas = canvasObject.AddComponent<Canvas>();
         _softwareCursorCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _softwareCursorCanvas.overrideSorting = true;
-        _softwareCursorCanvas.sortingOrder = short.MaxValue;
+        _softwareCursorCanvas.sortingOrder = CursorSortingOrder;
 
         CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
