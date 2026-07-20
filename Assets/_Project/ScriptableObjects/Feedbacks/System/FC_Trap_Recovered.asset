@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Trap_Recovered
   m_EditorClassIdentifier: 
-  _audioClip: {fileID: 8300000, guid: f001a191f92a4dc8ab0c961c0001000a, type: 3}
-  _volume: 0.64
+  _audioClip: {fileID: 8300000, guid: d9c2a0f5ce668fb49bc72a73a46f94fc, type: 3}
+  _volume: 1.45
   _spatialBlend: 0
   _pitchRange: {x: 0.96, y: 1.08}
   _effectPrefab: {fileID: 0}

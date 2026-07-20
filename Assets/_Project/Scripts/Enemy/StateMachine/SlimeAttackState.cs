@@ -81,6 +81,16 @@ public class SlimeAttackState : EnemyStateBase
         IChargeDamageable damageable =
             target.GetComponentInParent<IChargeDamageable>();
 
-        damageable?.OnChargeHit();
+        if (damageable == null)
+        {
+            return;
+        }
+
+        damageable.OnChargeHit();
+
+        if (Enemy.Behaviour is SlimeBehaviour slimeBehaviour)
+        {
+            slimeBehaviour.PlayAttackFeedback(target.position);
+        }
     }
 }

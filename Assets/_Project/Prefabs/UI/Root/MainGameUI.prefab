@@ -122,6 +122,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIInputController
   _uiManager: {fileID: 6434757860264845828}
+  _pauseOpenSound: {fileID: 8300000, guid: 5762f0cd7daf8b64e8b60b1ce4fb258a, type: 3}
+  _inventoryOpenSound: {fileID: 8300000, guid: 767de203c1c19b74caa3edee735a0a0b, type: 3}
+  _inventoryCloseSound: {fileID: 8300000, guid: 3dad4fdcfd8a1a14b9816de5f52d2323, type: 3}
+  _soundVolume: 0.9
   _inventoryWindow: {fileID: 4335897087461999816}
   _pauseMenuWindow: {fileID: 3443028139995495355}
 --- !u!1 &2280692071691708723

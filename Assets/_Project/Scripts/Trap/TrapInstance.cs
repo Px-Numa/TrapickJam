@@ -28,12 +28,16 @@ public class TrapInstance : MonoBehaviour
     // 共通値より遠い距離を Prefab ごとに指定するために使う。
     [Min(0f)] [SerializeField] private float _placementDistanceOverride = 0f;
 
+    [Header("Feedback")]
+    [SerializeField] private FeedbackCue _placementFeedback;
+
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
     public Vector3 HalfExtents => _halfExtents;
     public TrapCategory Category => _category;
     public string Overview => _overview;
     public float PlacementDistanceOverride => _placementDistanceOverride;
+    public FeedbackCue PlacementFeedback => _placementFeedback;
 
     // 子オブジェクトを含む全 Renderer のキャッシュ。
     // ハイライト ON のたびに取得し直す（Awake 固定にすると、Awake 以降に
@@ -156,6 +160,11 @@ public class TrapInstance : MonoBehaviour
         );
 
         return null;
+    }
+
+    public FeedbackCue GetPlacementFeedback(FeedbackCue defaultFeedback)
+    {
+        return _placementFeedback != null ? _placementFeedback : defaultFeedback;
     }
 
     // トラップが発動した、またはプレイヤーに回収されたときに呼ばれる。

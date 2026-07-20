@@ -205,6 +205,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SlimeBehaviour
   _animator: {fileID: 3346851665308670984}
   _moveSpeed: 2
+  _attackFeedback: {fileID: 11400000, guid: ad1af961410a49bbaf84802d136f9428, type: 2}
 --- !u!1 &6030522140645140805
 GameObject:
   m_ObjectHideFlags: 0
@@ -529,6 +530,6 @@ MonoBehaviour:
   _holdDuration: 0.16
   _retractDuration: 0.44
   _retriggerCooldown: 0.45
-  _appearSound: {fileID: 0}
-  _appearSoundVolume: 1
+  _appearSound: {fileID: 8300000, guid: fa573f8a8828e1348bc6ea2d426e4f1a, type: 3}
+  _appearSoundVolume: 2.5
   _soundOffset: {x: 0, y: 0, z: 0}

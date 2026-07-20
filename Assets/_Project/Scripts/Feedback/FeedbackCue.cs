@@ -7,7 +7,7 @@ public class FeedbackCue : ScriptableObject
     [Tooltip("Played once when this cue is triggered.")]
     [SerializeField] private AudioClip _audioClip;
     [Tooltip("Volume used for the one-shot sound.")]
-    [SerializeField, Range(0f, 1f)] private float _volume = 1f;
+    [SerializeField, Range(0f, 2f)] private float _volume = 1f;
     [Tooltip("0 is 2D sound, 1 is fully 3D positional sound.")]
     [SerializeField, Range(0f, 1f)] private float _spatialBlend = 0f;
     [Tooltip("Random pitch range. Use (1, 1) for no variation.")]

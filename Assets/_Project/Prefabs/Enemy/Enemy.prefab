@@ -512,6 +512,6 @@ MonoBehaviour:
   _holdDuration: 0.16
   _retractDuration: 0.44
   _retriggerCooldown: 0.45
-  _appearSound: {fileID: 0}
-  _appearSoundVolume: 1
+  _appearSound: {fileID: 8300000, guid: fa573f8a8828e1348bc6ea2d426e4f1a, type: 3}
+  _appearSoundVolume: 2.5
   _soundOffset: {x: 0, y: 0, z: 0}

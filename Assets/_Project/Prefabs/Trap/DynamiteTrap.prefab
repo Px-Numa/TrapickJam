@@ -382,6 +382,7 @@ MonoBehaviour:
   _igniteDelayAfterPlaced: 0
   _autoIgniteOnPlaced: 1
   _animator: {fileID: 4075644708834864099}
+  _igniteWarningFeedback: {fileID: 11400000, guid: 7c58c2f2495740e586536e04635877be, type: 2}
   _explosionFeedback: {fileID: 11400000, guid: 096dc787f01040878468cfdcb9fab303, type: 2}
   _progressGaugePrefab: {fileID: 0}
   _progressGaugeTarget: {fileID: 0}
