@@ -346,7 +346,7 @@ public sealed class TutorialController : MonoBehaviour
 
         if (_basicPhase == TrapBasicsPhase.Rotate
             && keyboard != null
-            && keyboard.rKey.wasPressedThisFrame)
+            && keyboard.spaceKey.wasPressedThisFrame)
         {
             _basicPhase = TrapBasicsPhase.Place;
             _basicPlacementZone.SetAvailable(true);
@@ -376,7 +376,7 @@ public sealed class TutorialController : MonoBehaviour
         string instruction = _basicPhase switch
         {
             TrapBasicsPhase.SelectArrow => $"ホットバーのArrowを選択しよう（スロット {_requiredHotbarIndex + 1}）",
-            TrapBasicsPhase.Rotate => "RキーでArrowを回転させよう",
+            TrapBasicsPhase.Rotate => "スペースキーでArrowを回転させよう",
             TrapBasicsPhase.Place => "マーカー内へArrowを設置しよう",
             TrapBasicsPhase.Recover => "設置したArrowへ近づき、左クリック長押しで回収しよう",
             TrapBasicsPhase.Strafe => "Shiftで向きを固定したまま移動しよう",

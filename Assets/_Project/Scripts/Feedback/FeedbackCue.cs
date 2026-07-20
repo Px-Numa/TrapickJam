@@ -7,7 +7,7 @@ public class FeedbackCue : ScriptableObject
     [Tooltip("Played once when this cue is triggered.")]
     [SerializeField] private AudioClip _audioClip;
     [Tooltip("Volume used for the one-shot sound.")]
-    [SerializeField, Range(0f, 1f)] private float _volume = 1f;
+    [SerializeField, Range(0f, 2f)] private float _volume = 1f;
     [Tooltip("0 is 2D sound, 1 is fully 3D positional sound.")]
     [SerializeField, Range(0f, 1f)] private float _spatialBlend = 0f;
     [Tooltip("Random pitch range. Use (1, 1) for no variation.")]
@@ -20,6 +20,24 @@ public class FeedbackCue : ScriptableObject
     [SerializeField] private Vector3 _effectOffset;
     [Tooltip("Align the spawned effect to the caller-provided direction.")]
     [SerializeField] private bool _rotateEffectToDirection = true;
+
+    [Header("Light Pulse")]
+    [Tooltip("Short-lived point light spawned at the feedback position.")]
+    [SerializeField] private bool _spawnLightPulse;
+    [Tooltip("Color of the short-lived point light.")]
+    [SerializeField] private Color _lightPulseColor = Color.white;
+    [Tooltip("Peak intensity of the short-lived point light.")]
+    [SerializeField, Min(0f)] private float _lightPulseIntensity;
+    [Tooltip("Range of the short-lived point light.")]
+    [SerializeField, Min(0f)] private float _lightPulseRange = 4f;
+    [Tooltip("Duration of the short-lived point light in unscaled seconds.")]
+    [SerializeField, Min(0f)] private float _lightPulseDuration = 0.14f;
+    [Tooltip("World-space offset applied to the spawned light.")]
+    [SerializeField] private Vector3 _lightPulseOffset = new Vector3(0f, 0.65f, 0f);
+    [Tooltip("Additional light intensity added per combo above the start value.")]
+    [SerializeField, Min(0f)] private float _lightPulseBonusPerCombo;
+    [Tooltip("Maximum additional light intensity from combo scaling.")]
+    [SerializeField, Min(0f)] private float _maxLightPulseBonus;
 
     [Header("Hit Stop")]
     [Tooltip("Temporary time-scale slowdown duration in unscaled seconds.")]
@@ -60,6 +78,10 @@ public class FeedbackCue : ScriptableObject
     public ParticleSystem EffectPrefab => _effectPrefab;
     public Vector3 EffectOffset => _effectOffset;
     public bool RotateEffectToDirection => _rotateEffectToDirection;
+    public Color LightPulseColor => _lightPulseColor;
+    public float LightPulseRange => _lightPulseRange;
+    public float LightPulseDuration => _lightPulseDuration;
+    public Vector3 LightPulseOffset => _lightPulseOffset;
     public float HitStopDuration => _hitStopDuration;
     public float HitStopTimeScale => _hitStopTimeScale;
     public float CameraShakeDuration => _cameraShakeDuration;
@@ -70,6 +92,7 @@ public class FeedbackCue : ScriptableObject
 
     public bool HasAudio => _audioClip != null;
     public bool HasEffect => _effectPrefab != null;
+    public bool HasLightPulse => _spawnLightPulse && _lightPulseIntensity > 0f && _lightPulseDuration > 0f && _lightPulseRange > 0f;
     public bool HasHitStop => _hitStopDuration > 0f;
     public bool HasCameraShake => _cameraShakeDuration > 0f && _cameraShakeStrength > 0f;
     public bool HasCameraZoom => _cameraZoomDuration > 0f && _cameraZoomAmount > 0f;
@@ -82,6 +105,11 @@ public class FeedbackCue : ScriptableObject
     public float GetCameraShakeStrength(int combo)
     {
         return _cameraShakeStrength + GetComboBonus(combo, _cameraShakeBonusPerCombo, _maxCameraShakeBonus);
+    }
+
+    public float GetLightPulseIntensity(int combo)
+    {
+        return _lightPulseIntensity + GetComboBonus(combo, _lightPulseBonusPerCombo, _maxLightPulseBonus);
     }
 
     private float GetComboBonus(int combo, float bonusPerCombo, float maxBonus)

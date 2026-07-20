@@ -201,8 +201,8 @@ public class InventorySlot : BaseSlot,
             _statusItemImage.sprite = icon;
             _statusItemImage.enabled = icon != null;
             _statusItemName.SetText(trapInstance.DisplayName);
-            _statusItemParameter.SetText("カテゴリ: "+trapInstance.Category.ToString());
-            _statusItemOverview.SetText(trapInstance.Overview);
+            _statusItemParameter.SetText("カテゴリ: " + trapInstance.Category.ToString());
+            _statusItemOverview.SetText(TrapDescriptionFormatter.BuildOverviewText(trapInstance));
         }
     }
 

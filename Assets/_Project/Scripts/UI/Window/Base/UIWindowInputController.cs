@@ -1,5 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 /// <summary>
 /// UIへの入力処理を一元管理するクラス。
@@ -12,6 +15,16 @@ public class UIWindowInputController : MonoBehaviour
     /// </summary>
     [SerializeField] private UIWindowManager _uiManager;
 
+    [Header("Sounds")]
+    [SerializeField] private AudioClip _pauseOpenSound;
+    [SerializeField] private AudioClip _inventoryOpenSound;
+    [SerializeField] private AudioClip _inventoryCloseSound;
+    [SerializeField, Range(0f, 3f)] private float _soundVolume = 0.9f;
+
+    private const string PauseOpenSoundGuid = "5762f0cd7daf8b64e8b60b1ce4fb258a";
+    private const string InventoryOpenSoundGuid = "767de203c1c19b74caa3edee735a0a0b";
+    private const string InventoryCloseSoundGuid = "3dad4fdcfd8a1a14b9816de5f52d2323";
+
     [Header("制御対象のUI")]
     [SerializeField] private InventoryWindow _inventoryWindow; //インベントリ画面
     [SerializeField] private PauseMenuWindow _pauseMenuWindow; //ポーズ画面
@@ -19,6 +32,11 @@ public class UIWindowInputController : MonoBehaviour
     /// <summary>
     /// 毎フレーム入力を監視する。
     /// </summary>
+    private void Awake()
+    {
+        EnsureAudioClips();
+    }
+
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
@@ -43,11 +61,17 @@ public class UIWindowInputController : MonoBehaviour
 
         if (_inventoryWindow.IsOpen)
         {
-            _uiManager.CloseWindow(_inventoryWindow);
+            if (_uiManager.CloseWindow(_inventoryWindow))
+            {
+                PlaySound(_inventoryCloseSound);
+            }
         }
         else
         {
-            _uiManager.OpenWindow(_inventoryWindow);
+            if (_uiManager.OpenWindow(_inventoryWindow))
+            {
+                PlaySound(_inventoryOpenSound);
+            }
         }
     }
 
@@ -64,7 +88,64 @@ public class UIWindowInputController : MonoBehaviour
         }
         else
         {
-            _uiManager.OpenWindow(_pauseMenuWindow);
+            if (_uiManager.OpenWindow(_pauseMenuWindow))
+            {
+                PlaySound(_pauseOpenSound);
+            }
         }
     }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null || _soundVolume <= 0f)
+        {
+            return;
+        }
+
+        GameObject audioObject = new GameObject($"UIWindowAudio_{clip.name}");
+        AudioSource source = audioObject.AddComponent<AudioSource>();
+        source.clip = clip;
+        source.spatialBlend = 0f;
+        source.playOnAwake = false;
+
+        float remainingVolume = _soundVolume;
+        while (remainingVolume > 0f)
+        {
+            float layerVolume = Mathf.Min(remainingVolume, 1f);
+            source.PlayOneShot(clip, layerVolume);
+            remainingVolume -= layerVolume;
+        }
+
+        Destroy(audioObject, clip.length + 0.1f);
+    }
+
+    private void EnsureAudioClips()
+    {
+#if UNITY_EDITOR
+        if (_pauseOpenSound == null)
+        {
+            _pauseOpenSound = LoadAudioClipByGuid(PauseOpenSoundGuid);
+        }
+
+        if (_inventoryOpenSound == null)
+        {
+            _inventoryOpenSound = LoadAudioClipByGuid(InventoryOpenSoundGuid);
+        }
+
+        if (_inventoryCloseSound == null)
+        {
+            _inventoryCloseSound = LoadAudioClipByGuid(InventoryCloseSoundGuid);
+        }
+#endif
+    }
+
+#if UNITY_EDITOR
+    private static AudioClip LoadAudioClipByGuid(string guid)
+    {
+        string path = AssetDatabase.GUIDToAssetPath(guid);
+        return string.IsNullOrEmpty(path)
+            ? null
+            : AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+    }
+#endif
 }

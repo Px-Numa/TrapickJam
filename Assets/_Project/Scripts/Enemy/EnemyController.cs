@@ -46,6 +46,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public event Action OnDamaged;
     public event Action OnDied;
+    public static event Action<EnemyController> OnAnyEnemyDied;
 
     public IdleState IdleState { get; private set; }
     public HopState HopState { get; private set; }
@@ -68,6 +69,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     private IEnemyMovement _currentMovement; // Launched 状態で使用する移動処理オブジェクト
 
     private bool _isDead;
+    private bool _suppressNextDamageFeedback;
     // 吹っ飛び中の敵に掛かる重力加速度（m/s²）。
     // 吹っ飛び予告線（LaunchMovement.PredictHorizontalDistance）が放物運動の射程計算に参照するため、
     // 重力定数の単一情報源としてここで public 公開する（マジックナンバーの二重定義を避ける）。
@@ -320,6 +322,18 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         return false;
     }
 
+    public void SuppressNextDamageFeedback()
+    {
+        _suppressNextDamageFeedback = true;
+    }
+
+    public bool ConsumeSuppressNextDamageFeedback()
+    {
+        bool suppress = _suppressNextDamageFeedback;
+        _suppressNextDamageFeedback = false;
+        return suppress;
+    }
+
     private void Die()
     {
         if (_isDead)
@@ -328,8 +342,24 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         _isDead = true;
+        OnAnyEnemyDied?.Invoke(this);
         OnDied?.Invoke();
         Destroy(gameObject);
+    }
+
+    // 敵を指定ワールド座標へ瞬間移動させる（トラップ被弾時にトラップ中央へ揃える用途）。
+    // CharacterController が有効なまま transform.position を書き換えると、
+    // 内部キャッシュ位置との食い違いで次の Move 時に位置が巻き戻るため、一時的に無効化してから移動する。
+    // （同パターンの既存実装: TutorialController.TeleportPlayer）
+    public void WarpTo(Vector3 destination)
+    {
+        _characterController.enabled = false;
+        transform.position = destination;
+        _characterController.enabled = true;
+
+        // Project Settings の AutoSyncTransforms が無効（DynamicsManager.m_AutoSyncTransforms: 0）のため、
+        // 直後の物理処理（吹っ飛び移動や物理クエリ）が古い位置を参照しないよう明示的に同期する
+        Physics.SyncTransforms();
     }
 
     public void BeginExternalMovement(

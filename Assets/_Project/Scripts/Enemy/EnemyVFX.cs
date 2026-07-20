@@ -69,7 +69,10 @@ public class EnemyVFX : MonoBehaviour
     private void PlayHitFlash()
     {
         int combo = _enemy.ComboTracker != null ? _enemy.ComboTracker.CurrentCombo : 0;
-        FeedbackPlayer.Play(_damageFeedback, transform.position, transform.forward, combo);
+        if (!_enemy.ConsumeSuppressNextDamageFeedback())
+        {
+            FeedbackPlayer.Play(_damageFeedback, transform.position, transform.forward, combo);
+        }
 
         if (_flashCoroutine != null)
         {
@@ -189,6 +192,13 @@ public class EnemyVFX : MonoBehaviour
         residueObject.transform.position = transform.position + Vector3.up * 0.6f;
 
         ParticleSystem particles = residueObject.AddComponent<ParticleSystem>();
+
+        // AddComponent 直後のパーティクルは自動再生中のため、再生中に duration を設定すると
+        // コンソールに「Setting the duration while system is still playing」エラーが出る。
+        // 演出自体は正常に動作しており実害はないが、エラー表示による混乱を防ぐため、
+        // いったん停止してから設定し、末尾で明示的に再生し直す。
+        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
         ParticleSystem.MainModule main = particles.main;
         main.duration = 0.08f;
         main.loop = false;
@@ -236,6 +246,9 @@ public class EnemyVFX : MonoBehaviour
             new Keyframe(1f, 0f)
         );
         sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, sizeCurve);
+
+        // 冒頭で停止させたぶんをここで再生開始する（バーストは time 0 のため即座に放出される）
+        particles.Play();
 
         Destroy(residueObject, _deathResidueDuration * (1.6f + comboBoost * 0.4f));
     }

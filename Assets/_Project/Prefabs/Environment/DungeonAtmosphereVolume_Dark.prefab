@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1492497323350000101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1492497323350000102}
+  - component: {fileID: 1492497323350000103}
+  - component: {fileID: 1492497323350000104}
+  - component: {fileID: 1492497323350000105}
+  m_Layer: 0
+  m_Name: DungeonAtmosphereVolume_Dark
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1492497323350000102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492497323350000101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1492497323350000103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492497323350000101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_IsGlobal: 1
+  m_Priority: 12
+  m_BlendDistance: 0
+  m_Weight: 1
+  sharedProfile: {fileID: 11400000, guid: 6e3aa1522905401e864bf1623f71be7c, type: 2}
+--- !u!114 &1492497323350000104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492497323350000101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 087e00dcba564420bed6506415f747dd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonAtmosphereApplier
+  _enableOnAwake: 1
+  _applyToAllBaseCameras: 1
+  _enableCameraPolish: 1
+  _antialiasing: 2
+  _antialiasingQuality: 2
+  _enableStopNaN: 1
+  _enableDithering: 1
+--- !u!114 &1492497323350000105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492497323350000101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6170b681511f4cd4beed7e434f513131, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonAtmosphereParticles
+  _enableParticles: 1
+  _followMainCamera: 1
+  _cameraForwardDistance: 12
+  _cameraUpOffset: 0
+  _particleMaterial: {fileID: 2100000, guid: 21842f53663b41a78c042b78b6a6664a, type: 2}
+  _dustRate: 8
+  _dustColorA: {r: 1, g: 0.78, b: 0.36, a: 0.2}
+  _dustColorB: {r: 0.58, g: 0.42, b: 1, a: 0.16}
+  _wispRate: 5.5
+  _wispColorA: {r: 0.95, g: 0.3, b: 1, a: 0.34}
+  _wispColorB: {r: 0.38, g: 0.62, b: 1, a: 0.22}
+  _sparkleRate: 0.9
+  _sparkleColorA: {r: 1, g: 0.68, b: 0.28, a: 0.46}
+  _sparkleColorB: {r: 0.9, g: 0.34, b: 1, a: 0.34}
