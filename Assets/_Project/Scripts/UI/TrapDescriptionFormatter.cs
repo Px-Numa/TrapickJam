@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
@@ -5,6 +6,7 @@ public static class TrapDescriptionFormatter
 {
     private const BindingFlags InstanceFieldFlags =
         BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+    private static readonly HashSet<int> WarnedMissingDamageTrapIds = new HashSet<int>();
 
     public static string BuildOverviewText(TrapInstance trapInstance)
     {
@@ -86,6 +88,20 @@ public static class TrapDescriptionFormatter
             }
         }
 
+        WarnMissingDamageField(trapInstance);
         return "-";
+    }
+
+    private static void WarnMissingDamageField(TrapInstance trapInstance)
+    {
+        if (trapInstance == null || !WarnedMissingDamageTrapIds.Add(trapInstance.GetInstanceID()))
+        {
+            return;
+        }
+
+        Debug.LogWarning(
+            $"TrapDescriptionFormatter: {trapInstance.DisplayName} のトラップスクリプトから攻撃力を取得できません。"
+            + "攻撃力表示には _damage (int/float) フィールドが必要です。",
+            trapInstance);
     }
 }
