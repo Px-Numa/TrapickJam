@@ -94,7 +94,6 @@ MonoBehaviour:
   _weaknessMultiplier: 2
   _attackRange: 1.5
   _rigidbodyPushPower: 2
-  _animator: {fileID: 3346851665308670984}
 --- !u!114 &7317159709590547342
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -405,7 +404,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: f19de1b7d23b1e542b312bdc6f85fa5b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.51
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f19de1b7d23b1e542b312bdc6f85fa5b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -413,7 +412,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f19de1b7d23b1e542b312bdc6f85fa5b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.6
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f19de1b7d23b1e542b312bdc6f85fa5b, type: 3}
       propertyPath: m_LocalRotation.w
