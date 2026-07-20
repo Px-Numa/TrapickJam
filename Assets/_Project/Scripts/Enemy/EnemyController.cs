@@ -275,7 +275,12 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         if (_currentHp <= 0)
         {
             Die();
+            return;
         }
+
+        // 死亡時は GameObject が破棄されるため、生存している場合のみ被弾アニメーションを再生する。
+        // Behaviour 側が対応していない敵（ChargerBehaviour）では空実装のため何も起きない。
+        Behaviour?.PlayHitAnimation();
     }
 
     public void ApplyStun(float duration)
