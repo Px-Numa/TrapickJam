@@ -1,11 +1,15 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// デコイ（おとり人形）のランタイムロジック。
 /// プレイヤーの目の前に生成され、近くの敵の標的をプレイヤーから自身へ逸らす役割を持つ。
-/// 耐久は「HP（敵の突進被弾で減少）」と「寿命（一定秒数で必ず消滅）」の両方を備える。
+/// 耐久は「寿命（一定秒数で必ず消滅）」の一本制で、敵の突進を被弾するたびに
+/// 残り寿命が一定秒数減り、消滅が早まる（HP制は廃止済み）。
+/// 被弾後は一定時間の無敵（ビジュアル点滅付き）となり、連続ヒットを防ぐ
+/// （PlayerHealth の無敵・点滅実装と同じ流儀）。
 ///
 /// 敵側（EnemyController）からは静的レジストリ経由で最寄りのデコイを引けるようにし、
 /// 敵とデコイを疎結合に保つ（GameplayLock や ComboTracker.OnAnyComboChanged と同じ静的流儀）。
@@ -29,30 +33,47 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
     private static readonly List<DecoyController> ActiveDecoys = new List<DecoyController>();
 
     [Header("耐久")]
-    // 最大HP。敵の突進が1回当たるごとに1減り、0で破壊される。
-    [SerializeField, Min(1)] private int _maxHp = 3;
     // 寿命（秒）。被弾の有無に関わらず、この時間が経過したら必ず消滅する。
     [SerializeField, Min(0.1f)] private float _lifetime = 8.0f;
+    // 敵の突進を1回被弾するごとに残り寿命から差し引く秒数。被弾するほど消滅が早まる。
+    [SerializeField, Min(0f)] private float _lifetimePenaltyPerHit = 2.0f;
 
-    // 残りHP。0以下で破壊。
-    private int _currentHp;
+    [Header("無敵時間")]
+    // 被弾後の無敵時間（秒）。この間は追加の被弾（OnChargeHit）を受け付けない（連続ヒット防止）。
+    [SerializeField, Min(0f)] private float _invincibleDuration = 1.0f;
+    // 無敵中の点滅でビジュアルの表示/非表示を切り替える間隔（秒）。
+    [SerializeField, Min(0.02f)] private float _blinkInterval = 0.1f;
+
+    [Header("参照")]
+    // 点滅対象のビジュアルルート。未割当の場合は自身の Transform にフォールバックする
+    // （デコイは配下の全 Renderer がビジュアルのため、プレハブ側での割当は必須ではない）。
+    [SerializeField] private Transform _visualRoot;
+
     // 残り寿命（秒）。Update で減算し、0以下で破壊。
     private float _remainingLifetime;
     // 多重破壊（被弾と寿命切れが同フレームに重なる等）を防ぐためのフラグ。
     private bool _isDestroyed;
+    // 無敵中フラグ。無敵中の OnChargeHit は無効化される。
+    private bool _isInvincible;
+    // 点滅対象の Renderer 群。Awake で配下からキャッシュする（ホットパスでの GetComponent 回避）。
+    private Renderer[] _visualRenderers;
+    // 実行中の無敵コルーチン。被弾が重なった場合の再開始制御に使う。
+    private Coroutine _invincibleCoroutine;
+    // 点滅間隔の WaitForSeconds キャッシュ（毎回 new しない）。
+    private WaitForSeconds _blinkWait;
 
-    // 現在HPの割合（0〜1）。HPバーなどの表示に使う。EnemyController.HpRatio と同じ公開形。
-    public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
-
-    // 被弾時に発火（HP表示の更新などに使う）。
-    public event Action OnDamaged;
     // 消滅時に発火（スポナー側のクールダウン開始や演出に使う）。
     public event Action OnDied;
 
     private void Awake()
     {
-        _currentHp = _maxHp;
         _remainingLifetime = _lifetime;
+        _blinkWait = new WaitForSeconds(_blinkInterval);
+
+        // 点滅対象の Renderer をキャッシュする。ビジュアルはネストされたモデルプレハブ内にあるため、
+        // 非アクティブ含め配下から全取得しておく（マテリアル構成に依存しない enabled トグル方式）。
+        Transform visualRoot = _visualRoot != null ? _visualRoot : transform;
+        _visualRenderers = visualRoot.GetComponentsInChildren<Renderer>(true);
     }
 
     private void OnEnable()
@@ -70,6 +91,16 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
     {
         // 破棄・非アクティブ化されたら登録から外す（敵が消えたデコイを標的にしないように）。
         ActiveDecoys.Remove(this);
+
+        // 点滅の途中で無効化された場合に備え、コルーチンを止めてビジュアルを復帰させる。
+        if (_invincibleCoroutine != null)
+        {
+            StopCoroutine(_invincibleCoroutine);
+            _invincibleCoroutine = null;
+        }
+
+        SetVisualVisible(true);
+        _isInvincible = false;
     }
 
     private void Update()
@@ -90,6 +121,11 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
         }
     }
 
+    /// <summary>
+    /// 残り寿命を指定秒数だけ減らす。0以下になったらその場で消滅する。
+    /// 被弾ペナルティのほか、外部から寿命を縮めたい場面でも使える汎用窓口。
+    /// </summary>
+    /// <param name="seconds">差し引く秒数（0以下は無視）</param>
     public void ReduceRemainingLifetime(float seconds)
     {
         if (_isDestroyed || seconds <= 0f)
@@ -109,21 +145,78 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
     }
 
     /// <summary>
-    /// 突進が命中したときに呼ばれる（IChargeDamageable）。HPを1減らし、0で破壊する。
+    /// 突進が命中したときに呼ばれる（IChargeDamageable）。
+    /// 残り寿命を _lifetimePenaltyPerHit 秒だけ減らし、消滅を早める（0以下で即消滅）。
+    /// 無敵中の被弾は無効。被弾して生き残った場合は無敵時間（点滅付き）を開始する。
     /// </summary>
     public void OnChargeHit()
     {
+        if (_isDestroyed || _isInvincible)
+        {
+            return;
+        }
+
+        ReduceRemainingLifetime(_lifetimePenaltyPerHit);
+
+        // 寿命が尽きて消滅した場合は無敵を開始しない。
         if (_isDestroyed)
         {
             return;
         }
 
-        _currentHp--;
-        OnDamaged?.Invoke();
-
-        if (_currentHp <= 0)
+        // 無敵時間を開始する。既に無敵中に到達することは無い（先頭ガードで弾かれる）が、
+        // 念のため実行中コルーチンがあれば止めてビジュアルを復帰させてから再開始する。
+        if (_invincibleCoroutine != null)
         {
-            DestroySelf();
+            StopCoroutine(_invincibleCoroutine);
+            SetVisualVisible(true);
+        }
+
+        _invincibleCoroutine = StartCoroutine(InvincibleRoutine());
+    }
+
+    /// <summary>
+    /// 無敵時間の進行と点滅演出。_blinkInterval ごとにビジュアルの表示を切り替え、
+    /// _invincibleDuration 経過後に表示を復帰して無敵を解除する（PlayerHealth と同じ方式）。
+    /// </summary>
+    private IEnumerator InvincibleRoutine()
+    {
+        _isInvincible = true;
+
+        float elapsedTime = 0f;
+        bool isVisible = true;
+
+        while (elapsedTime < _invincibleDuration)
+        {
+            // 表示/非表示をトグルして点滅させる。
+            isVisible = !isVisible;
+            SetVisualVisible(isVisible);
+
+            yield return _blinkWait;
+            elapsedTime += _blinkInterval;
+        }
+
+        // 無敵終了時は必ず表示状態へ復帰させる。
+        SetVisualVisible(true);
+        _isInvincible = false;
+        _invincibleCoroutine = null;
+    }
+
+    // キャッシュ済みの全 Renderer の表示状態をまとめて切り替える。
+    private void SetVisualVisible(bool isVisible)
+    {
+        // Awake 前（未キャッシュ）に OnDisable などから呼ばれた場合に備えた null ガード。
+        if (_visualRenderers == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _visualRenderers.Length; i++)
+        {
+            if (_visualRenderers[i] != null)
+            {
+                _visualRenderers[i].enabled = isVisible;
+            }
         }
     }
 

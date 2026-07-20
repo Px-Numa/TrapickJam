@@ -12,13 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Trap_LegTrigger
   m_EditorClassIdentifier: 
-  _audioClip: {fileID: 8300000, guid: f001a191f92a4dc8ab0c961c00010002, type: 3}
+  _audioClip: {fileID: 8300000, guid: 09c1fcc5d201ca040a73e201c89cf205, type: 3}
   _volume: 0.82
   _spatialBlend: 0
   _pitchRange: {x: 0.92, y: 1.04}
   _effectPrefab: {fileID: 0}
   _effectOffset: {x: 0, y: 0, z: 0}
   _rotateEffectToDirection: 1
+  _spawnLightPulse: 1
+  _lightPulseColor: {r: 1, g: 0.82, b: 0.46, a: 1}
+  _lightPulseIntensity: 0.65
+  _lightPulseRange: 2.6
+  _lightPulseDuration: 0.08
+  _lightPulseOffset: {x: 0, y: 0.45, z: 0}
+  _lightPulseBonusPerCombo: 0.12
+  _maxLightPulseBonus: 0.45
   _hitStopDuration: 0.045
   _hitStopTimeScale: 0.03
   _cameraShakeDuration: 0.055

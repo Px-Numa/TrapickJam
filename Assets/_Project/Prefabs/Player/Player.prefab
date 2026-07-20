@@ -15,6 +15,9 @@ GameObject:
   - component: {fileID: -1088357251652097615}
   - component: {fileID: 8688541256863211029}
   - component: {fileID: 3786438906539033930}
+  - component: {fileID: 781120001000000002}
+  - component: {fileID: 2747700965576588420}
+  - component: {fileID: 781120001000000001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -149,6 +152,46 @@ MonoBehaviour:
   _blinkInterval: 0.1
   _visualRoot: {fileID: 8469036846551904783}
   _damageReaction: {fileID: 4927659641956771233}
+--- !u!114 &781120001000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956643888689457817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ea8b7efbc7444cb9a58a6b85e2d7c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageFeedback
+  _playerHealth: {fileID: 3786438906539033930}
+  _damageFeedback: {fileID: 11400000, guid: 74b65cecf3cb4be0823f848c157aafcf, type: 2}
+  _accentEffectPrefab: {fileID: 19844928, guid: 471088445f741e64c82f447ba7849c30, type: 3}
+  _accentEffectOffset: {x: 0, y: 0.95, z: 0}
+  _accentEffectScale: 0.72
+  _accentEffectLifetime: 1.2
+--- !u!114 &2747700965576588420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956643888689457817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88deec4a210e4cd0a3833a9c313d2b92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IhoneCompanionLight
+  _anchorOffset: {x: 0.65, y: 1.45, z: -0.35}
+  _followSmoothTime: 0.18
+  _floatAmplitude: {x: 0.08, y: 0.12, z: 0.05}
+  _floatFrequency: 0.8
+  _pulseAmount: 0.08
+  _coreColor: {r: 0.8, g: 1, b: 0.62, a: 1}
+  _sparkColor: {r: 0.55, g: 1, b: 0.76, a: 0.65}
+  _orbSize: 0.12
+  _lightRange: 2.2
+  _lightIntensity: 1.1
 --- !u!1 &4374216500012257243
 GameObject:
   m_ObjectHideFlags: 0
@@ -332,3 +375,18 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: e7abbd6a259b1ee41beebbf8098d73a9, type: 3}
   m_PrefabInstance: {fileID: 273468359765360741}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &781120001000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956643888689457817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5307530ff044ca9a95d6d72133c5195, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RimLightApplier
+  _settings: {fileID: 11400000, guid: 7d8d5d4979704d7db08fd54f2c8f5745, type: 2}
+  _includeInactive: 1
+  _ignoreParticleRenderers: 1

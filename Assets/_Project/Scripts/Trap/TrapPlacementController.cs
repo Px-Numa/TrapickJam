@@ -8,6 +8,8 @@ public class TrapPlacementController : MonoBehaviour
     public event Action<TrapInstance> TrapRecovered;
 
     public Func<Vector3, Quaternion, TrapInstance, bool> AdditionalPlacementValidator { get; set; }
+    public bool HasRecoverableTrapTarget => _currentPickupTarget != null;
+    public bool HasSelectedTrap => _selectedTrap != null;
 
     [Header("References")]
     [SerializeField] private PlayerMovement _playerMovement;
@@ -53,6 +55,10 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private float _groundCheckStartHeight = 5.0f;
     [SerializeField] private float _groundCheckDistance = 10.0f;
     [SerializeField] private string _placedTrapLayerName = "Trap";
+    // 設置時のレイヤー一括変更（SetLayerRecursively）から除外する、トラップ専用センサーのレイヤー名。
+    // クロスボウの SensorArea のように「Trap レイヤーに含めたくない監視用トリガー」がこのレイヤーを使う。
+    // ここで除外しないと設置の瞬間に Trap レイヤーへ上書きされ、回収判定などに監視エリアが写り込んでしまう
+    [SerializeField] private string _sensorLayerName = "TrapSensor";
 
     [Header("Pickup")]
     [SerializeField] private float _pickupDuration = 1.2f;
@@ -73,6 +79,27 @@ public class TrapPlacementController : MonoBehaviour
 
     [Header("Input")]
     [SerializeField] private bool _inputEnabled = true;
+    // 設置プレビューの回転方向数。8なら45度刻みの8方向回転になる。
+    // 手動回転（スペース/R/右クリック）とマウスエイムのスナップの両方で使う。
+    // 旧フィールド _rotationStepDeg（角度指定）からの置き換え。シリアライズ名を変えることで、
+    // シーン再保存前のエディタに残留していた旧既定値（90度）が適用されるのを防いでいる。
+    [Min(1)] [SerializeField] private int _rotationDirectionCount = 8;
+
+    // 回転の刻み角度（度）。方向数から算出する。
+    // （_rotationDirectionCount は [Min(1)] 属性により0にならないため、0除算は発生しない）
+    private float RotationStepDeg => 360f / _rotationDirectionCount;
+    // マウスエイムを発動させるマウス移動量の閾値（ピクセル/フレーム）。
+    // 動いていないフレームでは回転を更新せず、手動回転（スペース/R/右クリック）を上書きしないようにする。
+    [Min(0f)] [SerializeField] private float _mouseAimDeltaThreshold = 0.5f;
+    // マウスエイムを適用する、プレビュー位置からカーソル投影点までの最小距離（メートル）。
+    // カーソルがプレビュー直上にあると方向が不安定になるため、近すぎる場合は無視する。
+    [Min(0.01f)] [SerializeField] private float _mouseAimMinDistance = 0.3f;
+    // 手動回転の直後にマウスエイムを抑制する時間（秒）。
+    // 手ぶれ程度のマウス移動で手動回転が即座に上書きされるのを防ぐ。
+    [Min(0f)] [SerializeField] private float _mouseAimSuppressDuration = 1.5f;
+    // 抑制時間内でもマウスエイムを再開させるマウス移動量の閾値（ピクセル/フレーム）。
+    // 明確に大きくマウスを動かした場合は、抑制中でもマウスエイムを優先する。
+    [Min(0f)] [SerializeField] private float _mouseAimResumeDeltaThreshold = 20f;
 
     [SerializeField] private InventoryModelProvider _inventoryModelProvider;
 
@@ -86,11 +113,23 @@ public class TrapPlacementController : MonoBehaviour
     private Transform _previewTransform;
     private TrapInstance _currentPreviewTrap;
 
+    // マウスエイムのカーソル投影に使うメインカメラのキャッシュ（毎フレームの Camera.main 呼び出しを避ける）
+    private Camera _mainCamera;
+
+    // 最後に手動回転（スペース/R/右クリック）した時刻。マウスエイム抑制時間の起点として使う。
+    // 初期値は負の無限大とし、起動直後からマウスエイムが機能するようにする。
+    private float _lastManualRotateTime = float.NegativeInfinity;
+
     private bool _canPlace;
     private bool _hasPlacementPosition;
     private Vector3 _placementPosition;
     private Quaternion _placementRotation = Quaternion.identity;
-    private float _rotationOffsetDeg = 0f;
+    // 設置プレビューのワールドY軸角（度）。ワールド北（+Z）を0度とする絶対角度で保持するため、
+    // プレイヤー（メグ）が向きを変えてもプレビューの角度は変わらず、設置後も次のプレビューへ引き継がれる。
+    private float _placementYawDeg = 0f;
+    // ワールド角の初期化済みフラグ。ゲーム開始後、最初のプレビュー更新時に
+    // メグの向いている方向から初期角度を決定する（以降はワールド固定）。
+    private bool _hasInitializedYaw = false;
 
     private TrapInstance _currentPickupTarget;
     private TrapInstance _activePickupTarget;
@@ -165,9 +204,13 @@ public class TrapPlacementController : MonoBehaviour
 
         UpdatePreviewObject();
 
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && _previewTransform != null)
+        // スペース / Rキー / 右クリックのいずれかで設置プレビューを刻み角度（45度）ずつ回転させる
+        if (WasRotateInputPressedThisFrame() && _previewTransform != null)
         {
-            _rotationOffsetDeg = (_rotationOffsetDeg + 90f) % 360f;
+            _placementYawDeg = Mathf.Repeat(_placementYawDeg + RotationStepDeg, 360f);
+
+            // 直後のわずかなマウス移動で回転が上書きされないよう、マウスエイムの抑制起点を記録する
+            _lastManualRotateTime = Time.time;
         }
 
         UpdatePlacementPreview();
@@ -312,7 +355,12 @@ public class TrapPlacementController : MonoBehaviour
 
         Vector3 direction = GetPlayerForwardDirection();
 
-        Vector3 candidatePosition = _playerMovement.transform.position + direction * _placementDistance;
+        // トラップ固有の設置距離が指定されていればそちらを優先する（0 のときは共通の既定値）。
+        float placementDistance = _selectedTrap.PlacementDistanceOverride > 0f
+            ? _selectedTrap.PlacementDistanceOverride
+            : _placementDistance;
+
+        Vector3 candidatePosition = _playerMovement.transform.position + direction * placementDistance;
 
         if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
         {
@@ -325,7 +373,22 @@ public class TrapPlacementController : MonoBehaviour
         Vector3 halfExtents = CurrentHalfExtents;
 
         _placementPosition = groundPoint + Vector3.up * halfExtents.y;
-        _placementRotation = Quaternion.LookRotation(direction, Vector3.up) * Quaternion.Euler(0f, _rotationOffsetDeg, 0f);
+
+        // 最初のプレビュー更新時のみ、メグの向いている方向からワールド角を初期化する。
+        // 刻み角度（45度）にスナップして、以降の手動回転・マウスエイムと同じグリッドに揃える。
+        if (!_hasInitializedYaw)
+        {
+            float initialYawDeg = Vector3.SignedAngle(Vector3.forward, direction, Vector3.up);
+            _placementYawDeg = SnapYawToStep(initialYawDeg);
+            _hasInitializedYaw = true;
+        }
+
+        // マウスが動いたフレームでは、カーソル方向に基づいてワールド角をスナップ更新する
+        UpdateMouseAimYaw();
+
+        // 設置回転はワールドY軸角のみで決定する（プレイヤーの向きには依存しない）。
+        // これにより、メグが向きを変えてもプレビューの角度は維持される。
+        _placementRotation = Quaternion.Euler(0f, _placementYawDeg, 0f);
         _hasPlacementPosition = true;
 
         _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents)
@@ -558,16 +621,20 @@ public class TrapPlacementController : MonoBehaviour
 
         if (trapLayer >= 0)
         {
-            SetLayerRecursively(trapObject, trapLayer);
+            // センサーレイヤーはループ内で毎回 NameToLayer を呼ばないよう、ここで一度だけ解決して渡す
+            int sensorLayer = LayerMask.NameToLayer(_sensorLayerName);
+            SetLayerRecursively(trapObject, trapLayer, sensorLayer);
         }
 
         if (placedTrap != null)
         {
-            FeedbackPlayer.Play(_placeFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+            FeedbackCue placementFeedback = placedTrap.GetPlacementFeedback(_placeFeedback);
+            FeedbackPlayer.Play(placementFeedback, placedTrap.transform.position, placedTrap.transform.forward);
             TrapPlaced?.Invoke(placedTrap);
         }
 
-        _rotationOffsetDeg = 0f;
+        // 設置後もワールド角（_placementYawDeg）はリセットしない。
+        // 次に表示されるプレビューも同じ角度を維持し、連続設置時の向き合わせの手間を減らす。
     }
 
     private void StartPickup(TrapInstance pickupTarget)
@@ -667,13 +734,22 @@ public class TrapPlacementController : MonoBehaviour
         _pickupGauge = null;
     }
 
-    private void SetLayerRecursively(GameObject target, int layer)
+    // 対象以下のレイヤーを一括変更する。
+    // excludedLayer（トラップ専用センサーのレイヤー）のノードはサブツリーごとスキップし、
+    // クロスボウの SensorArea のような監視用トリガーのレイヤーを設置時に潰さないようにする。
+    // excludedLayer が -1（レイヤー未定義）の場合は何も除外しない
+    private void SetLayerRecursively(GameObject target, int layer, int excludedLayer)
     {
+        if (excludedLayer >= 0 && target.layer == excludedLayer)
+        {
+            return;
+        }
+
         target.layer = layer;
 
         foreach (Transform child in target.transform)
         {
-            SetLayerRecursively(child.gameObject, layer);
+            SetLayerRecursively(child.gameObject, layer, excludedLayer);
         }
     }
 
@@ -714,6 +790,96 @@ public class TrapPlacementController : MonoBehaviour
         Gizmos.DrawWireCube(Vector3.zero, _pickupDetectionHalfExtents * 2.0f);
 
         Gizmos.matrix = oldMatrix;
+    }
+
+    // マウスカーソルの方向へ設置プレビューを向けるためのワールド角を更新する。
+    // カーソルを設置面の高さの水平面へ投影し、ワールド北（+Z）との差分角を
+    // 刻み角度（RotationStepDeg、既定45度）に丸めてワールド角に設定する。
+    // これにより、マウスをぐるぐる回すとトラップも追従して回るが、
+    // 向き自体は手動回転で再現できる方向（45度の倍数）にしかならない。
+    private void UpdateMouseAimYaw()
+    {
+        Mouse mouse = Mouse.current;
+
+        if (mouse == null)
+        {
+            return;
+        }
+
+        // マウスが動いていないフレームでは更新しない（手動回転を上書きしないため）
+        Vector2 mouseDelta = mouse.delta.ReadValue();
+
+        if (mouseDelta.sqrMagnitude < _mouseAimDeltaThreshold * _mouseAimDeltaThreshold)
+        {
+            return;
+        }
+
+        // 手動回転の直後は、手ぶれ程度のマウス移動で回転が上書きされないよう抑制する。
+        // ただし抑制時間内でも、再開閾値以上の明確なマウス移動があればマウスエイムを優先する。
+        if (Time.time - _lastManualRotateTime < _mouseAimSuppressDuration
+            && mouseDelta.sqrMagnitude < _mouseAimResumeDeltaThreshold * _mouseAimResumeDeltaThreshold)
+        {
+            return;
+        }
+
+        // メインカメラは Start 時点で未生成の場合もあるため、未取得なら遅延取得する
+        if (_mainCamera == null)
+        {
+            _mainCamera = Camera.main;
+
+            if (_mainCamera == null)
+            {
+                return;
+            }
+        }
+
+        // カーソルを設置面の高さの水平面へ投影する（地形レイヤーに依存せず常に交点が求まる）
+        Ray cursorRay = _mainCamera.ScreenPointToRay(mouse.position.ReadValue());
+        Plane placementPlane = new Plane(Vector3.up, _placementPosition);
+
+        if (!placementPlane.Raycast(cursorRay, out float enterDistance))
+        {
+            return;
+        }
+
+        Vector3 aimPoint = cursorRay.GetPoint(enterDistance);
+        Vector3 aimDirection = aimPoint - _placementPosition;
+        aimDirection.y = 0f;
+
+        // カーソルがプレビューに近すぎると方向が不安定になるため無視する
+        if (aimDirection.sqrMagnitude < _mouseAimMinDistance * _mouseAimMinDistance)
+        {
+            return;
+        }
+
+        // ワールド北（+Z）からの符号付き角度を刻み角度に丸め、ワールド角に設定する
+        float signedAngleDeg = Vector3.SignedAngle(Vector3.forward, aimDirection, Vector3.up);
+        _placementYawDeg = SnapYawToStep(signedAngleDeg);
+    }
+
+    // 与えられたY軸角（度）を刻み角度（RotationStepDeg）の倍数に丸め、0〜360度に正規化して返す。
+    private float SnapYawToStep(float yawDeg)
+    {
+        float stepDeg = RotationStepDeg;
+        float snappedDeg = Mathf.Round(yawDeg / stepDeg) * stepDeg;
+        return Mathf.Repeat(snappedDeg, 360f);
+    }
+
+    // 設置プレビューの手動回転入力（スペース / Rキー / 右クリックのいずれか）が
+    // このフレームで押されたかどうかを判定する。
+    private bool WasRotateInputPressedThisFrame()
+    {
+        Keyboard keyboard = Keyboard.current;
+
+        if (keyboard != null
+            && (keyboard.spaceKey.wasPressedThisFrame || keyboard.rKey.wasPressedThisFrame))
+        {
+            return true;
+        }
+
+        Mouse mouse = Mouse.current;
+
+        return mouse != null && mouse.rightButton.wasPressedThisFrame;
     }
 
     private Vector3 GetPlayerForwardDirection()

@@ -8,6 +8,7 @@ public enum SceneType
 {
     Title,
     MainGame,
+    Gameover
 }
 
 /// <summary>

@@ -22,64 +22,81 @@ public class TrapInstance : MonoBehaviour
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
-    [SerializeField] private string _overview;
+    [SerializeField, TextArea(2, 5)] private string _overview;
+    // このトラップ固有の設置距離（メートル）。0 のときは TrapPlacementController 側の共通既定値を使う。
+    // ダイナマイトのように「設置直後に自分で踏んで点火してしまう事故」を避けたいトラップで、
+    // 共通値より遠い距離を Prefab ごとに指定するために使う。
+    [Min(0f)] [SerializeField] private float _placementDistanceOverride = 0f;
+
+    [Header("Feedback")]
+    [SerializeField] private FeedbackCue _placementFeedback;
 
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
     public Vector3 HalfExtents => _halfExtents;
     public TrapCategory Category => _category;
     public string Overview => _overview;
+    public float PlacementDistanceOverride => _placementDistanceOverride;
+    public FeedbackCue PlacementFeedback => _placementFeedback;
 
     // 子オブジェクトを含む全 Renderer のキャッシュ。
-    // ハイライト処理で毎フレーム GetComponentsInChildren を呼ばないようにするため Awake で取得する。
+    // ハイライト ON のたびに取得し直す（Awake 固定にすると、Awake 以降に
+    // 動的追加・非活性化された子オブジェクトを追従できないため）。
     private Renderer[] _renderers;
     // 各 Renderer が持つ元のマテリアル配列を保存しておく二次元配列。
     // Renderer ごとに複数マテリアルを持てるため [Renderer][マテリアル] の構造になっている。
     // ハイライト解除時にここから元の状態を復元する。
+    // Awake 時点ではなく「ハイライト ON の瞬間」の状態をキャッシュする点が重要。
+    // CrossbowCenterLineVisual のように各トラップの演出スクリプトが Awake で
+    // renderer.material（複製インスタンス）を割り当てるため、Awake 時点のアセット参照を
+    // 復元してしまうと演出用インスタンスが Renderer から切り離され、
+    // 以降アニメーションが見えなくなる不具合が起きる（実際に発生した）。
     private Material[][] _originalSharedMaterials;
+    // 現在ハイライト中かどうか。
+    // ・ON の二重呼び出しで「ハイライト用マテリアル自体」を元マテリアルとして誤キャッシュする事故を防ぐ
+    // ・ON を経ていない OFF で復元処理を走らせ、演出スクリプトのマテリアルを巻き戻す事故を防ぐ
+    private bool _isHighlighted = false;
         // Scene上に生成された罠が、回収時にどのPrefabとして在庫へ戻るべきかを保持する。
     // 在庫やホットバーにはScene実体ではなく、このSourcePrefab側のTrapInstanceを格納する。
     [SerializeField] private TrapInstance _sourcePrefab;
     public TrapInstance SourcePrefab => _sourcePrefab;
 
 
-    private void Awake()
-    {
-        // 起動時に Renderer と元マテリアルをキャッシュしておく。
-        // ハイライト処理が呼ばれた際に確実にキャッシュが存在するようにするため
-        // OnTriggerEnter などより先に実行される Awake で行う。
-        CacheOriginalMaterials();
-    }
-
     // プレイヤーがトラップに近づいたとき、拾える状態であることを視覚的に伝えるハイライトを切り替える。
     // highlighted が true のとき全マテリアルをハイライト用マテリアルで上書きし、
-    // false のとき元のマテリアルを復元する。
+    // false のとき ON の瞬間にキャッシュした元のマテリアルを復元する。
     // TrapPlacementController から毎フレームではなく状態変化時のみ呼ばれる。
     public void SetPickupHighlighted(bool highlighted, Material highlightMaterial)
     {
-        // Awake 後に動的に子オブジェクトが追加された場合などキャッシュが無効になっていることがあるため
-        // null チェックを行い、必要であれば再取得する。
-        if (_renderers == null || _originalSharedMaterials == null)
+        if (highlighted && highlightMaterial != null)
         {
-            CacheOriginalMaterials();
-        }
-
-        // Renderer が一つも存在しない場合は処理不要。
-        if (_renderers == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < _renderers.Length; i++)
-        {
-            // 子オブジェクトの破棄などで Renderer が null になっている場合はスキップ。
-            if (_renderers[i] == null)
+            // すでにハイライト中なら何もしない。
+            // ここで再キャッシュすると「ハイライト用マテリアル」を元マテリアルとして
+            // 誤保存してしまい、解除時に元へ戻せなくなるため。
+            if (_isHighlighted)
             {
-                continue;
+                return;
             }
 
-            if (highlighted && highlightMaterial != null)
+            // ON の瞬間の Renderer 構成・マテリアルを正としてキャッシュする。
+            // これにより、各トラップの演出スクリプトが Awake 以降に割り当てた
+            // ランタイム複製マテリアルも解除時にそのまま復元される。
+            CacheOriginalMaterials();
+
+            // Renderer が一つも存在しないトラップ（不可視トリガーのみの構成）の場合は処理不要。
+            if (_renderers == null || _renderers.Length == 0)
             {
+                return;
+            }
+
+            for (int i = 0; i < _renderers.Length; i++)
+            {
+                // 子オブジェクトの破棄などで Renderer が null になっている場合はスキップ。
+                if (_renderers[i] == null)
+                {
+                    continue;
+                }
+
                 // 元の Renderer が持つマテリアル数と同じ長さの配列を作り、全スロットをハイライト用で埋める。
                 // materials（インスタンスコピー）ではなく sharedMaterials（アセット参照）を使うことで
                 // 不要なマテリアルインスタンスの生成（メモリリーク）を防ぐ。
@@ -92,11 +109,31 @@ public class TrapInstance : MonoBehaviour
 
                 _renderers[i].sharedMaterials = highlightMaterials;
             }
-            else
+
+            _isHighlighted = true;
+        }
+        else
+        {
+            // ON を経ていない OFF では復元しない。
+            // ここで復元してしまうと、演出スクリプトが割り当てたマテリアルを
+            // 古いキャッシュ（またはキャッシュなし）で上書きする事故につながるため。
+            if (!_isHighlighted)
             {
-                // キャッシュしておいた元のマテリアル配列をそのまま復元する。
+                return;
+            }
+
+            for (int i = 0; i < _renderers.Length; i++)
+            {
+                if (_renderers[i] == null)
+                {
+                    continue;
+                }
+
+                // ON の瞬間にキャッシュしておいた元のマテリアル配列をそのまま復元する。
                 _renderers[i].sharedMaterials = _originalSharedMaterials[i];
             }
+
+            _isHighlighted = false;
         }
     }
 
@@ -125,6 +162,11 @@ public class TrapInstance : MonoBehaviour
         return null;
     }
 
+    public FeedbackCue GetPlacementFeedback(FeedbackCue defaultFeedback)
+    {
+        return _placementFeedback != null ? _placementFeedback : defaultFeedback;
+    }
+
     // トラップが発動した、またはプレイヤーに回収されたときに呼ばれる。
     // gameObject ごと破棄することでシーン上からトラップを取り除く。
     // 各トラップスクリプト（ArrowTrap 等）の OnTriggerEnter 末尾から _trapInstance?.Collect() として呼ばれる。
@@ -133,9 +175,29 @@ public class TrapInstance : MonoBehaviour
         Destroy(gameObject);
     }
 
+    // 発動したトラップの中央へ敵を引き寄せる共通処理。
+    // トリガーのどこに触れても同一位置から効果（吹っ飛ばし・拘束など）が始まるよう、
+    // 各トラップの発動処理の冒頭（効果適用の前）から呼ぶ。
+    // トラップのルートは設置時に「接地点 + _halfExtents.y」の高さに置かれる
+    // （TrapPlacementController.UpdatePlacementPreview 参照）ため、
+    // ルート y から _halfExtents.y を引いた接地点へワープさせることで、
+    // 足元ピボットの敵が宙に浮かず、吹っ飛び予告線の起点とも水平位置が一致する。
+    public void CenterEnemy(EnemyController enemy)
+    {
+        if (enemy == null)
+        {
+            return;
+        }
+
+        Vector3 destination = transform.position;
+        destination.y -= _halfExtents.y;
+        enemy.WarpTo(destination);
+    }
+
     // 自身および子オブジェクト全体の Renderer を取得し、
     // 各 Renderer が現在持つ sharedMaterials をキャッシュする。
-    // GetComponentsInChildren は比較的重い処理のため、呼び出しを Awake の1回に限定している。
+    // GetComponentsInChildren は比較的重い処理のため、呼び出しはハイライト ON の
+    // 状態変化時のみに限定している（毎フレームは呼ばれない）。
     private void CacheOriginalMaterials()
     {
         _renderers = GetComponentsInChildren<Renderer>();

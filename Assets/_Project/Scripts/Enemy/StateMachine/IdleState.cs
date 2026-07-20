@@ -14,6 +14,9 @@ public class IdleState : EnemyStateBase
         Enemy.StopMovement();
 
         Enemy.Behaviour.StopMoveAnimation();
+        // コンボは即リセットせず猶予を設ける。猶予内に着地点トラップが発動すればコンボは継続する。
+        // （旧実装の EnemyController.ChangeState(Idle) にあった処理。ステートマシン分離時に失われたため復元）
+        Enemy.ComboTracker?.RequestReset();
     }
 
     public override void Tick()
