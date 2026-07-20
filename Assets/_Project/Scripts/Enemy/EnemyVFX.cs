@@ -69,7 +69,10 @@ public class EnemyVFX : MonoBehaviour
     private void PlayHitFlash()
     {
         int combo = _enemy.ComboTracker != null ? _enemy.ComboTracker.CurrentCombo : 0;
-        FeedbackPlayer.Play(_damageFeedback, transform.position, transform.forward, combo);
+        if (!_enemy.ConsumeSuppressNextDamageFeedback())
+        {
+            FeedbackPlayer.Play(_damageFeedback, transform.position, transform.forward, combo);
+        }
 
         if (_flashCoroutine != null)
         {

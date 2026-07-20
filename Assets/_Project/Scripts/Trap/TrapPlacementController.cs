@@ -628,7 +628,8 @@ public class TrapPlacementController : MonoBehaviour
 
         if (placedTrap != null)
         {
-            FeedbackPlayer.Play(_placeFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+            FeedbackCue placementFeedback = placedTrap.GetPlacementFeedback(_placeFeedback);
+            FeedbackPlayer.Play(placementFeedback, placedTrap.transform.position, placedTrap.transform.forward);
             TrapPlaced?.Invoke(placedTrap);
         }
 

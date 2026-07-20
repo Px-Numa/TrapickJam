@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Trap_ArrowHit
   m_EditorClassIdentifier: 
-  _audioClip: {fileID: 8300000, guid: f001a191f92a4dc8ab0c961c00010001, type: 3}
-  _volume: 0.72
+  _audioClip: {fileID: 8300000, guid: ceb24f622e1fb554c9b4f040db302e61, type: 3}
+  _volume: 1.35
   _spatialBlend: 0
   _pitchRange: {x: 0.96, y: 1.12}
   _effectPrefab: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}

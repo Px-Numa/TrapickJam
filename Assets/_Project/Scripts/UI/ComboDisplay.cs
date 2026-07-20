@@ -47,6 +47,11 @@ public class ComboDisplay : MonoBehaviour
     [SerializeField, Range(0.02f, 0.4f)] private float _cheerStickmanVisibleRiseRatio = 0.095f;
     [SerializeField, Range(0.02f, 0.25f)] private float _cheerStickmanEdgeInsetRatio = 0.05f;
 
+    [Header("Cheer Sounds")]
+    [SerializeField] private AudioClip _twoThreeComboDefeatCheerClip;
+    [SerializeField] private AudioClip _fourPlusComboDefeatCheerClip;
+    [SerializeField, Range(0f, 3f)] private float _defeatCheerVolume = 1.35f;
+
     private static readonly Color[] ConfettiColors =
     {
         new Color(1.00f, 0.86f, 0.16f, 1f),
@@ -60,6 +65,8 @@ public class ComboDisplay : MonoBehaviour
     private static readonly Vector2 HudPosition = new Vector2(228f, -198f);
     private static readonly Vector2 DisplaySize = new Vector2(430f, 58f);
     private const string ComboManAssetPath = "Assets/_Project/Images/ComboMan/ComboMan.png";
+    private const string TwoThreeComboDefeatCheerClipGuid = "1c8d5bce5ce760646b03585ecda18655";
+    private const string FourPlusComboDefeatCheerClipGuid = "b1ee956b885fd604199fc0f9b46a823d";
     private const int CheerStickmanDefeatComboStart = 2;
 
     private readonly List<ConfettiPiece> _confetti = new List<ConfettiPiece>();
@@ -121,6 +128,7 @@ public class ComboDisplay : MonoBehaviour
         EnsureMultiplierText();
         ApplyHudLayout();
         EnsureCheerStickmanSprite();
+        EnsureDefeatCheerAudioClips();
 
         if (_enableCheerStickmen)
         {
@@ -335,6 +343,7 @@ public class ComboDisplay : MonoBehaviour
         }
 
         SpawnCheerStickmen(GetCheerStickmanBurstCount(combo), combo);
+        PlayDefeatCheerSound(combo);
     }
 
     private void ScheduleResultSummary()
@@ -997,6 +1006,48 @@ public class ComboDisplay : MonoBehaviour
         return Random.Range(18, 24) + highComboBonus;
     }
 
+    private void PlayDefeatCheerSound(int combo)
+    {
+        AudioClip clip = GetDefeatCheerClip(combo);
+        if (clip == null || _defeatCheerVolume <= 0f)
+        {
+            return;
+        }
+
+        PlayLayered2DSound(clip, _defeatCheerVolume);
+    }
+
+    private AudioClip GetDefeatCheerClip(int combo)
+    {
+        if (combo >= 4)
+        {
+            return _fourPlusComboDefeatCheerClip != null
+                ? _fourPlusComboDefeatCheerClip
+                : _twoThreeComboDefeatCheerClip;
+        }
+
+        return combo >= 2 ? _twoThreeComboDefeatCheerClip : null;
+    }
+
+    private static void PlayLayered2DSound(AudioClip clip, float volume)
+    {
+        GameObject audioObject = new GameObject($"ComboDefeatCheerAudio_{clip.name}");
+        AudioSource source = audioObject.AddComponent<AudioSource>();
+        source.clip = clip;
+        source.spatialBlend = 0f;
+        source.playOnAwake = false;
+
+        float remainingVolume = volume;
+        while (remainingVolume > 0f)
+        {
+            float layerVolume = Mathf.Min(remainingVolume, 1f);
+            source.PlayOneShot(clip, layerVolume);
+            remainingVolume -= layerVolume;
+        }
+
+        Destroy(audioObject, clip.length + 0.1f);
+    }
+
     private void EnsureCheerStickmanSprite()
     {
         if (_cheerStickmanSprite != null)
@@ -1008,6 +1059,31 @@ public class ComboDisplay : MonoBehaviour
         _cheerStickmanSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ComboManAssetPath);
 #endif
     }
+
+    private void EnsureDefeatCheerAudioClips()
+    {
+#if UNITY_EDITOR
+        if (_twoThreeComboDefeatCheerClip == null)
+        {
+            _twoThreeComboDefeatCheerClip = LoadAudioClipByGuid(TwoThreeComboDefeatCheerClipGuid);
+        }
+
+        if (_fourPlusComboDefeatCheerClip == null)
+        {
+            _fourPlusComboDefeatCheerClip = LoadAudioClipByGuid(FourPlusComboDefeatCheerClipGuid);
+        }
+#endif
+    }
+
+#if UNITY_EDITOR
+    private static AudioClip LoadAudioClipByGuid(string guid)
+    {
+        string path = AssetDatabase.GUIDToAssetPath(guid);
+        return string.IsNullOrEmpty(path)
+            ? null
+            : AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+    }
+#endif
 
     private Material GetCheerStickmanMaterial()
     {

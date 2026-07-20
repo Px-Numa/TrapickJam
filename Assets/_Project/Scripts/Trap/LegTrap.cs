@@ -65,6 +65,10 @@ public class LegTrap : MonoBehaviour
             _capturedEnemy.ComboTracker?.IncrementCombo();
             int combo = _capturedEnemy.ComboTracker != null ? _capturedEnemy.ComboTracker.CurrentCombo : 0;
             FeedbackPlayer.Play(_triggerFeedback, _capturedEnemy.transform.position, transform.forward, combo);
+            if (_triggerFeedback != null)
+            {
+                _capturedEnemy.SuppressNextDamageFeedback();
+            }
             _capturedEnemy.TakeDamage(_damage);
             _capturedEnemy.ApplyStun(_stopDuration);
         }

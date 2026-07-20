@@ -92,7 +92,7 @@ MonoBehaviour:
   _damage: 30
   _stunDuration: 2
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
-  _hitFeedback: {fileID: 11400000, guid: c167c5e5162f45bcb6532bfa97a2eede, type: 2}
+  _hitFeedback: {fileID: 11400000, guid: 6a85157f32c84753a31fbd3ed208847d, type: 2}
 --- !u!114 &2973449497752320231
 MonoBehaviour:
   m_ObjectHideFlags: 0

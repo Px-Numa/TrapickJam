@@ -6,6 +6,7 @@ public class SlimeBehaviour :
 {
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 2.0f;
+    [SerializeField] private FeedbackCue _attackFeedback;
 
     private Vector3 _moveDirection;
     private IEnemyContext _context;
@@ -56,6 +57,11 @@ public class SlimeBehaviour :
         }
 
         _animator.SetTrigger(HitHash);
+    }
+
+    public void PlayAttackFeedback(Vector3 position)
+    {
+        FeedbackPlayer.Play(_attackFeedback, position, transform.forward);
     }
 
     public void StopMoveAnimation()

@@ -43,6 +43,10 @@ public class SpikeController : MonoBehaviour
 
             int damage = _enemyDamage * combo;
 
+            if (_hitFeedback != null)
+            {
+                enemy.SuppressNextDamageFeedback();
+            }
             enemy.TakeDamage(damage);
             PlayHitFeedback(enemy.transform.position, combo);
             return;

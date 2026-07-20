@@ -69,6 +69,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     private IEnemyMovement _currentMovement; // Launched 状態で使用する移動処理オブジェクト
 
     private bool _isDead;
+    private bool _suppressNextDamageFeedback;
     // 吹っ飛び中の敵に掛かる重力加速度（m/s²）。
     // 吹っ飛び予告線（LaunchMovement.PredictHorizontalDistance）が放物運動の射程計算に参照するため、
     // 重力定数の単一情報源としてここで public 公開する（マジックナンバーの二重定義を避ける）。
@@ -320,6 +321,18 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         if (element == null) return false;
         foreach (ElementDefinition w in _weaknesses) if (w == element) return true;
         return false;
+    }
+
+    public void SuppressNextDamageFeedback()
+    {
+        _suppressNextDamageFeedback = true;
+    }
+
+    public bool ConsumeSuppressNextDamageFeedback()
+    {
+        bool suppress = _suppressNextDamageFeedback;
+        _suppressNextDamageFeedback = false;
+        return suppress;
     }
 
     private void Die()

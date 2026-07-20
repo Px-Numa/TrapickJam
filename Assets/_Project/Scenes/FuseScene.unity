@@ -20937,6 +20937,9 @@ MonoBehaviour:
   _cheerStickmanOpacityRange: {x: 0.42, y: 0.66}
   _cheerStickmanVisibleRiseRatio: 0.095
   _cheerStickmanEdgeInsetRatio: 0.05
+  _twoThreeComboDefeatCheerClip: {fileID: 8300000, guid: 1c8d5bce5ce760646b03585ecda18655, type: 3}
+  _fourPlusComboDefeatCheerClip: {fileID: 8300000, guid: b1ee956b885fd604199fc0f9b46a823d, type: 3}
+  _defeatCheerVolume: 1.35
 --- !u!114 &628071494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60667,7 +60670,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.5772667
+      value: -2.25
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.y

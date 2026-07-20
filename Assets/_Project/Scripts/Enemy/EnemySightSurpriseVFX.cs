@@ -20,7 +20,7 @@ public class EnemySightSurpriseVFX : MonoBehaviour
     [SerializeField, Min(0f)] private float _retriggerCooldown = 0.45f;
     [Header("Sound")]
     [SerializeField] private AudioClip _appearSound;
-    [SerializeField, Range(0f, 1f)] private float _appearSoundVolume = 1f;
+    [SerializeField, Range(0f, 3f)] private float _appearSoundVolume = 1f;
     [SerializeField] private Vector3 _soundOffset = Vector3.zero;
 
     private EnemyController _enemy;
@@ -248,7 +248,15 @@ public class EnemySightSurpriseVFX : MonoBehaviour
             return;
         }
 
-        AudioSource.PlayClipAtPoint(_appearSound, transform.position + _soundOffset, _appearSoundVolume);
+        Vector3 soundPosition = transform.position + _soundOffset;
+        float remainingVolume = _appearSoundVolume;
+
+        while (remainingVolume > 0f)
+        {
+            float layerVolume = Mathf.Min(remainingVolume, 1f);
+            AudioSource.PlayClipAtPoint(_appearSound, soundPosition, layerVolume);
+            remainingVolume -= layerVolume;
+        }
     }
 
     private Vector3 GetTopPoint()
