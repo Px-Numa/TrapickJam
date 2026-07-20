@@ -22,7 +22,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a9415cc39e0ef98419bf284a0a7c0c56, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a9415cc39e0ef98419bf284a0a7c0c56, type: 3}
       propertyPath: m_LocalPosition.y
@@ -119,9 +119,13 @@ PrefabInstance:
       propertyPath: m_Radius
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3801363090694802312, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+      propertyPath: m_Center.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4519733892529087429, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: _offset.x
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4519733892529087429, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: _offset.y
