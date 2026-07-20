@@ -26,17 +26,19 @@ public class HopState : EnemyStateBase
             return;
         }
 
-        // プレイヤーを追跡しながら移動
-        Enemy.Behaviour.DoHopMovement();
-
         // 攻撃可能ならAttackStateへ遷移
         if (Enemy.Behaviour.TryStartAttack())
         {
             return;
         }
+
+
+        // プレイヤーを追跡しながら移動
+        Enemy.Behaviour.DoHopMovement();
     }
 
     public override void Exit()
     {
+        Enemy.Behaviour.StopMoveAnimation();
     }
 }
