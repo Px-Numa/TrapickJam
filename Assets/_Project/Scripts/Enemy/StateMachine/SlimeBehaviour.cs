@@ -7,6 +7,13 @@ public class SlimeBehaviour :
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 2.0f;
 
+    // 突進開始時に与える上方向の初速。跳び上がりながら突進する挙動の高さを決める。
+    [SerializeField] private float _chargeHopForce = 8.0f;
+
+    // 突進開始時の水平速度。EnemyController の _chargeSpeed とは別に、
+    // スライムの突進は立ち上がりを緩やかにするため独立した値を持つ。
+    [SerializeField] private float _chargeStartSpeed = 4.0f;
+
     private Vector3 _moveDirection;
     private IEnemyContext _context;
 
@@ -201,11 +208,11 @@ public class SlimeBehaviour :
         Vector3 velocity =
             _context.VerticalVelocity;
 
-        velocity.y = 8f;
+        velocity.y = _chargeHopForce;
 
         _context.VerticalVelocity = velocity;
         _context.ChargeDirection = direction.normalized;
-        _context.CurrentChargeSpeed = 4f;
+        _context.CurrentChargeSpeed = _chargeStartSpeed;
 
         return true;
     }
