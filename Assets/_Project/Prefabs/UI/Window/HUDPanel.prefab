@@ -95,7 +95,11 @@ MonoBehaviour:
   _slotPrefab: {fileID: 4341751462431112549, guid: 016f4ca7bae382549b3d316098627124, type: 3}
   _inventoryModelProvider: {fileID: 0}
   _gridParent: {fileID: 4199737386629858829}
-  _slotSize: {x: 150, y: 150}
+  _slotSize: {x: 108, y: 108}
+  _descriptionPanelSize: {x: 410, y: 190}
+  _descriptionPanelOffset: {x: -28, y: 34}
+  _descriptionTitleSize: 24
+  _descriptionBodySize: 22
 --- !u!114 &8092264951729977331
 MonoBehaviour:
   m_ObjectHideFlags: 0
