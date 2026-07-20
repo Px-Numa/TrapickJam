@@ -164,6 +164,7 @@ MonoBehaviour:
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
   _overview: "\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3044\u3002"
+  _placementDistanceOverride: 0
   _sourcePrefab: {fileID: 3451622607055684007}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
@@ -178,8 +179,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
   _damage: 30
-  _stunDuration: 2
+  _stunDuration: 0
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
+  _hitFeedback: {fileID: 0}
 --- !u!114 &4831569221155816674
 MonoBehaviour:
   m_ObjectHideFlags: 0
