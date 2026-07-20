@@ -32,7 +32,7 @@ public class SlimeBehaviour :
         {
             Debug.LogError(
                 $"[{nameof(SlimeBehaviour)}] " +
-                $"{name} ‚ÌŽqƒIƒuƒWƒFƒNƒg‚ÉAnimator‚ª‚ ‚è‚Ü‚¹‚ñB"
+                $"{name} ã®å­ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«AnimatorãŒã‚ã‚Šã¾ã›ã‚“ã€‚"
             );
         }
     }
@@ -112,7 +112,7 @@ public class SlimeBehaviour :
             return;
         }
 
-        // ƒvƒŒƒCƒ„[‚È‚Ç‚ÌˆÚ“®‚É’Ç]‚·‚é‚½‚ß–ˆƒtƒŒ[ƒ€XV‚·‚é
+        // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãªã©ã®ç§»å‹•ã«è¿½å¾“ã™ã‚‹ãŸã‚æ¯Žãƒ•ãƒ¬ãƒ¼ãƒ æ›´æ–°ã™ã‚‹
         UpdateMoveDirection(target);
 
         if (_moveDirection.sqrMagnitude > 0.001f)
