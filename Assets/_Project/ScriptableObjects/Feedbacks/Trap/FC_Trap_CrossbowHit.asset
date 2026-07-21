@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Trap_CrossbowHit
   m_EditorClassIdentifier:
-  _audioClip: {fileID: 8300000, guid: f001a191f92a4dc8ab0c961c00010001, type: 3}
-  _volume: 0.72
+  _audioClip: {fileID: 8300000, guid: d50cd40e0ed97784584cf137b99236b2, type: 3}
+  _volume: 1.35
   _spatialBlend: 0
   _pitchRange: {x: 0.96, y: 1.12}
   _effectPrefab: {fileID: 19821506, guid: b2d14bec7e924cee9ac25ba45c7209a2, type: 3}

@@ -104,7 +104,7 @@ GameObject:
   - component: {fileID: 3960287976578727258}
   - component: {fileID: 6216944504654939125}
   - component: {fileID: 3403583534562167973}
-  - component: {fileID: 870221232784958134}
+  - component: {fileID: 7117461943651757029}
   m_Layer: 7
   m_Name: ArrowTrap_Water
   m_TagString: Trap
@@ -165,8 +165,9 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: a7f615c0874b5a0499ab746404417ec6, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
-  _overview: 
+  _overview: "\u6C7A\u307E\u3063\u3066\u306A\u3044\u304A"
   _placementDistanceOverride: 0
+  _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 3451622607055684007}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
@@ -214,7 +215,7 @@ MonoBehaviour:
   _deceleration: 18
   _terminalSpeed: 0
   _minAirTime: 0
---- !u!114 &870221232784958134
+--- !u!114 &7117461943651757029
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

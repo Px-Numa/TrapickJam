@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 3960287976578727258}
   - component: {fileID: 2973449497752320231}
   - component: {fileID: 5923470899577626383}
-  - component: {fileID: 9187917447370272343}
+  - component: {fileID: 4131603763027759794}
   m_Layer: 7
   m_Name: OilArrowTrap
   m_TagString: Trap
@@ -75,8 +75,9 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 6169102a59562424ca3427f8fcba1511, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
-  _overview: 
+  _overview: "\u6C7A\u307E\u3063\u3066\u306A\u3044\u3063\u3074"
   _placementDistanceOverride: 0
+  _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 3451622607055684007}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
@@ -91,9 +92,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
   _damage: 30
-  _stunDuration: 0
+  _stunDuration: 2
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
-  _hitFeedback: {fileID: 11400000, guid: c167c5e5162f45bcb6532bfa97a2eede, type: 2}
+  _hitFeedback: {fileID: 11400000, guid: 6a85157f32c84753a31fbd3ed208847d, type: 2}
 --- !u!114 &2973449497752320231
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -124,7 +125,7 @@ MonoBehaviour:
   _deceleration: 18
   _terminalSpeed: 0
   _minAirTime: 0
---- !u!114 &9187917447370272343
+--- !u!114 &4131603763027759794
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -22,11 +22,14 @@ public class TrapInstance : MonoBehaviour
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
-    [SerializeField] private string _overview;
+    [SerializeField, TextArea(2, 5)] private string _overview;
     // このトラップ固有の設置距離（メートル）。0 のときは TrapPlacementController 側の共通既定値を使う。
     // ダイナマイトのように「設置直後に自分で踏んで点火してしまう事故」を避けたいトラップで、
     // 共通値より遠い距離を Prefab ごとに指定するために使う。
     [Min(0f)] [SerializeField] private float _placementDistanceOverride = 0f;
+
+    [Header("Feedback")]
+    [SerializeField] private FeedbackCue _placementFeedback;
 
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
@@ -34,6 +37,7 @@ public class TrapInstance : MonoBehaviour
     public TrapCategory Category => _category;
     public string Overview => _overview;
     public float PlacementDistanceOverride => _placementDistanceOverride;
+    public FeedbackCue PlacementFeedback => _placementFeedback;
 
     // 子オブジェクトを含む全 Renderer のキャッシュ。
     // ハイライト ON のたびに取得し直す（Awake 固定にすると、Awake 以降に
@@ -175,6 +179,11 @@ public class TrapInstance : MonoBehaviour
         );
 
         return null;
+    }
+
+    public FeedbackCue GetPlacementFeedback(FeedbackCue defaultFeedback)
+    {
+        return _placementFeedback != null ? _placementFeedback : defaultFeedback;
     }
 
     // トラップが発動した、またはプレイヤーに回収されたときに呼ばれる。

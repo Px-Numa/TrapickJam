@@ -42,4 +42,6 @@ public interface IEnemyContext
 
     SlimeAttackState SlimeAttackState { get; }
 
+    GolemAttackState GolemAttackState { get; }
+
 }

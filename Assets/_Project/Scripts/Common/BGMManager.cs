@@ -10,7 +10,7 @@ public class BGMManager : MonoBehaviour
     public static BGMManager Instance { get; private set; }
 
     [SerializeField, Min(0f)] private float _defaultFadeDuration = 1.0f; //フェードにかける時間(秒)(デフォルト)
-    [SerializeField, Range(0f, 1f)] private float _targetVolume = 1.0f;
+    [SerializeField, Range(0f, 1f)] private float _targetVolume = 0.35f;
 
     private AudioSource _audioSource;
 
@@ -103,4 +103,3 @@ public class BGMManager : MonoBehaviour
         _audioSource.volume = _targetVolume;
     }
 }
-

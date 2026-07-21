@@ -18,6 +18,7 @@ public class DynamiteTrap : MonoBehaviour
     // 現仕様の DynamiteTrap.prefab は true ＋ 遅延 0 秒（＝設置直後に自動点火）。
     [SerializeField] private bool _autoIgniteOnPlaced = false;
     [SerializeField] private Animator _animator;
+    [SerializeField] private FeedbackCue _igniteWarningFeedback;
     [SerializeField] private FeedbackCue _explosionFeedback;
     [Header("Progress Gauge")]
     [SerializeField] private CircularProgressGauge _progressGaugePrefab;
@@ -38,6 +39,7 @@ public class DynamiteTrap : MonoBehaviour
     private float _explosionEventClipTime;
     private bool _hasResolvedAnimatorStateSpeed;
     private bool _isIgnited;
+    private bool _hasPlayedIgniteWarning;
     private bool _hasExploded;
 
     private const float LaunchDuration = 0.45f;
@@ -141,6 +143,12 @@ public class DynamiteTrap : MonoBehaviour
             return;
         }
 
+        if (!_hasPlayedIgniteWarning)
+        {
+            _hasPlayedIgniteWarning = true;
+            FeedbackPlayer.Play(_igniteWarningFeedback, transform.position, transform.forward);
+        }
+
         _blinkCoroutine = StartCoroutine(BlinkUntilExplosion());
     }
 
@@ -207,6 +215,10 @@ public class DynamiteTrap : MonoBehaviour
         foreach (EnemyController enemy in damagedEnemies)
         {
             LaunchEnemy(enemy);
+            if (_explosionFeedback != null)
+            {
+                enemy.SuppressNextDamageFeedback();
+            }
             enemy.TakeDamage(_damage);
         }
 

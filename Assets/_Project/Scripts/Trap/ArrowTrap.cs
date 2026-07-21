@@ -79,6 +79,10 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
         enemy.BeginExternalMovement(movement, _launchSettings.MinAirTime);
         enemy.ComboTracker?.IncrementCombo();
         int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
+        if (_hitFeedback != null)
+        {
+            enemy.SuppressNextDamageFeedback();
+        }
         enemy.TakeDamage(_damage, _elementComponent?.Element);
         enemy.ReserveStun(_stunDuration);
 

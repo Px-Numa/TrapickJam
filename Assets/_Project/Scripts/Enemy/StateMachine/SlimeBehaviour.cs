@@ -6,6 +6,7 @@ public class SlimeBehaviour :
 {
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 2.0f;
+    [SerializeField] private FeedbackCue _attackFeedback;
 
     // 突進開始時に与える上方向の初速。跳び上がりながら突進する挙動の高さを決める。
     [SerializeField] private float _chargeHopForce = 8.0f;
@@ -65,6 +66,11 @@ public class SlimeBehaviour :
         _animator.SetTrigger(HitHash);
     }
 
+    public void PlayAttackFeedback(Vector3 position)
+    {
+        FeedbackPlayer.Play(_attackFeedback, position, transform.forward);
+    }
+
     public void StopMoveAnimation()
     {
         if (_animator == null)
@@ -89,8 +95,23 @@ public class SlimeBehaviour :
 
         difference.y = 0f;
 
+        float targetRadius = 0f;
+
+        CharacterController targetController =
+            target.GetComponent<CharacterController>();
+
+        if (targetController != null)
+        {
+            targetRadius = targetController.radius;
+        }
+
+        float attackDistance =
+            _context.AttackRange
+            + _context.CharacterController.radius
+            + targetRadius;
+
         return difference.sqrMagnitude
-            <= _context.AttackRange * _context.AttackRange;
+            <= attackDistance * attackDistance;
     }
 
     public void StartHop()

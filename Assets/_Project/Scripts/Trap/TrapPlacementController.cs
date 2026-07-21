@@ -8,6 +8,8 @@ public class TrapPlacementController : MonoBehaviour
     public event Action<TrapInstance> TrapRecovered;
 
     public Func<Vector3, Quaternion, TrapInstance, bool> AdditionalPlacementValidator { get; set; }
+    public bool HasRecoverableTrapTarget => _currentPickupTarget != null;
+    public bool HasSelectedTrap => _selectedTrap != null;
 
     [Header("References")]
     [SerializeField] private PlayerMovement _playerMovement;
@@ -657,6 +659,9 @@ public class TrapPlacementController : MonoBehaviour
 
         if (placedTrap != null)
         {
+            // 鳴らす設置音は Prefab ごとの個別指定を優先し、未設定なら共通の Cue を使う。
+            FeedbackCue placementFeedback = placedTrap.GetPlacementFeedback(_placeFeedback);
+
             // 設置ディレイを開始する。TrapArmingState を持たない Prefab（ダイナマイト等）は
             // 対象外となり、従来どおり設置直後から発動可能な状態を維持する。
             // 半透明の見た目は設置プレビューと同じ設定を渡して揃える。
@@ -665,12 +670,12 @@ public class TrapPlacementController : MonoBehaviour
 
             bool armingStarted =
                 armingState != null
-                && armingState.BeginArming(_armingSettings, _ghostTemplateMaterial, _ghostSettings, _placeFeedback);
+                && armingState.BeginArming(_armingSettings, _ghostTemplateMaterial, _ghostSettings, placementFeedback);
 
             if (!armingStarted)
             {
                 // 設置ディレイが無いトラップは、鳴らす相手がいないためここで即時再生する。
-                FeedbackPlayer.Play(_placeFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+                FeedbackPlayer.Play(placementFeedback, placedTrap.transform.position, placedTrap.transform.forward);
             }
 
             TrapPlaced?.Invoke(placedTrap);

@@ -209,6 +209,10 @@ public class CrossbowTrap : MonoBehaviour
         // --- 被弾処理（ArrowTrap と同順：コンボ加算 → ダメージ → スタン予約） ---
         enemy.ComboTracker?.IncrementCombo();
         int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
+        if (_hitFeedback != null)
+        {
+            enemy.SuppressNextDamageFeedback();
+        }
         enemy.TakeDamage(_damage, _elementComponent?.Element);
         enemy.ReserveStun(_stunDuration);
 

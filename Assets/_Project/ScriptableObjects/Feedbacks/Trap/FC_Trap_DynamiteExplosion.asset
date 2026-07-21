@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Trap_DynamiteExplosion
   m_EditorClassIdentifier: 
-  _audioClip: {fileID: 8300000, guid: f001a191f92a4dc8ab0c961c00010004, type: 3}
+  _audioClip: {fileID: 8300000, guid: 64c8aa86b5ad96e43a2844984880aec9, type: 3}
   _volume: 0.95
   _spatialBlend: 0
   _pitchRange: {x: 0.9, y: 1}

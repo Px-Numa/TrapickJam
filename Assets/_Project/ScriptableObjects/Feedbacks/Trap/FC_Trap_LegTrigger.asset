@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Trap_LegTrigger
   m_EditorClassIdentifier: 
-  _audioClip: {fileID: 8300000, guid: f001a191f92a4dc8ab0c961c00010002, type: 3}
+  _audioClip: {fileID: 8300000, guid: 09c1fcc5d201ca040a73e201c89cf205, type: 3}
   _volume: 0.82
   _spatialBlend: 0
   _pitchRange: {x: 0.92, y: 1.04}

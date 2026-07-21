@@ -6,6 +6,8 @@ public sealed class CircularProgressGauge : MonoBehaviour
 {
     private const float ReferenceSize = 100f;
     private const int TextureSize = 128;
+    private const int TopSortingOrder = 32000;
+    private const float MinimumScreenDiameter = 28f;
 
     [SerializeField] private CircularProgressGaugeStyle _defaultStyle = new CircularProgressGaugeStyle();
     [SerializeField] private bool _destroyOnHide = true;
@@ -21,6 +23,7 @@ public sealed class CircularProgressGauge : MonoBehaviour
     private Canvas _canvas;
     private CanvasGroup _canvasGroup;
     private RectTransform _rectTransform;
+    private RectTransform _screenRoot;
     private RectTransform _visualRoot;
     private Image _outlineImage;
     private Image _backgroundImage;
@@ -59,7 +62,7 @@ public sealed class CircularProgressGauge : MonoBehaviour
         _mainCamera = Camera.main;
         if (_canvas != null)
         {
-            _canvas.worldCamera = _mainCamera;
+            _canvas.worldCamera = null;
         }
 
         gameObject.SetActive(true);
@@ -245,21 +248,38 @@ public sealed class CircularProgressGauge : MonoBehaviour
             {
                 screenPosition.x += screenOffset.x;
                 screenPosition.y += screenOffset.y;
-                transform.position = _mainCamera.ScreenToWorldPoint(screenPosition);
+                _screenRoot.position = screenPosition;
+                SetScreenDiameter(anchorPosition, diameter);
             }
             else
             {
-                transform.position = anchorPosition;
+                _screenRoot.position = new Vector3(-ReferenceSize, -ReferenceSize, 0f);
             }
-
-            transform.forward = _mainCamera.transform.forward;
         }
         else
         {
-            transform.position = _target.position + offset;
+            _screenRoot.position = _target.position + offset;
         }
 
-        transform.localScale = Vector3.one * (diameter / ReferenceSize);
+        _screenRoot.localScale = Vector3.one;
+    }
+
+    private void SetScreenDiameter(Vector3 anchorPosition, float worldDiameter)
+    {
+        if (_screenRoot == null || _mainCamera == null)
+        {
+            return;
+        }
+
+        Vector3 halfWidth = _mainCamera.transform.right * (worldDiameter * 0.5f);
+        Vector3 left = _mainCamera.WorldToScreenPoint(anchorPosition - halfWidth);
+        Vector3 right = _mainCamera.WorldToScreenPoint(anchorPosition + halfWidth);
+        float screenDiameter = Mathf.Max(
+            MinimumScreenDiameter,
+            Vector2.Distance(left, right)
+        );
+
+        _screenRoot.sizeDelta = new Vector2(screenDiameter, screenDiameter);
     }
 
     private void UpdatePulse()
@@ -280,6 +300,7 @@ public sealed class CircularProgressGauge : MonoBehaviour
     {
         if (_canvasGroup != null
             && _visualRoot != null
+            && _screenRoot != null
             && _outlineImage != null
             && _backgroundImage != null
             && _progressImage != null)
@@ -298,9 +319,9 @@ public sealed class CircularProgressGauge : MonoBehaviour
         {
             _canvas = gameObject.AddComponent<Canvas>();
         }
-        _canvas.renderMode = RenderMode.WorldSpace;
+        _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _canvas.overrideSorting = true;
-        _canvas.sortingOrder = 100;
+        _canvas.sortingOrder = TopSortingOrder;
 
         _canvasGroup = gameObject.GetComponent<CanvasGroup>();
         if (_canvasGroup == null)
@@ -310,12 +331,13 @@ public sealed class CircularProgressGauge : MonoBehaviour
 
         _rectTransform.sizeDelta = new Vector2(ReferenceSize, ReferenceSize);
 
-        if (_visualRoot != null)
+        if (_screenRoot != null)
         {
-            Destroy(_visualRoot.gameObject);
+            Destroy(_screenRoot.gameObject);
         }
 
-        _visualRoot = CreateVisualRoot(transform);
+        _screenRoot = CreateScreenRoot(transform);
+        _visualRoot = CreateVisualRoot(_screenRoot);
 
         _outlineImage = CreateRingImage("OutlineRing", _visualRoot, 16f);
         _outlineImage.fillAmount = 1f;
@@ -341,6 +363,20 @@ public sealed class CircularProgressGauge : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
+        rect.localScale = Vector3.one;
+        return rect;
+    }
+
+    private static RectTransform CreateScreenRoot(Transform parent)
+    {
+        GameObject child = new GameObject("ScreenRoot");
+        child.transform.SetParent(parent, false);
+
+        RectTransform rect = child.AddComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.zero;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(ReferenceSize, ReferenceSize);
         rect.localScale = Vector3.one;
         return rect;
     }

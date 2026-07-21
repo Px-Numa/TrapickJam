@@ -21,20 +21,4 @@ public class ConfirmDialogWindow: UIWindowBase
         }
         else return false;
     }
-
-    /// <summary>
-    /// Resumeボタンから呼ぶ。
-    /// </summary>
-    public void ResumeGame()
-    {
-        _uiManager.CloseWindow(this);
-    }
-
-    /// <summary>
-    /// Titleボタンから呼ぶ。
-    /// </summary>
-    public void ReturnToTitle()
-    {
-        Debug.Log("タイトルへ戻る");
-    }
 }
