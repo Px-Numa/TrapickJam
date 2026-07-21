@@ -42,15 +42,19 @@ public class CrossbowSensorRelay : MonoBehaviour, ITrapArmingTarget
 
     private void OnTriggerEnter(Collider other)
     {
-        _trap?.OnSensorDetected(other);
+        // 新規侵入。再発動時に撃つ対象はこちらのみ。
+        _trap?.OnSensorDetected(other, false);
     }
 
     // 設置した時点で既にエリア内にいた敵への対策。
-    // アーム遅延中に OnTriggerEnter が弾かれた敵は再エンターしないため、Stay でも発動判定を中継する。
+    // 設置ディレイ中はこの中継コンポーネント自体が無効化されており、明けても
+    // OnTriggerEnter は再発火しないため、Stay でも発動判定を中継する必要がある。
+    // ただしこの経路が有効なのは初回発動までで、以降は CrossbowTrap 側が無視する
+    // （再発動時は新たに入ってきた敵だけを撃つ仕様のため）。
     // 注意：CharacterController 駆動の敵は Move() で動いたフレームしか Stay を発火しないが、
     // 本ゲームの敵は常時追跡移動するため実害はない。
     private void OnTriggerStay(Collider other)
     {
-        _trap?.OnSensorDetected(other);
+        _trap?.OnSensorDetected(other, true);
     }
 }
