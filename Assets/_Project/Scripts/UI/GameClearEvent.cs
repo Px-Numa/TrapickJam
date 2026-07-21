@@ -43,7 +43,7 @@ public class GameClearEvent : MonoBehaviour
         _gameplayLockToken = GameplayLock.Acquire();
 
         //BGMをフェードアウト
-        yield return BGMManager.Instance.FadeOutAsync(1.0f);
+        yield return BGMManager.Instance?.FadeOutAsync(1.0f);
         Debug.Log("フェードアウト完了");
 
         //HUDのUIを隠す
@@ -54,7 +54,7 @@ public class GameClearEvent : MonoBehaviour
         Debug.Log("無音完了");
 
         //クリアBGMを流す
-        yield return BGMManager.Instance.FadeInAsync(_clearBgm, 0.0f);
+        yield return BGMManager.Instance?.FadeInAsync(_clearBgm, 0.0f);
 
         //間を発生
         yield return new WaitForSeconds(2.0f);
