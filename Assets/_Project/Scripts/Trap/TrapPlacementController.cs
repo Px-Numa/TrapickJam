@@ -11,6 +11,14 @@ public class TrapPlacementController : MonoBehaviour
     public bool HasRecoverableTrapTarget => _currentPickupTarget != null;
     public bool HasSelectedTrap => _selectedTrap != null;
 
+    /// <summary>
+    /// 設置プレビューの現在のワールドY軸角（度）。
+    /// 入力手段（マウスフリック／スペース／R／右クリック）に依らず、
+    /// 「プレイヤーが罠の向きを変えたか」を外部から判定するために公開する。
+    /// チュートリアルの回転ステップの進行判定で使用。
+    /// </summary>
+    public float PlacementYawDeg => _placementYawDeg;
+
     [Header("References")]
     [SerializeField] private PlayerMovement _playerMovement;
     [SerializeField] private TrapInstance _selectedTrap;

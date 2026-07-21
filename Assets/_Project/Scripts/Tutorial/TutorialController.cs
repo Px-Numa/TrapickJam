@@ -52,6 +52,8 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] [Min(0f)] private float _successDelay = 3f;
     [SerializeField] [Min(0f)] private float _dropExplanationMinimumSeconds = 1f;
     [SerializeField] [Min(0f)] private float _completionHintSeconds = 2.5f;
+    // 「罠を回転させた」と判定する角度差（度）。回転は45度刻みのため、その半分を既定値とする
+    [SerializeField] [Min(1f)] private float _rotateDetectionAngle = 22.5f;
 
     // チュートリアルで表示する文言。ハードコードを避けて一箇所へ集約する（CLAUDE.md の規約）。
     // 表示は TutorialHintView.Show(タイトル, 本文, ステータス) の3要素で構成される。
@@ -76,12 +78,15 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] private string _trapBasicsTitle = "2 / 5  罠の基本";
     // {0} に選択すべきホットバースロット番号（1始まり）が入る
     [SerializeField] private string _basicsSelectInstruction = "ホットバーのArrowを選択しよう（スロット {0}）";
-    [SerializeField] private string _basicsRotateInstruction = "スペースキーでArrowを回転させよう";
+    [SerializeField] private string _basicsRotateInstruction = "マウスフリックでArrowを回転させよう";
     [SerializeField] private string _basicsPlaceInstruction = "マーカー内へArrowを設置しよう";
     [SerializeField] private string _basicsRecoverInstruction = "設置したArrowへ近づき、左クリック長押しで回収しよう";
     [SerializeField] private string _basicsStrafeInstruction = "Shiftで向きを固定したまま移動しよう";
     [SerializeField] private string _basicsSelectLabel = "Arrowを選択";
-    [SerializeField] private string _basicsRotateLabel = "罠を回転";
+    // チェックリストは常時表示されるため、回転がマウス操作であることをここで明示する。
+    // 指示文（ステータス行）はフェーズが進むと消えてしまい、マウスエイムの回転は
+    // わずかなマウス移動でも成立するため、指示文だけでは読む前に完了してしまう
+    [SerializeField] private string _basicsRotateLabel = "マウスを振って罠を回転";
     [SerializeField] private string _basicsPlaceLabel = "罠を設置";
     [SerializeField] private string _basicsRecoverLabel = "罠を回収";
     [SerializeField] private string _basicsStrafeLabel = "カニ歩きで移動";
@@ -100,7 +105,7 @@ public sealed class TutorialController : MonoBehaviour
 
     [Header("文言 / 4. トラップコンボ")]
     [SerializeField] private string _comboTitle = "4 / 5  トラップコンボ";
-    [SerializeField] private string _comboBody = "Rで向きを合わせてArrowを設置し、敵をBombへ飛ばそう";
+    [SerializeField] private string _comboBody = "マウスフリックで向きを合わせてArrowを設置し、敵をBombへ飛ばそう";
     [SerializeField] private string _comboWatchStatus = "敵と罠の動きを見てみよう";
     [SerializeField] private string _comboSuccessStatus = "2 COMBO!";
     [SerializeField] private string _comboWrongOrderStatus = "想定した罠の順序で倒せませんでした";
@@ -122,6 +127,8 @@ public sealed class TutorialController : MonoBehaviour
     private Vector3 _previousPlayerPosition;
     private readonly float[] _movementProgress = new float[4];
     private TrapBasicsPhase _basicPhase;
+    // 回転ステップ開始時のプレビュー向き。ここからの角度差で回転操作を検出する
+    private float _rotateBaseYawDeg;
     private int _requiredHotbarIndex;
     private float _strafeProgress;
     private TrapInstance _basicPlacedTrap;
@@ -406,9 +413,11 @@ public sealed class TutorialController : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
 
+        // 回転は入力手段を問わず「設置プレビューの向きが変わったか」で判定する。
+        // マウスフリック（マウスエイム）・スペース・R・右クリックのいずれでも進むため、
+        // 案内した操作以外を使ったプレイヤーが詰まることがない
         if (_basicPhase == TrapBasicsPhase.Rotate
-            && keyboard != null
-            && keyboard.spaceKey.wasPressedThisFrame)
+            && Mathf.Abs(Mathf.DeltaAngle(_rotateBaseYawDeg, _trapPlacement.PlacementYawDeg)) >= _rotateDetectionAngle)
         {
             _basicPhase = TrapBasicsPhase.Place;
             _basicPlacementZone.SetAvailable(true);
@@ -534,6 +543,11 @@ public sealed class TutorialController : MonoBehaviour
         }
 
         _basicPhase = TrapBasicsPhase.Rotate;
+
+        // 回転ステップ開始時の向きを基準として記録する。
+        // ここから一定角度以上変わったら「回転した」と判定する
+        _rotateBaseYawDeg = _trapPlacement.PlacementYawDeg;
+
         ShowTrapBasicsHint();
     }
 
