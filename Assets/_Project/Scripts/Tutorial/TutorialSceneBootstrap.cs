@@ -7,7 +7,44 @@ public static class TutorialSceneBootstrap
 {
     private const string TutorialSceneName = "TutorialScene";
 
+    /// <summary>
+    /// アプリ起動時に一度だけ呼ばれ、シーン読み込みイベントの購読を張る。
+    ///
+    /// RuntimeInitializeLoadType.AfterSceneLoad は「起動時の最初のシーン読み込み後」に
+    /// 一度しか発火しない。そのため Install() に直接付けていると、タイトル画面から
+    /// TutorialScene へ遷移してきた場合に再実行されず、チュートリアルが始まらない。
+    /// 遷移経由でも組み立てられるよう sceneLoaded を監視する。
+    /// </summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        // ドメインリロード無効設定では静的なイベント購読がプレイ終了後も残るため、
+        // 先に解除してから購読し直して二重購読を防ぐ
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+
+        // 起動シーンがそのまま TutorialScene の場合は sceneLoaded が飛んでこないため、
+        // ここで直接組み立てる（TutorialScene を単体で再生したときの従来動作）
+        Install();
+    }
+
+    /// <summary>
+    /// シーン読み込み完了時のコールバック。TutorialScene のときだけ組み立てを行う。
+    /// </summary>
+    private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name != TutorialSceneName)
+        {
+            return;
+        }
+
+        Install();
+    }
+
+    /// <summary>
+    /// TutorialScene 上に TutorialSystem 一式を実行時生成する。
+    /// 既に TutorialController が存在する場合や、対象シーンでない場合は何もしない。
+    /// </summary>
     private static void Install()
     {
         if (SceneManager.GetActiveScene().name != TutorialSceneName
