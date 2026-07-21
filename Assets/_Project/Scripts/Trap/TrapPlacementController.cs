@@ -157,6 +157,24 @@ public class TrapPlacementController : MonoBehaviour
             }
         }
 
+        if (_inventoryModelProvider == null)
+        {
+            // Systems.prefab をシーンへ配置した場合、Prefab アセットは他のシーンオブジェクト
+            // （MainGameUI 配下の InventoryModelProvider）への参照を保持できないため null になる。
+            // 未設定のままだと Model が null になり、ホットバーが構築されず選択罠も決まらないため、
+            // 設置プレビューごと表示されなくなる。シーンごとの配線漏れで機能停止しないよう自動解決する。
+            _inventoryModelProvider = UnityEngine.Object.FindFirstObjectByType<InventoryModelProvider>(FindObjectsInactive.Include);
+
+            if (_inventoryModelProvider == null)
+            {
+                Debug.LogWarning(
+                    $"{nameof(TrapPlacementController)}: InventoryModelProvider が見つかりませんでした。" +
+                    "罠の選択・設置ができません。",
+                    this
+                );
+            }
+        }
+
         if (_ghostTemplateMaterial == null)
         {
             // テンプレートが無いとゴーストプレビューを生成できないため、設定漏れを警告する。
