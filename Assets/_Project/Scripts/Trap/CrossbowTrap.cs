@@ -44,7 +44,8 @@ public class CrossbowTrap : MonoBehaviour
     [SerializeField] private float _launchMinAirTime = 0.15f;  // 最低滞空時間（秒）。着地判定による即終了を防ぐ
 
     [Header("発動")]
-    [SerializeField] private float _armDelayAfterPlaced = 0.5f; // 設置からこの秒数が経過するまで発動しない（設置直後の即発動防止）
+    // 設置直後の発動防止は、全トラップ共通の設置ディレイ（TrapArmingState）へ一本化した。
+    // ディレイ中は CrossbowSensorRelay が無効化されるため、ここでの時間判定は不要。
     // 発動後に見た目だけ残す時間（秒）。発射モーションをプレイヤーに見せるための猶予で、経過後に Collect() で消滅する
     [SerializeField] private float _postFireLingerDuration = 0.8f;
 
@@ -63,7 +64,6 @@ public class CrossbowTrap : MonoBehaviour
     private BoxCollider _pickupCollider;         // ルートの本体サイズ回収受付用トリガー（Awake でキャッシュ）
     private TrapInstance _trapInstance;          // 回収・破棄を担うトラップ本体情報
     private ElementComponent _elementComponent;  // 属性（火・水など）。未アタッチなら無属性
-    private float _placedTime;                   // 設置（Awake）時刻。アーム遅延の判定に使用
     private bool _hasFired;                      // 発動済みフラグ。同フレーム複数侵入時の二重発動ガード
 
     private static readonly int FireHash = Animator.StringToHash("Fire");
@@ -93,7 +93,6 @@ public class CrossbowTrap : MonoBehaviour
 
         _trapInstance = GetComponentInParent<TrapInstance>();
         _elementComponent = GetComponent<ElementComponent>();
-        _placedTime = Time.time;
 
         // 寸法 SerializeField を単一情報源として、トリガーとビジュアルの形状を同期する
         ApplyDimensions();
@@ -143,12 +142,6 @@ public class CrossbowTrap : MonoBehaviour
     {
         // 二重発動ガード（Destroy はフレーム末尾のため、フラグとトリガー無効化で即座に塞ぐ）
         if (_hasFired)
-        {
-            return;
-        }
-
-        // 設置直後のアーム遅延中は発動しない
-        if (Time.time - _placedTime < _armDelayAfterPlaced)
         {
             return;
         }

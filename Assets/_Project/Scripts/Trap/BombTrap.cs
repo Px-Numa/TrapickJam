@@ -5,7 +5,7 @@ using UnityEngine;
 // 吹っ飛ばしの飛翔パラメータと予告線対応（ILaunchPreviewProvider）は、
 // 同じ GameObject にアタッチする LaunchSettings コンポーネントが一元的に担う。
 [RequireComponent(typeof(Collider))]
-public class BombTrap : MonoBehaviour
+public class BombTrap : MonoBehaviour, ITrapArmingTarget
 {
     [SerializeField] private int _damage = 100;                      // 与えるダメージ量
     [SerializeField] private ParticleSystem _explosionEffect;       // 爆発時に生成するパーティクルエフェクト
@@ -31,7 +31,30 @@ public class BombTrap : MonoBehaviour
         }
     }
 
+    // 設置ディレイ（アーミング）中の発動を止める。
+    // Unity は無効化された MonoBehaviour に OnTriggerEnter を配送しないため、これだけでゲートになる。
+    // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
+    public void SetTrapArmed(bool armed)
+    {
+        enabled = armed;
+    }
+
+    // 実体化した瞬間に既にトリガー内へ居座っていた敵を、通常の発動処理へ流す。
+    // 再エンターが飛んでこないケースを救済するための経路で、
+    // _hasTriggered ガードにより二重発動にはならない。
+    public void ForceActivateForOverlappingEnemy(Collider enemyCollider)
+    {
+        HandleEnemyDetected(enemyCollider);
+    }
+
     private void OnTriggerEnter(Collider other)
+    {
+        HandleEnemyDetected(other);
+    }
+
+    // 敵の接触を検知したときの発動処理本体。
+    // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
+    private void HandleEnemyDetected(Collider other)
     {
         // 発動済みなら何もしない（破棄前の再発火による二重発動防止）
         if (_hasTriggered) return;

@@ -7,7 +7,7 @@ using UnityEngine;
 // ルートの本体回収用トリガーへの接触までルート側のイベントとして合成され、
 // 本体に触れただけで発動してしまうため採用していない。
 [RequireComponent(typeof(Collider))]
-public class CrossbowSensorRelay : MonoBehaviour
+public class CrossbowSensorRelay : MonoBehaviour, ITrapArmingTarget
 {
     // 中継先の CrossbowTrap（親階層から Awake でキャッシュ）
     private CrossbowTrap _trap;
@@ -20,6 +20,24 @@ public class CrossbowSensorRelay : MonoBehaviour
         {
             Debug.LogError("CrossbowSensorRelay: 親階層に CrossbowTrap が見つかりません。SensorArea は CrossbowTrap の子に配置してください。", this);
         }
+    }
+
+    // 設置ディレイ（アーミング）中の発動を止める。
+    // クロスボウでは CrossbowTrap 本体を無効化しても意味がない点に注意。
+    // この中継は OnSensorDetected() を「メソッド直接呼び出し」しているため、
+    // 呼ばれる側が無効でも実行されてしまう。必ず中継側（このクラス）を無効化すること。
+    public void SetTrapArmed(bool armed)
+    {
+        enabled = armed;
+    }
+
+    // クロスボウでは意図的に何もしない。
+    // 実体化時の居座り敵チェックはトラップ本体の HalfExtents を使った OverlapBox で行われるが、
+    // クロスボウの判定領域は本体ではなく前方に伸びる SensorArea であるため、
+    // 本体範囲の敵で発動させると監視レーン外の敵まで中心線へワープさせる誤爆になる。
+    // 再有効化さえすれば、既にレーン内にいる敵は下の OnTriggerStay が次の物理ステップで拾う。
+    public void ForceActivateForOverlappingEnemy(Collider enemyCollider)
+    {
     }
 
     private void OnTriggerEnter(Collider other)
