@@ -457,6 +457,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5fcf05649bb229b4dbeaad9c747a93fe, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4018773921657088405}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5fcf05649bb229b4dbeaad9c747a93fe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1375122825134703546}
   m_SourcePrefab: {fileID: 100100000, guid: 5fcf05649bb229b4dbeaad9c747a93fe, type: 3}
 --- !u!95 &2793184820029470296 stripped
 Animator:
@@ -506,6 +509,7 @@ MonoBehaviour:
   _halfExtents: {x: 2.15, y: 0.15, z: 1.45}
   _category: 1
   _overview: 
+  _placementDistanceOverride: 0
   _sourcePrefab: {fileID: 7189087718735058201}
 --- !u!114 &4018773921657088405
 MonoBehaviour:
@@ -523,3 +527,18 @@ MonoBehaviour:
   _stopDuration: 5
   _animator: {fileID: 2793184820029470296}
   _triggerFeedback: {fileID: 11400000, guid: 1d40ec44327a4acbb42be6f0c66f0802, type: 2}
+--- !u!114 &1375122825134703546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8892531957524805272}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 0.6
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}

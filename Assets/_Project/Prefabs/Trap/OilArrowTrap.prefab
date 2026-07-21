@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3960287976578727258}
   - component: {fileID: 2973449497752320231}
   - component: {fileID: 5923470899577626383}
+  - component: {fileID: 9187917447370272343}
   m_Layer: 7
   m_Name: OilArrowTrap
   m_TagString: Trap
@@ -123,6 +124,21 @@ MonoBehaviour:
   _deceleration: 18
   _terminalSpeed: 0
   _minAirTime: 0
+--- !u!114 &9187917447370272343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897023300512336677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 0.6
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}
 --- !u!1001 &4956935001053522140
 PrefabInstance:
   m_ObjectHideFlags: 0

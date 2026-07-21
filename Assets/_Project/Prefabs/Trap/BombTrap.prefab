@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4319921224008056056}
   - component: {fileID: 4298373351058894673}
   - component: {fileID: -7183618991148661708}
+  - component: {fileID: 5735534091047239810}
   m_Layer: 0
   m_Name: BombTrap
   m_TagString: Untagged
@@ -76,6 +77,7 @@ MonoBehaviour:
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 0
   _overview: 
+  _placementDistanceOverride: 0
   _sourcePrefab: {fileID: 2633297598211135446}
 --- !u!114 &7573408871781746945
 MonoBehaviour:
@@ -144,6 +146,21 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5735534091047239810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6195756141538954809}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 0.6
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}
 --- !u!1001 &5851724377286479868
 PrefabInstance:
   m_ObjectHideFlags: 0

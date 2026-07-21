@@ -104,6 +104,7 @@ GameObject:
   - component: {fileID: 3960287976578727258}
   - component: {fileID: 6216944504654939125}
   - component: {fileID: 3403583534562167973}
+  - component: {fileID: 870221232784958134}
   m_Layer: 7
   m_Name: ArrowTrap_Water
   m_TagString: Trap
@@ -165,6 +166,7 @@ MonoBehaviour:
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
   _overview: 
+  _placementDistanceOverride: 0
   _sourcePrefab: {fileID: 3451622607055684007}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
@@ -212,3 +214,18 @@ MonoBehaviour:
   _deceleration: 18
   _terminalSpeed: 0
   _minAirTime: 0
+--- !u!114 &870221232784958134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897023300512336677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 0.6
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}

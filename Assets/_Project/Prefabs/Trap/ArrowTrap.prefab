@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3451622607055684007}
   - component: {fileID: 3960287976578727258}
   - component: {fileID: 4128570781030442201}
+  - component: {fileID: 2414910220869641653}
   m_Layer: 7
   m_Name: ArrowTrap
   m_TagString: Trap
@@ -109,6 +110,21 @@ MonoBehaviour:
   _deceleration: 18
   _terminalSpeed: 0
   _minAirTime: 0
+--- !u!114 &2414910220869641653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897023300512336677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 0.6
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}
 --- !u!1001 &3590173967005310897
 PrefabInstance:
   m_ObjectHideFlags: 0

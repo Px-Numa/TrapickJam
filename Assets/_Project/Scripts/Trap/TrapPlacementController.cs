@@ -24,6 +24,12 @@ public class TrapPlacementController : MonoBehaviour
     // 演出パラメータを増やす際は GhostPreviewSettings 側にフィールドを追加するだけで済む。
     [SerializeField] private GhostPreviewSettings _ghostSettings;
 
+    [Header("Trap Arming")]
+    // 設置ディレイ（実体化までの待ち時間）で使う共有設定。
+    // 実体化までの秒数はトラップ種別ごとに変えるため、各 Prefab の TrapArmingState 側に持たせている。
+    // 半透明の見た目は上記のゴースト設定をそのまま流用し、設置プレビューと同じ表示にする。
+    [SerializeField] private TrapArmingSettings _armingSettings = new TrapArmingSettings();
+
     [Header("Launch Prediction")]
     // 吹っ飛び予告線（シェブロン）に使う URP デカールマテリアル（M_KnockbackPrediction）。
     // 未設定の場合は予告線を表示しない。
@@ -472,6 +478,13 @@ public class TrapPlacementController : MonoBehaviour
                 continue;
             }
 
+            if (trapInstance.IsPickupBlocked)
+            {
+                // 設置ディレイ中（実体化前）のトラップは回収対象にしない。
+                // 対象から外すことで、ハイライトも回収ゲージも発生しなくなる。
+                continue;
+            }
+
             if (_previewTransform != null && trapInstance.transform.IsChildOf(_previewTransform))
             {
                 // 実装意図:
@@ -626,7 +639,22 @@ public class TrapPlacementController : MonoBehaviour
 
         if (placedTrap != null)
         {
-            FeedbackPlayer.Play(_placeFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+            // 設置ディレイを開始する。TrapArmingState を持たない Prefab（ダイナマイト等）は
+            // 対象外となり、従来どおり設置直後から発動可能な状態を維持する。
+            // 半透明の見た目は設置プレビューと同じ設定を渡して揃える。
+            // 設置音も渡し、設置した瞬間ではなく実体化した瞬間に鳴らしてもらう。
+            TrapArmingState armingState = placedTrap.GetComponent<TrapArmingState>();
+
+            bool armingStarted =
+                armingState != null
+                && armingState.BeginArming(_armingSettings, _ghostTemplateMaterial, _ghostSettings, _placeFeedback);
+
+            if (!armingStarted)
+            {
+                // 設置ディレイが無いトラップは、鳴らす相手がいないためここで即時再生する。
+                FeedbackPlayer.Play(_placeFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+            }
+
             TrapPlaced?.Invoke(placedTrap);
         }
 
