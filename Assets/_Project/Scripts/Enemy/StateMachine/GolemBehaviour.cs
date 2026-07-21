@@ -7,6 +7,9 @@ public class GolemBehaviour :
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 2.8f;
     [SerializeField] private float _attackRange = 2.0f;
+    [SerializeField, Range(0f, 180f)] private float _attackAngle = 100f;
+    [SerializeField] private Transform _visualRoot;
+    [SerializeField] private float _attackTurnSpeed = 10f;
 
     private IEnemyContext _context;
     private Vector3 _moveDirection;
@@ -25,6 +28,11 @@ public class GolemBehaviour :
         if (_animator == null)
         {
             _animator = GetComponentInChildren<Animator>();
+        }
+
+        if (_visualRoot == null && _animator != null)
+        {
+            _visualRoot = _animator.transform;
         }
 
         if (_animator == null)
@@ -117,13 +125,20 @@ public class GolemBehaviour :
             return false;
         }
 
-        Vector3 offset =
+        Vector3 difference =
             target.position - _context.Position;
 
-        offset.y = 0f;
+        difference.y = 0f;
 
-        return offset.sqrMagnitude
-            <= _attackRange * _attackRange;
+        float targetRadius = GetTargetRadius(target);
+
+        float effectiveRange =
+            _attackRange
+            + _context.CharacterController.radius
+            + targetRadius;
+
+        return difference.sqrMagnitude
+            <= effectiveRange * effectiveRange;
     }
 
     public bool IsAttackAnimationFinished()
@@ -147,7 +162,6 @@ public class GolemBehaviour :
                 && stateInfo.normalizedTime >= 0.95f;
         }
 
-        // 一度Punchに入ったあと、別ステートに移った場合
         return _attackAnimationStarted;
     }
 
@@ -216,5 +230,116 @@ public class GolemBehaviour :
         _context.StateMachine.ChangeState(
             _context.IdleState
         );
+    }
+
+    public void FaceAttackTarget()
+    {
+        if (_context == null)
+        {
+            return;
+        }
+
+        Transform target = _context.GetCurrentTarget();
+
+        if (target == null)
+        {
+            return;
+        }
+
+        Vector3 direction =
+            target.position - _context.Position;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.001f)
+        {
+            return;
+        }
+
+        direction.Normalize();
+
+        _context.RotateVisualToward(direction);
+
+    }
+
+    private float GetTargetRadius(Transform target)
+    {
+        CharacterController targetController =
+            target.GetComponent<CharacterController>();
+
+        if (targetController == null)
+        {
+            targetController =
+                target.GetComponentInParent<CharacterController>();
+        }
+
+        return targetController != null
+            ? targetController.radius
+            : 0f;
+    }
+
+    public bool CanHitAttackTarget()
+    {
+        Transform target = _context.GetCurrentTarget();
+
+        if (target == null)
+        {
+            return false;
+        }
+
+        Vector3 directionToTarget =
+            target.position - _context.Position;
+
+        directionToTarget.y = 0f;
+
+        if (directionToTarget.sqrMagnitude < 0.001f)
+        {
+            return true;
+        }
+
+        float targetRadius = GetTargetRadius(target);
+
+        float effectiveRange =
+            _attackRange
+            + _context.CharacterController.radius
+            + targetRadius;
+
+        if (directionToTarget.sqrMagnitude
+            > effectiveRange * effectiveRange)
+        {
+            return false;
+        }
+
+        Vector3 forward =
+            _visualRoot != null
+            ? _visualRoot.forward
+            : transform.forward;
+
+        forward.y = 0f;
+
+        if (forward.sqrMagnitude < 0.001f)
+        {
+            return false;
+        }
+
+        float angle = Vector3.Angle(
+            forward.normalized,
+            directionToTarget.normalized
+        );
+
+        return angle <= _attackAngle * 0.5f;
+    }
+
+    public bool IsPlayingAttackAnimation()
+    {
+        if (_animator == null)
+        {
+            return false;
+        }
+
+        AnimatorStateInfo stateInfo =
+            _animator.GetCurrentAnimatorStateInfo(0);
+
+        return stateInfo.IsName("Golem_Punch");
     }
 }

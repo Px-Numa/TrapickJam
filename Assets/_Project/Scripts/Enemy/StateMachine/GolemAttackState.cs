@@ -7,13 +7,8 @@ public class GolemAttackState : EnemyStateBase
     private float _attackTimer;
     private bool _shouldLeaveAttack;
 
-    private GolemBehaviour GolemBehaviour
-    {
-        get
-        {
-            return Enemy.Behaviour as GolemBehaviour;
-        }
-    }
+    private GolemBehaviour GolemBehaviour =>
+        Enemy.Behaviour as GolemBehaviour;
 
     public GolemAttackState(EnemyController enemy)
         : base(enemy)
@@ -27,33 +22,33 @@ public class GolemAttackState : EnemyStateBase
 
         _shouldLeaveAttack = false;
 
+        GolemBehaviour?.FaceAttackTarget();
+
         Enemy.Behaviour.PlayAttackAnimation();
+
         _attackTimer = AttackInterval;
     }
 
     public override void Tick()
     {
-        // 攻撃状態中は必ず停止
         Enemy.StopMovement();
         Enemy.ApplyGravityOnly();
 
-        // プレイヤーが攻撃範囲外に出たことを記録
+        if (GolemBehaviour != null
+            && !GolemBehaviour.IsPlayingAttackAnimation())
+        {
+            GolemBehaviour.FaceAttackTarget();
+        }
+
         if (!Enemy.Behaviour.IsAttackTargetInRange())
         {
             _shouldLeaveAttack = true;
         }
 
-        // 攻撃範囲外に出てもPunch終了までは静止する
         if (_shouldLeaveAttack)
         {
-            // GolemBehaviourを取得できなかった場合の保険
-            if (GolemBehaviour == null)
-            {
-                ChangeToNextState();
-                return;
-            }
-
-            if (!GolemBehaviour.IsAttackAnimationFinished())
+            if (GolemBehaviour != null
+                && !GolemBehaviour.IsAttackAnimationFinished())
             {
                 return;
             }
@@ -66,7 +61,11 @@ public class GolemAttackState : EnemyStateBase
 
         if (_attackTimer <= 0f)
         {
+
+            GolemBehaviour?.FaceAttackTarget();
+
             Enemy.Behaviour.PlayAttackAnimation();
+
             _attackTimer = AttackInterval;
         }
     }
