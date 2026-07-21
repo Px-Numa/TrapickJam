@@ -446,6 +446,32 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         );
     }
 
+    /// <summary>
+    /// 吹っ飛び中であっても、その場で即座に拘束する。
+    ///
+    /// 通常の <see cref="ApplyStun"/> は吹っ飛び中の敵に対してスタンを予約扱いにし、
+    /// 着地してから拘束する。これは「吹っ飛ばして、落ちた先で目を回す」表現のためだが、
+    /// トラバサミのように「触れた位置で捕らえる」トラップでは、
+    /// ワープでトラップ中央へ寄せても飛行が継続して位置を上書きしてしまう。
+    ///
+    /// そのため、飛行を打ち切って現在位置で拘束する経路を用意する。
+    /// 呼び出し側はこの直前に敵を目的の位置へワープさせておくこと。
+    /// </summary>
+    public void StunAtCurrentPosition(float duration)
+    {
+        // 着地時にもう一度拘束されないよう、予約済みスタンを破棄する
+        _pendingStun = false;
+        _pendingStunDuration = 0f;
+
+        // 吹っ飛びの移動処理と残存速度を打ち切る。
+        // これを消さないと、拘束中の重力適用で残った上方向の速度が効いて
+        // ワープさせた位置から浮き上がってしまう
+        _currentMovement = null;
+        _verticalVelocity = Vector3.zero;
+
+        ForceStun(duration);
+    }
+
     public void ReserveStun(float duration)
     {
         _pendingStun = true;

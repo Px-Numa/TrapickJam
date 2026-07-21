@@ -79,7 +79,9 @@ public class LegTrap : MonoBehaviour, ITrapArmingTarget
     }
 
     // トラップ効果（ダメージ＋スタン拘束）を適用する。OnTriggerEnter から1回だけ呼ばれる。
-    // 吹っ飛び中（Launched）の敵に対しては ApplyStun がスタンを予約扱いにするため、拘束は着地時に適用される。
+    // 拘束には StunAtCurrentPosition を使う。通常の ApplyStun は吹っ飛び中の敵に対して
+    // スタンを予約扱いにするため、CenterEnemy でトラップ中央へ寄せても飛行が継続して
+    // 位置が上書きされ、着地した先で拘束されてしまう（トラップとズレた場所で捕まる不具合）。
     private void ApplyTrapEffect()
     {
         if (_capturedEnemy != null)
@@ -93,7 +95,9 @@ public class LegTrap : MonoBehaviour, ITrapArmingTarget
                 _capturedEnemy.SuppressNextDamageFeedback();
             }
             _capturedEnemy.TakeDamage(_damage);
-            _capturedEnemy.ApplyStun(_stopDuration);
+            // OnTriggerEnter 冒頭の CenterEnemy でトラップ中央（接地点）へ寄せてあるので、
+            // 吹っ飛び中でも飛行を打ち切ってその位置のまま拘束する
+            _capturedEnemy.StunAtCurrentPosition(_stopDuration);
         }
 
         StartCoroutine(RemoveAfterStun());
