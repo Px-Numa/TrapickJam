@@ -77,11 +77,9 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     private const float GroundedGravity = -1.0f;
 
 
-    public SlimeAttackState SlimeAttackState
-    {
-        get;
-        private set;
-    }
+    public SlimeAttackState SlimeAttackState { get; private set; }
+
+    public GolemAttackState GolemAttackState { get; private set; }
 
     EnemyStateMachine IEnemyContext.StateMachine
     {
@@ -163,6 +161,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         StunnedState = new StunnedState(this);
 
         SlimeAttackState = new SlimeAttackState(this);
+        GolemAttackState = new GolemAttackState(this);
     }
 
     protected virtual void Awake()

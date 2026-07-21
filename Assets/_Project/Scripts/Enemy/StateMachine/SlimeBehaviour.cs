@@ -88,8 +88,23 @@ public class SlimeBehaviour :
 
         difference.y = 0f;
 
+        float targetRadius = 0f;
+
+        CharacterController targetController =
+            target.GetComponent<CharacterController>();
+
+        if (targetController != null)
+        {
+            targetRadius = targetController.radius;
+        }
+
+        float attackDistance =
+            _context.AttackRange
+            + _context.CharacterController.radius
+            + targetRadius;
+
         return difference.sqrMagnitude
-            <= _context.AttackRange * _context.AttackRange;
+            <= attackDistance * attackDistance;
     }
 
     public void StartHop()

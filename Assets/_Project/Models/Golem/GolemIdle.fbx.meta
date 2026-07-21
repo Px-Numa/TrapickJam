@@ -31,7 +31,7 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Armature|mixamo.com
+      name: Golem_Idle
       takeName: Armature|mixamo.com
       internalID: -4572650651892053679
       firstFrame: 0
