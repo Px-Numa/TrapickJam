@@ -57,6 +57,24 @@ MonoBehaviour:
     _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
     _rimPower: 1.5
     _glowStrength: 0.1
+  _armingSettings:
+    _gaugePrefab: {fileID: 0}
+    _gaugeStyle:
+      _outlineColor: {r: 0, g: 0, b: 0, a: 0.9}
+      _backgroundColor: {r: 0, g: 0, b: 0, a: 0.7}
+      _progressColor: {r: 0.3, g: 0.8, b: 1, a: 0.95}
+      _warningColor: {r: 0.3, g: 0.8, b: 1, a: 0.95}
+      _warningThreshold: 0.9
+      _worldOffset: {x: 0, y: 0.9, z: 0}
+      _screenOffsetPixels: {x: 0, y: 84}
+      _worldDiameter: 1
+      _pulseNearComplete: 1
+      _pulseThreshold: 0.9
+      _pulseScale: 0.08
+    _gaugeMinWorldDiameter: 1
+    _gaugeMinScreenOffsetY: 84
+    _enemyLayerName: Enemy
+    _maxOverlapEnemies: 8
   _predictionDecalMaterial: {fileID: 2100000, guid: 85967dce2922e0f47b678c6232b3e9a7, type: 2}
   _predictionLineWidth: 1.4
   _predictionChevronWorldLength: 0.45
@@ -66,14 +84,28 @@ MonoBehaviour:
   _predictionBlinkPeriod: 2.8
   _predictionMinFade: 0.1
   _predictionMaxFade: 1
-  _placementDistance: 1.5
+  _placementDistance: 2.5
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
   _placedTrapLayerName: Trap
+  _sensorLayerName: TrapSensor
   _pickupDuration: 1.2
   _pickupDetectionDistance: 1.3
   _pickupDetectionHalfExtents: {x: 0.7, y: 0.7, z: 0.7}
   _pickupTargetMaterial: {fileID: 2100000, guid: 6f63dfbe51a18f847a5114cdb52d378a, type: 2}
+  _pickupGaugePrefab: {fileID: 0}
+  _pickupGaugeStyle:
+    _outlineColor: {r: 0, g: 0, b: 0, a: 0.9}
+    _backgroundColor: {r: 0, g: 0, b: 0, a: 0.7}
+    _progressColor: {r: 0.05, g: 0.95, b: 0.65, a: 0.95}
+    _warningColor: {r: 0.75, g: 1, b: 0.2, a: 1}
+    _warningThreshold: 0.8
+    _worldOffset: {x: 0, y: 0.7, z: 0}
+    _screenOffsetPixels: {x: 0, y: 84}
+    _worldDiameter: 1
+    _pulseNearComplete: 1
+    _pulseThreshold: 0.9
+    _pulseScale: 0.08
   _placeFeedback: {fileID: 11400000, guid: f002b202f92a4dc8ab0c961c00020002, type: 2}
   _recoverFeedback: {fileID: 11400000, guid: f002b202f92a4dc8ab0c961c00020003, type: 2}
   _groundLayerMask:
@@ -86,6 +118,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _inputEnabled: 1
+  _rotationDirectionCount: 8
+  _mouseAimDeltaThreshold: 0.5
+  _mouseAimMinDistance: 0.3
+  _mouseAimSuppressDuration: 1.5
+  _mouseAimResumeDeltaThreshold: 20
   _inventoryModelProvider: {fileID: 0}
 --- !u!114 &8986303117471800913
 MonoBehaviour:

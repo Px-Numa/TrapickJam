@@ -19539,6 +19539,9 @@ MonoBehaviour:
   _cheerStickmanOpacityRange: {x: 0.42, y: 0.66}
   _cheerStickmanVisibleRiseRatio: 0.095
   _cheerStickmanEdgeInsetRatio: 0.05
+  _twoThreeComboDefeatCheerClip: {fileID: 0}
+  _fourPlusComboDefeatCheerClip: {fileID: 0}
+  _defeatCheerVolume: 1.35
 --- !u!114 &628071494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54103,6 +54106,24 @@ MonoBehaviour:
     _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
     _rimPower: 1.5
     _glowStrength: 0.1
+  _armingSettings:
+    _gaugePrefab: {fileID: 0}
+    _gaugeStyle:
+      _outlineColor: {r: 0, g: 0, b: 0, a: 0.9}
+      _backgroundColor: {r: 0, g: 0, b: 0, a: 0.7}
+      _progressColor: {r: 0.3, g: 0.8, b: 1, a: 0.95}
+      _warningColor: {r: 0.3, g: 0.8, b: 1, a: 0.95}
+      _warningThreshold: 0.9
+      _worldOffset: {x: 0, y: 0.9, z: 0}
+      _screenOffsetPixels: {x: 0, y: 84}
+      _worldDiameter: 1
+      _pulseNearComplete: 1
+      _pulseThreshold: 0.9
+      _pulseScale: 0.08
+    _gaugeMinWorldDiameter: 1
+    _gaugeMinScreenOffsetY: 84
+    _enemyLayerName: Enemy
+    _maxOverlapEnemies: 8
   _predictionDecalMaterial: {fileID: 0}
   _predictionLineWidth: 1.4
   _predictionChevronWorldLength: 0.45
@@ -54112,7 +54133,7 @@ MonoBehaviour:
   _predictionBlinkPeriod: 2
   _predictionMinFade: 0.1
   _predictionMaxFade: 1
-  _placementDistance: 1.5
+  _placementDistance: 2.5
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
   _placedTrapLayerName: Trap
