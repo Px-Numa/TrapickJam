@@ -55,6 +55,18 @@ public sealed class TutorialController : MonoBehaviour
     // 「罠を回転させた」と判定する角度差（度）。回転は45度刻みのため、その半分を既定値とする
     [SerializeField] [Min(1f)] private float _rotateDetectionAngle = 22.5f;
 
+    [Header("終了後の所持内容")]
+    // チュートリアル終了後にプレイヤーへ配るトラップ構成。
+    // 未設定なら Resources から _loadoutResourceName の名前で読み込む。
+    [SerializeField] private TutorialLoadout _loadout;
+    // Resources 配下から読み込むアセット名（拡張子なし）
+    [SerializeField] private string _loadoutResourceName = "TutorialLoadout";
+    // アセットが見つからなかった場合に使う既定の配布数
+    [SerializeField] [Min(0)] private int _fallbackHotbarArrowCount = 3;
+    [SerializeField] [Min(0)] private int _fallbackHotbarBombCount = 2;
+    [SerializeField] [Min(0)] private int _fallbackInventoryArrowCount = 5;
+    [SerializeField] [Min(0)] private int _fallbackInventoryBombCount = 3;
+
     // チュートリアルで表示する文言。ハードコードを避けて一箇所へ集約する（CLAUDE.md の規約）。
     // 表示は TutorialHintView.Show(タイトル, 本文, ステータス) の3要素で構成される。
     // 本文中の \n は改行として扱われる。
@@ -500,10 +512,7 @@ public sealed class TutorialController : MonoBehaviour
     private void BeginInventoryStep()
     {
         ClearInventory();
-        Inventory.SetSlot(true, 0, _arrowPrefab, 3);
-        Inventory.SetSlot(true, 1, _bombPrefab, 2);
-        Inventory.SetSlot(false, 0, _arrowPrefab, 5);
-        Inventory.SetSlot(false, 1, _bombPrefab, 3);
+        ApplyPostTutorialLoadout();
         _trapPlacement.SetInputEnabled(false);
         _hintView.Show(_inventoryTitle, _inventoryBody);
     }
@@ -827,6 +836,40 @@ public sealed class TutorialController : MonoBehaviour
         {
             _inventoryWindow.enabled = !locked;
         }
+    }
+
+    /// <summary>
+    /// チュートリアル終了後の所持内容をインベントリへ適用する。
+    /// ここで設定した内容がそのまま本編へ引き継がれる。
+    ///
+    /// 内容は Resources 配下の TutorialLoadout アセットで定義する。
+    /// TutorialController は実行時生成で Inspector を持たないため、
+    /// トラップ Prefab の指定はアセット側でしか行えない。
+    /// アセットが見つからない場合は、従来どおり Arrow と Bomb を配る挙動へフォールバックする。
+    /// </summary>
+    private void ApplyPostTutorialLoadout()
+    {
+        if (_loadout == null)
+        {
+            _loadout = Resources.Load<TutorialLoadout>(_loadoutResourceName);
+        }
+
+        if (_loadout != null)
+        {
+            _loadout.ApplyTo(Inventory);
+            return;
+        }
+
+        Debug.LogWarning(
+            $"[TutorialController] Resources/{_loadoutResourceName} が見つからないため、" +
+            "チュートリアル終了後の所持内容を既定（Arrow と Bomb）で設定します。",
+            this
+        );
+
+        Inventory.SetSlot(true, 0, _arrowPrefab, _fallbackHotbarArrowCount);
+        Inventory.SetSlot(true, 1, _bombPrefab, _fallbackHotbarBombCount);
+        Inventory.SetSlot(false, 0, _arrowPrefab, _fallbackInventoryArrowCount);
+        Inventory.SetSlot(false, 1, _bombPrefab, _fallbackInventoryBombCount);
     }
 
     private void ClearInventory()

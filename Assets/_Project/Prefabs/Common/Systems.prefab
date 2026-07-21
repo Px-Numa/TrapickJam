@@ -118,7 +118,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _inputEnabled: 1
-  _rotationDirectionCount: 8
+  _rotationDirectionCount: 4
   _mouseAimDeltaThreshold: 0.5
   _mouseAimMinDistance: 0.3
   _mouseAimSuppressDuration: 1.5
