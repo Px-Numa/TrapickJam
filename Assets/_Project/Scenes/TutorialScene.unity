@@ -54178,7 +54178,7 @@ MonoBehaviour:
   _predictionBlinkPeriod: 2
   _predictionMinFade: 0.1
   _predictionMaxFade: 1
-  _placementDistance: 2.5
+  _placementDistance: 2
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
   _placedTrapLayerName: Trap
@@ -54212,7 +54212,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _inputEnabled: 1
-  _rotationDirectionCount: 8
+  _rotationDirectionCount: 4
   _mouseAimDeltaThreshold: 0.5
   _mouseAimMinDistance: 0.3
   _mouseAimSuppressDuration: 1.5
