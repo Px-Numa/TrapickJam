@@ -5,10 +5,20 @@ using UnityEngine.InputSystem;
 
 public sealed class MessageManager : MonoBehaviour
 {
+    [Header("Typewriter Sound")]
+    [SerializeField] private bool _typewriterSoundEnabled = true;
+    [SerializeField] [Range(0f, 1f)] private float _typewriterVolume = 0.12f;
+    [SerializeField] [Min(0.01f)] private float _typewriterMinimumInterval = 0.035f;
+    [SerializeField] [Min(100f)] private float _typewriterFrequency = 880f;
+    [SerializeField] [Min(0.005f)] private float _typewriterClipDuration = 0.025f;
+
     private readonly Queue<MessageSequence> _conversationQueue = new();
     private readonly Queue<MessageSequence> _hintQueue = new();
 
     private MessageRuntimeView _view;
+    private AudioSource _typewriterAudioSource;
+    private AudioClip _typewriterClip;
+    private float _nextTypewriterSoundTime;
     private MessageSequence _activeConversation;
     private MessageSequence _activeHint;
     private IDisposable _gameplayLockToken;
@@ -59,6 +69,7 @@ public sealed class MessageManager : MonoBehaviour
             _view = gameObject.AddComponent<MessageRuntimeView>();
         }
 
+        EnsureTypewriterAudio();
         _view.HintRetryRequested += HandleHintRetryRequested;
         _view.HintNextRequested += HandleHintNextRequested;
     }
@@ -162,12 +173,14 @@ public sealed class MessageManager : MonoBehaviour
     private void UpdateConversation()
     {
         MessagePage page = _activeConversation.Pages[_conversationPageIndex];
-        UpdateVisibleCharacters(
+        int previousVisibleCharacters = _visibleConversationCharacters;
+        int revealedCharacters = UpdateVisibleCharacters(
             page.Text,
             _activeConversation.CharactersPerSecond,
             ref _visibleConversationCharacters,
             ref _conversationCharacterProgress
         );
+        PlayTypewriterSoundIfNeeded(page.Text, previousVisibleCharacters, revealedCharacters);
         _view.ShowConversation(
             page.Speaker,
             page.Text,
@@ -333,7 +346,7 @@ public sealed class MessageManager : MonoBehaviour
         _hintRemainingSeconds = _activeHint.HintDisplaySeconds;
     }
 
-    private static void UpdateVisibleCharacters(
+    private static int UpdateVisibleCharacters(
         string text,
         float charactersPerSecond,
         ref int visibleCharacters,
@@ -343,7 +356,7 @@ public sealed class MessageManager : MonoBehaviour
 
         if (visibleCharacters >= textLength)
         {
-            return;
+            return 0;
         }
 
         characterProgress += charactersPerSecond * Time.unscaledDeltaTime;
@@ -351,11 +364,83 @@ public sealed class MessageManager : MonoBehaviour
 
         if (charactersToReveal <= 0)
         {
-            return;
+            return 0;
         }
 
         characterProgress -= charactersToReveal;
+        int previousVisibleCharacters = visibleCharacters;
         visibleCharacters = Mathf.Min(textLength, visibleCharacters + charactersToReveal);
+        return visibleCharacters - previousVisibleCharacters;
+    }
+
+    private void PlayTypewriterSoundIfNeeded(string text, int previousVisibleCharacters, int revealedCharacters)
+    {
+        if (!_typewriterSoundEnabled
+            || revealedCharacters <= 0
+            || _typewriterClip == null
+            || _typewriterAudioSource == null
+            || Time.unscaledTime < _nextTypewriterSoundTime
+            || !ContainsAudibleCharacter(text, previousVisibleCharacters, revealedCharacters))
+        {
+            return;
+        }
+
+        _typewriterAudioSource.pitch = UnityEngine.Random.Range(0.96f, 1.04f);
+        _typewriterAudioSource.PlayOneShot(_typewriterClip, _typewriterVolume);
+        _nextTypewriterSoundTime = Time.unscaledTime + _typewriterMinimumInterval;
+    }
+
+    private static bool ContainsAudibleCharacter(string text, int startIndex, int length)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        int endIndex = Mathf.Min(text.Length, startIndex + length);
+
+        for (int i = Mathf.Max(0, startIndex); i < endIndex; i++)
+        {
+            if (!char.IsWhiteSpace(text[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void EnsureTypewriterAudio()
+    {
+        if (_typewriterAudioSource == null)
+        {
+            _typewriterAudioSource = gameObject.AddComponent<AudioSource>();
+            _typewriterAudioSource.playOnAwake = false;
+            _typewriterAudioSource.loop = false;
+            _typewriterAudioSource.spatialBlend = 0f;
+            _typewriterAudioSource.ignoreListenerPause = true;
+        }
+
+        _typewriterClip ??= CreateToneClip("RuntimeTypewriterTick", _typewriterFrequency, _typewriterClipDuration);
+    }
+
+    private static AudioClip CreateToneClip(string name, float frequency, float duration)
+    {
+        const int sampleRate = 44100;
+        int sampleCount = Mathf.Max(1, Mathf.CeilToInt(sampleRate * duration));
+        float[] samples = new float[sampleCount];
+
+        for (int i = 0; i < sampleCount; i++)
+        {
+            float t = (float)i / sampleRate;
+            float progress = (float)i / sampleCount;
+            float envelope = 1f - progress;
+            samples[i] = Mathf.Sin(t * frequency * Mathf.PI * 2f) * envelope;
+        }
+
+        AudioClip clip = AudioClip.Create(name, sampleCount, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     private static bool WasAdvancePressed()

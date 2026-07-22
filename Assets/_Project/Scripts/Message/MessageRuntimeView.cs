@@ -17,6 +17,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
     private RawImage _conversationImage;
     private TextMeshProUGUI _conversationSpeaker;
     private TextMeshProUGUI _conversationBody;
+    private TextMeshProUGUI _conversationAdvanceIndicator;
     private GameObject _hintPanel;
     private GameObject _hintImageFrame;
     private RawImage _hintImage;
@@ -44,6 +45,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
         _conversationSpeaker.gameObject.SetActive(!string.IsNullOrWhiteSpace(speaker));
         _conversationSpeaker.text = speaker;
         SetText(_conversationBody, text, visibleCharacters);
+        SetConversationAdvanceIndicatorVisible(visibleCharacters >= GetTextLength(text));
     }
 
     public void HideConversation()
@@ -52,6 +54,8 @@ public sealed class MessageRuntimeView : MonoBehaviour
         {
             _conversationPanel.SetActive(false);
         }
+
+        SetConversationAdvanceIndicatorVisible(false);
     }
 
     public void ShowHint(string speaker, string text, int visibleCharacters, Texture characterImage)
@@ -143,7 +147,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
             parent,
             ConversationAnchorMin,
             ConversationAnchorMax,
-            new Color(0.04f, 0.05f, 0.08f, 0.90f)
+            new Color(0.015f, 0.018f, 0.028f, 0.96f)
         );
 
         _conversationImageFrame = CreatePanel(
@@ -171,10 +175,23 @@ public sealed class MessageRuntimeView : MonoBehaviour
             "Body",
             _conversationPanel.transform,
             new Vector2(0.23f, 0.12f),
-            new Vector2(0.96f, 0.70f),
+            new Vector2(0.91f, 0.70f),
             34f,
-            FontStyles.Normal
+            FontStyles.Bold
         );
+
+        _conversationAdvanceIndicator = CreateText(
+            "AdvanceIndicator",
+            _conversationPanel.transform,
+            new Vector2(0.92f, 0.07f),
+            new Vector2(0.97f, 0.24f),
+            34f,
+            FontStyles.Bold
+        );
+        _conversationAdvanceIndicator.text = "▼";
+        _conversationAdvanceIndicator.alignment = TextAlignmentOptions.Center;
+        _conversationAdvanceIndicator.color = new Color(1f, 1f, 1f, 0.88f);
+        _conversationAdvanceIndicator.gameObject.SetActive(false);
     }
 
     private void BuildHint(Transform parent)
@@ -184,7 +201,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
             parent,
             HintAnchorMin,
             HintAnchorMax,
-            new Color(0.025f, 0.03f, 0.045f, 0.86f)
+            new Color(0.012f, 0.016f, 0.026f, 0.94f)
         );
 
         _hintImageFrame = CreatePanel(
@@ -217,7 +234,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
             new Vector2(0.28f, 0.13f),
             new Vector2(0.76f, 0.77f),
             25f,
-            FontStyles.Normal
+            FontStyles.Bold
         );
         _hintBody.enableAutoSizing = true;
         _hintBody.fontSizeMin = 18f;
@@ -272,6 +289,20 @@ public sealed class MessageRuntimeView : MonoBehaviour
         label.alignment = TextAlignmentOptions.Center;
 
         return buttonObject.GetComponent<Button>();
+    }
+
+    private void SetConversationAdvanceIndicatorVisible(bool visible)
+    {
+        if (_conversationAdvanceIndicator != null
+            && _conversationAdvanceIndicator.gameObject.activeSelf != visible)
+        {
+            _conversationAdvanceIndicator.gameObject.SetActive(visible);
+        }
+    }
+
+    private static int GetTextLength(string text)
+    {
+        return string.IsNullOrEmpty(text) ? 0 : text.Length;
     }
 
     private static GameObject CreatePanel(

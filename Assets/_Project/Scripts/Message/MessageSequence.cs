@@ -40,7 +40,7 @@ public sealed class MessageSequence : ScriptableObject
 {
     [SerializeField] private MessageDisplayMode _displayMode = MessageDisplayMode.Conversation;
     [Min(1.0f)]
-    [SerializeField] private float _charactersPerSecond = 40.0f;
+    [SerializeField] private float _charactersPerSecond = 30.0f;
     [Min(0.1f)]
     [SerializeField] private float _hintDisplaySeconds = 4.0f;
     // 会話全体で使う基本画像。ページ側の上書きがある場合はそちらを優先する。

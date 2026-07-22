@@ -53,62 +53,64 @@ public sealed class TutorialController : MonoBehaviour
 
     [Header("Opening Message")]
     [SerializeField] private Texture2D _messageCharacterImage;
-    [SerializeField] [Min(1f)] private float _messageCharactersPerSecond = 42f;
+    [SerializeField] [Min(1f)] private float _messageCharactersPerSecond = 28f;
+    [SerializeField] [Min(0)] private int _openingGuideSlimeFocusPageIndex = 1;
     [SerializeField] [TextArea(3, 8)] private string[] _openingMessages =
     {
-        "それじゃあ、チュートリアルを始めよう。",
-        "あそこにスライムがいるね。まずはあの子の近くまで行ってみよう。"
+        "ようやく目的のダンジョンについたね...\nちょっと怖いけど、トラップを宣伝するために全力でサポートするよ！",
+        "あ、あそこにスライムがいるね。試しに近づいてみようか。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _approachCompleteMessages =
     {
-        "いいね、ちゃんと近づけた！ あのスライム、こっちにはまだ気づいてないみたい。",
-        "ここから罠を使った動きを少しずつ見ていこう。"
+        "どうやらこのスライム、こっちにはまだ気づいてないみたい...",
+        "今のうちにトラップを上手においてぶっ倒しちゃおう！"
     };
 
     [SerializeField] [TextArea(3, 8)] private string[] _combatIntroMessages =
     {
-        "次は罠を使って、スライムの動きをコントロールしてみよう。",
-        "まずはインベントリから罠を持ってきて、画面下のホットバーに準備しよう。"
+        "って、まだトラップが手元になかったね。",
+        "まずはインベントリからトラップを取り出してみよう。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _trapInventoryIntroMessages =
     {
         "インベントリの左上に、矢印トラップが2つとボムトラップが1つ入っているよ。",
-        "この3つを画面下のホットバーへドラッグして、すぐ置けるようにしてみよう。"
+        "これらを画面下のホットバーへドラッグして、設置ができるようにしてみよう。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _hotbarReadyMessages =
     {
-        "いいね。ホットバーに入った罠は、数字キーかマウスホイールで選べるよ。",
-        "準備できたら、もう一度Eキーでインベントリを閉じよう。"
+        "いいね。ホットバーに入ったトラップは、数字キーかマウスホイールで選べるよ。",
+        "さて、準備できたら、もう一度Eキーでインベントリを閉じよう。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _comboPlacementIntroMessages =
     {
-        "今度は罠を組み合わせて置いてみよう。",
-        "床に出ている罠の影と同じ種類・向きになるように、矢印を2つ、ボムを1つ置いてみて。"
+        "今度はトラップを組み合わせて置いてみよう。",
+        "床に出ているトラップの影と同じ種類・向きになるように、矢印を2つ、ボムを1つ置いてみて。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _comboReadyMessages =
     {
-        "よし、うまくコンボになりそう。",
-        "この形なら、スライムを誘導したときに気持ちよく罠がつながるはず。"
+        "よし、うまくトラップを設置できたね。",
+        "この形なら、スライムを誘導したときに気持ちよくトラップコンボがつながるはずだよ！"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _decoyIntroMessages =
     {
-        "次は、スライムの気を引くためにデコイを置いてみよう。",
-        "Qキーで出せるよ。デコイは一定時間、近くの敵を引きつけてくれる。"
+        "次は、スライムの気を引くためのデコイを置いてみよう。",
+        "デコイは一定時間、近くの敵を引きつけてくれるんだ。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _decoyNoticeMessages =
     {
-        "こちらに気づいたみたい。",
-        "スライムと罠の動きを、少し様子を見てみよう。"
+        "お！こちらに気づいたみたいだよ。",
+        "静かに、スライムとトラップの動きを見てみよう。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _dropPromptMessages =
     {
-        "倒したスライムが、何かを落としたみたい。",
-        "近づいて拾ってみよう。新しい罠が手に入るはず。"
+        "いい感じにコンボが決まったね！\nコンボをすればするほどいいことが起きるから、どんどん試すといいかもね！",
+        "...おや、さっそく倒したスライムが、何かを落としたみたい。",
+        "近づいて拾ってみよう。新しいトラップが手に入るはずだよ。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _tutorialFinishMessages =
     {
-        "いい感じに倒せたね。落ちた罠も拾えたみたい。",
-        "これでチュートリアルはおしまい。ここからは、いろんな罠で自由にコンボを組んでみよう。"
+        "たくさんトラップが拾えたね！",
+        "これでここから先も怖くないかな。\nここからは、いろんなトラップで自由にコンボを組んで敵を倒しちゃおう！"
     };
 
     [Header("Prefabs")]
@@ -163,6 +165,7 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] [Min(0.001f)] private float _decoyGuideMarkerHeight = 0.03f;
     [SerializeField] [Min(0f)] private float _decoyGuideMarkerHeightOffset = 0.03f;
     [SerializeField] [Min(0f)] private float _decoyNoticeDelayAfterSurprise = 0.35f;
+    [SerializeField] [Min(0f)] private float _dropPromptDelayAfterDefeat = 5.6f;
     [SerializeField] [Min(1)] private int _finishDropPickupCount = 6;
     [SerializeField] [Min(0)] private int _finishArrowExtraDropCount = 3;
     [SerializeField] [Min(0)] private int _finishHotbarStackCount = 5;
@@ -213,6 +216,7 @@ public sealed class TutorialController : MonoBehaviour
     private bool _tutorialFinishMessageActive;
     private GameObject _decoyGuideMarker;
     private Coroutine _decoyNoticeRoutine;
+    private Coroutine _dropPromptRoutine;
     private readonly List<TrapDropPickup> _finishDrops = new();
     private Vector3 _pendingFinishDropCenter;
     private int _finishDropsCollected;
@@ -239,6 +243,36 @@ public sealed class TutorialController : MonoBehaviour
     public TutorialStep CurrentStep => _currentStep;
 
     private InventoryModel Inventory => _inventoryProvider != null ? _inventoryProvider.Model : null;
+
+    public void ApplyDialogueOverrides(TutorialStageAssets assets)
+    {
+        if (assets == null)
+        {
+            return;
+        }
+
+        ApplyMessagesIfPresent(ref _openingMessages, assets.OpeningMessages);
+        ApplyMessagesIfPresent(ref _approachCompleteMessages, assets.ApproachCompleteMessages);
+        ApplyMessagesIfPresent(ref _combatIntroMessages, assets.CombatIntroMessages);
+        ApplyMessagesIfPresent(ref _trapInventoryIntroMessages, assets.TrapInventoryIntroMessages);
+        ApplyMessagesIfPresent(ref _hotbarReadyMessages, assets.HotbarReadyMessages);
+        ApplyMessagesIfPresent(ref _comboPlacementIntroMessages, assets.ComboPlacementIntroMessages);
+        ApplyMessagesIfPresent(ref _comboReadyMessages, assets.ComboReadyMessages);
+        ApplyMessagesIfPresent(ref _decoyIntroMessages, assets.DecoyIntroMessages);
+        ApplyMessagesIfPresent(ref _decoyNoticeMessages, assets.DecoyNoticeMessages);
+        ApplyMessagesIfPresent(ref _dropPromptMessages, assets.DropPromptMessages);
+        ApplyMessagesIfPresent(ref _tutorialFinishMessages, assets.TutorialFinishMessages);
+    }
+
+    private static void ApplyMessagesIfPresent(ref string[] target, string[] source)
+    {
+        if (source == null || source.Length == 0)
+        {
+            return;
+        }
+
+        target = source;
+    }
 
     public void Configure(
         PlayerMovement player,
@@ -325,7 +359,8 @@ public sealed class TutorialController : MonoBehaviour
             MessageManager.Instance.ConversationPageChanged += HandleConversationPageChanged;
         }
 
-        PrepareOpeningMessageTrigger();
+        PrepareOpeningMessage();
+        StartCoroutine(BeginOpeningWhenSceneTransitionReadyRoutine());
     }
 
     private void OnDestroy()
@@ -509,17 +544,24 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
-    private void PrepareOpeningMessageTrigger()
+    private void PrepareOpeningMessage()
     {
-        _waitingForOpeningClick = true;
+        _waitingForOpeningClick = false;
         _openingMessageActive = false;
         _hintView.Hide();
         _cameraController?.SetFollowTarget(_player.transform);
+        _cameraController?.SnapToCurrentMode();
 
         if (_trapPlacement != null)
         {
             _trapPlacement.SetInputEnabled(false);
         }
+    }
+
+    private IEnumerator BeginOpeningWhenSceneTransitionReadyRoutine()
+    {
+        yield return null;
+        ShowOpeningMessage();
     }
 
     private void ShowOpeningMessage()
@@ -610,7 +652,7 @@ public sealed class TutorialController : MonoBehaviour
 
     private void HandleConversationPageChanged(MessageSequence sequence, int pageIndex)
     {
-        if (sequence == _openingSequence && pageIndex == 1)
+        if (sequence == _openingSequence && pageIndex == _openingGuideSlimeFocusPageIndex)
         {
             FocusCameraOnGuideSlime();
         }
@@ -905,6 +947,27 @@ public sealed class TutorialController : MonoBehaviour
         _cameraController?.ReturnToFollowTarget();
         _decoyObserveComplete = true;
         _pendingFinishDropCenter = _activeEnemy != null ? _activeEnemy.transform.position : GetDecoyGuidePosition();
+        ScheduleDropPromptMessage();
+    }
+
+    private void ScheduleDropPromptMessage()
+    {
+        if (_dropPromptRoutine != null)
+        {
+            StopCoroutine(_dropPromptRoutine);
+        }
+
+        _dropPromptRoutine = StartCoroutine(ShowDropPromptAfterDefeatFeedbackRoutine());
+    }
+
+    private IEnumerator ShowDropPromptAfterDefeatFeedbackRoutine()
+    {
+        if (_dropPromptDelayAfterDefeat > 0f)
+        {
+            yield return new WaitForSecondsRealtime(_dropPromptDelayAfterDefeat);
+        }
+
+        _dropPromptRoutine = null;
         ShowDropPromptMessage();
     }
 
@@ -1374,6 +1437,7 @@ public sealed class TutorialController : MonoBehaviour
         _currentStep = TutorialStep.Decoy;
         _attemptFailed = false;
         _pendingStep = null;
+        SetPlayerControlsLocked(false);
         _trapPlacement.AdditionalPlacementValidator = null;
         _trapPlacement.SetInputEnabled(false);
         _inventoryWindow.InputEnabled = false;
@@ -1538,6 +1602,7 @@ public sealed class TutorialController : MonoBehaviour
         GameObject indicator = new GameObject("TutorialComboGuideDirection");
         indicator.transform.position = position + Vector3.up * _comboGuideDirectionHeightOffset;
         Material material = CreateComboGuideDirectionMaterial(_comboGuideDirectionColor);
+        float directionLength = GetComboGuideDirectionLength(prefab);
 
         LineRenderer line = indicator.AddComponent<LineRenderer>();
         line.useWorldSpace = true;
@@ -1549,8 +1614,8 @@ public sealed class TutorialController : MonoBehaviour
         line.startColor = _comboGuideDirectionColor;
         line.endColor = _comboGuideDirectionColor;
 
-        SetComboGuideDirectionPositions(line, position, rotation);
-        AddComboGuideDirectionChevrons(indicator.transform, position, rotation);
+        SetComboGuideDirectionPositions(line, position, rotation, directionLength);
+        AddComboGuideDirectionChevrons(indicator.transform, position, rotation, directionLength);
         return indicator;
     }
 
@@ -1579,7 +1644,16 @@ public sealed class TutorialController : MonoBehaviour
         return material;
     }
 
-    private void AddComboGuideDirectionChevrons(Transform parent, Vector3 position, Quaternion rotation)
+    private float GetComboGuideDirectionLength(TrapInstance prefab)
+    {
+        ILaunchPreviewProvider launchProvider = prefab != null
+            ? prefab.GetComponentInChildren<ILaunchPreviewProvider>(true)
+            : null;
+        float predictedLength = launchProvider != null ? launchProvider.GetPredictedLaunchDistance() : 0f;
+        return Mathf.Max(_comboGuideDirectionLength, predictedLength);
+    }
+
+    private void AddComboGuideDirectionChevrons(Transform parent, Vector3 position, Quaternion rotation, float directionLength)
     {
         Vector3 forward = GetFlatForward(rotation);
         Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
@@ -1590,8 +1664,8 @@ public sealed class TutorialController : MonoBehaviour
         {
             float t = (i + 1f) / (chevronCount + 1f);
             Vector3 center = position
-                - forward * (_comboGuideDirectionLength * HalfLengthMultiplier)
-                + forward * (_comboGuideDirectionLength * t)
+                - forward * (directionLength * HalfLengthMultiplier)
+                + forward * (directionLength * t)
                 + Vector3.up * (_comboGuideDirectionHeightOffset + 0.01f);
             GameObject chevron = new GameObject($"TutorialComboGuideChevron_{i + 1}");
             chevron.transform.SetParent(parent, false);
@@ -1610,7 +1684,7 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
-    private void SetComboGuideDirectionPositions(LineRenderer line, Vector3 position, Quaternion rotation)
+    private void SetComboGuideDirectionPositions(LineRenderer line, Vector3 position, Quaternion rotation, float directionLength)
     {
         Vector3 forward = GetFlatForward(rotation);
         Vector3 rightHeadDirection =
@@ -1618,8 +1692,8 @@ public sealed class TutorialController : MonoBehaviour
         Vector3 leftHeadDirection =
             Quaternion.AngleAxis(ReversedDirectionDegrees + _comboGuideDirectionHeadAngle, Vector3.up) * forward;
         Vector3 center = position + Vector3.up * _comboGuideDirectionHeightOffset;
-        Vector3 tail = center - forward * (_comboGuideDirectionLength * HalfLengthMultiplier);
-        Vector3 head = center + forward * (_comboGuideDirectionLength * HalfLengthMultiplier);
+        Vector3 tail = center - forward * (directionLength * HalfLengthMultiplier);
+        Vector3 head = center + forward * (directionLength * HalfLengthMultiplier);
 
         line.SetPosition(0, tail);
         line.SetPosition(1, head);
@@ -2136,6 +2210,7 @@ public sealed class TutorialController : MonoBehaviour
         _decoySpawner.AdditionalSpawnValidator = null;
         _decoySpawner.SpawnPositionOverride = null;
         StopDecoyNoticeRoutine();
+        StopDropPromptRoutine();
         HideDecoyGuideMarker();
         ClearFinishDrops();
         _basicPlacementZone.SetAvailable(false);
@@ -2251,6 +2326,17 @@ public sealed class TutorialController : MonoBehaviour
         _decoyNoticeRoutine = null;
     }
 
+    private void StopDropPromptRoutine()
+    {
+        if (_dropPromptRoutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(_dropPromptRoutine);
+        _dropPromptRoutine = null;
+    }
+
     private static void DestroyActiveDecoys()
     {
         DecoyController[] decoys = FindObjectsByType<DecoyController>(
@@ -2283,6 +2369,11 @@ public sealed class TutorialController : MonoBehaviour
 
         if (_player != null)
         {
+            if (locked)
+            {
+                _player.ForceIdle();
+            }
+
             _player.enabled = !locked;
         }
 

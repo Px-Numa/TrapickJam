@@ -84,6 +84,29 @@ public class TopDownCameraController : MonoBehaviour
         );
     }
 
+    public void SnapToCurrentMode()
+    {
+        _currentVelocity = Vector3.zero;
+
+        switch (_cameraMode)
+        {
+            case CameraMode.FollowTarget:
+                if (_followTarget == null)
+                {
+                    return;
+                }
+
+                transform.position = _followTarget.position + _followOffset;
+                transform.rotation = Quaternion.Euler(_followEulerAngles);
+                break;
+
+            case CameraMode.FixedArea:
+                transform.position = _fixedAreaCenter + _fixedAreaOffset;
+                transform.rotation = Quaternion.Euler(_fixedAreaEulerAngles);
+                break;
+        }
+    }
+
     public void SetFollowTarget(Transform target)
     {
         _followTarget = target;

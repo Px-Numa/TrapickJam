@@ -12190,6 +12190,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8219181686578345324, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_Color.a
+      value: 0.8235294
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -22195,7 +22199,7 @@ MonoBehaviour:
     _invalidRimColor: {r: 1, g: 0.25, b: 0.25, a: 1}
     _rimPower: 1.5
     _glowStrength: 0.1
-  _predictionDecalMaterial: {fileID: 0}
+  _predictionDecalMaterial: {fileID: 2100000, guid: 85967dce2922e0f47b678c6232b3e9a7, type: 2}
   _predictionLineWidth: 1.4
   _predictionChevronWorldLength: 0.45
   _predictionProjectionDepth: 2

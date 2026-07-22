@@ -24,8 +24,8 @@ public sealed class TutorialHintView : MonoBehaviour
     public void SetResetButtonVisible(bool visible)
     {
         MessageManager.Instance?.SetImmediateHintRetryAction(
-            visible ? RequestReset : null,
-            visible,
+            null,
+            false,
             "やり直す");
     }
 
