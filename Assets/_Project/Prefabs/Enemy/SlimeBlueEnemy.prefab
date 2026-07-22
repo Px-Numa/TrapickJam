@@ -80,7 +80,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d80266fc2a33bd241bf5d29efefea180, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  _detectionRange: 10
+  _detectionRange: 17
   _windupDuration: 0.7
   _windupRetreatSpeed: 1.7
   _chargeSpeed: 15
