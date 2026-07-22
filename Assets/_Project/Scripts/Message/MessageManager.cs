@@ -5,9 +5,7 @@ using UnityEngine.InputSystem;
 
 public sealed class MessageManager : MonoBehaviour
 {
-    // 会話はゲーム進行を止めるため、ヒントより優先して処理する。
     private readonly Queue<MessageSequence> _conversationQueue = new();
-    // ヒントはゲーム進行を止めず、表示中のヒントが終わったら次を出す。
     private readonly Queue<MessageSequence> _hintQueue = new();
 
     private MessageRuntimeView _view;
@@ -22,12 +20,16 @@ public sealed class MessageManager : MonoBehaviour
     private float _hintCharacterProgress;
     private float _hintRemainingSeconds;
     private int _conversationStartedFrame = -1;
+    private Action _immediateHintRetryAction;
+    private Action _immediateHintNextAction;
 
     public static MessageManager Instance { get; private set; }
     public bool IsConversationActive => _activeConversation != null;
 
     public event Action<MessageSequence> SequenceStarted;
     public event Action<MessageSequence> SequenceFinished;
+    public event Action<MessageSequence, int> ConversationPageChanged;
+    public event Action ConversationBecameIdle;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureInstance()
@@ -56,6 +58,9 @@ public sealed class MessageManager : MonoBehaviour
         {
             _view = gameObject.AddComponent<MessageRuntimeView>();
         }
+
+        _view.HintRetryRequested += HandleHintRetryRequested;
+        _view.HintNextRequested += HandleHintNextRequested;
     }
 
     private void OnDestroy()
@@ -63,6 +68,12 @@ public sealed class MessageManager : MonoBehaviour
         if (Instance != this)
         {
             return;
+        }
+
+        if (_view != null)
+        {
+            _view.HintRetryRequested -= HandleHintRetryRequested;
+            _view.HintNextRequested -= HandleHintNextRequested;
         }
 
         _gameplayLockToken?.Dispose();
@@ -97,7 +108,6 @@ public sealed class MessageManager : MonoBehaviour
 
         if (sequence.DisplayMode == MessageDisplayMode.Conversation)
         {
-            // 会話は入力ロックをすぐ有効にしたいので、待ちがなければ即開始する。
             if (_activeConversation == null && _conversationQueue.Count == 0)
             {
                 StartConversation(sequence);
@@ -111,6 +121,42 @@ public sealed class MessageManager : MonoBehaviour
         {
             _hintQueue.Enqueue(sequence);
         }
+    }
+
+    public void ShowImmediateHint(string speaker, string text, Texture characterImage)
+    {
+        _hintQueue.Clear();
+        _activeHint = null;
+        _visibleHintCharacters = GetTextLength(text);
+        _hintCharacterProgress = 0f;
+        _hintRemainingSeconds = float.PositiveInfinity;
+        _view.ShowHint(speaker, text, _visibleHintCharacters, characterImage);
+    }
+
+    public void SetImmediateHintRetryAction(Action action, bool visible, string label = "やり直す")
+    {
+        _immediateHintRetryAction = visible ? action : null;
+        _view.SetHintRetryVisible(visible, label);
+    }
+
+    public void SetImmediateHintNextAction(Action action, bool visible, string label = "次へ")
+    {
+        _immediateHintNextAction = visible ? action : null;
+        _view.SetHintNextVisible(visible, label);
+    }
+
+    public void HideImmediateHint()
+    {
+        if (_activeHint != null)
+        {
+            return;
+        }
+
+        _view.HideHint();
+        _view.SetHintRetryVisible(false);
+        _view.SetHintNextVisible(false);
+        _immediateHintRetryAction = null;
+        _immediateHintNextAction = null;
     }
 
     private void UpdateConversation()
@@ -138,9 +184,8 @@ public sealed class MessageManager : MonoBehaviour
 
         if (_visibleConversationCharacters < textLength)
         {
-            // 文章表示中の決定入力はページ送りではなく全文表示に使う。
             _visibleConversationCharacters = textLength;
-            _conversationCharacterProgress = 0.0f;
+            _conversationCharacterProgress = 0f;
             _view.ShowConversation(
                 page.Speaker,
                 page.Text,
@@ -159,6 +204,7 @@ public sealed class MessageManager : MonoBehaviour
         }
 
         ResetConversationPage();
+        ConversationPageChanged?.Invoke(_activeConversation, _conversationPageIndex);
     }
 
     private void UpdateHint()
@@ -180,7 +226,7 @@ public sealed class MessageManager : MonoBehaviour
             ref _visibleHintCharacters,
             ref _hintCharacterProgress
         );
-        _view.ShowHint(page.Text, _visibleHintCharacters, _activeHint.GetCharacterImage(page));
+        _view.ShowHint(page.Speaker, page.Text, _visibleHintCharacters, _activeHint.GetCharacterImage(page));
 
         if (_visibleHintCharacters < GetTextLength(page.Text))
         {
@@ -189,7 +235,7 @@ public sealed class MessageManager : MonoBehaviour
 
         _hintRemainingSeconds -= Time.unscaledDeltaTime;
 
-        if (_hintRemainingSeconds > 0.0f)
+        if (_hintRemainingSeconds > 0f)
         {
             return;
         }
@@ -209,7 +255,6 @@ public sealed class MessageManager : MonoBehaviour
     {
         if (_activeHint != null)
         {
-            // 会話中はヒントを隠す。状態は保持して、会話終了後に続きから再表示する。
             _view.HideHint();
         }
 
@@ -219,6 +264,7 @@ public sealed class MessageManager : MonoBehaviour
         _gameplayLockToken = GameplayLock.Acquire();
         ResetConversationPage();
         SequenceStarted?.Invoke(sequence);
+        ConversationPageChanged?.Invoke(sequence, _conversationPageIndex);
     }
 
     private void FinishConversation()
@@ -230,14 +276,26 @@ public sealed class MessageManager : MonoBehaviour
         _gameplayLockToken = null;
         SequenceFinished?.Invoke(finished);
 
+        if (_activeConversation != null)
+        {
+            return;
+        }
+
         if (_conversationQueue.Count > 0)
         {
             StartConversation(_conversationQueue.Dequeue());
+            return;
         }
+
+        ConversationBecameIdle?.Invoke();
     }
 
     private void StartHint(MessageSequence sequence)
     {
+        _view.SetHintRetryVisible(false);
+        _view.SetHintNextVisible(false);
+        _immediateHintRetryAction = null;
+        _immediateHintNextAction = null;
         _activeHint = sequence;
         _hintPageIndex = 0;
         ResetHintPage();
@@ -252,16 +310,26 @@ public sealed class MessageManager : MonoBehaviour
         SequenceFinished?.Invoke(finished);
     }
 
+    private void HandleHintRetryRequested()
+    {
+        _immediateHintRetryAction?.Invoke();
+    }
+
+    private void HandleHintNextRequested()
+    {
+        _immediateHintNextAction?.Invoke();
+    }
+
     private void ResetConversationPage()
     {
         _visibleConversationCharacters = 0;
-        _conversationCharacterProgress = 0.0f;
+        _conversationCharacterProgress = 0f;
     }
 
     private void ResetHintPage()
     {
         _visibleHintCharacters = 0;
-        _hintCharacterProgress = 0.0f;
+        _hintCharacterProgress = 0f;
         _hintRemainingSeconds = _activeHint.HintDisplaySeconds;
     }
 
@@ -278,7 +346,6 @@ public sealed class MessageManager : MonoBehaviour
             return;
         }
 
-        // 会話でGameplayLockが有効でも文字送りは止めない。
         characterProgress += charactersPerSecond * Time.unscaledDeltaTime;
         int charactersToReveal = Mathf.FloorToInt(characterProgress);
 

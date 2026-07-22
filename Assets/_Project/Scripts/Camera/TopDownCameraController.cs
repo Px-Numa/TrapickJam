@@ -26,6 +26,12 @@ public class TopDownCameraController : MonoBehaviour
     [SerializeField] private float _rotationSmoothSpeed = 12.0f;
 
     private Vector3 _currentVelocity;
+    private Transform _defaultFollowTarget;
+
+    private void Awake()
+    {
+        _defaultFollowTarget = _followTarget;
+    }
 
     private void LateUpdate()
     {
@@ -81,6 +87,18 @@ public class TopDownCameraController : MonoBehaviour
     public void SetFollowTarget(Transform target)
     {
         _followTarget = target;
+        _defaultFollowTarget = target;
+        _cameraMode = CameraMode.FollowTarget;
+    }
+
+    public void FocusTemporaryTarget(Transform target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        _followTarget = target;
         _cameraMode = CameraMode.FollowTarget;
     }
 
@@ -92,6 +110,11 @@ public class TopDownCameraController : MonoBehaviour
 
     public void ReturnToFollowTarget()
     {
+        if (_defaultFollowTarget != null)
+        {
+            _followTarget = _defaultFollowTarget;
+        }
+
         _cameraMode = CameraMode.FollowTarget;
     }
 }

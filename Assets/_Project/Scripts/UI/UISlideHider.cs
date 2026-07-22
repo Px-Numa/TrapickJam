@@ -8,6 +8,7 @@ public class UISlideHider : MonoBehaviour
     [SerializeField] private float _duration = 0.2f;
     [SerializeField] private Ease _ease = Ease.InOutQuad;
     [SerializeField] private float _margin = 30f;
+    [SerializeField] private bool _collectRecursively = true;
 
     private RectTransform _canvasRect;
 
@@ -16,11 +17,19 @@ public class UISlideHider : MonoBehaviour
 
     // 元の位置
     private readonly Dictionary<RectTransform, Vector2> _originalPositions = new();
+    private bool _isHidden;
 
     private void Awake()
     {
         if (_canvas == null)
             _canvas = GetComponentInParent<Canvas>();
+
+        if (_canvas == null)
+        {
+            Debug.LogWarning($"{nameof(UISlideHider)} requires a parent Canvas.", this);
+            enabled = false;
+            return;
+        }
 
         _canvasRect = _canvas.GetComponent<RectTransform>();
     }
@@ -33,7 +42,16 @@ public class UISlideHider : MonoBehaviour
         _uiElements.Clear();
         _originalPositions.Clear();
 
-        CollectChildren(transform);
+        if (_collectRecursively)
+        {
+            CollectChildren(transform);
+        }
+        else
+        {
+            CollectDirectChildren(transform);
+        }
+
+        AddExternalElement(OperationHintDisplay.Root);
 
         foreach (RectTransform rt in _uiElements)
         {
@@ -46,7 +64,13 @@ public class UISlideHider : MonoBehaviour
     /// </summary>
     public void HideAllChildren()
     {
+        if (_canvasRect == null || _isHidden)
+        {
+            return;
+        }
+
         CacheUIElements();
+        _isHidden = true;
         float canvasHalfHeight = _canvasRect.rect.height * 0.5f;
 
         foreach (RectTransform rt in _uiElements)
@@ -83,18 +107,46 @@ public class UISlideHider : MonoBehaviour
     /// </summary>
     public void ShowAllChildren()
     {
+        if (!_isHidden)
+        {
+            return;
+        }
+
         foreach (RectTransform rt in _uiElements)
         {
+            if (rt == null || !_originalPositions.TryGetValue(rt, out Vector2 originalPosition))
+            {
+                continue;
+            }
+
             rt.DOKill();
 
-            rt.DOAnchorPos(_originalPositions[rt], _duration)
+            rt.DOAnchorPos(originalPosition, _duration)
               .SetEase(_ease);
         }
+
+        _isHidden = false;
+    }
+
+    public void SetCollectRecursively(bool collectRecursively)
+    {
+        _collectRecursively = collectRecursively;
     }
 
     /// <summary>
     /// 子のRectTransformを再帰的に収集
     /// </summary>
+    private void CollectDirectChildren(Transform parent)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.TryGetComponent(out RectTransform rt))
+            {
+                _uiElements.Add(rt);
+            }
+        }
+    }
+
     private void CollectChildren(Transform parent)
     {
         foreach (Transform child in parent)
@@ -106,5 +158,18 @@ public class UISlideHider : MonoBehaviour
 
             CollectChildren(child);
         }
+    }
+
+    private void AddExternalElement(RectTransform rectTransform)
+    {
+        if (rectTransform == null
+            || rectTransform == transform
+            || rectTransform.IsChildOf(transform)
+            || _uiElements.Contains(rectTransform))
+        {
+            return;
+        }
+
+        _uiElements.Add(rectTransform);
     }
 }
