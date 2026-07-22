@@ -43,8 +43,8 @@ public class CrossbowTrap : MonoBehaviour
     [SerializeField] private float _warpForwardMargin = 0.5f; // エリア始端からの最小ワープ距離（m）。本体へのめり込み防止
 
     [Header("吹っ飛ばし")]
-    [SerializeField] private float _launchDistance = 3f;      // ワープ位置（被弾位置）からの固定飛距離（m）
-    [SerializeField] private float _launchDuration = 0.45f;   // 吹っ飛びの所要時間（秒）。飛距離からの初速・減速逆算に使用
+    [SerializeField, Min(0.01f)] private float _launchDistance = 3f;      // ワープ位置（被弾位置）からの固定飛距離（m）。減速度はこの距離と速度から逆算する
+    [SerializeField, Min(0f)] private float _launchSpeed = 4f;            // 吹っ飛びの水平初速（m/s）。距離を保ったまま速度だけ変えたい場合はここを調整する
     [SerializeField] private float _launchVerticalSpeed = 2.5f; // 吹っ飛び時の垂直初速（m/s）。低空水平の軌道にするため低めに設定
     [SerializeField] private float _launchMinAirTime = 0.15f;  // 最低滞空時間（秒）。着地判定による即終了を防ぐ
 
@@ -65,7 +65,6 @@ public class CrossbowTrap : MonoBehaviour
     [SerializeField] private Animator _animator;             // 発射アニメーション用。Crossbow 子（fbx）に付与し Fire トリガーで再生
 
     // 吹っ飛び所要時間の下限値（秒）。Inspector で 0 以下が設定された場合の 0 除算防止
-    private const float MinLaunchDuration = 0.01f;
 
     private BoxCollider _pickupCollider;         // ルートの本体サイズ回収受付用トリガー（Awake でキャッシュ）
     private TrapInstance _trapInstance;          // 回収・破棄を担うトラップ本体情報
@@ -231,10 +230,10 @@ public class CrossbowTrap : MonoBehaviour
             _animator.SetTrigger(FireHash);
         }
 
-        // --- 吹っ飛ばし（ワープ位置から前方へ固定距離 _launchDistance。飛距離から初速・減速を逆算：DynamiteTrap 方式） ---
-        float launchDuration = Mathf.Max(_launchDuration, MinLaunchDuration);
-        float horizontalSpeed = 2f * _launchDistance / launchDuration;
-        float deceleration = horizontalSpeed / launchDuration;
+        // --- 吹っ飛ばし（ワープ位置から前方へ固定距離 _launchDistance。距離と速度から減速度を逆算） ---
+        // 距離 D = 初速² / (2 × 減速度) を減速度について解いたもの（_launchDistance は Min(0.01) で 0 除算を防ぐ）。
+        float horizontalSpeed = _launchSpeed;
+        float deceleration = _launchSpeed * _launchSpeed / (2f * _launchDistance);
         Vector3 initialVelocity = forward * horizontalSpeed + Vector3.up * _launchVerticalSpeed;
 
         LaunchMovement movement = new LaunchMovement(initialVelocity, deceleration, 0f);
@@ -247,7 +246,7 @@ public class CrossbowTrap : MonoBehaviour
         {
             enemy.SuppressNextDamageFeedback();
         }
-        enemy.TakeDamage(_damage, _elementComponent?.Element);
+        enemy.TakeDamage(_damage, _elementComponent?.Element, combo);
         enemy.ReserveStun(_stunDuration);
 
         // --- 矢の軌跡（光の線）を発射口→ワープ位置へ表示 ---

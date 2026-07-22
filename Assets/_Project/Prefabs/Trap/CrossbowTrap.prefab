@@ -104,8 +104,8 @@ MonoBehaviour:
   _sensorCollider: {fileID: 5000000000000000053}
   _warpForwardMargin: 0.5
   _launchDistance: 3
-  _launchDuration: 0.45
-  _launchVerticalSpeed: 2.5
+  _launchSpeed: 4
+  _launchVerticalSpeed: 0.75
   _launchMinAirTime: 0.15
   _fireCooldownDuration: 1
   _centerLineTransform: {fileID: 5000000000000000042}

@@ -121,11 +121,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26283ba78dd79684aa86e587b4c7a7db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
+  _mode: 1
   _launchAngleDeg: 88
-  _initialSpeed: 20
-  _deceleration: 0
-  _terminalSpeed: 0
+  _launchSpeed: 11
   _minAirTime: 0.3
+  _launchDistance: 1
+  _terminalSpeed: 0
 --- !u!95 &-7183618991148661708
 Animator:
   serializedVersion: 7
