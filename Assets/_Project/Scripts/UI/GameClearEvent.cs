@@ -12,6 +12,11 @@ public class GameClearEvent : MonoBehaviour
     [SerializeField] private ResultWindow _resultWindow;
     [SerializeField] private Volume _volume;
     [SerializeField] private UISlideHider _hider;
+    [SerializeField] private AudioSource _effect; //ゲームクリア効果音を流すスピーカー
+    [SerializeField] private AudioClip _ping; //ピコーン
+    [SerializeField] private AudioClip _cheers; //歓声
+    [SerializeField] private AudioClip _applause; //拍手
+
     DepthOfField dof;
     private IDisposable _gameplayLockToken;
     private void Start()
@@ -54,6 +59,9 @@ public class GameClearEvent : MonoBehaviour
         Debug.Log("無音完了");
 
         //クリアBGMを流す
+        _effect.PlayOneShot(_ping);
+        _effect.PlayOneShot(_cheers);
+        _effect.PlayOneShot(_applause);
         yield return BGMManager.Instance?.FadeInAsync(_clearBgm, 0.0f);
 
         //間を発生
