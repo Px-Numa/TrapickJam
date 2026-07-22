@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using DG.Tweening;
 
 public class GameClearEvent : MonoBehaviour
 {
@@ -16,6 +17,7 @@ public class GameClearEvent : MonoBehaviour
     [SerializeField] private AudioClip _ping; //ピコーン
     [SerializeField] private AudioClip _cheers; //歓声
     [SerializeField] private AudioClip _applause; //拍手
+    [SerializeField] private RectTransform _gameClearText;
 
     DepthOfField dof;
     private IDisposable _gameplayLockToken;
@@ -59,10 +61,14 @@ public class GameClearEvent : MonoBehaviour
         Debug.Log("無音完了");
 
         //クリア効果音とBGMを流す
+        _gameClearText.DOScale(new Vector3(1, 1, 1), 0.5f)
+            .SetEase(Ease.OutBack);
         _effect.PlayOneShot(_ping);
         _effect.PlayOneShot(_cheers);
         _effect.PlayOneShot(_applause);
-        yield return new WaitForSeconds(3.5f);
+        yield return new WaitForSeconds(3.0f);
+        _gameClearText.DOScale(new Vector3(0, 0, 0), 0.5f)
+            .SetEase(Ease.InOutBack);
         yield return BGMManager.Instance?.FadeInAsync(_clearBgm, 0.0f);
 
         //間を発生
