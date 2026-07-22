@@ -18,7 +18,11 @@ internal static class MagicPunchTrapSetup
     [InitializeOnLoadMethod]
     private static void CreateMissingPrefabOnReload()
     {
-        if (!SessionState.GetBool(SetupVersionKey, false))
+        // 既にPrefabが存在する場合は起動時に作り直さない。
+        // 毎回一時GameObjectを生成・破棄すると、Inspectorが破棄済みTransformを
+        // 参照したままになりSerializedObjectNotCreatableExceptionが発生することがある。
+        bool prefabIsMissing = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null;
+        if (prefabIsMissing && !SessionState.GetBool(SetupVersionKey, false))
         {
             SessionState.SetBool(SetupVersionKey, true);
             EditorApplication.delayCall += CreateAssets;
@@ -42,8 +46,16 @@ internal static class MagicPunchTrapSetup
         AnimatorController controller = CreateController(clip);
         GameObject root = BuildPrefabContents(purple, blue, dark, skin, skinLight, controller);
 
+        // Prefabの上書き保存では、既存Prefab自身や内部のRendererが置き換えられる。
+        // 保存後に選択解除するとInspectorのOnEnableが先に走ってしまうため、
+        // 保存前に選択対象とEditorキャッシュを空にする。
+        Selection.objects = new Object[0];
+        ActiveEditorTracker.sharedTracker.ForceRebuild();
+
         PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+
         Object.DestroyImmediate(root);
+
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log($"[MagicPunchTrap] Created {PrefabPath}");
