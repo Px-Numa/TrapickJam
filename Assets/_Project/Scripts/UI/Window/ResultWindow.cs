@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using DG.Tweening;
 
 /// <summary>
 /// リザルト画面を管理するクラス。
@@ -7,6 +9,7 @@ using UnityEngine.InputSystem;
 public class ResultWindow : UIWindowBase
 {
     [SerializeField] private ConfirmDialogWindow _confirmDialogWindow; //タイトルに戻る確認ダイアログ
+    [SerializeField] private Image _resultDisplay; //リザルト画面
 
     /// <summary>
     /// 毎フレーム入力を監視する。
@@ -24,6 +27,7 @@ public class ResultWindow : UIWindowBase
         if(base.Open())
         {
             TimeController.Pause();
+            _resultDisplay.DOFade(1, 0.5f).SetUpdate(true);
             return true;
         }
         else return false;

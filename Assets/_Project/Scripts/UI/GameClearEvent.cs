@@ -57,7 +57,7 @@ public class GameClearEvent : MonoBehaviour
         _hider.HideAllChildren();
 
         //間を発生
-        yield return new WaitForSeconds(2.0f);
+        yield return new WaitForSecondsRealtime(2.0f);
         Debug.Log("無音完了");
 
         //クリア効果音とBGMを流す
@@ -66,13 +66,13 @@ public class GameClearEvent : MonoBehaviour
         _effect.PlayOneShot(_ping);
         _effect.PlayOneShot(_cheers);
         _effect.PlayOneShot(_applause);
-        yield return new WaitForSeconds(3.0f);
+        yield return new WaitForSecondsRealtime(3.0f);
         _gameClearText.DOScale(new Vector3(0, 0, 0), 0.5f)
             .SetEase(Ease.InOutBack);
         yield return BGMManager.Instance?.FadeInAsync(_clearBgm, 0.0f);
 
         //間を発生
-        yield return new WaitForSeconds(2.0f);
+        yield return new WaitForSecondsRealtime(2.0f);
         Debug.Log("無音完了");
 
         //3D空間をぼかす
@@ -80,6 +80,8 @@ public class GameClearEvent : MonoBehaviour
 
         //リザルト画面を開く
         OpenResultWindow();
+
+        yield return null;
     }
 
     private void OpenResultWindow()
