@@ -409,7 +409,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 505237f03e0943b40ac169e115cb8cef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameClearEvent
-  _clearBgm: {fileID: 8300000, guid: 5e039064ed6acbf489fd11ee3b9c4b3f, type: 3}
+  _clearBgm: {fileID: 8300000, guid: 3c581a0fe1cb11748b9fb708d6586aa1, type: 3}
   _uiManager: {fileID: 6434757860264845828}
   _resultWindow: {fileID: 1360600906780906483}
   _volume: {fileID: 1348682916507475372}
@@ -418,6 +418,7 @@ MonoBehaviour:
   _ping: {fileID: 8300000, guid: fcaa2c527416b494bbae602627845087, type: 3}
   _cheers: {fileID: 8300000, guid: 6d6620d935d2cd6438c17301fc2f31e3, type: 3}
   _applause: {fileID: 8300000, guid: 8f8c5ab1a0db61e4ab01e1a86f9afc4b, type: 3}
+  _clearbgm: {fileID: 8300000, guid: 3c581a0fe1cb11748b9fb708d6586aa1, type: 3}
 --- !u!82 &4397087950179642017
 AudioSource:
   m_ObjectHideFlags: 0

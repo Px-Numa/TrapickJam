@@ -58,10 +58,11 @@ public class GameClearEvent : MonoBehaviour
         yield return new WaitForSeconds(2.0f);
         Debug.Log("無音完了");
 
-        //クリアBGMを流す
+        //クリア効果音とBGMを流す
         _effect.PlayOneShot(_ping);
         _effect.PlayOneShot(_cheers);
         _effect.PlayOneShot(_applause);
+        yield return new WaitForSeconds(3.5f);
         yield return BGMManager.Instance?.FadeInAsync(_clearBgm, 0.0f);
 
         //間を発生
