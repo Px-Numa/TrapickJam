@@ -9,7 +9,6 @@ public class GolemBehaviour :
     [SerializeField] private float _attackRange = 2.0f;
     [SerializeField, Range(0f, 180f)] private float _attackAngle = 100f;
     [SerializeField] private Transform _visualRoot;
-    [SerializeField] private float _attackTurnSpeed = 10f;
 
     private IEnemyContext _context;
     private Vector3 _moveDirection;
@@ -104,7 +103,7 @@ public class GolemBehaviour :
 
     public bool TryStartAttack()
     {
-        if (!IsAttackTargetInRange())
+        if (!CanHitAttackTarget())
         {
             return false;
         }
@@ -154,15 +153,23 @@ public class GolemBehaviour :
         bool isPunch =
             stateInfo.IsName("Golem_Punch");
 
+        if (!_attackAnimationStarted)
+        {
+            if (isPunch)
+            {
+                _attackAnimationStarted = true;
+            }
+
+            return false;
+        }
+
         if (isPunch)
         {
-            _attackAnimationStarted = true;
-
             return !_animator.IsInTransition(0)
                 && stateInfo.normalizedTime >= 0.95f;
         }
 
-        return _attackAnimationStarted;
+        return true;
     }
 
     public void OnHopFinished()
@@ -312,7 +319,7 @@ public class GolemBehaviour :
 
         Vector3 forward =
             _visualRoot != null
-            ? _visualRoot.forward
+            ? -_visualRoot.forward
             : transform.forward;
 
         forward.y = 0f;

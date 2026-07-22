@@ -2,9 +2,14 @@ using UnityEngine;
 
 public class GolemAttackState : EnemyStateBase
 {
-    private const float AttackInterval = 1.1f;
+    private const float FirstHitDelay = 1.2f;
+
+    private const float AttackInterval = 0.3f;
 
     private float _attackTimer;
+
+    private bool _hasDamagedThisAttack;
+    private bool _isWaitingForNextAttack;
     private bool _shouldLeaveAttack;
 
     private GolemBehaviour GolemBehaviour =>
@@ -22,11 +27,7 @@ public class GolemAttackState : EnemyStateBase
 
         _shouldLeaveAttack = false;
 
-        GolemBehaviour?.FaceAttackTarget();
-
-        Enemy.Behaviour.PlayAttackAnimation();
-
-        _attackTimer = AttackInterval;
+        StartAttack();
     }
 
     public override void Tick()
@@ -35,44 +36,119 @@ public class GolemAttackState : EnemyStateBase
         Enemy.ApplyGravityOnly();
 
         if (GolemBehaviour != null
-            && !GolemBehaviour.IsPlayingAttackAnimation())
-        {
-            GolemBehaviour.FaceAttackTarget();
-        }
-
-        if (!Enemy.Behaviour.IsAttackTargetInRange())
+            && !GolemBehaviour.CanHitAttackTarget())
         {
             _shouldLeaveAttack = true;
         }
 
+        if (_isWaitingForNextAttack)
+        {
+            UpdateNextAttackWait();
+            return;
+        }
+
+        UpdateCurrentAttack();
+    }
+
+    public override void Exit()
+    {
+        Enemy.Behaviour.StopAttackAnimation();
+    }
+
+    private void StartAttack()
+    {
+        GolemBehaviour?.FaceAttackTarget();
+
+        _hasDamagedThisAttack = false;
+        _isWaitingForNextAttack = false;
+        _shouldLeaveAttack = false;
+
+        _attackTimer = FirstHitDelay;
+
+        Enemy.Behaviour.PlayAttackAnimation();
+    }
+
+    private void UpdateCurrentAttack()
+    {
+        if (!_hasDamagedThisAttack)
+        {
+            _attackTimer -= Time.deltaTime;
+
+            if (_attackTimer <= 0f)
+            {
+                _hasDamagedThisAttack = true;
+
+                if (!_shouldLeaveAttack)
+                {
+                    DamageTarget();
+                }
+            }
+        }
+
+        if (GolemBehaviour != null
+            && !GolemBehaviour.IsAttackAnimationFinished())
+        {
+            return;
+        }
+
         if (_shouldLeaveAttack)
         {
-            if (GolemBehaviour != null
-                && !GolemBehaviour.IsAttackAnimationFinished())
-            {
-                return;
-            }
+            ChangeToNextState();
+            return;
+        }
 
+        _isWaitingForNextAttack = true;
+        _attackTimer = AttackInterval;
+    }
+
+    private void UpdateNextAttackWait()
+    {
+        if (_shouldLeaveAttack)
+        {
             ChangeToNextState();
             return;
         }
 
         _attackTimer -= Time.deltaTime;
 
-        if (_attackTimer <= 0f)
+        if (_attackTimer > 0f)
         {
-
-            GolemBehaviour?.FaceAttackTarget();
-
-            Enemy.Behaviour.PlayAttackAnimation();
-
-            _attackTimer = AttackInterval;
+            return;
         }
+
+        StartAttack();
     }
 
-    public override void Exit()
+    private void DamageTarget()
     {
-        Enemy.Behaviour.StopAttackAnimation();
+        Transform target = Enemy.GetCurrentTarget();
+
+        if (target == null)
+        {
+            return;
+        }
+
+        if (GolemBehaviour != null
+            && !GolemBehaviour.CanHitAttackTarget())
+        {
+            return;
+        }
+
+        IChargeDamageable damageable =
+            target.GetComponentInParent<IChargeDamageable>();
+
+        if (damageable == null)
+        {
+            damageable =
+                target.GetComponentInChildren<IChargeDamageable>();
+        }
+
+        if (damageable == null)
+        {
+            return;
+        }
+
+        damageable.OnChargeHit();
     }
 
     private void ChangeToNextState()
