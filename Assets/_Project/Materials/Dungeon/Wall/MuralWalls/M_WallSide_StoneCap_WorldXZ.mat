@@ -20,8 +20,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_WallTop_StoneCap_WorldZY
-  m_Shader: {fileID: -6465566751694194690, guid: ad7ce765529703d4a84d4fb3bf236d86, type: 3}
+  m_Name: M_WallSide_StoneCap_WorldXZ
+  m_Shader: {fileID: -6465566751694194690, guid: 422db25ea4f24774881c7e44d2ccfc09, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -38,7 +38,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: b165571b4ff95a04f91eebea3cae9259, type: 3}
+        m_Texture: {fileID: 2800000, guid: 1d3adfafcda42bf4f8baf3702c9d62c2, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
@@ -100,7 +100,7 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _Brightness: 0.78
+    - _Brightness: 0.05
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
