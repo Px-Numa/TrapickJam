@@ -59,6 +59,12 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected CharacterController _characterController;
     protected Transform _playerTransform;
     private ComboTracker _comboTracker;
+
+    // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
+    // 敵プレハブごとに参照を持たせるとドリフトするため、静的にキャッシュして単一情報源とする。
+    private static ComboDamageTable _comboDamageTable;
+    // 上記テーブルのアセット名（Resources 直下、拡張子なし）。
+    private const string ComboDamageTableResourceName = "ComboDamageTable";
     protected Vector3 _verticalVelocity;
     private bool _pendingStun = false;
     private float _pendingStunDuration = 0f;
@@ -254,19 +260,22 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         ApplyGravityOnly();
     }
 
-    public void TakeDamage(int amount, ElementDefinition element = null)
+    // combo はこのダメージを与えたヒットのコンボ数（1始まり）。
+    // 0（既定）を渡すとコンボ倍率はかからない。コンボと無関係なダメージ源はこの既定を使う。
+    // コンボ倍率と弱点倍率は掛け算で重なる（例：3コンボ×弱点2倍 = 1.7×2 = 3.4倍）。
+    public void TakeDamage(int amount, ElementDefinition element = null, int combo = 0)
     {
         if (_isDead || amount <= 0)
         {
             return;
         }
 
-        int finalDamage =
-            IsWeakTo(element)
-            ? amount * _weaknessMultiplier
-            : amount;
+        float comboMultiplier = GetComboMultiplier(combo);
+        float weaknessMultiplier = IsWeakTo(element) ? _weaknessMultiplier : 1f;
 
-    
+        // 端数は四捨五入。倍率はいずれも1以上のため、finalDamage は元の amount を下回らない。
+        int finalDamage = Mathf.RoundToInt(amount * comboMultiplier * weaknessMultiplier);
+
         _currentHp -= finalDamage;
 
 
@@ -318,6 +327,33 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     public void StopMovement()
     {
         _currentChargeSpeed = 0f;
+    }
+
+    // 指定コンボ数に対応するダメージ倍率を返す。
+    // combo が0以下（コンボ情報なし）のときは等倍。テーブル未設定時も等倍にフォールバックする。
+    private float GetComboMultiplier(int combo)
+    {
+        if (combo <= 0)
+        {
+            return 1f;
+        }
+
+        if (_comboDamageTable == null)
+        {
+            _comboDamageTable = Resources.Load<ComboDamageTable>(ComboDamageTableResourceName);
+
+            if (_comboDamageTable == null)
+            {
+                Debug.LogWarning(
+                    $"[EnemyController] Resources/{ComboDamageTableResourceName} が見つからないため、" +
+                    "コンボによるダメージ倍率を適用しません（等倍で処理します）。"
+                );
+
+                return 1f;
+            }
+        }
+
+        return _comboDamageTable.GetMultiplier(combo);
     }
 
     private bool IsWeakTo(ElementDefinition element)

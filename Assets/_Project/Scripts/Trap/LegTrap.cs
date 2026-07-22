@@ -94,7 +94,7 @@ public class LegTrap : MonoBehaviour, ITrapArmingTarget
             {
                 _capturedEnemy.SuppressNextDamageFeedback();
             }
-            _capturedEnemy.TakeDamage(_damage);
+            _capturedEnemy.TakeDamage(_damage, null, combo);
             // OnTriggerEnter 冒頭の CenterEnemy でトラップ中央（接地点）へ寄せてあるので、
             // 吹っ飛び中でも飛行を打ち切ってその位置のまま拘束する
             _capturedEnemy.StunAtCurrentPosition(_stopDuration);

@@ -81,7 +81,7 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
         {
             enemy.SuppressNextDamageFeedback();
         }
-        enemy.TakeDamage(_damage);
+        enemy.TakeDamage(_damage, null, combo);
 
         if (_triggerFeedback != null)
         {
