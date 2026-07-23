@@ -27,7 +27,12 @@ public class ResultWindow : UIWindowBase
         if(base.Open())
         {
             TimeController.Pause();
-            _resultDisplay.DOFade(1, 0.5f).SetUpdate(true);
+            _resultDisplay.DOFade(1, 1.0f)
+                            .SetEase(Ease.OutQuart)
+                            .SetUpdate(true);
+            _resultDisplay.transform.DOLocalMove(new Vector3(0, 0, 0), 1.0f)
+                                    .SetEase(Ease.OutQuart)
+                                    .SetUpdate(true);
             return true;
         }
         else return false;
