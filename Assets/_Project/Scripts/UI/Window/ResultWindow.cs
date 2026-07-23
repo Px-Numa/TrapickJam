@@ -26,6 +26,7 @@ public class ResultWindow : UIWindowBase
 
     DepthOfField dof;
     private IDisposable _gameplayLockToken;
+    private bool _enabled = false; //確認ダイアログが開けるか
     private void Start()
     {
         _volume.profile.TryGet(out dof);
@@ -45,6 +46,7 @@ public class ResultWindow : UIWindowBase
         Mouse mouse = Mouse.current;
 
         if (mouse == null) return;
+        if (!_enabled) return;
 
         OpenConfirmDialog(mouse);
     }
@@ -54,13 +56,6 @@ public class ResultWindow : UIWindowBase
         {
             StartCoroutine(GameClear());
 
-            /*TimeController.Pause();
-            _resultDisplay.DOFade(1, 1.0f)
-                            .SetEase(Ease.OutQuart)
-                            .SetUpdate(true);
-            _resultDisplay.transform.DOLocalMove(new Vector3(0, 0, 0), 1.0f)
-                                    .SetEase(Ease.OutQuart)
-                                    .SetUpdate(true);*/
             return true;
         }
         else return false;
@@ -120,6 +115,8 @@ public class ResultWindow : UIWindowBase
         _resultDisplay.transform.DOLocalMove(new Vector3(0, 0, 0), 1.0f)
                                 .SetEase(Ease.OutQuart)
                                 .SetUpdate(true);
+
+        _enabled = true;
 
         yield return null;
     }
