@@ -31433,6 +31433,10 @@ PrefabInstance:
       propertyPath: _trapPlacementController
       value: 
       objectReference: {fileID: 1336718446}
+    - target: {fileID: 3655803858215988406, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4335897087461999816, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
       propertyPath: _trapPlacementController
       value: 
@@ -31537,7 +31541,8 @@ PrefabInstance:
       propertyPath: _ringColor.r
       value: 0.6792453
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 3655803858215988406, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

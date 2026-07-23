@@ -46,6 +46,7 @@ public class UIWindowInputController : MonoBehaviour
 
         HandleInventoryInput(keyboard);
         HandlePauseInput(keyboard);
+        HandleResultInput(keyboard);
     }
 
     /// <summary>
@@ -95,6 +96,20 @@ public class UIWindowInputController : MonoBehaviour
                 PlaySound(_pauseOpenSound);
             }
         }
+    }
+
+    /// <summary>
+    /// (デバッグ用)ゲームクリアにしてリザルト画面を表示する。
+    /// </summary>
+    private void HandleResultInput(Keyboard keyboard)
+    {
+        if (!keyboard.lKey.wasPressedThisFrame) return;
+
+        if (!_resultWindow.IsOpen)
+        {
+            _uiManager.OpenWindow(_resultWindow);
+        }
+        else return;
     }
 
     private void PlaySound(AudioClip clip)

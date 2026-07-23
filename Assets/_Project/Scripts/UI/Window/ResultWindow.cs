@@ -1,6 +1,10 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using DG.Tweening;
 
 /// <summary>
@@ -10,6 +14,28 @@ public class ResultWindow : UIWindowBase
 {
     [SerializeField] private ConfirmDialogWindow _confirmDialogWindow; //タイトルに戻る確認ダイアログ
     [SerializeField] private Image _resultDisplay; //リザルト画面
+
+    [SerializeField] private Volume _volume;
+    [SerializeField] private UISlideHider _hider;
+    [SerializeField] private AudioClip _clearBgm;
+    [SerializeField] private AudioSource _effect; //ゲームクリア効果音を流すスピーカー
+    [SerializeField] private AudioClip _ping; //ピコーン
+    [SerializeField] private AudioClip _cheers; //歓声
+    [SerializeField] private AudioClip _applause; //拍手
+    [SerializeField] private RectTransform _gameClearText;
+
+    DepthOfField dof;
+    private IDisposable _gameplayLockToken;
+    private void Start()
+    {
+        _volume.profile.TryGet(out dof);
+    }
+
+    private void OnDestroy()
+    {
+        _gameplayLockToken?.Dispose();
+        _gameplayLockToken = null;
+    }
 
     /// <summary>
     /// 毎フレーム入力を監視する。
@@ -26,13 +52,15 @@ public class ResultWindow : UIWindowBase
     {
         if(base.Open())
         {
-            TimeController.Pause();
+            StartCoroutine(GameClear());
+
+            /*TimeController.Pause();
             _resultDisplay.DOFade(1, 1.0f)
                             .SetEase(Ease.OutQuart)
                             .SetUpdate(true);
             _resultDisplay.transform.DOLocalMove(new Vector3(0, 0, 0), 1.0f)
                                     .SetEase(Ease.OutQuart)
-                                    .SetUpdate(true);
+                                    .SetUpdate(true);*/
             return true;
         }
         else return false;
@@ -46,5 +74,61 @@ public class ResultWindow : UIWindowBase
         {
             _uiManager.OpenWindow(_confirmDialogWindow);
         }
+    }
+
+    private IEnumerator GameClear()
+    {
+        Debug.Log("ゲームクリア演出発動");
+
+        //キャラクターの動きを停止
+        _gameplayLockToken = GameplayLock.Acquire();
+
+        //BGMをフェードアウト
+        yield return BGMManager.Instance?.FadeOutAsync(1.0f);
+        Debug.Log("フェードアウト完了");
+
+        //HUDのUIを隠す
+        _hider.HideAllChildren();
+
+        //間を発生
+        yield return new WaitForSecondsRealtime(2.0f);
+        Debug.Log("無音完了");
+
+        //クリア効果音とBGMを流す
+        _gameClearText.DOScale(new Vector3(1, 1, 1), 0.5f)
+            .SetEase(Ease.OutBack);
+        _effect.PlayOneShot(_ping);
+        _effect.PlayOneShot(_cheers);
+        _effect.PlayOneShot(_applause);
+        yield return new WaitForSecondsRealtime(3.0f);
+        _gameClearText.DOScale(new Vector3(0, 0, 0), 0.5f)
+            .SetEase(Ease.InOutBack);
+        yield return BGMManager.Instance?.FadeInAsync(_clearBgm, 0.0f);
+
+        //間を発生
+        yield return new WaitForSecondsRealtime(2.0f);
+        Debug.Log("無音完了");
+
+        //3D空間をぼかす
+        EnableBlur();
+
+        //リザルト画面を開く
+        TimeController.Pause();
+        _resultDisplay.DOFade(1, 1.0f)
+                        .SetEase(Ease.OutQuart)
+                        .SetUpdate(true);
+        _resultDisplay.transform.DOLocalMove(new Vector3(0, 0, 0), 1.0f)
+                                .SetEase(Ease.OutQuart)
+                                .SetUpdate(true);
+
+        yield return null;
+    }
+
+    private void EnableBlur()
+    {
+        dof.active = true;
+        dof.gaussianStart.value = 0f;
+        dof.gaussianEnd.value = 2.0f;
+        dof.gaussianMaxRadius.value = 2.0f;
     }
 }
