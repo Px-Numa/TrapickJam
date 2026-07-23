@@ -45,6 +45,7 @@ public class DynamiteTrap : MonoBehaviour
     private const float LaunchDuration = 0.45f;
     private const float LaunchVerticalSpeed = 6f;
     private const float LaunchMinAirTime = 0.15f;
+    private const string PlacementBlockingLayerName = "Obstacle";
 
     private static readonly int IgniteHash = Animator.StringToHash("Ignite");
     private static readonly int IgniteStateHash = Animator.StringToHash("Base Layer.Ignite");
@@ -113,7 +114,18 @@ public class DynamiteTrap : MonoBehaviour
 
         if (_triggerCollider != null)
         {
-            _triggerCollider.enabled = false;
+            int placementBlockingLayer = LayerMask.NameToLayer(PlacementBlockingLayerName);
+            if (placementBlockingLayer >= 0)
+            {
+                _triggerCollider.gameObject.layer = placementBlockingLayer;
+            }
+            else
+            {
+                Debug.LogWarning(
+                    $"[DynamiteTrap] {PlacementBlockingLayerName} レイヤーが見つかりません。",
+                    this
+                );
+            }
         }
 
         if (_trapInstance != null)
