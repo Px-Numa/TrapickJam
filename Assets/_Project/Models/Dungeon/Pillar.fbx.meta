@@ -3,7 +3,17 @@ guid: 94b179faa56e3054da4ae0bcbb089e5a
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ancient_Stone
+    second: {fileID: 2100000, guid: 394e409f3137cfb4f8a3380e3d510595, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Flute_Shadow_Stone
+    second: {fileID: 2100000, guid: 4511effb50e4ec74e83febbc8432e42f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
