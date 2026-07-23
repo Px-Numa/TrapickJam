@@ -128,6 +128,7 @@ MonoBehaviour:
   _soundVolume: 0.9
   _inventoryWindow: {fileID: 4335897087461999816}
   _pauseMenuWindow: {fileID: 3443028139995495355}
+  _resultWindow: {fileID: 1806152566007995394}
 --- !u!1 &2280692071691708723
 GameObject:
   m_ObjectHideFlags: 0

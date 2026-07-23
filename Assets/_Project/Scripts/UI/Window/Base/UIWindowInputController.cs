@@ -28,6 +28,7 @@ public class UIWindowInputController : MonoBehaviour
     [Header("制御対象のUI")]
     [SerializeField] private InventoryWindow _inventoryWindow; //インベントリ画面
     [SerializeField] private PauseMenuWindow _pauseMenuWindow; //ポーズ画面
+    [SerializeField] private ResultWindow _resultWindow; //リザルト画面
 
     /// <summary>
     /// 毎フレーム入力を監視する。
@@ -81,6 +82,7 @@ public class UIWindowInputController : MonoBehaviour
     private void HandlePauseInput(Keyboard keyboard)
     {
         if (!keyboard.escapeKey.wasPressedThisFrame) return;
+        if (_resultWindow.IsOpen) return; //リザルト画面が開いている時は開けない
 
         if (_pauseMenuWindow.IsOpen)
         {
