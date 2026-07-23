@@ -1,0 +1,115 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// 敵の「属性状態」を管理するランタイムロジック層。
+/// 現在の属性状態と残り時間を保持し、属性攻撃を受けたときに
+/// 「反応の発生」または「状態の上書き」を判定する。時間経過で状態を解除する。
+/// 表示（膜の点滅）は本コンポーネントの <see cref="StatusChanged"/> を購読する
+/// <see cref="EnemyElementStatusOverlay"/> が担当する（責務分離）。
+/// </summary>
+[RequireComponent(typeof(EnemyController))]
+public sealed class EnemyElementStatus : MonoBehaviour
+{
+    [SerializeField] private ElementReactionTable _reactionTable; // 反応の対応表（全敵で共有アセットを割り当て）
+
+    private EnemyController _enemy;
+    private ElementDefinition _currentElement;
+    private float _remaining;
+
+    /// <summary>現在の属性状態が変化したときに発火する。属性が無くなった場合は null を通知する。</summary>
+    public event Action<ElementDefinition> StatusChanged;
+
+    /// <summary>現在の属性状態。無ければ null。</summary>
+    public ElementDefinition CurrentElement => _currentElement;
+
+    private void Awake()
+    {
+        _enemy = GetComponent<EnemyController>();
+    }
+
+    /// <summary>
+    /// 属性攻撃を受けたときに <see cref="EnemyController.TakeDamage"/> から呼ばれる本体。
+    /// 反応があれば反応を実行し、無ければ状態を上書きする。
+    /// </summary>
+    public void ApplyElementalHit(ElementDefinition incoming)
+    {
+        if (incoming == null || _enemy == null || _enemy.IsDead)
+        {
+            return;
+        }
+
+        ReactionDefinition reaction =
+            _currentElement != null && _reactionTable != null
+                ? _reactionTable.FindReaction(_currentElement, incoming)
+                : null;
+
+        if (reaction != null)
+        {
+            // 反応発生：効果を適用し、反応後の属性状態へ遷移する。
+            reaction.Execute(_enemy);
+
+            // 反応内のバーストで倒れた場合は状態を付けない。
+            if (_enemy == null || _enemy.IsDead)
+            {
+                return;
+            }
+
+            if (reaction.ResultingElement != null)
+            {
+                float duration = reaction.ResultingStatusDuration > 0f
+                    ? reaction.ResultingStatusDuration
+                    : reaction.ResultingElement.StatusDuration;
+                SetStatus(reaction.ResultingElement, duration);
+            }
+            else
+            {
+                ClearStatus();
+            }
+        }
+        else
+        {
+            // 反応なし：新しい属性で上書きし、残り時間をリセットする。
+            SetStatus(incoming, incoming.StatusDuration);
+        }
+    }
+
+    private void Update()
+    {
+        if (_currentElement == null)
+        {
+            return;
+        }
+
+        _remaining -= Time.deltaTime;
+
+        if (_remaining <= 0f)
+        {
+            ClearStatus();
+        }
+    }
+
+    private void SetStatus(ElementDefinition element, float duration)
+    {
+        bool changed = _currentElement != element;
+        _currentElement = element;
+        _remaining = Mathf.Max(0.01f, duration);
+
+        if (changed)
+        {
+            StatusChanged?.Invoke(_currentElement);
+        }
+    }
+
+    private void ClearStatus()
+    {
+        if (_currentElement == null)
+        {
+            return;
+        }
+
+        _currentElement = null;
+        _remaining = 0f;
+        StatusChanged?.Invoke(null);
+    }
+}

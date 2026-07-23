@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68db9b4d1982b1b4daa88b8ec90d352e, type: 3}
+  m_Name: ElementReactionTable
+  m_EditorClassIdentifier: Assembly-CSharp::ElementReactionTable
+  _rules:
+  - CurrentElement: {fileID: 11400000, guid: 00f9734efab9a1a4b9af3de7dfb4b7c9, type: 2}
+    IncomingElement: {fileID: 11400000, guid: d7cb932e02011694cb1f8a340ec93784, type: 2}
+    Reaction: {fileID: 11400000, guid: 8faf72ce8e1a796429fd2d29bdf0c711, type: 2}

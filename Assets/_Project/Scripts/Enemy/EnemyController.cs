@@ -23,6 +23,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     [SerializeField] private float _rigidbodyPushPower = 2.0f;      // 接触した動かせるオブジェクト（デコイ等）を押し出す目標速度（体当たりは少し強め。Inspectorで微調整可）
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
+    public bool IsDead => _isDead;
     public ComboTracker ComboTracker => _comboTracker;
     public EnemyStateMachine StateMachine { get; private set; }
 
@@ -59,6 +60,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected CharacterController _characterController;
     protected Transform _playerTransform;
     private ComboTracker _comboTracker;
+    private EnemyElementStatus _elementStatus;
     protected Vector3 _verticalVelocity;
     private bool _pendingStun = false;
     private float _pendingStunDuration = 0f;
@@ -172,6 +174,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _comboTracker =
             GetComponent<ComboTracker>();
 
+        // 属性状態の付与・反応判定を行うコンポーネント（任意）。Update 等のホットパスで取得しないようキャッシュする。
+        _elementStatus =
+            GetComponent<EnemyElementStatus>();
+
         _currentHp = _maxHp;
 
         Behaviour =
@@ -281,6 +287,13 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // 死亡時は GameObject が破棄されるため、生存している場合のみ被弾アニメーションを再生する。
         // Behaviour 側が対応していない敵（ChargerBehaviour）では空実装のため何も起きない。
         Behaviour?.PlayHitAnimation();
+
+        // 属性攻撃を受けた場合のみ、属性状態の付与・上書き・反応判定を行う。
+        // 反応の固定ダメージ／DoT は element を渡さずに TakeDamage を呼ぶため、ここへ再入して二重発火することはない。
+        if (element != null)
+        {
+            _elementStatus?.ApplyElementalHit(element);
+        }
     }
 
     public void ApplyStun(float duration)
