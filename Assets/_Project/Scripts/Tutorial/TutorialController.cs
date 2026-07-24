@@ -74,11 +74,11 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] [TextArea(3, 8)] private string[] _trapInventoryIntroMessages =
     {
         "インベントリの左上に、矢印トラップが2つとボムトラップが1つ入っているよ。",
-        "これらを画面下のホットバーへドラッグして、設置ができるようにしてみよう。"
+        "これらを画面下のスロットへドラッグして、設置ができるようにしてみよう。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _hotbarReadyMessages =
     {
-        "いいね。ホットバーに入ったトラップは、数字キーかマウスホイールで選べるよ。",
+        "いいね。スロットに入ったトラップは、数字キーかマウスホイールで選べるよ。",
         "さて、準備できたら、もう一度Eキーでインベントリを閉じよう。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _comboPlacementIntroMessages =
@@ -1211,7 +1211,7 @@ public sealed class TutorialController : MonoBehaviour
             ShowTrapBasicsMessage(
                 "TutorialHotbarReady",
                 _hotbarReadyMessages,
-                "ホットバーへの移動OK。Eキーでインベントリを閉じよう。");
+                "スロットへの移動OK。Eキーでインベントリを閉じよう。");
         }
     }
 
@@ -1232,7 +1232,7 @@ public sealed class TutorialController : MonoBehaviour
         string instruction = _basicPhase switch
         {
             TrapBasicsPhase.OpenInventory => "Eキーでインベントリを開こう。",
-            TrapBasicsPhase.MoveTrapsToHotbar => "インベントリ左上のArrow x2 / Bomb x1をホットバーへドラッグしよう。",
+            TrapBasicsPhase.MoveTrapsToHotbar => "インベントリ左上のArrow x2 / Bomb x1をスロットへドラッグしよう。",
             TrapBasicsPhase.CloseInventory => "Eキーでインベントリを閉じよう。",
             TrapBasicsPhase.PlaceComboTraps => "数字キーかマウスホイールで罠を選択。左クリックで設置、右クリック / R / Spaceで回転。失敗したら左クリック長押しで回収できるよ。",
             TrapBasicsPhase.ComboReadyMessage => "コンボ配置OK！",
@@ -2123,7 +2123,7 @@ public sealed class TutorialController : MonoBehaviour
                 ShowTrapBasicsMessage(
                     "TutorialTrapInventoryIntro",
                     _trapInventoryIntroMessages,
-                    "インベントリ左上のArrow x2とBomb x1をホットバーへ移そう。");
+                    "インベントリ左上のArrow x2とBomb x1をスロットへ移そう。");
                 return;
             }
 
