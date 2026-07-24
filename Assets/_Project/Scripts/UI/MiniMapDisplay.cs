@@ -28,10 +28,10 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField] private LayerMask _trapLayerMask = (1 << 7) | (1 << 9);
 
     [Header("Colors")]
-    [SerializeField] private Color _backgroundColor = new(0.12f, 0.18f, 0.20f, 0.78f);
+    [SerializeField] private Color _backgroundColor = new(0.72f, 0.78f, 0.74f, 0.78f);
     [SerializeField] private Color _innerRingColor = new(1.0f, 0.93f, 0.72f, 0.92f);
     [SerializeField] private Color _outerRingColor = new(0.35f, 0.50f, 0.50f, 1.0f);
-    [SerializeField] private Color _wallColor = new(0.72f, 0.78f, 0.74f, 1.0f);
+    [SerializeField] private Color _wallColor = new(0.12f, 0.18f, 0.20f, 1.0f);
     [SerializeField] private Color _playerColor = new(0.45f, 0.95f, 1.0f, 1.0f);
     [SerializeField] private Color _enemyColor = new(1.0f, 0.30f, 0.35f, 1.0f);
     [SerializeField] private Color _trapColor = new(1.0f, 0.92f, 0.05f, 1.0f);
