@@ -15,7 +15,14 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _minimumWallHeight = 0.6f;
     [SerializeField, Min(1)] private int _maxVisibleWalls = 160;
     [SerializeField] private string _wallsRootName = "Walls";
+    [SerializeField] private string _floorsRootName = "Floors";
     [SerializeField] private string _enemiesRootName = "Enemies";
+
+    [Header("Elevation")]
+    [SerializeField] private bool _showStairs = true;
+    [SerializeField] private bool _showElevatedFloors = true;
+    [SerializeField, Min(0.05f)] private float _elevatedFloorThreshold = 0.35f;
+    [SerializeField, Min(1)] private int _maxVisibleElevationRects = 96;
 
     [Header("Dots")]
     [SerializeField, Min(2f)] private float _playerDotSize = 14f;
@@ -32,6 +39,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField] private Color _innerRingColor = new(1.0f, 0.93f, 0.72f, 0.92f);
     [SerializeField] private Color _outerRingColor = new(0.35f, 0.50f, 0.50f, 1.0f);
     [SerializeField] private Color _wallColor = new(0.12f, 0.18f, 0.20f, 1.0f);
+    [SerializeField] private Color _elevationColor = new(0.36f, 0.46f, 0.48f, 0.82f);
     [SerializeField] private Color _playerColor = new(0.45f, 0.95f, 1.0f, 1.0f);
     [SerializeField] private Color _enemyColor = new(1.0f, 0.30f, 0.35f, 1.0f);
     [SerializeField] private Color _trapColor = new(1.0f, 0.92f, 0.05f, 1.0f);
@@ -41,6 +49,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
     private RectTransform _wallRoot;
     private RectTransform _dotRoot;
     private RectTransform _playerDot;
+    private RectTransform[] _elevationRects;
     private RectTransform[] _wallRects;
     private RectTransform[] _enemyDots;
     private RectTransform[] _trapDots;
@@ -48,7 +57,10 @@ public sealed class MiniMapDisplay : MonoBehaviour
     private EnemyController[] _enemies = System.Array.Empty<EnemyController>();
     private TrapInstance[] _traps = System.Array.Empty<TrapInstance>();
     private readonly List<Bounds> _wallBounds = new();
+    private readonly List<Bounds> _elevationBounds = new();
+    private readonly HashSet<Collider> _elevationColliders = new();
     private Transform _wallsRoot;
+    private Transform _floorsRoot;
     private Transform _enemiesRoot;
     private float _enemyRefreshTimer;
     private float _trapRefreshTimer;
@@ -68,6 +80,8 @@ public sealed class MiniMapDisplay : MonoBehaviour
         ResolveSceneRoots();
         ResolvePlayer();
         BuildWallCache();
+        BuildElevationCache();
+        ApplyElevationRects();
         ApplyWallRects();
         RefreshEnemies();
         RefreshTraps();
@@ -148,6 +162,115 @@ public sealed class MiniMapDisplay : MonoBehaviour
         }
     }
 
+    private void BuildElevationCache()
+    {
+        _elevationBounds.Clear();
+        _elevationColliders.Clear();
+
+        if (_showElevatedFloors)
+        {
+            AddElevatedFloorBounds();
+        }
+
+        if (_showStairs)
+        {
+            AddStairBounds();
+        }
+    }
+
+    private void AddElevatedFloorBounds()
+    {
+        if (_floorsRoot == null)
+        {
+            _floorsRoot = FindSceneRoot(_floorsRootName);
+        }
+
+        if (_floorsRoot == null)
+        {
+            return;
+        }
+
+        Collider[] colliders = _floorsRoot.GetComponentsInChildren<Collider>(true);
+        float baselineTop = float.PositiveInfinity;
+
+        foreach (Collider collider in colliders)
+        {
+            if (!IsMapGeometryCollider(collider))
+            {
+                continue;
+            }
+
+            baselineTop = Mathf.Min(baselineTop, collider.bounds.max.y);
+        }
+
+        if (float.IsPositiveInfinity(baselineTop))
+        {
+            return;
+        }
+
+        float elevatedTop = baselineTop + _elevatedFloorThreshold;
+        foreach (Collider collider in colliders)
+        {
+            if (!IsMapGeometryCollider(collider) || collider.bounds.max.y < elevatedTop)
+            {
+                continue;
+            }
+
+            AddElevationBounds(collider);
+        }
+    }
+
+    private void AddStairBounds()
+    {
+        Collider[] colliders = FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        foreach (Collider collider in colliders)
+        {
+            if (!IsMapGeometryCollider(collider) || !IsStairsTransform(collider.transform))
+            {
+                continue;
+            }
+
+            AddElevationBounds(collider);
+        }
+    }
+
+    private void AddElevationBounds(Collider collider)
+    {
+        if (_elevationColliders.Add(collider))
+        {
+            _elevationBounds.Add(collider.bounds);
+        }
+    }
+
+    private void ApplyElevationRects()
+    {
+        if (_elevationRects == null)
+        {
+            return;
+        }
+
+        int usedRects = Mathf.Min(_elevationBounds.Count, _elevationRects.Length);
+
+        for (int i = 0; i < usedRects; i++)
+        {
+            Bounds bounds = _elevationBounds[i];
+            Vector2 center = new(bounds.center.x, bounds.center.z);
+
+            RectTransform rect = _elevationRects[i];
+            rect.gameObject.SetActive(true);
+            rect.anchoredPosition = center * MapScale;
+            rect.sizeDelta = new Vector2(
+                Mathf.Max(3f, bounds.size.x * MapScale),
+                Mathf.Max(3f, bounds.size.z * MapScale));
+        }
+
+        for (int i = usedRects; i < _elevationRects.Length; i++)
+        {
+            _elevationRects[i].gameObject.SetActive(false);
+        }
+    }
+
     private void ApplyWallRects()
     {
         if (_wallRects == null)
@@ -189,7 +312,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
 
     private bool IsWallCollider(Collider hit)
     {
-        if (hit == null || hit.isTrigger)
+        if (!IsMapGeometryCollider(hit))
         {
             return false;
         }
@@ -199,17 +322,38 @@ public sealed class MiniMapDisplay : MonoBehaviour
             return false;
         }
 
-        if (hit.GetComponentInParent<PlayerMovement>() != null
-            || hit.GetComponentInParent<EnemyController>() != null
-            || hit.GetComponentInParent<TrapInstance>() != null
-            || hit.GetComponentInParent<TrapDropPickup>() != null
-            || hit.GetComponentInParent<DecoyController>() != null)
+        Bounds bounds = hit.bounds;
+        return bounds.size.y >= _minimumWallHeight;
+    }
+
+    private bool IsMapGeometryCollider(Collider hit)
+    {
+        if (hit == null || hit.isTrigger)
         {
             return false;
         }
 
-        Bounds bounds = hit.bounds;
-        return bounds.size.y >= _minimumWallHeight;
+        return hit.GetComponentInParent<PlayerMovement>() == null
+            && hit.GetComponentInParent<EnemyController>() == null
+            && hit.GetComponentInParent<TrapInstance>() == null
+            && hit.GetComponentInParent<TrapDropPickup>() == null
+            && hit.GetComponentInParent<DecoyController>() == null;
+    }
+
+    private static bool IsStairsTransform(Transform current)
+    {
+        while (current != null)
+        {
+            if (current.name.IndexOf("Stairs", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || current.name.IndexOf("Stair", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            current = current.parent;
+        }
+
+        return false;
     }
 
     private void UpdateDots()
@@ -337,6 +481,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
         _dotRoot.pivot = new Vector2(0.5f, 0.5f);
         _dotRoot.anchoredPosition = Vector2.zero;
 
+        BuildElevationRects();
         BuildWallRects();
 
         _playerDot = CreateCircle("PlayerDot", _dotRoot, Vector2.one * _playerDotSize, _playerColor, 0f);
@@ -367,6 +512,18 @@ public sealed class MiniMapDisplay : MonoBehaviour
             RectTransform wall = CreateSquare($"Wall_{i:000}", _wallRoot, Vector2.one * 4f, _wallColor);
             wall.gameObject.SetActive(false);
             _wallRects[i] = wall;
+        }
+    }
+
+    private void BuildElevationRects()
+    {
+        _elevationRects = new RectTransform[_maxVisibleElevationRects];
+
+        for (int i = 0; i < _elevationRects.Length; i++)
+        {
+            RectTransform rect = CreateSquare($"Elevation_{i:000}", _wallRoot, Vector2.one * 4f, _elevationColor);
+            rect.gameObject.SetActive(false);
+            _elevationRects[i] = rect;
         }
     }
 
@@ -428,6 +585,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
     private void ResolveSceneRoots()
     {
         _wallsRoot = FindSceneRoot(_wallsRootName);
+        _floorsRoot = FindSceneRoot(_floorsRootName);
         _enemiesRoot = FindSceneRoot(_enemiesRootName);
     }
 
