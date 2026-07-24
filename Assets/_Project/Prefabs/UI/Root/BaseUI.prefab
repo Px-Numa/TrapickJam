@@ -72,10 +72,8 @@ MonoBehaviour:
   _minimumWallHeight: 0.6
   _maxVisibleWalls: 160
   _enemiesRootName: Enemies
-  _heightLayerMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  _heightMapResolution: 192
+  _heightMapResolution: 96
+  _heightMapRowsPerFrame: 8
   _heightRayPadding: 8
   _heightLowColor: {r: 0.5, g: 0.58, b: 0.56, a: 0.76}
   _heightHighColor: {r: 0.16, g: 0.3, b: 0.32, a: 0.96}
