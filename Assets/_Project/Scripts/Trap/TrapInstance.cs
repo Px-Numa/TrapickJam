@@ -11,6 +11,7 @@ public class TrapInstance : MonoBehaviour
     // 将来的に HIT エフェクトやコンボ表示など挙動面の分岐にも参照できるよう public で公開する。
     // Finish＝フィニッシュトラップ（高火力・吹っ飛ばし弱）／Move＝ムーブトラップ（低火力・吹っ飛ばし強）。
     public enum TrapCategory { Finish, Move }
+    public enum PlacementSurface { Floor, Wall }
 
     [Header("トラップ定義")]
     // ホットバーや UI に表示するトラップ名（例：「矢トラップ」「ダイナマイト」）
@@ -22,6 +23,8 @@ public class TrapInstance : MonoBehaviour
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
+    [Tooltip("床置きか壁付けかを指定する。壁付けは正面（transform.forward）が壁の外向きになる。")]
+    [SerializeField] private PlacementSurface _placementSurface = PlacementSurface.Floor;
     [SerializeField, TextArea(2, 5)] private string _overview;
     // このトラップ固有の設置距離（メートル）。0 のときは TrapPlacementController 側の共通既定値を使う。
     // ダイナマイトのように「設置直後に自分で踏んで点火してしまう事故」を避けたいトラップで、
@@ -35,6 +38,7 @@ public class TrapInstance : MonoBehaviour
     public Sprite Icon => _icon;
     public Vector3 HalfExtents => _halfExtents;
     public TrapCategory Category => _category;
+    public PlacementSurface Surface => _placementSurface;
     public string Overview => _overview;
     public float PlacementDistanceOverride => _placementDistanceOverride;
     public FeedbackCue PlacementFeedback => _placementFeedback;
@@ -60,6 +64,7 @@ public class TrapInstance : MonoBehaviour
     // 在庫やホットバーにはScene実体ではなく、このSourcePrefab側のTrapInstanceを格納する。
     [SerializeField] private TrapInstance _sourcePrefab;
     public TrapInstance SourcePrefab => _sourcePrefab;
+    public bool CanRecover { get; private set; } = true;
 
 
     // プレイヤーがトラップに近づいたとき、拾える状態であることを視覚的に伝えるハイライトを切り替える。
@@ -142,6 +147,11 @@ public class TrapInstance : MonoBehaviour
         // 配置時に生成されたScene実体へ、元になったPrefab参照を注入する。
         // これにより、回収処理はScene実体ではなくPrefab種別として在庫へ戻せる。
         _sourcePrefab = sourcePrefab;
+    }
+
+    public void DisableRecovery()
+    {
+        CanRecover = false;
     }
 
     public TrapInstance GetInventoryPrefab()

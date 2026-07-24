@@ -133,12 +133,25 @@ public class SlimeBehaviour :
             return;
         }
 
-        // プレイヤーなどの移動に追従するため毎フレーム更新する
-        UpdateMoveDirection(target);
-
-        if (_moveDirection.sqrMagnitude > 0.001f)
+        if (IsAttackTargetInRange())
         {
-            _context.RotateVisualToward(_moveDirection);
+            StopMoveAnimation();
+            _context.ApplyGravityOnly();
+            return;
+        }
+
+        Vector3 direction =
+            target.position - _context.Position;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            _moveDirection = direction.normalized;
+
+            _context.RotateVisualToward(
+                _moveDirection
+            );
         }
 
         Vector3 velocity =

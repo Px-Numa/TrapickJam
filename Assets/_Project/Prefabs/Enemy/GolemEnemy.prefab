@@ -105,7 +105,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1278710884764200173, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: _attackRange
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1278710884764200173, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: _detectionRange
@@ -121,11 +121,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3801363090694802312, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_Radius
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 3801363090694802312, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_Center.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3801363090694802312, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+      propertyPath: m_Center.y
+      value: 1.3
       objectReference: {fileID: 0}
     - target: {fileID: 4519733892529087429, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: _offset.x
@@ -221,3 +225,6 @@ MonoBehaviour:
   _animator: {fileID: 1537986258270762594}
   _moveSpeed: 2.3
   _attackRange: 2
+  _attackAngle: 100
+  _visualRoot: {fileID: 0}
+  _attackTurnSpeed: 10
