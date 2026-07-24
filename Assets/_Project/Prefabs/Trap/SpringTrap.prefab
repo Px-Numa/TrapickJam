@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7573408871781746945}
   - component: {fileID: 4319921224008056056}
   - component: {fileID: 4298373351058894673}
+  - component: {fileID: 8826934433497500301}
   m_Layer: 0
   m_Name: SpringTrap
   m_TagString: Untagged
@@ -74,8 +75,10 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 06e36e5972197c645b44d96bb4722285, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
+  _placementSurface: 0
   _overview: 
   _placementDistanceOverride: 0
+  _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 2633297598211135446}
 --- !u!114 &7573408871781746945
 MonoBehaviour:
@@ -119,11 +122,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26283ba78dd79684aa86e587b4c7a7db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
+  _mode: 0
   _launchAngleDeg: 88
-  _initialSpeed: 20
-  _deceleration: 0
-  _terminalSpeed: 0
+  _launchSpeed: 20
   _minAirTime: 0.3
+  _launchDistance: 4.6944
+  _terminalSpeed: 0
+--- !u!114 &8826934433497500301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6195756141538954809}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 0.6
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}
 --- !u!1001 &2031499093943341213
 PrefabInstance:
   m_ObjectHideFlags: 0

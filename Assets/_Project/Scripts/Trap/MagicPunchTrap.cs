@@ -28,7 +28,8 @@ public sealed class MagicPunchTrap : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _areaHeight = 2.2f;
 
     [Header("Activation")]
-    [SerializeField, Min(0f)] private float _armDelayAfterPlaced = 0.35f;
+    // 設置直後の発動防止は、全トラップ共通の設置ディレイ（TrapArmingState）へ一本化した。
+    // ディレイ中は MagicPunchSensorRelay が無効化されるため、ここでの時間判定は不要。
     [SerializeField, Min(0f)] private float _postFirePadding = 0.05f;
     [SerializeField] private BoxCollider _sensorCollider;
 
@@ -40,14 +41,12 @@ public sealed class MagicPunchTrap : MonoBehaviour
 
     private TrapInstance _trapInstance;
     private Collider _pickupCollider;
-    private float _placedTime;
     private bool _hasFired;
 
     private void Awake()
     {
         _trapInstance = GetComponent<TrapInstance>();
         _pickupCollider = GetComponent<Collider>();
-        _placedTime = Time.time;
 
         if (_sensorCollider != null)
         {
@@ -65,7 +64,7 @@ public sealed class MagicPunchTrap : MonoBehaviour
 
     public void OnSensorDetected(Collider other)
     {
-        if (_hasFired || Time.time - _placedTime < _armDelayAfterPlaced)
+        if (_hasFired)
         {
             return;
         }
@@ -120,7 +119,7 @@ public sealed class MagicPunchTrap : MonoBehaviour
             enemy.ComboTracker?.IncrementCombo();
             int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
             if (_hitFeedback != null) enemy.SuppressNextDamageFeedback();
-            enemy.TakeDamage(_damage);
+            enemy.TakeDamage(_damage, null, combo, fromTrap: true);
             enemy.ReserveStun(_stunDuration);
 
             if (_hitFeedback != null)
