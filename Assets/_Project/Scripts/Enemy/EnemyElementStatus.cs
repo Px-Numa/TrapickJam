@@ -20,6 +20,13 @@ public sealed class EnemyElementStatus : MonoBehaviour
     /// <summary>現在の属性状態が変化したときに発火する。属性が無くなった場合は null を通知する。</summary>
     public event Action<ElementDefinition> StatusChanged;
 
+    /// <summary>
+    /// 属性反応が発生した瞬間に通知する静的イベント（引数は発生した反応）。
+    /// スコア加算など外部システムが購読する。全ての反応がこの1点を通るため、
+    /// 今後追加する反応も自動的に通知対象になる。
+    /// </summary>
+    public static event Action<ReactionDefinition> OnAnyElementReaction;
+
     /// <summary>現在の属性状態。無ければ null。</summary>
     public ElementDefinition CurrentElement => _currentElement;
 
@@ -46,6 +53,9 @@ public sealed class EnemyElementStatus : MonoBehaviour
 
         if (reaction != null)
         {
+            // 反応が発生した瞬間を外部へ通知する（敵が反応のバーストで倒れても「反応は起きた」ため先に通知する）。
+            OnAnyElementReaction?.Invoke(reaction);
+
             // 反応発生：効果を適用し、反応後の属性状態へ遷移する。
             reaction.Execute(_enemy);
 

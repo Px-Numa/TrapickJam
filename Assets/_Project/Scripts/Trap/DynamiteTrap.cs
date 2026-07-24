@@ -219,7 +219,7 @@ public class DynamiteTrap : MonoBehaviour
             {
                 enemy.SuppressNextDamageFeedback();
             }
-            enemy.TakeDamage(_damage);
+            _trapInstance?.DealDamage(enemy, _damage);
         }
 
         return maxCombo;

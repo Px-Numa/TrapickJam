@@ -12,7 +12,6 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
 
     [SerializeField] private FeedbackCue _hitFeedback;
     private TrapInstance _trapInstance;
-    private ElementComponent _elementComponent;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
     // 発動済みフラグ。ワープ時の CharacterController 再有効化などで
     // 破棄前に OnTriggerEnter が再発火しても、二重発動（コンボ・ダメージの二重加算）を防ぐ。
@@ -22,7 +21,6 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
     {
         GetComponent<Collider>().isTrigger = true;
         _trapInstance = GetComponentInParent<TrapInstance>();
-        _elementComponent = GetComponent<ElementComponent>();
         _launchSettings = GetComponent<LaunchSettings>();
 
         // LaunchSettings のアタッチ忘れは設定ミスとして早期に検知する
@@ -83,7 +81,7 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
         {
             enemy.SuppressNextDamageFeedback();
         }
-        enemy.TakeDamage(_damage, _elementComponent?.Element);
+        _trapInstance?.DealDamage(enemy, _damage);
         enemy.ReserveStun(_stunDuration);
 
         if (_hitFeedback != null)
