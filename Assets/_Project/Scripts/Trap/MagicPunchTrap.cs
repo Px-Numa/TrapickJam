@@ -5,6 +5,8 @@ using UnityEngine;
 // Prefab の +Z（transform.forward）が壁の外向き・攻撃方向になる。
 public sealed class MagicPunchTrap : MonoBehaviour
 {
+    private static readonly int FireHash = Animator.StringToHash("MagicPunch_Fire");
+
     // セットアップが生成するアニメーションの基準速度（5mを5フレームで移動）。
     private const float AuthoredPunchSpeed = 30f;
     private const float AuthoredWindupDuration = 3f / 30f;
@@ -90,7 +92,7 @@ public sealed class MagicPunchTrap : MonoBehaviour
         if (_animator != null)
         {
             _animator.speed = _punchSpeed / AuthoredPunchSpeed;
-            _animator.Play("MagicPunch_Fire", 0, 0f);
+            _animator.Play(FireHash, 0, 0f);
         }
 
         if (_trapInstance != null)

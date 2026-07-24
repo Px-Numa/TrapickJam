@@ -91,7 +91,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41df084a4d19c4a44a001d44761437e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MagicPunchTrap
-  _damage: 2
+  _damage: 60
   _stunDuration: 1.5
   _punchSpeed: 30
   _enemyLaunchSpeed: 14
