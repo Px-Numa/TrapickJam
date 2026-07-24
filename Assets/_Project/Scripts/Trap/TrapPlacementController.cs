@@ -88,6 +88,8 @@ public class TrapPlacementController : MonoBehaviour
 
     [Header("Layer Masks")]
     [SerializeField] private LayerMask _groundLayerMask;
+    [Tooltip("壁設置トラップが接着面を探すレイヤー。未設定(0)ならBlocking Layer Maskを使う。")]
+    [SerializeField] private LayerMask _wallLayerMask;
     [SerializeField] private LayerMask _blockingLayerMask;
     [SerializeField] private LayerMask _trapLayerMask;
 
@@ -138,6 +140,7 @@ public class TrapPlacementController : MonoBehaviour
     private bool _hasPlacementPosition;
     private Vector3 _placementPosition;
     private Quaternion _placementRotation = Quaternion.identity;
+    private Collider _placementSurfaceCollider;
     // 設置プレビューのワールドY軸角（度）。ワールド北（+Z）を0度とする絶対角度で保持するため、
     // プレイヤー（メグ）が向きを変えてもプレビューの角度は変わらず、設置後も次のプレビューへ引き継がれる。
     private float _placementYawDeg = 0f;
@@ -392,6 +395,12 @@ public class TrapPlacementController : MonoBehaviour
             ? _selectedTrap.PlacementDistanceOverride
             : _placementDistance;
 
+        if (_selectedTrap.Surface == TrapInstance.PlacementSurface.Wall)
+        {
+            UpdateWallPlacementPreview(direction, placementDistance);
+            return;
+        }
+
         Vector3 candidatePosition = _playerMovement.transform.position + direction * placementDistance;
 
         if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
@@ -423,7 +432,8 @@ public class TrapPlacementController : MonoBehaviour
         _placementRotation = Quaternion.Euler(0f, _placementYawDeg, 0f);
         _hasPlacementPosition = true;
 
-        _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents)
+        _placementSurfaceCollider = null;
+        _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents, null)
             && (AdditionalPlacementValidator == null
                 || AdditionalPlacementValidator(_placementPosition, _placementRotation, _selectedTrap));
 
@@ -431,6 +441,42 @@ public class TrapPlacementController : MonoBehaviour
         UpdatePreviewTransform();
 
         // 設置可否に応じてゴーストの見た目（素の半透明／赤Tint）を切り替える。
+        _ghostPreview.SetPlacementValid(_canPlace);
+    }
+
+    private void UpdateWallPlacementPreview(Vector3 direction, float placementDistance)
+    {
+        Vector3 halfExtents = CurrentHalfExtents;
+        Vector3 origin = _playerMovement.transform.position + Vector3.up * Mathf.Max(halfExtents.y, 0.5f);
+        int wallMask = _wallLayerMask.value != 0 ? _wallLayerMask.value : _blockingLayerMask.value;
+
+        if (!Physics.Raycast(origin, direction, out RaycastHit hit, placementDistance, wallMask, QueryTriggerInteraction.Ignore)
+            || Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) > 0.25f)
+        {
+            _canPlace = false;
+            _hasPlacementPosition = false;
+            _placementSurfaceCollider = null;
+            SetPreviewActive(false);
+            return;
+        }
+
+        // Prefab の原点は壁面中央、正面は +Z。法線方向へわずかに浮かせてZ-fightingを防ぐ。
+        _placementPosition = hit.point + hit.normal * 0.01f;
+        Quaternion surfaceRotation = Quaternion.LookRotation(hit.normal, Vector3.up);
+        _placementRotation = surfaceRotation * Quaternion.AngleAxis(_placementYawDeg, Vector3.forward);
+        _placementSurfaceCollider = hit.collider;
+        _hasPlacementPosition = true;
+
+        _canPlace = IsPlacementAreaFree(
+                _placementPosition + hit.normal * halfExtents.z,
+                _placementRotation,
+                halfExtents,
+                _placementSurfaceCollider)
+            && (AdditionalPlacementValidator == null
+                || AdditionalPlacementValidator(_placementPosition, _placementRotation, _selectedTrap));
+
+        SetPreviewActive(true);
+        UpdatePreviewTransform();
         _ghostPreview.SetPlacementValid(_canPlace);
     }
 
@@ -548,7 +594,11 @@ public class TrapPlacementController : MonoBehaviour
         return false;
     }
 
-    private bool IsPlacementAreaFree(Vector3 center, Quaternion rotation, Vector3 halfExtents)
+    private bool IsPlacementAreaFree(
+        Vector3 center,
+        Quaternion rotation,
+        Vector3 halfExtents,
+        Collider allowedSurface)
     {
         int hitCount = Physics.OverlapBoxNonAlloc(
             center,
@@ -569,6 +619,11 @@ public class TrapPlacementController : MonoBehaviour
             }
 
             if (_previewTransform != null && hit.transform.IsChildOf(_previewTransform))
+            {
+                continue;
+            }
+
+            if (allowedSurface != null && hit == allowedSurface)
             {
                 continue;
             }

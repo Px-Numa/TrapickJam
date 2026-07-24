@@ -130,6 +130,15 @@ public class TrapGhostPreview
     /// </summary>
     private static void StripNonVisualComponents(GameObject target)
     {
+        TrapPreviewExcluded[] excluded = target.GetComponentsInChildren<TrapPreviewExcluded>(true);
+        for (int i = 0; i < excluded.Length; i++)
+        {
+            if (excluded[i] != null)
+            {
+                Object.DestroyImmediate(excluded[i].gameObject);
+            }
+        }
+
         // RequireComponent で Collider に依存するスクリプト（ArrowTrap 等）があるため、
         // 先に MonoBehaviour を破棄しないと Collider 側の破棄が Unity に拒否される。
         // ルートが非アクティブで Awake 前のため、DestroyImmediate で確定的に取り除いてよい。
