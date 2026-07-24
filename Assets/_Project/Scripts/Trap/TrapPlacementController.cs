@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 
 public class TrapPlacementController : MonoBehaviour
 {
+    private const float MaxPlacementHeightAbovePlayer = 0.3f;
+
     public event Action<TrapInstance> TrapPlaced;
     public event Action<TrapInstance> TrapRecovered;
 
@@ -412,8 +414,18 @@ public class TrapPlacementController : MonoBehaviour
         }
 
         Vector3 halfExtents = CurrentHalfExtents;
+        float playerGroundHeight = _playerMovement.transform.position.y;
+        bool isWithinPlacementHeight =
+            groundPoint.y <= playerGroundHeight + MaxPlacementHeightAbovePlayer;
+        float previewGroundHeight = isWithinPlacementHeight
+            ? groundPoint.y
+            : playerGroundHeight;
 
-        _placementPosition = groundPoint + Vector3.up * halfExtents.y;
+        _placementPosition = new Vector3(
+            groundPoint.x,
+            previewGroundHeight + halfExtents.y,
+            groundPoint.z
+        );
 
         // 最初のプレビュー更新時のみ、メグの向いている方向からワールド角を初期化する。
         // 刻み角度（45度）にスナップして、以降の手動回転・マウスエイムと同じグリッドに揃える。
@@ -433,7 +445,8 @@ public class TrapPlacementController : MonoBehaviour
         _hasPlacementPosition = true;
 
         _placementSurfaceCollider = null;
-        _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents, null)
+        _canPlace = isWithinPlacementHeight
+            && IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents, null)
             && (AdditionalPlacementValidator == null
                 || AdditionalPlacementValidator(_placementPosition, _placementRotation, _selectedTrap));
 
@@ -547,7 +560,7 @@ public class TrapPlacementController : MonoBehaviour
 
             TrapInstance trapInstance = hit.GetComponentInParent<TrapInstance>();
 
-            if (trapInstance == null)
+            if (trapInstance == null || !trapInstance.CanRecover)
             {
                 continue;
             }

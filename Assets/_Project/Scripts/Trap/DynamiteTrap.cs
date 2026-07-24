@@ -117,14 +117,10 @@ public class DynamiteTrap : MonoBehaviour
         _explosionGaugeDuration = ResolveExplosionGaugeDuration();
         _hasResolvedAnimatorStateSpeed = false;
 
-        if (_triggerCollider != null)
-        {
-            _triggerCollider.enabled = false;
-        }
-
         if (_trapInstance != null)
         {
             _trapInstance.SetPickupHighlighted(false, null);
+            _trapInstance.DisableRecovery();
             _trapInstance.InitializeSourcePrefab(null);
         }
 
