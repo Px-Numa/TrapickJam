@@ -5,7 +5,7 @@ using UnityEngine;
 /// The blade stays on the ground. Stepping on it snaps the handle upright and launches the enemy.
 /// </summary>
 [RequireComponent(typeof(Collider))]
-public sealed class HoeTrap : MonoBehaviour
+public sealed class HoeTrap : MonoBehaviour, ITrapArmingTarget
 {
     [Header("Trap Settings")]
     [SerializeField] private int _damage = 30;
@@ -38,7 +38,28 @@ public sealed class HoeTrap : MonoBehaviour
         }
     }
 
+    // 設置ディレイ（アーミング）中の発動を止める。
+    // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
+    public void SetTrapArmed(bool armed)
+    {
+        enabled = armed;
+    }
+
+    // 実体化した瞬間に既にトリガー内へ居座っていた敵を、通常の発動処理へ流す。
+    // _hasTriggered ガードにより二重発動にはならない。
+    public void ForceActivateForOverlappingEnemy(Collider enemyCollider)
+    {
+        HandleEnemyDetected(enemyCollider);
+    }
+
     private void OnTriggerEnter(Collider other)
+    {
+        HandleEnemyDetected(other);
+    }
+
+    // 敵の接触を検知したときの発動処理本体。
+    // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
+    private void HandleEnemyDetected(Collider other)
     {
         if (_hasTriggered || _launchSettings == null)
         {
@@ -61,7 +82,7 @@ public sealed class HoeTrap : MonoBehaviour
 
         enemy.ComboTracker?.IncrementCombo();
         int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
-        enemy.TakeDamage(_damage);
+        enemy.TakeDamage(_damage, null, combo, fromTrap: true);
         Vector3 metalForward = transform.TransformDirection(_metalForwardLocal.normalized);
         enemy.BeginExternalMovement(
             _launchSettings.BuildLaunchMovement(metalForward),

@@ -8,8 +8,13 @@ using UnityEngine;
 //
 // 吹っ飛ばしはワープ位置を起点とした固定距離（_launchDistance）。
 // 飛距離から初速・減速度を逆算する方式は DynamiteTrap.LaunchEnemy を踏襲。
-// 発動後は _postFireLingerDuration 秒だけ見た目を残して発射モーションを見せ、その後 Collect() で消滅する。
-// 残留中は完全に不活性（センサー無効・回収不可・2発目なし）。
+// 他のトラップと違い、発動しても消滅しない特別仕様。何度でも発動できる。
+// ただし発動直後は _fireCooldownDuration 秒の発動不可インターバルに入り、連射を防ぐ
+// （中心線の点線を消して待機不可を視覚的に伝える）。インターバル中も回収は可能。
+//
+// 発動対象の扱いは初回と再発動で異なる：
+// ・初回（設置時）は、設置した時点で既に監視範囲内にいた敵も撃つ
+// ・2 発目以降は、新たに監視範囲へ入ってきた敵だけを撃つ（居座り続けている敵は撃たない）
 //
 // コライダー構成（本体と監視エリアの分離）：
 // ・ルート（Trap レイヤー）: 本体サイズの回収受付用トリガー。TrapPlacementController の回収判定はこれだけを拾う。
@@ -38,15 +43,17 @@ public class CrossbowTrap : MonoBehaviour
     [SerializeField] private float _warpForwardMargin = 0.5f; // エリア始端からの最小ワープ距離（m）。本体へのめり込み防止
 
     [Header("吹っ飛ばし")]
-    [SerializeField] private float _launchDistance = 3f;      // ワープ位置（被弾位置）からの固定飛距離（m）
-    [SerializeField] private float _launchDuration = 0.45f;   // 吹っ飛びの所要時間（秒）。飛距離からの初速・減速逆算に使用
+    [SerializeField, Min(0.01f)] private float _launchDistance = 3f;      // ワープ位置（被弾位置）からの固定飛距離（m）。減速度はこの距離と速度から逆算する
+    [SerializeField, Min(0f)] private float _launchSpeed = 4f;            // 吹っ飛びの水平初速（m/s）。距離を保ったまま速度だけ変えたい場合はここを調整する
     [SerializeField] private float _launchVerticalSpeed = 2.5f; // 吹っ飛び時の垂直初速（m/s）。低空水平の軌道にするため低めに設定
     [SerializeField] private float _launchMinAirTime = 0.15f;  // 最低滞空時間（秒）。着地判定による即終了を防ぐ
 
     [Header("発動")]
-    [SerializeField] private float _armDelayAfterPlaced = 0.5f; // 設置からこの秒数が経過するまで発動しない（設置直後の即発動防止）
-    // 発動後に見た目だけ残す時間（秒）。発射モーションをプレイヤーに見せるための猶予で、経過後に Collect() で消滅する
-    [SerializeField] private float _postFireLingerDuration = 0.8f;
+    // 設置直後の発動防止は、全トラップ共通の設置ディレイ（TrapArmingState）へ一本化した。
+    // ディレイ中は CrossbowSensorRelay が無効化されるため、ここでの時間判定は不要。
+    // 発動してから次に発動できるようになるまでの待機時間（秒）。
+    // このトラップは発動しても消滅しないため、連射を防ぐインターバルとして機能する
+    [Min(0f)] [SerializeField] private float _fireCooldownDuration = 0.5f;
 
     [Header("ビジュアル")]
     [SerializeField] private Transform _centerLineTransform; // エリア中心線の点線クアッド（常時表示。発射時に非表示化）
@@ -58,15 +65,25 @@ public class CrossbowTrap : MonoBehaviour
     [SerializeField] private Animator _animator;             // 発射アニメーション用。Crossbow 子（fbx）に付与し Fire トリガーで再生
 
     // 吹っ飛び所要時間の下限値（秒）。Inspector で 0 以下が設定された場合の 0 除算防止
-    private const float MinLaunchDuration = 0.01f;
 
     private BoxCollider _pickupCollider;         // ルートの本体サイズ回収受付用トリガー（Awake でキャッシュ）
     private TrapInstance _trapInstance;          // 回収・破棄を担うトラップ本体情報
     private ElementComponent _elementComponent;  // 属性（火・水など）。未アタッチなら無属性
-    private float _placedTime;                   // 設置（Awake）時刻。アーム遅延の判定に使用
-    private bool _hasFired;                      // 発動済みフラグ。同フレーム複数侵入時の二重発動ガード
+    private bool _isOnCooldown;                  // 発動不可インターバル中かどうか。同フレーム複数侵入時の二重発動ガードも兼ねる
+
+    // 居座り検知（OnTriggerStay）による発動を許可するか。
+    // 設置直後は true で、「設置した時点で既に監視範囲内にいた敵」も撃てるようにする
+    // （設置ディレイ中は中継コンポーネントごと無効化されており、明けても再エンターが飛んでこないため
+    //   この経路が無いと取りこぼす）。初回の発動を終えた時点で false にし、
+    // 以降の再発動は新規侵入（OnTriggerEnter）のみを対象とする。
+    private bool _allowStayDetection = true;
 
     private static readonly int FireHash = Animator.StringToHash("Fire");
+
+    // インターバル待機用の WaitForSeconds。発動のたびに new すると GC を生むため、
+    // 待機時間が変わったときだけ作り直して使い回す（CLAUDE.md のコルーチン規約）
+    private WaitForSeconds _cooldownWait;
+    private float _cachedCooldownDuration = -1f;
 
     private void Awake()
     {
@@ -93,7 +110,6 @@ public class CrossbowTrap : MonoBehaviour
 
         _trapInstance = GetComponentInParent<TrapInstance>();
         _elementComponent = GetComponent<ElementComponent>();
-        _placedTime = Time.time;
 
         // 寸法 SerializeField を単一情報源として、トリガーとビジュアルの形状を同期する
         ApplyDimensions();
@@ -133,22 +149,27 @@ public class CrossbowTrap : MonoBehaviour
 
     // SensorArea 子の CrossbowSensorRelay から中継される発動入口。
     // ルート側では OnTriggerEnter を実装しない（本体の回収受付用トリガーへの敵接触で誤発動してしまうため）。
-    public void OnSensorDetected(Collider other)
+    //
+    // fromStay は「侵入の瞬間（OnTriggerEnter）ではなく、既にエリア内にいる状態（OnTriggerStay）で
+    // 検知された」ことを示す。設置直後の初回だけこの経路を許可し、2 発目以降は無視することで、
+    // 「再発動時は元から範囲内にいる敵を撃たず、新たに入ってきた敵だけを撃つ」仕様を実現する。
+    public void OnSensorDetected(Collider other, bool fromStay)
     {
+        // 初回発動を終えた後は、居座り検知（Stay）による発動を受け付けない
+        if (fromStay && !_allowStayDetection)
+        {
+            return;
+        }
+
         TryActivate(other);
     }
 
     // 発動判定と発動処理の本体。ワープ → 吹っ飛ばし → 被弾処理 → 演出 → 残留 → 回収の順で行う
     private void TryActivate(Collider other)
     {
-        // 二重発動ガード（Destroy はフレーム末尾のため、フラグとトリガー無効化で即座に塞ぐ）
-        if (_hasFired)
-        {
-            return;
-        }
-
-        // 設置直後のアーム遅延中は発動しない
-        if (Time.time - _placedTime < _armDelayAfterPlaced)
+        // 発動不可インターバル中は反応しない。
+        // このフラグは発動処理の途中で同期的に立てるため、同フレームに複数の敵が侵入しても二重発動しない
+        if (_isOnCooldown)
         {
             return;
         }
@@ -161,7 +182,7 @@ public class CrossbowTrap : MonoBehaviour
 
         // --- 水平前方方向の確定（発動可否の最終チェック） ---
         // 真上・真下を向くなど水平前方が定まらない異常姿勢では発動を中止する（正規化の 0 除算回避）。
-        // _hasFired を立てる前に判定することで、中止してもトラップは未発動のまま残り、次の機会に再発動できる
+        // インターバルへ入る前に判定することで、中止してもトラップは待機状態のまま残り、次の機会に発動できる
         Vector3 forward = transform.forward;
         forward.y = 0f;
 
@@ -173,11 +194,16 @@ public class CrossbowTrap : MonoBehaviour
 
         forward.Normalize();
 
-        _hasFired = true;
-        if (_sensorCollider != null)
-        {
-            _sensorCollider.enabled = false;
-        }
+        _isOnCooldown = true;
+
+        // 初回の発動を終えたので、以降は居座り検知による発動を打ち切る。
+        // これ以降の発動は新規侵入（OnTriggerEnter）のみが対象になる
+        _allowStayDetection = false;
+
+        // 監視トリガーの Collider は無効化しない。
+        // 無効化して再有効化すると、既にエリア内にいる敵に対しても OnTriggerEnter が
+        // 改めて発火してしまい、「新規侵入」と「元からいた敵」を区別できなくなるため。
+        // インターバル中の発動抑止は _isOnCooldown だけで行う。
 
         // --- ワープ位置の算出（敵の現在位置をエリア中心線へ垂直投影） ---
         // 中心線に沿った軸方向成分（ルート原点からの距離）を求め、エリア範囲内にクランプする。
@@ -204,10 +230,10 @@ public class CrossbowTrap : MonoBehaviour
             _animator.SetTrigger(FireHash);
         }
 
-        // --- 吹っ飛ばし（ワープ位置から前方へ固定距離 _launchDistance。飛距離から初速・減速を逆算：DynamiteTrap 方式） ---
-        float launchDuration = Mathf.Max(_launchDuration, MinLaunchDuration);
-        float horizontalSpeed = 2f * _launchDistance / launchDuration;
-        float deceleration = horizontalSpeed / launchDuration;
+        // --- 吹っ飛ばし（ワープ位置から前方へ固定距離 _launchDistance。距離と速度から減速度を逆算） ---
+        // 距離 D = 初速² / (2 × 減速度) を減速度について解いたもの（_launchDistance は Min(0.01) で 0 除算を防ぐ）。
+        float horizontalSpeed = _launchSpeed;
+        float deceleration = _launchSpeed * _launchSpeed / (2f * _launchDistance);
         Vector3 initialVelocity = forward * horizontalSpeed + Vector3.up * _launchVerticalSpeed;
 
         LaunchMovement movement = new LaunchMovement(initialVelocity, deceleration, 0f);
@@ -220,13 +246,13 @@ public class CrossbowTrap : MonoBehaviour
         {
             enemy.SuppressNextDamageFeedback();
         }
-        enemy.TakeDamage(_damage, _elementComponent?.Element);
+        enemy.TakeDamage(_damage, _elementComponent?.Element, combo, fromTrap: true);
         enemy.ReserveStun(_stunDuration);
 
         // --- 矢の軌跡（光の線）を発射口→ワープ位置へ表示 ---
         if (_beamPrefab != null)
         {
-            // 罠の子にはしない（残留後の Collect() で罠ごと消えると演出が途切れるため、ワールド直下に生成する）
+            // 罠の子にはしない（発射直後にプレイヤーが回収して罠ごと消えると演出が途切れるため、ワールド直下に生成する）
             Vector3 beamStart = _muzzle != null ? _muzzle.position : transform.position;
             Vector3 beamEnd = warpPosition + Vector3.up * _beamHitHeight;
             CrossbowBeamVisual beam = Instantiate(_beamPrefab);
@@ -239,37 +265,42 @@ public class CrossbowTrap : MonoBehaviour
             FeedbackPlayer.Play(_hitFeedback, warpPosition, forward, combo);
         }
 
-        // --- 発動後の残留（脅威は消えたが発射モーションを見せるため見た目だけ残す）。残留中は完全に不活性化する ---
-        // 回収検出（TrapPlacementController の OverlapBox）からも外す
-        if (_pickupCollider != null)
-        {
-            _pickupCollider.enabled = false;
-        }
+        // --- 発動不可インターバルへ移行 ---
+        // このトラップは消滅しないため、回収受付用トリガーも SourcePrefab も触らない
+        // （インターバル中もプレイヤーは通常どおり回収できる）。
 
-        if (_trapInstance != null)
-        {
-            // DynamiteTrap.Ignite と同パターン：ハイライトを消し、万一回収経路に乗っても在庫へ戻らないようにする
-            _trapInstance.SetPickupHighlighted(false, null);
-            _trapInstance.InitializeSourcePrefab(null);
-        }
-
-        // 脅威が消えたことを見た目で示すため、中心線の点線は発射時点で非表示にする
+        // インターバル中は攻撃レーンが機能しないため、中心線の点線を消して待機不可であることを伝える
         if (_centerLineTransform != null)
         {
             _centerLineTransform.gameObject.SetActive(false);
         }
 
-        StartCoroutine(CollectAfterLinger());
+        StartCoroutine(ReactivateAfterCooldown());
     }
 
-    // 残留時間の経過後にトラップを消滅させる（LegTrap.RemoveAfterStun と同パターン）
-    private IEnumerator CollectAfterLinger()
+    // 発動不可インターバルの経過後、再び発動できる状態へ戻す。
+    // このとき監視トリガーは有効なままなので、インターバル中も明けた後も、
+    // 既にエリア内にいる敵は OnTriggerStay として届き続けるが _allowStayDetection により無視される。
+    // 新たにエリアへ入ってきた敵だけが OnTriggerEnter で発動させられる。
+    private IEnumerator ReactivateAfterCooldown()
     {
-        if (_postFireLingerDuration > 0f)
+        if (_fireCooldownDuration > 0f)
         {
-            yield return new WaitForSeconds(_postFireLingerDuration);
+            // 待機時間が変わったときだけ WaitForSeconds を作り直し、以降は使い回す
+            if (_cooldownWait == null || !Mathf.Approximately(_cachedCooldownDuration, _fireCooldownDuration))
+            {
+                _cooldownWait = new WaitForSeconds(_fireCooldownDuration);
+                _cachedCooldownDuration = _fireCooldownDuration;
+            }
+
+            yield return _cooldownWait;
         }
 
-        _trapInstance?.Collect();
+        if (_centerLineTransform != null)
+        {
+            _centerLineTransform.gameObject.SetActive(true);
+        }
+
+        _isOnCooldown = false;
     }
 }

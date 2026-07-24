@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5000000000000000005}
   - component: {fileID: 5000000000000000006}
   - component: {fileID: 781120001000000006}
+  - component: {fileID: 6603757268330082216}
   m_Layer: 7
   m_Name: CrossbowTrap
   m_TagString: Trap
@@ -77,7 +78,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 1007fbb79af11324bb1dc89659362265, type: 3}
   _halfExtents: {x: 0.75, y: 0.15, z: 0.75}
   _category: 1
-  _overview: "\u524D\u65B9\u306E\u5E2F\u72B6\u30A8\u30EA\u30A2\u306B\u5165\u3063\u305F\u6575\u3092\u77E2\u3067\u6483\u3063\u3066\u5439\u3063\u98DB\u3070\u3059\u9AD8\u6027\u80FD\u306A\u7F60\u3060\u3088\u3002\n\u3061\u3087\u3063\u3068\u9AD8\u4FA1\u3067\u4F7F\u3046\u306E\u3082\u305F\u3081\u3089\u3046\u3051\u3069...\n\u307E\u3042\u6C17\u6301\u3061\u3088\u304F\u30E2\u30F3\u30B9\u30BF\u30FC\u304C\u5012\u305B\u308B\u304B\u3089OK\uFF01"
+  _overview: "\u524D\u65B9\u306E\u5E2F\u72B6\u30A8\u30EA\u30A2\u306B\u5165\u3063\u305F\u6575\u3092\u77E2\u3067\u6483\u3063\u3066\u5439\u3063\u98DB\u3070\u3059\u9AD8\u6027\u80FD\u306A\u7F60\u3060\u3088\u3002\n\u767A\u52D5\u3057\u3066\u3082\u6D88\u3048\u305A\u306B\u3001\u4F55\u5EA6\u3067\u3082\u653B\u6483\u3057\u3066\u304F\u308C\u308B\u512A\u308C\u30E2\u30CE\uFF01"
   _placementDistanceOverride: 0
   _placementFeedback: {fileID: 11400000, guid: 4d5f8c68b67a497783c1b1d78f0d3eca, type: 2}
   _sourcePrefab: {fileID: 5000000000000000004}
@@ -93,8 +94,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8652974faf3c47c18d5d8d521cffddc8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrossbowTrap
-  _damage: 30
-  _stunDuration: 2
+  _damage: 120
+  _stunDuration: 0
   _hitFeedback: {fileID: 11400000, guid: 0a8a45fd5f2146d8a1d3ce02967cc4c1, type: 2}
   _areaLength: 6
   _areaWidth: 1
@@ -103,11 +104,10 @@ MonoBehaviour:
   _sensorCollider: {fileID: 5000000000000000053}
   _warpForwardMargin: 0.5
   _launchDistance: 3
-  _launchDuration: 0.45
-  _launchVerticalSpeed: 2.5
+  _launchSpeed: 4
+  _launchVerticalSpeed: 0.75
   _launchMinAirTime: 0.15
-  _armDelayAfterPlaced: 0.5
-  _postFireLingerDuration: 0.8
+  _fireCooldownDuration: 1
   _centerLineTransform: {fileID: 5000000000000000042}
   _centerLineHeight: 1.8
   _centerLineWidth: 0.06
@@ -143,6 +143,21 @@ MonoBehaviour:
   _settings: {fileID: 11400000, guid: 35a8c944cf6a482d9983566a6f4eaa71, type: 2}
   _includeInactive: 1
   _ignoreParticleRenderers: 1
+--- !u!114 &6603757268330082216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5000000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 2
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}
 --- !u!1 &5000000000000000021
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
-public class LegTrap : MonoBehaviour
+public class LegTrap : MonoBehaviour, ITrapArmingTarget
 {
     [Header("Trap Settings")]
     [SerializeField] private int _damage = 10;
@@ -23,7 +23,30 @@ public class LegTrap : MonoBehaviour
         _triggerCollider.isTrigger = true;
     }
 
+    // 設置ディレイ（アーミング）中の発動を止める。
+    // Unity は無効化された MonoBehaviour に OnTriggerEnter を配送しないため、これだけでゲートになる。
+    // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
+    public void SetTrapArmed(bool armed)
+    {
+        enabled = armed;
+    }
+
+    // 実体化した瞬間に既にトリガー内へ居座っていた敵を、通常の発動処理へ流す。
+    // 再エンターが飛んでこないケースを救済するための経路で、
+    // _hasTriggered ガードにより二重発動にはならない。
+    public void ForceActivateForOverlappingEnemy(Collider enemyCollider)
+    {
+        HandleEnemyDetected(enemyCollider);
+    }
+
     private void OnTriggerEnter(Collider other)
+    {
+        HandleEnemyDetected(other);
+    }
+
+    // 敵の接触を検知したときの発動処理本体。
+    // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
+    private void HandleEnemyDetected(Collider other)
     {
         if (_hasTriggered)
         {
@@ -56,7 +79,9 @@ public class LegTrap : MonoBehaviour
     }
 
     // トラップ効果（ダメージ＋スタン拘束）を適用する。OnTriggerEnter から1回だけ呼ばれる。
-    // 吹っ飛び中（Launched）の敵に対しては ApplyStun がスタンを予約扱いにするため、拘束は着地時に適用される。
+    // 拘束には StunAtCurrentPosition を使う。通常の ApplyStun は吹っ飛び中の敵に対して
+    // スタンを予約扱いにするため、CenterEnemy でトラップ中央へ寄せても飛行が継続して
+    // 位置が上書きされ、着地した先で拘束されてしまう（トラップとズレた場所で捕まる不具合）。
     private void ApplyTrapEffect()
     {
         if (_capturedEnemy != null)
@@ -69,8 +94,10 @@ public class LegTrap : MonoBehaviour
             {
                 _capturedEnemy.SuppressNextDamageFeedback();
             }
-            _capturedEnemy.TakeDamage(_damage);
-            _capturedEnemy.ApplyStun(_stopDuration);
+            _capturedEnemy.TakeDamage(_damage, null, combo, fromTrap: true);
+            // OnTriggerEnter 冒頭の CenterEnemy でトラップ中央（接地点）へ寄せてあるので、
+            // 吹っ飛び中でも飛行を打ち切ってその位置のまま拘束する
+            _capturedEnemy.StunAtCurrentPosition(_stopDuration);
         }
 
         StartCoroutine(RemoveAfterStun());

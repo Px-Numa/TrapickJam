@@ -13,6 +13,14 @@ public class TrapPlacementController : MonoBehaviour
     public bool HasRecoverableTrapTarget => _currentPickupTarget != null;
     public bool HasSelectedTrap => _selectedTrap != null;
 
+    /// <summary>
+    /// 設置プレビューの現在のワールドY軸角（度）。
+    /// 入力手段（マウスフリック／スペース／R／右クリック）に依らず、
+    /// 「プレイヤーが罠の向きを変えたか」を外部から判定するために公開する。
+    /// チュートリアルの回転ステップの進行判定で使用。
+    /// </summary>
+    public float PlacementYawDeg => _placementYawDeg;
+
     [Header("References")]
     [SerializeField] private PlayerMovement _playerMovement;
     [SerializeField] private TrapInstance _selectedTrap;
@@ -27,6 +35,12 @@ public class TrapPlacementController : MonoBehaviour
     // ゴーストの見た目設定（不透明度・Tint・リム/全体発光）。
     // 演出パラメータを増やす際は GhostPreviewSettings 側にフィールドを追加するだけで済む。
     [SerializeField] private GhostPreviewSettings _ghostSettings;
+
+    [Header("Trap Arming")]
+    // 設置ディレイ（実体化までの待ち時間）で使う共有設定。
+    // 実体化までの秒数はトラップ種別ごとに変えるため、各 Prefab の TrapArmingState 側に持たせている。
+    // 半透明の見た目は上記のゴースト設定をそのまま流用し、設置プレビューと同じ表示にする。
+    [SerializeField] private TrapArmingSettings _armingSettings = new TrapArmingSettings();
 
     [Header("Launch Prediction")]
     // 吹っ飛び予告線（シェブロン）に使う URP デカールマテリアル（M_KnockbackPrediction）。
@@ -155,6 +169,24 @@ public class TrapPlacementController : MonoBehaviour
             if (_playerMovement == null)
             {
                 Debug.LogWarning($"{nameof(TrapPlacementController)}: PlayerMovement が見つかりませんでした。");
+            }
+        }
+
+        if (_inventoryModelProvider == null)
+        {
+            // Systems.prefab をシーンへ配置した場合、Prefab アセットは他のシーンオブジェクト
+            // （MainGameUI 配下の InventoryModelProvider）への参照を保持できないため null になる。
+            // 未設定のままだと Model が null になり、ホットバーが構築されず選択罠も決まらないため、
+            // 設置プレビューごと表示されなくなる。シーンごとの配線漏れで機能停止しないよう自動解決する。
+            _inventoryModelProvider = UnityEngine.Object.FindFirstObjectByType<InventoryModelProvider>(FindObjectsInactive.Include);
+
+            if (_inventoryModelProvider == null)
+            {
+                Debug.LogWarning(
+                    $"{nameof(TrapPlacementController)}: InventoryModelProvider が見つかりませんでした。" +
+                    "罠の選択・設置ができません。",
+                    this
+                );
             }
         }
 
@@ -533,6 +565,13 @@ public class TrapPlacementController : MonoBehaviour
                 continue;
             }
 
+            if (trapInstance.IsPickupBlocked)
+            {
+                // 設置ディレイ中（実体化前）のトラップは回収対象にしない。
+                // 対象から外すことで、ハイライトも回収ゲージも発生しなくなる。
+                continue;
+            }
+
             if (_previewTransform != null && trapInstance.transform.IsChildOf(_previewTransform))
             {
                 // 実装意図:
@@ -696,8 +735,25 @@ public class TrapPlacementController : MonoBehaviour
 
         if (placedTrap != null)
         {
+            // 鳴らす設置音は Prefab ごとの個別指定を優先し、未設定なら共通の Cue を使う。
             FeedbackCue placementFeedback = placedTrap.GetPlacementFeedback(_placeFeedback);
-            FeedbackPlayer.Play(placementFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+
+            // 設置ディレイを開始する。TrapArmingState を持たない Prefab（ダイナマイト等）は
+            // 対象外となり、従来どおり設置直後から発動可能な状態を維持する。
+            // 半透明の見た目は設置プレビューと同じ設定を渡して揃える。
+            // 設置音も渡し、設置した瞬間ではなく実体化した瞬間に鳴らしてもらう。
+            TrapArmingState armingState = placedTrap.GetComponent<TrapArmingState>();
+
+            bool armingStarted =
+                armingState != null
+                && armingState.BeginArming(_armingSettings, _ghostTemplateMaterial, _ghostSettings, placementFeedback);
+
+            if (!armingStarted)
+            {
+                // 設置ディレイが無いトラップは、鳴らす相手がいないためここで即時再生する。
+                FeedbackPlayer.Play(placementFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+            }
+
             TrapPlaced?.Invoke(placedTrap);
         }
 
