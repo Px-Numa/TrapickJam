@@ -71,13 +71,14 @@ MonoBehaviour:
     m_Bits: 8
   _minimumWallHeight: 0.6
   _maxVisibleWalls: 160
-  _wallsRootName: Walls
-  _floorsRootName: Floors
   _enemiesRootName: Enemies
-  _showStairs: 1
-  _showElevatedFloors: 1
-  _elevatedFloorThreshold: 0.35
-  _maxVisibleElevationRects: 96
+  _heightLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  _heightMapResolution: 192
+  _heightRayPadding: 8
+  _heightLowColor: {r: 0.5, g: 0.58, b: 0.56, a: 0.76}
+  _heightHighColor: {r: 0.16, g: 0.3, b: 0.32, a: 0.96}
   _playerDotSize: 14
   _enemyDotSize: 10
   _trapDotSize: 8
@@ -92,7 +93,6 @@ MonoBehaviour:
   _innerRingColor: {r: 1, g: 0.93, b: 0.72, a: 0.92}
   _outerRingColor: {r: 0.35, g: 0.5, b: 0.5, a: 1}
   _wallColor: {r: 0.12, g: 0.18, b: 0.2, a: 1}
-  _elevationColor: {r: 0.36, g: 0.46, b: 0.48, a: 0.82}
   _playerColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   _enemyColor: {r: 1, g: 0.3, b: 0.35, a: 1}
   _trapColor: {r: 1, g: 0.92, b: 0.05, a: 1}
