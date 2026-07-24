@@ -93,7 +93,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15185d53613fec3448b743e66798d05d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombTrap
-  _damage: 300
+  _damage: 100
   _explosionEffect: {fileID: 19848870, guid: a7c694f0877ea874fa57e033221095c3, type: 3}
   _triggerFeedback: {fileID: 11400000, guid: 15632e64cbb84d5181cb57f98509a173, type: 2}
 --- !u!114 &4319921224008056056
