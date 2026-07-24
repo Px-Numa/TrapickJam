@@ -44,7 +44,14 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public LaunchedState LaunchedState { get; private set; }
 
+    // 見た目のルート Transform。残像エフェクト（EnemyAfterimageVFX）が本体モデルの
+    // Renderer をこの配下から拾うために公開する。未設定なら自身の transform を返す。
+    public Transform VisualRoot => _visualRoot != null ? _visualRoot : transform;
+
     public event Action OnDamaged;
+    // プレイヤーが設置したトラップ由来のダメージを受け、かつ生存しているときだけ発火する。
+    // 「トラップを踏んだときだけ」の演出（被弾残像 EnemyAfterimageVFX）が購読する。
+    public event Action OnTrapDamaged;
     public event Action OnDied;
     public static event Action<EnemyController> OnAnyEnemyDied;
 
@@ -263,7 +270,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // combo はこのダメージを与えたヒットのコンボ数（1始まり）。
     // 0（既定）を渡すとコンボ倍率はかからない。コンボと無関係なダメージ源はこの既定を使う。
     // コンボ倍率と弱点倍率は掛け算で重なる（例：3コンボ×弱点2倍 = 1.7×2 = 3.4倍）。
-    public void TakeDamage(int amount, ElementDefinition element = null, int combo = 0)
+    // fromTrap はプレイヤーが設置したトラップ由来のダメージかどうか。true のとき生存していれば
+    // OnTrapDamaged を発火する（被弾残像など「トラップを踏んだとき限定」の演出用）。
+    // スパイクなどトラップ以外のダメージ源は既定の false を使う。
+    public void TakeDamage(int amount, ElementDefinition element = null, int combo = 0, bool fromTrap = false)
     {
         if (_isDead || amount <= 0)
         {
@@ -290,6 +300,12 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // 死亡時は GameObject が破棄されるため、生存している場合のみ被弾アニメーションを再生する。
         // Behaviour 側が対応していない敵（ChargerBehaviour）では空実装のため何も起きない。
         Behaviour?.PlayHitAnimation();
+
+        // トラップ被弾かつ生存時のみ、トラップ専用の被弾通知を出す（残像などの起点）。
+        if (fromTrap)
+        {
+            OnTrapDamaged?.Invoke();
+        }
     }
 
     public void ApplyStun(float duration)

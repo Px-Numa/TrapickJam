@@ -229,7 +229,7 @@ public class DynamiteTrap : MonoBehaviour
             // グループコンボにより各敵の CurrentCombo は同じ値へ揃っている。
             // ComboTracker を持たない敵は 0（コンボ倍率なし）として扱う。
             int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
-            enemy.TakeDamage(_damage, null, combo);
+            enemy.TakeDamage(_damage, null, combo, fromTrap: true);
         }
 
         return maxCombo;

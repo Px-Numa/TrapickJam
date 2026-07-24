@@ -246,7 +246,7 @@ public class CrossbowTrap : MonoBehaviour
         {
             enemy.SuppressNextDamageFeedback();
         }
-        enemy.TakeDamage(_damage, _elementComponent?.Element, combo);
+        enemy.TakeDamage(_damage, _elementComponent?.Element, combo, fromTrap: true);
         enemy.ReserveStun(_stunDuration);
 
         // --- 矢の軌跡（光の線）を発射口→ワープ位置へ表示 ---

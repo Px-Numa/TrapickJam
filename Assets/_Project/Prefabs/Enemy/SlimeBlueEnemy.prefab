@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 7892114377562216712}
   - component: {fileID: 781120001000000003}
   - component: {fileID: 781120001000000005}
+  - component: {fileID: 5040409619690762157}
   m_Layer: 8
   m_Name: SlimeBlueEnemy
   m_TagString: Enemy
@@ -250,6 +251,18 @@ MonoBehaviour:
   _appearSound: {fileID: 8300000, guid: fa573f8a8828e1348bc6ea2d426e4f1a, type: 3}
   _appearSoundVolume: 2.5
   _soundOffset: {x: 0, y: 0, z: 0}
+--- !u!114 &5040409619690762157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3729795784518234566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d79681879a6cb54bba09b432fcaba43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAfterimageVFX
 --- !u!1 &6030522140645140805
 GameObject:
   m_ObjectHideFlags: 0
