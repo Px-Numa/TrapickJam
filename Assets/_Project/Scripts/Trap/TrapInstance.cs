@@ -60,6 +60,7 @@ public class TrapInstance : MonoBehaviour
     // 在庫やホットバーにはScene実体ではなく、このSourcePrefab側のTrapInstanceを格納する。
     [SerializeField] private TrapInstance _sourcePrefab;
     public TrapInstance SourcePrefab => _sourcePrefab;
+    public bool CanRecover { get; private set; } = true;
 
 
     // プレイヤーがトラップに近づいたとき、拾える状態であることを視覚的に伝えるハイライトを切り替える。
@@ -142,6 +143,11 @@ public class TrapInstance : MonoBehaviour
         // 配置時に生成されたScene実体へ、元になったPrefab参照を注入する。
         // これにより、回収処理はScene実体ではなくPrefab種別として在庫へ戻せる。
         _sourcePrefab = sourcePrefab;
+    }
+
+    public void DisableRecovery()
+    {
+        CanRecover = false;
     }
 
     public TrapInstance GetInventoryPrefab()
