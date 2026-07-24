@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Reaction_BurnTick
   m_EditorClassIdentifier: Assembly-CSharp::FeedbackCue
-  _audioClip: {fileID: 8300000, guid: 01d0b532338fcef429fd3ec32caee3f9, type: 3}
-  _volume: 0.479
+  _audioClip: {fileID: 8300000, guid: 64c8aa86b5ad96e43a2844984880aec9, type: 3}
+  _volume: 0.21
   _spatialBlend: 0
   _pitchRange: {x: 0.9, y: 1.15}
   _effectPrefab: {fileID: 0}
