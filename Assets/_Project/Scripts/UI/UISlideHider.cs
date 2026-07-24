@@ -40,7 +40,6 @@ public class UISlideHider : MonoBehaviour
     private void CacheUIElements()
     {
         _uiElements.Clear();
-        _originalPositions.Clear();
 
         if (_collectRecursively)
         {
@@ -52,10 +51,14 @@ public class UISlideHider : MonoBehaviour
         }
 
         AddExternalElement(OperationHintDisplay.Root);
+        RemoveDestroyedOriginalEntries();
 
         foreach (RectTransform rt in _uiElements)
         {
-            _originalPositions.Add(rt, rt.anchoredPosition);
+            if (rt != null && !_originalPositions.ContainsKey(rt))
+            {
+                _originalPositions.Add(rt, rt.anchoredPosition);
+            }
         }
     }
 
@@ -75,10 +78,12 @@ public class UISlideHider : MonoBehaviour
 
         foreach (RectTransform rt in _uiElements)
         {
-            Bounds bounds =
-                RectTransformUtility.CalculateRelativeRectTransformBounds(
-                    _canvasRect,
-                    rt);
+            if (rt == null || !_originalPositions.TryGetValue(rt, out Vector2 originalPosition))
+            {
+                continue;
+            }
+
+            Bounds bounds = CalculateBoundsAtOriginalPosition(rt, originalPosition);
 
             bool isUpper = bounds.center.y >= 0f;
 
@@ -97,7 +102,7 @@ public class UISlideHider : MonoBehaviour
 
             rt.DOKill();
 
-            rt.DOAnchorPosY(rt.anchoredPosition.y + delta, _duration)
+            rt.DOAnchorPos(new Vector2(originalPosition.x, originalPosition.y + delta), _duration)
               .SetEase(_ease);
         }
     }
@@ -172,4 +177,33 @@ public class UISlideHider : MonoBehaviour
 
         _uiElements.Add(rectTransform);
     }
+
+    private Bounds CalculateBoundsAtOriginalPosition(RectTransform rt, Vector2 originalPosition)
+    {
+        Vector2 currentPosition = rt.anchoredPosition;
+        rt.anchoredPosition = originalPosition;
+        Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(_canvasRect, rt);
+        rt.anchoredPosition = currentPosition;
+        return bounds;
+    }
+
+    private void RemoveDestroyedOriginalEntries()
+    {
+        s_destroyedKeys.Clear();
+
+        foreach (RectTransform rt in _originalPositions.Keys)
+        {
+            if (rt == null)
+            {
+                s_destroyedKeys.Add(rt);
+            }
+        }
+
+        for (int i = 0; i < s_destroyedKeys.Count; i++)
+        {
+            _originalPositions.Remove(s_destroyedKeys[i]);
+        }
+    }
+
+    private static readonly List<RectTransform> s_destroyedKeys = new();
 }

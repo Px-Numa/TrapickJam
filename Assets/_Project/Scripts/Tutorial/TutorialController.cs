@@ -157,6 +157,7 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] private Vector3 _comboGuideBombOffset = new Vector3(9.5f, 0f, -5.5f);
     [SerializeField] private float _comboGuideDownArrowYaw = 180f;
     [SerializeField] private float _comboGuideRightArrowYaw = 90f;
+    [SerializeField] [Min(0f)] private float _comboSlimePlacementBlockRadius = 3.25f;
     [SerializeField] private Vector3 _guideSlimeIdleFacing = Vector3.left;
     [SerializeField] private Vector3 _decoyGuideOffset = new Vector3(7f, 0f, 0f);
     [SerializeField] [Min(0.1f)] private float _decoyGuideRadius = 1.25f;
@@ -2195,6 +2196,7 @@ public sealed class TutorialController : MonoBehaviour
         {
             return !_attemptFailed
                 && _basicPhase == TrapBasicsPhase.PlaceComboTraps
+                && !IsInsideComboSlimePlacementBlock(position)
                 && IsExpectedComboTrap(trap);
         }
 
@@ -2206,6 +2208,36 @@ public sealed class TutorialController : MonoBehaviour
         };
 
         return !_attemptFailed && zone != null && zone.Allows(position, rotation, trap);
+    }
+
+    private bool IsInsideComboSlimePlacementBlock(Vector3 position)
+    {
+        if (_comboSlimePlacementBlockRadius <= 0f)
+        {
+            return false;
+        }
+
+        if (_basicPhase != TrapBasicsPhase.PlaceComboTraps)
+        {
+            return false;
+        }
+
+        Vector3 slimePosition = _guideSlime != null
+            ? _guideSlime.transform.position
+            : _guideSlimeSpawn != null
+                ? _guideSlimeSpawn.position
+                : Vector3.positiveInfinity;
+
+        if (float.IsNaN(slimePosition.x)
+            || float.IsNaN(slimePosition.z)
+            || float.IsInfinity(slimePosition.x)
+            || float.IsInfinity(slimePosition.z))
+        {
+            return false;
+        }
+
+        Vector2 horizontalOffset = new Vector2(position.x - slimePosition.x, position.z - slimePosition.z);
+        return horizontalOffset.sqrMagnitude <= _comboSlimePlacementBlockRadius * _comboSlimePlacementBlockRadius;
     }
 
     private bool IsExpectedComboTrap(TrapInstance trap)
