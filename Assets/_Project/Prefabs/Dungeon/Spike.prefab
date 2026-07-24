@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 444483228148031629}
   - component: {fileID: 441091375988200022}
   - component: {fileID: 1387342024694738018}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: DamageTrigger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -175,7 +175,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 61986930a18131d4993eea3cbb36b173, type: 3}
       propertyPath: m_Layer
-      value: 3
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1541998606474349963, guid: 61986930a18131d4993eea3cbb36b173, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
