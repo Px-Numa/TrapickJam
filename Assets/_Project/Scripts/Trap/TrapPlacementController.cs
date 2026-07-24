@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 
 public class TrapPlacementController : MonoBehaviour
 {
+    private const float MaxPlacementHeightAbovePlayer = 0.3f;
+
     public event Action<TrapInstance> TrapPlaced;
     public event Action<TrapInstance> TrapRecovered;
 
@@ -391,7 +393,11 @@ public class TrapPlacementController : MonoBehaviour
         _placementRotation = Quaternion.Euler(0f, _placementYawDeg, 0f);
         _hasPlacementPosition = true;
 
-        _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents)
+        bool isWithinPlacementHeight =
+            groundPoint.y <= _playerMovement.transform.position.y + MaxPlacementHeightAbovePlayer;
+
+        _canPlace = isWithinPlacementHeight
+            && IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents)
             && (AdditionalPlacementValidator == null
                 || AdditionalPlacementValidator(_placementPosition, _placementRotation, _selectedTrap));
 
