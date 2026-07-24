@@ -52,95 +52,14 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] [Min(0f)] private float _successDelay = 3f;
     [SerializeField] [Min(0f)] private float _dropExplanationMinimumSeconds = 1f;
     [SerializeField] [Min(0f)] private float _completionHintSeconds = 2.5f;
-    // 「罠を回転させた」と判定する角度差（度）。回転は45度刻みのため、その半分を既定値とする
-    [SerializeField] [Min(1f)] private float _rotateDetectionAngle = 22.5f;
-
-    [Header("終了後の所持内容")]
-    // チュートリアル終了後にプレイヤーへ配るトラップ構成。
-    // 未設定なら Resources から _loadoutResourceName の名前で読み込む。
-    [SerializeField] private TutorialLoadout _loadout;
-    // Resources 配下から読み込むアセット名（拡張子なし）
-    [SerializeField] private string _loadoutResourceName = "TutorialLoadout";
-    // アセットが見つからなかった場合に使う既定の配布数
-    [SerializeField] [Min(0)] private int _fallbackHotbarArrowCount = 3;
-    [SerializeField] [Min(0)] private int _fallbackHotbarBombCount = 2;
-    [SerializeField] [Min(0)] private int _fallbackInventoryArrowCount = 5;
-    [SerializeField] [Min(0)] private int _fallbackInventoryBombCount = 3;
-
-    // チュートリアルで表示する文言。ハードコードを避けて一箇所へ集約する（CLAUDE.md の規約）。
-    // 表示は TutorialHintView.Show(タイトル, 本文, ステータス) の3要素で構成される。
-    // 本文中の \n は改行として扱われる。
-    [Header("文言 / 共通")]
-    // チェックリストの達成・未達成を示す記号
-    [SerializeField] private string _checkedMark = "■";
-    [SerializeField] private string _uncheckedMark = "□";
-    // ステップ完了時に表示する既定のステータス
-    [SerializeField] private string _stepCompletedStatus = "完了";
-    // 次のステップまでのカウントダウンに添えるラベル
-    [SerializeField] private string _nextStepCountdownLabel = "次へ:";
-
-    [Header("文言 / 1. 移動")]
-    [SerializeField] private string _movementTitle = "1 / 5  移動";
-    [SerializeField] private string _movementForwardLabel = "Wで前へ移動";
-    [SerializeField] private string _movementLeftLabel = "Aで左へ移動";
-    [SerializeField] private string _movementBackLabel = "Sで後ろへ移動";
-    [SerializeField] private string _movementRightLabel = "Dで右へ移動";
-
-    [Header("文言 / 2. 罠の基本")]
-    [SerializeField] private string _trapBasicsTitle = "2 / 5  罠の基本";
-    // {0} に選択すべきホットバースロット番号（1始まり）が入る
-    [SerializeField] private string _basicsSelectInstruction = "ホットバーのArrowを選択しよう（スロット {0}）";
-    [SerializeField] private string _basicsRotateInstruction = "マウスフリックでArrowを回転させよう";
-    [SerializeField] private string _basicsPlaceInstruction = "マーカー内へArrowを設置しよう";
-    [SerializeField] private string _basicsRecoverInstruction = "設置したArrowへ近づき、左クリック長押しで回収しよう";
-    [SerializeField] private string _basicsStrafeInstruction = "Shiftで向きを固定したまま移動しよう";
-    [SerializeField] private string _basicsSelectLabel = "Arrowを選択";
-    // チェックリストは常時表示されるため、回転がマウス操作であることをここで明示する。
-    // 指示文（ステータス行）はフェーズが進むと消えてしまい、マウスエイムの回転は
-    // わずかなマウス移動でも成立するため、指示文だけでは読む前に完了してしまう
-    [SerializeField] private string _basicsRotateLabel = "マウスを振って罠を回転";
-    [SerializeField] private string _basicsPlaceLabel = "罠を設置";
-    [SerializeField] private string _basicsRecoverLabel = "罠を回収";
-    [SerializeField] private string _basicsStrafeLabel = "カニ歩きで移動";
-
-    [Header("文言 / 3. 単発攻撃")]
-    [SerializeField] private string _defeatTitle = "3 / 5  敵を撃破";
-    [SerializeField] [TextArea(2, 5)] private string _defeatBody = "■ 敵を倒した\n■ Arrowがドロップした\n□ Arrowを回収する";
-    [SerializeField] private string _defeatStatus = "クリック / Enter で回収へ";
-    [SerializeField] private string _singleAttackTitle = "3 / 5  単発攻撃";
-    [SerializeField] private string _singleAttackBody = "マーカー内へBombを設置し、敵を倒そう";
-    [SerializeField] private string _pickupDropBody = "敵が落としたArrowへ近づいて回収しよう";
-    [SerializeField] private string _pickupDropStatus = "Arrowを拾おう";
-    [SerializeField] [TextArea(2, 5)] private string _pickupCompleteBody = "■ 敵を倒した\n■ Arrowがドロップした\n■ Arrowを回収した";
-    [SerializeField] private string _pickupCompleteStatus = "Arrow GET!";
-    [SerializeField] private string _bombSpawnFailedStatus = "Bombの生成に失敗しました";
-
-    [Header("文言 / 4. トラップコンボ")]
-    [SerializeField] private string _comboTitle = "4 / 5  トラップコンボ";
-    [SerializeField] private string _comboBody = "マウスフリックで向きを合わせてArrowを設置し、敵をBombへ飛ばそう";
-    [SerializeField] private string _comboWatchStatus = "敵と罠の動きを見てみよう";
-    [SerializeField] private string _comboSuccessStatus = "2 COMBO!";
-    [SerializeField] private string _comboWrongOrderStatus = "想定した罠の順序で倒せませんでした";
-    [SerializeField] private string _enemyPassedStatus = "敵が罠を通過しました。「やり直す」で再挑戦できます";
-
-    [Header("文言 / 5. インベントリ")]
-    [SerializeField] private string _inventoryTitle = "5 / 5  インベントリ";
-    [SerializeField] private string _inventoryBody = "Eキーでインベントリを開こう";
-
-    [Header("文言 / 終了")]
-    [SerializeField] private string _finishTitle = "チュートリアル終了";
-    [SerializeField] private string _finishBody = "基本操作は以上です。";
-    [SerializeField] private string _finishStatus = "本編へ進もう";
 
     private TutorialStep _currentStep;
     private TutorialStep? _pendingStep;
     private float _transitionRemaining;
-    private string _transitionStatus;
+    private string _transitionStatus = "完了";
     private Vector3 _previousPlayerPosition;
     private readonly float[] _movementProgress = new float[4];
     private TrapBasicsPhase _basicPhase;
-    // 回転ステップ開始時のプレビュー向き。ここからの角度差で回転操作を検出する
-    private float _rotateBaseYawDeg;
     private int _requiredHotbarIndex;
     private float _strafeProgress;
     private TrapInstance _basicPlacedTrap;
@@ -274,7 +193,7 @@ public sealed class TutorialController : MonoBehaviour
         if (_pendingStep.HasValue)
         {
             _transitionRemaining -= Time.unscaledDeltaTime;
-            _hintView.SetStatus($"{_transitionStatus}  {_nextStepCountdownLabel} {Mathf.Max(0, Mathf.CeilToInt(_transitionRemaining))}");
+            _hintView.SetStatus($"{_transitionStatus}  次へ: {Mathf.Max(0, Mathf.CeilToInt(_transitionRemaining))}");
 
             if (_transitionRemaining <= 0f)
             {
@@ -389,11 +308,11 @@ public sealed class TutorialController : MonoBehaviour
     private void ShowMovementHint()
     {
         _hintView.Show(
-            _movementTitle,
-            $"{Check(_movementProgress[0] >= _movementDistancePerDirection)} {_movementForwardLabel}\n"
-            + $"{Check(_movementProgress[1] >= _movementDistancePerDirection)} {_movementLeftLabel}\n"
-            + $"{Check(_movementProgress[2] >= _movementDistancePerDirection)} {_movementBackLabel}\n"
-            + $"{Check(_movementProgress[3] >= _movementDistancePerDirection)} {_movementRightLabel}");
+            "1 / 5  移動",
+            $"{Check(_movementProgress[0] >= _movementDistancePerDirection)} Wで前へ移動\n"
+            + $"{Check(_movementProgress[1] >= _movementDistancePerDirection)} Aで左へ移動\n"
+            + $"{Check(_movementProgress[2] >= _movementDistancePerDirection)} Sで後ろへ移動\n"
+            + $"{Check(_movementProgress[3] >= _movementDistancePerDirection)} Dで右へ移動");
     }
 
     private bool AllMovementDirectionsComplete()
@@ -425,11 +344,9 @@ public sealed class TutorialController : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
 
-        // 回転は入力手段を問わず「設置プレビューの向きが変わったか」で判定する。
-        // マウスフリック（マウスエイム）・スペース・R・右クリックのいずれでも進むため、
-        // 案内した操作以外を使ったプレイヤーが詰まることがない
         if (_basicPhase == TrapBasicsPhase.Rotate
-            && Mathf.Abs(Mathf.DeltaAngle(_rotateBaseYawDeg, _trapPlacement.PlacementYawDeg)) >= _rotateDetectionAngle)
+            && keyboard != null
+            && keyboard.spaceKey.wasPressedThisFrame)
         {
             _basicPhase = TrapBasicsPhase.Place;
             _basicPlacementZone.SetAvailable(true);
@@ -458,21 +375,21 @@ public sealed class TutorialController : MonoBehaviour
     {
         string instruction = _basicPhase switch
         {
-            TrapBasicsPhase.SelectArrow => string.Format(_basicsSelectInstruction, _requiredHotbarIndex + 1),
-            TrapBasicsPhase.Rotate => _basicsRotateInstruction,
-            TrapBasicsPhase.Place => _basicsPlaceInstruction,
-            TrapBasicsPhase.Recover => _basicsRecoverInstruction,
-            TrapBasicsPhase.Strafe => _basicsStrafeInstruction,
+            TrapBasicsPhase.SelectArrow => $"ホットバーのArrowを選択しよう（スロット {_requiredHotbarIndex + 1}）",
+            TrapBasicsPhase.Rotate => "スペースキーでArrowを回転させよう",
+            TrapBasicsPhase.Place => "マーカー内へArrowを設置しよう",
+            TrapBasicsPhase.Recover => "設置したArrowへ近づき、左クリック長押しで回収しよう",
+            TrapBasicsPhase.Strafe => "Shiftで向きを固定したまま移動しよう",
             _ => string.Empty
         };
 
         _hintView.Show(
-            _trapBasicsTitle,
-            $"{Check(IsBasicPhasePast(TrapBasicsPhase.SelectArrow))} {_basicsSelectLabel}\n"
-            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Rotate))} {_basicsRotateLabel}\n"
-            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Place))} {_basicsPlaceLabel}\n"
-            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Recover))} {_basicsRecoverLabel}\n"
-            + $"{Check(_strafeProgress >= _strafeDistance)} {_basicsStrafeLabel}",
+            "2 / 5  罠の基本",
+            $"{Check(IsBasicPhasePast(TrapBasicsPhase.SelectArrow))} Arrowを選択\n"
+            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Rotate))} 罠を回転\n"
+            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Place))} 罠を設置\n"
+            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Recover))} 罠を回収\n"
+            + $"{Check(_strafeProgress >= _strafeDistance)} カニ歩きで移動",
             instruction);
     }
 
@@ -483,7 +400,7 @@ public sealed class TutorialController : MonoBehaviour
         _singlePlacementZone.SetAvailable(true);
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
         SpawnTutorialEnemy(_singleEnemySpawn, _singleEnemyGoal, 100);
-        _hintView.Show(_singleAttackTitle, _singleAttackBody);
+        _hintView.Show("3 / 5  単発攻撃", "マーカー内へBombを設置し、敵を倒そう");
     }
 
     private void BeginComboAttackStep()
@@ -498,7 +415,7 @@ public sealed class TutorialController : MonoBehaviour
         if (_comboFinishTrap == null)
         {
             Debug.LogError("Bomb prefab does not contain TrapInstance.", this);
-            FailAttempt(_bombSpawnFailedStatus);
+            FailAttempt("Bombの生成に失敗しました");
             return;
         }
 
@@ -506,15 +423,18 @@ public sealed class TutorialController : MonoBehaviour
         _comboPlacementZone.SetAvailable(true);
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
         SpawnTutorialEnemy(_comboEnemySpawn, _comboEnemyGoal, 130);
-        _hintView.Show(_comboTitle, _comboBody);
+        _hintView.Show("4 / 5  トラップコンボ", "Rで向きを合わせてArrowを設置し、敵をBombへ飛ばそう");
     }
 
     private void BeginInventoryStep()
     {
         ClearInventory();
-        ApplyPostTutorialLoadout();
+        Inventory.SetSlot(true, 0, _arrowPrefab, 3);
+        Inventory.SetSlot(true, 1, _bombPrefab, 2);
+        Inventory.SetSlot(false, 0, _arrowPrefab, 5);
+        Inventory.SetSlot(false, 1, _bombPrefab, 3);
         _trapPlacement.SetInputEnabled(false);
-        _hintView.Show(_inventoryTitle, _inventoryBody);
+        _hintView.Show("5 / 5  インベントリ", "Eキーでインベントリを開こう");
     }
 
     private void BeginCompleteStep()
@@ -537,7 +457,7 @@ public sealed class TutorialController : MonoBehaviour
         }
 
         _hintView.SetResetButtonVisible(false);
-        _hintView.Show(_finishTitle, _finishBody, _finishStatus);
+        _hintView.Show("チュートリアル終了", "基本操作は以上です。", "本編へ進もう");
         _completionHintRemaining = _completionHintSeconds;
         _completionHintVisible = true;
     }
@@ -552,11 +472,6 @@ public sealed class TutorialController : MonoBehaviour
         }
 
         _basicPhase = TrapBasicsPhase.Rotate;
-
-        // 回転ステップ開始時の向きを基準として記録する。
-        // ここから一定角度以上変わったら「回転した」と判定する
-        _rotateBaseYawDeg = _trapPlacement.PlacementYawDeg;
-
         ShowTrapBasicsHint();
     }
 
@@ -614,7 +529,7 @@ public sealed class TutorialController : MonoBehaviour
     private void BeginEnemyRun()
     {
         SetPlayerControlsLocked(true);
-        _hintView.SetStatus(_comboWatchStatus);
+        _hintView.SetStatus("敵と罠の動きを見てみよう");
         _enemyPathDriver.BeginMoving();
     }
 
@@ -654,11 +569,11 @@ public sealed class TutorialController : MonoBehaviour
         }
         else if (_currentStep == TutorialStep.ComboAttack && combo >= 2)
         {
-            CompleteStep(TutorialStep.Inventory, _comboSuccessStatus);
+            CompleteStep(TutorialStep.Inventory, "2 COMBO!");
         }
         else
         {
-            FailAttempt(_comboWrongOrderStatus);
+            FailAttempt("想定した罠の順序で倒せませんでした");
         }
     }
 
@@ -675,7 +590,10 @@ public sealed class TutorialController : MonoBehaviour
         SetPlayerControlsLocked(false);
         _dropExplanationActive = true;
         _dropExplanationRemaining = _dropExplanationMinimumSeconds;
-        _hintView.Show(_defeatTitle, _defeatBody, _defeatStatus);
+        _hintView.Show(
+            "3 / 5  敵を撃破",
+            "■ 敵を倒した\n■ Arrowがドロップした\n□ Arrowを回収する",
+            "クリック / Enter で回収へ");
     }
 
     private void UpdateDropExplanation()
@@ -690,7 +608,10 @@ public sealed class TutorialController : MonoBehaviour
         _dropExplanationActive = false;
         _ownedDrop?.SetAttractionEnabled(true);
         SetPlayerControlsLocked(false);
-        _hintView.Show(_singleAttackTitle, _pickupDropBody, _pickupDropStatus);
+        _hintView.Show(
+            "3 / 5  単発攻撃",
+            "敵が落としたArrowへ近づいて回収しよう",
+            "Arrowを拾おう");
     }
 
     private void HandleTrapAdded(TrapInstance trap, int amount)
@@ -698,14 +619,16 @@ public sealed class TutorialController : MonoBehaviour
         if (_currentStep == TutorialStep.SingleAttack && IsTrap(trap, _arrowPrefab))
         {
             _ownedDrop = null;
-            _hintView.Show(_singleAttackTitle, _pickupCompleteBody);
-            CompleteStep(TutorialStep.ComboAttack, _pickupCompleteStatus);
+            _hintView.Show(
+                "3 / 5  単発攻撃",
+                "■ 敵を倒した\n■ Arrowがドロップした\n■ Arrowを回収した");
+            CompleteStep(TutorialStep.ComboAttack, "Arrow GET!");
         }
     }
 
     private void HandleEnemyGoalReached()
     {
-        FailAttempt(_enemyPassedStatus);
+        FailAttempt("敵が罠を通過しました。「やり直す」で再挑戦できます");
     }
 
     private void HandleInventoryOpenChanged()
@@ -718,20 +641,16 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
-    // status を省略した場合は既定の完了文言を使う。
-    // 既定引数はコンパイル時定数しか置けないため、null を受けて SerializeField の値へ解決する。
-    private void CompleteStep(TutorialStep nextStep, string status = null)
+    private void CompleteStep(TutorialStep nextStep, string status = "完了")
     {
         if (_pendingStep.HasValue)
         {
             return;
         }
 
-        string resolvedStatus = status ?? _stepCompletedStatus;
-
         SetPlayerControlsLocked(false);
-        _hintView.SetStatus(resolvedStatus);
-        _transitionStatus = resolvedStatus;
+        _hintView.SetStatus(status);
+        _transitionStatus = status;
         _pendingStep = nextStep;
         _transitionRemaining = _successDelay;
     }
@@ -838,40 +757,6 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// チュートリアル終了後の所持内容をインベントリへ適用する。
-    /// ここで設定した内容がそのまま本編へ引き継がれる。
-    ///
-    /// 内容は Resources 配下の TutorialLoadout アセットで定義する。
-    /// TutorialController は実行時生成で Inspector を持たないため、
-    /// トラップ Prefab の指定はアセット側でしか行えない。
-    /// アセットが見つからない場合は、従来どおり Arrow と Bomb を配る挙動へフォールバックする。
-    /// </summary>
-    private void ApplyPostTutorialLoadout()
-    {
-        if (_loadout == null)
-        {
-            _loadout = Resources.Load<TutorialLoadout>(_loadoutResourceName);
-        }
-
-        if (_loadout != null)
-        {
-            _loadout.ApplyTo(Inventory);
-            return;
-        }
-
-        Debug.LogWarning(
-            $"[TutorialController] Resources/{_loadoutResourceName} が見つからないため、" +
-            "チュートリアル終了後の所持内容を既定（Arrow と Bomb）で設定します。",
-            this
-        );
-
-        Inventory.SetSlot(true, 0, _arrowPrefab, _fallbackHotbarArrowCount);
-        Inventory.SetSlot(true, 1, _bombPrefab, _fallbackHotbarBombCount);
-        Inventory.SetSlot(false, 0, _arrowPrefab, _fallbackInventoryArrowCount);
-        Inventory.SetSlot(false, 1, _bombPrefab, _fallbackInventoryBombCount);
-    }
-
     private void ClearInventory()
     {
         InventoryModel inventory = Inventory;
@@ -911,10 +796,9 @@ public sealed class TutorialController : MonoBehaviour
         return trap != null && prefab != null && (trap == prefab || trap.SourcePrefab == prefab);
     }
 
-    // チェック記号は SerializeField で差し替えられるようにしたため、インスタンスメソッドにしている
-    private string Check(bool complete)
+    private static string Check(bool complete)
     {
-        return complete ? _checkedMark : _uncheckedMark;
+        return complete ? "■" : "□";
     }
 
     private void DestroyTrapsRemainingInTutorialArea()
