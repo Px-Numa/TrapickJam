@@ -45,7 +45,14 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public LaunchedState LaunchedState { get; private set; }
 
+    // 見た目のルート Transform。残像エフェクト（EnemyAfterimageVFX）が本体モデルの
+    // Renderer をこの配下から拾うために公開する。未設定なら自身の transform を返す。
+    public Transform VisualRoot => _visualRoot != null ? _visualRoot : transform;
+
     public event Action OnDamaged;
+    // プレイヤーが設置したトラップ由来のダメージを受け、かつ生存しているときだけ発火する。
+    // 「トラップを踏んだときだけ」の演出（被弾残像 EnemyAfterimageVFX）が購読する。
+    public event Action OnTrapDamaged;
     public event Action OnDied;
     public static event Action<EnemyController> OnAnyEnemyDied;
 
@@ -61,6 +68,12 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected Transform _playerTransform;
     private ComboTracker _comboTracker;
     private EnemyElementStatus _elementStatus;
+
+    // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
+    // 敵プレハブごとに参照を持たせるとドリフトするため、静的にキャッシュして単一情報源とする。
+    private static ComboDamageTable _comboDamageTable;
+    // 上記テーブルのアセット名（Resources 直下、拡張子なし）。
+    private const string ComboDamageTableResourceName = "ComboDamageTable";
     protected Vector3 _verticalVelocity;
     private bool _pendingStun = false;
     private float _pendingStunDuration = 0f;
@@ -260,19 +273,25 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         ApplyGravityOnly();
     }
 
-    public void TakeDamage(int amount, ElementDefinition element = null)
+    // combo はこのダメージを与えたヒットのコンボ数（1始まり）。
+    // 0（既定）を渡すとコンボ倍率はかからない。コンボと無関係なダメージ源はこの既定を使う。
+    // コンボ倍率と弱点倍率は掛け算で重なる（例：3コンボ×弱点2倍 = 1.7×2 = 3.4倍）。
+    // fromTrap はプレイヤーが設置したトラップ由来のダメージかどうか。true のとき生存していれば
+    // OnTrapDamaged を発火する（被弾残像など「トラップを踏んだとき限定」の演出用）。
+    // スパイクなどトラップ以外のダメージ源は既定の false を使う。
+    public void TakeDamage(int amount, ElementDefinition element = null, int combo = 0, bool fromTrap = false)
     {
         if (_isDead || amount <= 0)
         {
             return;
         }
 
-        int finalDamage =
-            IsWeakTo(element)
-            ? amount * _weaknessMultiplier
-            : amount;
+        float comboMultiplier = GetComboMultiplier(combo);
+        float weaknessMultiplier = IsWeakTo(element) ? _weaknessMultiplier : 1f;
 
-    
+        // 端数は四捨五入。倍率はいずれも1以上のため、finalDamage は元の amount を下回らない。
+        int finalDamage = Mathf.RoundToInt(amount * comboMultiplier * weaknessMultiplier);
+
         _currentHp -= finalDamage;
 
 
@@ -298,6 +317,12 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // 死亡時は GameObject が破棄されるため、生存している場合のみ被弾アニメーションを再生する。
         // Behaviour 側が対応していない敵（ChargerBehaviour）では空実装のため何も起きない。
         Behaviour?.PlayHitAnimation();
+
+        // トラップ被弾かつ生存時のみ、トラップ専用の被弾通知を出す（残像などの起点）。
+        if (fromTrap)
+        {
+            OnTrapDamaged?.Invoke();
+        }
     }
 
     public void ApplyStun(float duration)
@@ -335,6 +360,33 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     public void StopMovement()
     {
         _currentChargeSpeed = 0f;
+    }
+
+    // 指定コンボ数に対応するダメージ倍率を返す。
+    // combo が0以下（コンボ情報なし）のときは等倍。テーブル未設定時も等倍にフォールバックする。
+    private float GetComboMultiplier(int combo)
+    {
+        if (combo <= 0)
+        {
+            return 1f;
+        }
+
+        if (_comboDamageTable == null)
+        {
+            _comboDamageTable = Resources.Load<ComboDamageTable>(ComboDamageTableResourceName);
+
+            if (_comboDamageTable == null)
+            {
+                Debug.LogWarning(
+                    $"[EnemyController] Resources/{ComboDamageTableResourceName} が見つからないため、" +
+                    "コンボによるダメージ倍率を適用しません（等倍で処理します）。"
+                );
+
+                return 1f;
+            }
+        }
+
+        return _comboDamageTable.GetMultiplier(combo);
     }
 
     private bool IsWeakTo(ElementDefinition element)

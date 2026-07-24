@@ -81,7 +81,7 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
         {
             enemy.SuppressNextDamageFeedback();
         }
-        _trapInstance?.DealDamage(enemy, _damage);
+        _trapInstance?.DealDamage(enemy, _damage, combo);
         enemy.ReserveStun(_stunDuration);
 
         if (_hitFeedback != null)

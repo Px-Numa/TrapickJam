@@ -6,7 +6,7 @@ public sealed class CircularProgressGauge : MonoBehaviour
 {
     private const float ReferenceSize = 100f;
     private const int TextureSize = 128;
-    private const int TopSortingOrder = 32000;
+    private const int GameplayOverlaySortingOrder = (int)CanvasLayer.Inventory - 1;
     private const float MinimumScreenDiameter = 28f;
 
     [SerializeField] private CircularProgressGaugeStyle _defaultStyle = new CircularProgressGaugeStyle();
@@ -321,7 +321,7 @@ public sealed class CircularProgressGauge : MonoBehaviour
         }
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         _canvas.overrideSorting = true;
-        _canvas.sortingOrder = TopSortingOrder;
+        _canvas.sortingOrder = GameplayOverlaySortingOrder;
 
         _canvasGroup = gameObject.GetComponent<CanvasGroup>();
         if (_canvasGroup == null)

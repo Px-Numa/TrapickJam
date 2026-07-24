@@ -194,8 +194,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26283ba78dd79684aa86e587b4c7a7db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
+  _mode: 0
   _launchAngleDeg: 20
-  _initialSpeed: 13
-  _deceleration: 18
-  _terminalSpeed: 0
+  _launchSpeed: 13
   _minAirTime: 0
+  _launchDistance: 4.1456
+  _terminalSpeed: 0

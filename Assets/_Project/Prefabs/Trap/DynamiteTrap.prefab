@@ -383,6 +383,9 @@ MonoBehaviour:
   _damage: 100
   _explosionRadius: 3
   _launchDistance: 3
+  _launchSpeed: 4
+  _launchVerticalSpeed: 1.8
+  _launchMinAirTime: 0.15
   _igniteDelayAfterPlaced: 0
   _autoIgniteOnPlaced: 1
   _animator: {fileID: 4075644708834864099}
