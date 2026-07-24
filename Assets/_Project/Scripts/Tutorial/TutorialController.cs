@@ -165,7 +165,7 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] [Min(0.001f)] private float _decoyGuideMarkerHeight = 0.03f;
     [SerializeField] [Min(0f)] private float _decoyGuideMarkerHeightOffset = 0.03f;
     [SerializeField] [Min(0f)] private float _decoyNoticeDelayAfterSurprise = 0.35f;
-    [SerializeField] [Min(0f)] private float _dropPromptDelayAfterDefeat = 5.6f;
+    [SerializeField] [Min(0f)] private float _dropPromptDelayAfterDefeat = 3.2f;
     [SerializeField] [Min(1)] private int _finishDropPickupCount = 6;
     [SerializeField] [Min(0)] private int _finishArrowExtraDropCount = 3;
     [SerializeField] [Min(0)] private int _finishHotbarStackCount = 5;
@@ -883,6 +883,7 @@ public sealed class TutorialController : MonoBehaviour
         HideDecoyGuideMarker();
         _decoySpawner.AdditionalSpawnValidator = null;
         _decoySpawner.SpawnPositionOverride = null;
+        SetPlayerControlsLocked(true);
         StartGuideSlimeDecoyRun();
         PlayGuideSlimeSurprise();
         ScheduleDecoyNoticeMessage();
@@ -990,6 +991,7 @@ public sealed class TutorialController : MonoBehaviour
 
     private void BeginFinishDropCollection()
     {
+        SetPlayerControlsLocked(false);
         SpawnFinishDrops(_pendingFinishDropCenter);
         _hintView.Show("ドロップ", "落ちた罠を拾ってみよう。");
     }
@@ -1376,15 +1378,13 @@ public sealed class TutorialController : MonoBehaviour
         {
             case TrapBasicsPhase.InventoryIntroMessage:
                 _basicPhase = TrapBasicsPhase.MoveTrapsToHotbar;
-                _inventoryWindow.InputEnabled = true;
-                _inventoryWindow.SetInventoryInteractionEnabled(true);
+                SetTutorialInventoryInputEnabled(true, true);
                 ShowTrapBasicsHint();
                 break;
 
             case TrapBasicsPhase.HotbarReadyMessage:
                 _basicPhase = TrapBasicsPhase.CloseInventory;
-                _inventoryWindow.InputEnabled = true;
-                _inventoryWindow.SetInventoryInteractionEnabled(false);
+                SetTutorialInventoryInputEnabled(true, false);
                 ShowTrapBasicsHint();
                 break;
 
@@ -1417,6 +1417,7 @@ public sealed class TutorialController : MonoBehaviour
 
         _trapBasicsSequence = CreateTutorialConversation(name, messages, fallbackMessage);
         _trapBasicsMessageActive = true;
+        SetTutorialInventoryInputEnabled(false, false);
         _hintView.Hide();
         MessageManager.Instance.Enqueue(_trapBasicsSequence);
     }
@@ -1426,8 +1427,7 @@ public sealed class TutorialController : MonoBehaviour
         _basicPhase = TrapBasicsPhase.PlaceComboTraps;
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
         _trapPlacement.SetInputEnabled(true);
-        _inventoryWindow.InputEnabled = false;
-        _inventoryWindow.SetInventoryInteractionEnabled(false);
+        SetTutorialInventoryInputEnabled(false, false);
         BuildComboTrapGuides();
         ShowTrapBasicsHint();
     }
@@ -1440,9 +1440,19 @@ public sealed class TutorialController : MonoBehaviour
         SetPlayerControlsLocked(false);
         _trapPlacement.AdditionalPlacementValidator = null;
         _trapPlacement.SetInputEnabled(false);
-        _inventoryWindow.InputEnabled = false;
-        _inventoryWindow.SetInventoryInteractionEnabled(false);
+        SetTutorialInventoryInputEnabled(false, false);
         BeginDecoyStep();
+    }
+
+    private void SetTutorialInventoryInputEnabled(bool inputEnabled, bool interactionEnabled)
+    {
+        if (_inventoryWindow == null)
+        {
+            return;
+        }
+
+        _inventoryWindow.InputEnabled = inputEnabled;
+        _inventoryWindow.SetInventoryInteractionEnabled(interactionEnabled);
     }
 
     private void RegisterComboTrapPlacement(TrapInstance placedTrap)
