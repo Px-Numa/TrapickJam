@@ -528,7 +528,7 @@ public class TrapPlacementController : MonoBehaviour
 
             TrapInstance trapInstance = hit.GetComponentInParent<TrapInstance>();
 
-            if (trapInstance == null)
+            if (trapInstance == null || !trapInstance.CanRecover)
             {
                 continue;
             }
