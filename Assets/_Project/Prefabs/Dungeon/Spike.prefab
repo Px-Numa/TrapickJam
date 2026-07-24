@@ -68,6 +68,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpikeController
   _enemyDamage: 20
   _playerDamage: 2
+  _launchDistance: 2.5
+  _launchDuration: 0.35
+  _launchVerticalSpeed: 3.5
+  _launchMinAirTime: 0.15
   _hitFeedback: {fileID: 11400000, guid: 0510e87e9abef5149b6167f46d88a6d5, type: 2}
 --- !u!1001 &1131058832234102478
 PrefabInstance:
@@ -168,6 +172,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 61986930a18131d4993eea3cbb36b173, type: 3}
       propertyPath: m_Name
       value: Spike
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 61986930a18131d4993eea3cbb36b173, type: 3}
+      propertyPath: m_Layer
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1541998606474349963, guid: 61986930a18131d4993eea3cbb36b173, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
