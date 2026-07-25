@@ -46,4 +46,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   _faderPrefab: {fileID: 2262796075115191495, guid: e81c38795784c7148b4999f10e3cac4c, type: 3}
   _bgmManagerPrefab: {fileID: 5433206253282396659, guid: 3f1c834eb86e4e743a0262174dd03ebe, type: 3}
+  _loadingFaceSprites:
+  - {fileID: 21300000, guid: a75ce38bebd006147a5af96373a539e5, type: 3}
+  - {fileID: 21300000, guid: fe3f2a1b00c8eaa4bab6e68a626d2c96, type: 3}
+  - {fileID: 21300000, guid: 94cc1c1977f49a64f9f6ebe253244269, type: 3}
+  - {fileID: 21300000, guid: 18a5b6f2b3f52de43bce1187b8b3157d, type: 3}
+  _loadingMinimumSeconds: 0.6
+  _loadingReadyTimeoutSeconds: 3
+  _scenesWaitingForReadySignal:
+  - TutorialScene
   _sceneDefinitions: []
