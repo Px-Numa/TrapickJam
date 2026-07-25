@@ -3,7 +3,8 @@ using UnityEngine;
 public class SlimeBehaviour :
     MonoBehaviour,
     IEnemyBehaviour,
-    IDiscoveryPauseBehaviour
+    IDiscoveryPauseBehaviour,
+    IPatrolAnimationBehaviour
 {
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 2.0f;
@@ -107,6 +108,19 @@ public class SlimeBehaviour :
         }
 
         _animator.SetBool(IsMovingHash, false);
+    }
+
+    public void StartPatrolAnimation()
+    {
+        if (_animator != null)
+        {
+            _animator.SetBool(IsMovingHash, true);
+        }
+    }
+
+    public void StopPatrolAnimation()
+    {
+        StopMoveAnimation();
     }
 
     public bool IsAttackTargetInRange()

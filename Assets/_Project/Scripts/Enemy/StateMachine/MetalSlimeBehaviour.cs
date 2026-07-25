@@ -8,7 +8,8 @@ using UnityEngine.AI;
 public sealed class MetalSlimeBehaviour :
     MonoBehaviour,
     IEnemyBehaviour,
-    IDiscoveryPauseBehaviour
+    IDiscoveryPauseBehaviour,
+    IPatrolAnimationBehaviour
 {
     [Header("Animation")]
     [SerializeField] private Animator _animator;
@@ -478,6 +479,19 @@ public sealed class MetalSlimeBehaviour :
         }
 
         _animator.SetBool(IsMovingHash, false);
+    }
+
+    public void StartPatrolAnimation()
+    {
+        if (_animator != null)
+        {
+            _animator.SetBool(IsMovingHash, true);
+        }
+    }
+
+    public void StopPatrolAnimation()
+    {
+        StopMoveAnimation();
     }
 
     public void PlayHitAnimation()

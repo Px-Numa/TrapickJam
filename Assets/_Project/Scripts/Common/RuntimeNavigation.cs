@@ -12,6 +12,7 @@ public sealed class RuntimeNavigation : MonoBehaviour
 {
     private const string GroundLayerName = "Ground";
     private const string ObstacleLayerName = "Obstacle";
+    private const float SpikeExclusionSafetyMargin = 0.1f;
     private static RuntimeNavigation _instance;
 
     public static bool IsReady =>
@@ -73,8 +74,6 @@ public sealed class RuntimeNavigation : MonoBehaviour
             return;
         }
 
-        MarkSpikesNotWalkable();
-
         _surface = gameObject.AddComponent<NavMeshSurface>();
         _surface.collectObjects = CollectObjects.All;
         _surface.useGeometry =
@@ -85,6 +84,12 @@ public sealed class RuntimeNavigation : MonoBehaviour
         _surface.defaultArea =
             NavMesh.GetAreaFromName("Walkable");
         _surface.buildHeightMesh = false;
+
+        CreateSpikeExclusionVolumes(
+            obstacleLayer,
+            NavMesh.GetAreaFromName("Not Walkable")
+        );
+
         _surface.BuildNavMesh();
 
         _isReady = _surface.navMeshData != null;
@@ -93,7 +98,7 @@ public sealed class RuntimeNavigation : MonoBehaviour
         {
             Debug.LogWarning(
                 "[RuntimeNavigation] NavMesh could not be built. " +
-                "Metal slime will use direct flee movement.",
+                "Navigation users will remain idle or use their fallback.",
                 this
             );
         }
@@ -120,38 +125,116 @@ public sealed class RuntimeNavigation : MonoBehaviour
         return false;
     }
 
-    private static void MarkSpikesNotWalkable()
+    private void CreateSpikeExclusionVolumes(
+        int obstacleLayer,
+        int notWalkableArea)
     {
-        int notWalkableArea =
-            NavMesh.GetAreaFromName("Not Walkable");
-
         SpikeController[] spikes =
             FindObjectsByType<SpikeController>(
-                FindObjectsInactive.Include,
+                FindObjectsInactive.Exclude,
                 FindObjectsSortMode.None
             );
+        float horizontalPadding =
+            CalculateSpikeExclusionPadding();
 
         for (int i = 0; i < spikes.Length; i++)
         {
             SpikeController spike = spikes[i];
 
-            if (spike == null)
+            if (spike == null ||
+                !spike.isActiveAndEnabled)
             {
                 continue;
             }
 
-            NavMeshModifier modifier =
-                spike.GetComponent<NavMeshModifier>();
+            Collider spikeCollider =
+                spike.GetComponent<Collider>();
 
-            if (modifier == null)
+            if (spikeCollider == null ||
+                !spikeCollider.enabled)
             {
-                modifier =
-                    spike.gameObject.AddComponent<NavMeshModifier>();
+                continue;
             }
 
-            modifier.overrideArea = true;
-            modifier.area = notWalkableArea;
+            Bounds bounds = spikeCollider.bounds;
+            GameObject exclusionObject =
+                new GameObject(
+                    $"SpikeNavMeshExclusion_{i}"
+                );
+
+            exclusionObject.layer = obstacleLayer;
+            exclusionObject.transform.SetParent(
+                transform,
+                false
+            );
+            exclusionObject.transform.position =
+                bounds.center;
+
+            NavMeshModifierVolume volume =
+                exclusionObject.AddComponent<
+                    NavMeshModifierVolume
+                >();
+
+            volume.center = Vector3.zero;
+            volume.size =
+                bounds.size +
+                new Vector3(
+                    horizontalPadding * 2f,
+                    SpikeExclusionSafetyMargin * 2f,
+                    horizontalPadding * 2f
+                );
+            volume.area = notWalkableArea;
         }
+    }
+
+    private float CalculateSpikeExclusionPadding()
+    {
+        NavMeshBuildSettings buildSettings =
+            NavMesh.GetSettingsByID(
+                _surface.agentTypeID
+            );
+        float maximumEnemyRadius = 0f;
+        EnemyController[] enemies =
+            FindObjectsByType<EnemyController>(
+                FindObjectsInactive.Exclude,
+                FindObjectsSortMode.None
+            );
+
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            CharacterController controller =
+                enemies[i] != null
+                    ? enemies[i].CharacterController
+                    : null;
+
+            if (controller == null)
+            {
+                continue;
+            }
+
+            Vector3 scale =
+                controller.transform.lossyScale;
+            float worldRadius =
+                controller.radius *
+                Mathf.Max(
+                    Mathf.Abs(scale.x),
+                    Mathf.Abs(scale.z)
+                );
+
+            maximumEnemyRadius =
+                Mathf.Max(
+                    maximumEnemyRadius,
+                    worldRadius
+                );
+        }
+
+        return
+            Mathf.Max(
+                0f,
+                maximumEnemyRadius -
+                buildSettings.agentRadius
+            ) +
+            SpikeExclusionSafetyMargin;
     }
 
     private void OnDestroy()

@@ -56,7 +56,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     public event Action OnDied;
     public static event Action<EnemyController> OnAnyEnemyDied;
 
-    public IdleState IdleState { get; protected set; }
+    public IdleState IdleState { get; private set; }
     public HopState HopState { get; private set; }
     public WindupState WindupState { get; private set; }
     public ChargeState ChargeState { get; private set; }
@@ -67,6 +67,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         get;
         private set;
     }
+    public PatrolState PatrolState { get; private set; }
+    public EnemyPatrol Patrol { get; private set; }
 
     private int _currentHp;
     protected CharacterController _characterController;
@@ -151,6 +153,11 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         return IsPlayerInRange();
     }
 
+    public virtual bool IsActivationTargetInRange()
+    {
+        return IsTargetInRange();
+    }
+
     public Transform GetCurrentTarget()
     {
         DecoyController decoy = DecoyController.GetNearestActive(transform.position, _detectionRange);
@@ -182,8 +189,30 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         DiscoveryPauseState =
             new DiscoveryPauseState(this);
 
+        Patrol = GetComponent<EnemyPatrol>();
+
+        if (Patrol != null)
+        {
+            Patrol.Initialize(this);
+            PatrolState =
+                new PatrolState(this, Patrol);
+        }
+
         SlimeAttackState = new SlimeAttackState(this);
         GolemAttackState = new GolemAttackState(this);
+    }
+
+    public bool TryStartPatrol()
+    {
+        if (Patrol == null ||
+            PatrolState == null ||
+            !Patrol.TryPreparePatrol())
+        {
+            return false;
+        }
+
+        StateMachine.ChangeState(PatrolState);
+        return true;
     }
 
     protected virtual void Awake()

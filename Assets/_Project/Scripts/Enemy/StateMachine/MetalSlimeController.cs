@@ -16,6 +16,11 @@ public sealed class MetalSlimeController : EnemyController
             _metalBehaviour.CanBeDiscovered();
     }
 
+    public override bool IsActivationTargetInRange()
+    {
+        return CanStartFlee();
+    }
+
     protected override void CreateStates()
     {
         base.CreateStates();
@@ -23,7 +28,6 @@ public sealed class MetalSlimeController : EnemyController
         _metalBehaviour =
             GetComponent<MetalSlimeBehaviour>();
 
-        IdleState = new MetalSlimeIdleState(this);
         FleeState = new MetalSlimeFleeState(
             this,
             _metalBehaviour
