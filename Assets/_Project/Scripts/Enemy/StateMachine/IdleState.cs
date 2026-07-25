@@ -17,6 +17,8 @@ public class IdleState : EnemyStateBase
 
     public override void Tick()
     {
+        Enemy.ApplyGravityOnly();
+
         if (Enemy.IsActivationTargetInRange())
         {
             if (Enemy.Behaviour is

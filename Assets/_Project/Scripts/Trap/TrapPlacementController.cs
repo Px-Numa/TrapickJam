@@ -118,6 +118,7 @@ public class TrapPlacementController : MonoBehaviour
     // 抑制時間内でもマウスエイムを再開させるマウス移動量の閾値（ピクセル/フレーム）。
     // 明確に大きくマウスを動かした場合は、抑制中でもマウスエイムを優先する。
     [Min(0f)] [SerializeField] private float _mouseAimResumeDeltaThreshold = 20f;
+    [Min(0f)] [SerializeField] private float _placeInputCooldownAfterEnable = 0.2f;
 
     [SerializeField] private InventoryModelProvider _inventoryModelProvider;
 
@@ -137,6 +138,7 @@ public class TrapPlacementController : MonoBehaviour
     // 最後に手動回転（スペース/R/右クリック）した時刻。マウスエイム抑制時間の起点として使う。
     // 初期値は負の無限大とし、起動直後からマウスエイムが機能するようにする。
     private float _lastManualRotateTime = float.NegativeInfinity;
+    private float _ignorePlaceInputUntil = float.NegativeInfinity;
 
     private bool _canPlace;
     private bool _hasPlacementPosition;
@@ -163,6 +165,8 @@ public class TrapPlacementController : MonoBehaviour
 
     private void Start()
     {
+        _ignorePlaceInputUntil = Time.unscaledTime + _placeInputCooldownAfterEnable;
+
         if (_playerMovement == null)
         {
             _playerMovement = UnityEngine.Object.FindFirstObjectByType<PlayerMovement>();
@@ -266,7 +270,7 @@ public class TrapPlacementController : MonoBehaviour
             {
                 StartPickup(_currentPickupTarget);
             }
-            else
+            else if (Time.unscaledTime >= _ignorePlaceInputUntil)
             {
                 TryPlaceTrap();
             }
@@ -885,7 +889,13 @@ public class TrapPlacementController : MonoBehaviour
 
     public void SetInputEnabled(bool enabled)
     {
+        bool wasEnabled = _inputEnabled;
         _inputEnabled = enabled;
+
+        if (_inputEnabled && !wasEnabled)
+        {
+            _ignorePlaceInputUntil = Time.unscaledTime + _placeInputCooldownAfterEnable;
+        }
 
         if (!_inputEnabled)
         {

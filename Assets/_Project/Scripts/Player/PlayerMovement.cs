@@ -53,6 +53,17 @@ public class PlayerMovement : MonoBehaviour
     public Vector3 MoveDirection { get; private set; }
     public Vector3 LastMoveDirection { get; private set; } = Vector3.forward;
 
+    public void ForceIdle()
+    {
+        MoveDirection = Vector3.zero;
+        ResetInputState();
+
+        if (_animator != null)
+        {
+            _animator.SetBool(IsMovingHash, false);
+        }
+    }
+
     private void Awake()
     {
         _characterController = GetComponent<CharacterController>();

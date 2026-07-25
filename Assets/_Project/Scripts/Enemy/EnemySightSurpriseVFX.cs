@@ -1,10 +1,13 @@
 using System.Collections;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(EnemyController))]
 public class EnemySightSurpriseVFX : MonoBehaviour
 {
+    public event Action Played;
+
     [SerializeField] private Texture2D _iconTexture;
     [SerializeField] private Shader _iconShader;
     [SerializeField] private Camera _targetCamera;
@@ -100,6 +103,11 @@ public class EnemySightSurpriseVFX : MonoBehaviour
         Play(GetTargetCamera());
     }
 
+    public void PlayNow()
+    {
+        Play(GetTargetCamera());
+    }
+
     private void Play(Camera camera)
     {
         if (_iconTexture == null || _effectRoot == null)
@@ -108,6 +116,7 @@ public class EnemySightSurpriseVFX : MonoBehaviour
         }
 
         _lastTriggeredTime = Time.time;
+        Played?.Invoke();
         PlayAppearSound();
 
         if (_effectCoroutine != null)
