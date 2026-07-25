@@ -96,6 +96,7 @@ public class ComboDisplay : MonoBehaviour
         GameplayResultTracker.OnComboEnded += HandleComboEnded;
         GameplayResultTracker.OnEnemyDefeatScoreAdded += HandleEnemyDefeatScoreAdded;
         GameplayResultTracker.OnEnemyDefeatedWithCombo += HandleEnemyDefeatedWithCombo;
+        GameplayResultTracker.OnScoreAdded += HandleScoreAdded;
     }
 
     private void OnDisable()
@@ -104,6 +105,7 @@ public class ComboDisplay : MonoBehaviour
         GameplayResultTracker.OnComboEnded -= HandleComboEnded;
         GameplayResultTracker.OnEnemyDefeatScoreAdded -= HandleEnemyDefeatScoreAdded;
         GameplayResultTracker.OnEnemyDefeatedWithCombo -= HandleEnemyDefeatedWithCombo;
+        GameplayResultTracker.OnScoreAdded -= HandleScoreAdded;
         KillTweens();
     }
 
@@ -335,6 +337,17 @@ public class ComboDisplay : MonoBehaviour
         ScheduleResultSummary();
     }
 
+    // 属性反応で加算されたスコアだけを拾い、コンボボーナスと同じ体裁で「ELEMENT COMBO!」表示を出す。
+    private void HandleScoreAdded(int score, ScoreGainType type)
+    {
+        if (type != ScoreGainType.ElementReaction)
+        {
+            return;
+        }
+
+        PlayElementReactionSummary(score);
+    }
+
     private void HandleEnemyDefeatedWithCombo(int combo)
     {
         if (!_enableCheerStickmen || combo < CheerStickmanDefeatComboStart)
@@ -388,7 +401,7 @@ public class ComboDisplay : MonoBehaviour
             return;
         }
 
-        string labelText = hasCombo ? "COMBO\nBONUS" : string.Empty;
+        string labelText = hasCombo ? "COMBO\nBONUS!" : string.Empty;
         string valueText = hasCombo
             ? $"<color=#FFF06B>{combo}</color> HIT\n<color=#FFF06B>x{Mathf.RoundToInt(GameplayResultTracker.GetComboScoreMultiplier(combo))}</color>"
             : string.Empty;
@@ -414,6 +427,38 @@ public class ComboDisplay : MonoBehaviour
         _pendingResultCombo = 0;
         _recentDefeatCount = 0;
         _recentDefeatScore = 0;
+    }
+
+    // 属性反応時の表示。コンボボーナスと同じテキスト枠・リビール演出を流用し、
+    // ラベル「ELEMENT / COMBO!」と加算スコア「+N」を表示する。
+    private void PlayElementReactionSummary(int score)
+    {
+        if (_comboText == null)
+        {
+            return;
+        }
+
+        if (_textGroup == null)
+        {
+            EnsureRichTextStyle();
+        }
+
+        if (_multiplierText == null || _multiplierGroup == null)
+        {
+            EnsureMultiplierText();
+        }
+
+        EnsureHudRoot();
+        ApplyHudLayout();
+
+        _comboText.text = "ELEMENT\nCOMBO!";
+        _multiplierText.text = $"+{score:N0}";
+        _comboText.color = _bonusLabelColor;
+        _multiplierText.color = _bonusValueColor;
+        _comboText.characterSpacing = 1.5f;
+        SetVisible(true);
+        PlayReveal(2);
+        _hideTimer = Mathf.Max(_hideTimer, _resultSummaryHoldDuration);
     }
 
     private void PlayReveal(int combo)

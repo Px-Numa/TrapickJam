@@ -8,6 +8,13 @@ public class SlimeBehaviour :
     [SerializeField] private float _moveSpeed = 2.0f;
     [SerializeField] private FeedbackCue _attackFeedback;
 
+    // 突進開始時に与える上方向の初速。跳び上がりながら突進する挙動の高さを決める。
+    [SerializeField] private float _chargeHopForce = 8.0f;
+
+    // 突進開始時の水平速度。EnemyController の _chargeSpeed とは別に、
+    // スライムの突進は立ち上がりを緩やかにするため独立した値を持つ。
+    [SerializeField] private float _chargeStartSpeed = 4.0f;
+
     private Vector3 _moveDirection;
     private IEnemyContext _context;
 
@@ -33,7 +40,7 @@ public class SlimeBehaviour :
         {
             Debug.LogError(
                 $"[{nameof(SlimeBehaviour)}] " +
-                $"{name} �̎q�I�u�W�F�N�g��Animator������܂���B"
+                $"{name} の子オブジェクトにAnimatorがありません。"
             );
         }
     }
@@ -88,8 +95,23 @@ public class SlimeBehaviour :
 
         difference.y = 0f;
 
+        float targetRadius = 0f;
+
+        CharacterController targetController =
+            target.GetComponent<CharacterController>();
+
+        if (targetController != null)
+        {
+            targetRadius = targetController.radius;
+        }
+
+        float attackDistance =
+            _context.AttackRange
+            + _context.CharacterController.radius
+            + targetRadius;
+
         return difference.sqrMagnitude
-            <= _context.AttackRange * _context.AttackRange;
+            <= attackDistance * attackDistance;
     }
 
     public void StartHop()
@@ -118,12 +140,25 @@ public class SlimeBehaviour :
             return;
         }
 
-        // �v���C���[�Ȃǂ̈ړ��ɒǏ]���邽�ߖ��t���[���X�V����
-        UpdateMoveDirection(target);
-
-        if (_moveDirection.sqrMagnitude > 0.001f)
+        if (IsAttackTargetInRange())
         {
-            _context.RotateVisualToward(_moveDirection);
+            StopMoveAnimation();
+            _context.ApplyGravityOnly();
+            return;
+        }
+
+        Vector3 direction =
+            target.position - _context.Position;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            _moveDirection = direction.normalized;
+
+            _context.RotateVisualToward(
+                _moveDirection
+            );
         }
 
         Vector3 velocity =
@@ -207,11 +242,11 @@ public class SlimeBehaviour :
         Vector3 velocity =
             _context.VerticalVelocity;
 
-        velocity.y = 8f;
+        velocity.y = _chargeHopForce;
 
         _context.VerticalVelocity = velocity;
         _context.ChargeDirection = direction.normalized;
-        _context.CurrentChargeSpeed = 4f;
+        _context.CurrentChargeSpeed = _chargeStartSpeed;
 
         return true;
     }

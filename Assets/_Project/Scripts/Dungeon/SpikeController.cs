@@ -41,13 +41,14 @@ public class SpikeController : MonoBehaviour
                 ? enemy.ComboTracker.CurrentCombo
                 : 1;
 
-            int damage = _enemyDamage * combo;
-
             if (_hitFeedback != null)
             {
                 enemy.SuppressNextDamageFeedback();
             }
-            enemy.TakeDamage(damage);
+
+            // コンボ倍率は TakeDamage 側の共通テーブルへ一本化した。
+            // 以前ここで行っていた damage = _enemyDamage * combo の線形倍率は撤廃している。
+            enemy.TakeDamage(_enemyDamage, null, combo);
             PlayHitFeedback(enemy.transform.position, combo);
             return;
         }
