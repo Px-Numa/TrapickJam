@@ -60,6 +60,13 @@ public sealed class EnemyElementStatusOverlay : MonoBehaviour
             return;
         }
 
+        if (string.Equals(element.ElementName, "Water", System.StringComparison.OrdinalIgnoreCase))
+        {
+            _active = false;
+            SetShellsVisible(false);
+            return;
+        }
+
         _baseColor = element.StatusColor;
         _active = true;
         _blinkTime = 0f;

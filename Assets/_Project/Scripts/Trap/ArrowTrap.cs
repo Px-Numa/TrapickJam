@@ -11,6 +11,9 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
     [SerializeField] private ParticleSystem _hitEffect;             // 被弾時に生成するエフェクト
 
     [SerializeField] private FeedbackCue _hitFeedback;
+    [SerializeField] private bool _centerEnemy = true;
+    [SerializeField] private bool _launchEnemy = true;
+    [SerializeField] private bool _applyStun = true;
     private TrapInstance _trapInstance;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
     // 発動済みフラグ。ワープ時の CharacterController 再有効化などで
@@ -69,12 +72,18 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
 
         // トリガーのどこに触れても同一軌道で吹っ飛ぶよう、被弾処理の前にトラップ中央（接地点）へワープさせる。
         // y は接地点に補正されるため敵が宙に浮かず、予告線の起点とも水平位置が一致する。
-        _trapInstance?.CenterEnemy(enemy);
+        if (_centerEnemy)
+        {
+            _trapInstance?.CenterEnemy(enemy);
+        }
 
         // 実際の吹っ飛ばしに使う LaunchMovement を LaunchSettings から生成する。
         // 予告線の距離計算（LaunchSettings.GetPredictedLaunchDistance）と同一パラメータが保証される。
-        LaunchMovement movement = _launchSettings.BuildLaunchMovement();
-        enemy.BeginExternalMovement(movement, _launchSettings.MinAirTime);
+        if (_launchEnemy)
+        {
+            LaunchMovement movement = _launchSettings.BuildLaunchMovement();
+            enemy.BeginExternalMovement(movement, _launchSettings.MinAirTime);
+        }
         enemy.ComboTracker?.IncrementCombo();
         int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
         if (_hitFeedback != null)
@@ -82,7 +91,10 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
             enemy.SuppressNextDamageFeedback();
         }
         _trapInstance?.DealDamage(enemy, _damage, combo);
-        enemy.ReserveStun(_stunDuration);
+        if (_applyStun && _stunDuration > 0f)
+        {
+            enemy.ReserveStun(_stunDuration);
+        }
 
         if (_hitFeedback != null)
         {
