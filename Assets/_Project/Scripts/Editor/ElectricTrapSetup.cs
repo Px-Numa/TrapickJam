@@ -107,6 +107,7 @@ internal static class ElectricTrapSetup
             instanceData.ApplyModifiedPropertiesWithoutUndo();
 
             SerializedObject trapData = new SerializedObject(trap);
+            trapData.FindProperty("_enemyLayers").intValue = LayerMask.GetMask("Enemy");
             trapData.FindProperty("_waterElement").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ElementDefinition>(WaterPath);
             trapData.FindProperty("_animator").objectReferenceValue = animator;
             trapData.FindProperty("_rotationRing").objectReferenceValue = ring;

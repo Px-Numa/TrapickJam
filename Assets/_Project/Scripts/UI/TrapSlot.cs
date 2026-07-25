@@ -40,10 +40,12 @@ public class TrapSlot
     }
 
     // 在庫を増減させる。減らす場合は負の値を渡す。減らす場合、在庫が足りないときは0にする。
-    public void Add(int amount)
+    public int Add(int amount)
     {
+        int before = _count;
         int maximum = _trapPrefab != null ? _trapPrefab.MaxStack : int.MaxValue;
         _count = Mathf.Clamp(_count + amount, 0, maximum);
+        return _count - before;
     }
 
     // 在庫を消費する。消費に成功したらtrue、在庫が足りない場合はfalseを返す。

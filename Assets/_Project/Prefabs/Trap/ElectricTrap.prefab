@@ -6253,7 +6253,7 @@ MonoBehaviour:
   _detectionRadius: 3
   _enemyLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 256
   _chargeDuration: 0.65
   _dischargeDuration: 0.35
   _cooldownDuration: 5

@@ -9,7 +9,7 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
 
     [Header("Detection")]
     [SerializeField, Min(0.1f)] private float _detectionRadius = 3f;
-    [SerializeField] private LayerMask _enemyLayers = ~0;
+    [SerializeField] private LayerMask _enemyLayers = 1 << 8;
     [SerializeField] private bool _showDetectionRange = true;
     [SerializeField] private Color _detectionRangeColor = new Color(0.1f, 0.7f, 1f, 0.7f);
     [SerializeField, Min(0.005f)] private float _detectionRangeWidth = 0.045f;
