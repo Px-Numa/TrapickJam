@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
@@ -6,6 +7,8 @@ public sealed class FloorButton : MonoBehaviour
     [SerializeField] private Animator _animator;
     [SerializeField] private FeedbackCue _pressFeedback;
     [SerializeField] private bool _playOnce = true;
+
+    public event Action Pressed;
 
     private static readonly int PressHash =
         Animator.StringToHash("Press");
@@ -48,5 +51,7 @@ public sealed class FloorButton : MonoBehaviour
             transform.position,
             transform.forward
         );
+
+        Pressed?.Invoke();
     }
 }
