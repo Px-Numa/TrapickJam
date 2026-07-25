@@ -9,7 +9,6 @@ public class IdleState : EnemyStateBase
 
     public override void Enter()
     {
-        Debug.Log("Enter IdleState");
 
         Enemy.StopMovement();
 
@@ -21,6 +20,8 @@ public class IdleState : EnemyStateBase
 
     public override void Tick()
     {
+        Enemy.ApplyGravityOnly();
+
         if (Enemy.IsTargetInRange())
         {
             Enemy.Behaviour.OnIdleFinished();
