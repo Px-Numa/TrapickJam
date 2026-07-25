@@ -28,6 +28,7 @@ public enum ScoreGainType
 {
     ComboHit,
     EnemyDefeat,
+    ElementReaction,
 }
 
 [DefaultExecutionOrder(-100)]
@@ -44,6 +45,7 @@ public class GameplayResultTracker : MonoBehaviour
     [Header("Score")]
     [SerializeField, Min(0)] private int _comboHitBaseScore = 10;
     [SerializeField, Min(0)] private int _enemyDefeatBaseScore = 100;
+    [SerializeField, Min(0)] private int _elementReactionScore = 300;   // 属性反応1回あたりの定数スコア
     [SerializeField] private float[] _comboScoreMultipliers = { 1f, 3f, 6f, 10f, 20f, 30f, 50f, 80f, 100f };
 
     [Header("Debug")]
@@ -92,6 +94,7 @@ public class GameplayResultTracker : MonoBehaviour
     {
         ComboTracker.OnAnyComboChanged += HandleComboChanged;
         EnemyController.OnAnyEnemyDied += HandleEnemyDied;
+        EnemyElementStatus.OnAnyElementReaction += HandleElementReaction;
         SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
@@ -99,6 +102,7 @@ public class GameplayResultTracker : MonoBehaviour
     {
         ComboTracker.OnAnyComboChanged -= HandleComboChanged;
         EnemyController.OnAnyEnemyDied -= HandleEnemyDied;
+        EnemyElementStatus.OnAnyElementReaction -= HandleElementReaction;
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
@@ -186,6 +190,19 @@ public class GameplayResultTracker : MonoBehaviour
         OnEnemyDefeatScoreAdded?.Invoke(addedScore);
         OnEnemyDefeatedWithCombo?.Invoke(defeatedCombo);
         PublishComboEnded(defeatedCombo);
+        RaiseResultChanged();
+    }
+
+    private void HandleElementReaction(ReactionDefinition reaction)
+    {
+        if (_isCompleted)
+        {
+            return;
+        }
+
+        // 反応の種類に関わらず、1回につき定数スコアを加算する。
+        _totalScore += _elementReactionScore;
+        OnScoreAdded?.Invoke(_elementReactionScore, ScoreGainType.ElementReaction);
         RaiseResultChanged();
     }
 

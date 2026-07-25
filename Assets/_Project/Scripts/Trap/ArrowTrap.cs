@@ -4,7 +4,7 @@ using UnityEngine;
 // 吹っ飛ばしの飛翔パラメータと予告線対応（ILaunchPreviewProvider）は、
 // 同じ GameObject にアタッチする LaunchSettings コンポーネントが一元的に担う。
 [RequireComponent(typeof(Collider))]
-public class ArrowTrap : MonoBehaviour
+public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
 {
     [SerializeField] private int _damage = 1;                        // 与えるダメージ量
     [SerializeField] private float _stunDuration = 2f;              // 命中した敵に予約するスタン継続時間（秒）
@@ -12,7 +12,6 @@ public class ArrowTrap : MonoBehaviour
 
     [SerializeField] private FeedbackCue _hitFeedback;
     private TrapInstance _trapInstance;
-    private ElementComponent _elementComponent;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
     // 発動済みフラグ。ワープ時の CharacterController 再有効化などで
     // 破棄前に OnTriggerEnter が再発火しても、二重発動（コンボ・ダメージの二重加算）を防ぐ。
@@ -22,7 +21,6 @@ public class ArrowTrap : MonoBehaviour
     {
         GetComponent<Collider>().isTrigger = true;
         _trapInstance = GetComponentInParent<TrapInstance>();
-        _elementComponent = GetComponent<ElementComponent>();
         _launchSettings = GetComponent<LaunchSettings>();
 
         // LaunchSettings のアタッチ忘れは設定ミスとして早期に検知する
@@ -33,7 +31,30 @@ public class ArrowTrap : MonoBehaviour
         }
     }
 
+    // 設置ディレイ（アーミング）中の発動を止める。
+    // Unity は無効化された MonoBehaviour に OnTriggerEnter を配送しないため、これだけでゲートになる。
+    // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
+    public void SetTrapArmed(bool armed)
+    {
+        enabled = armed;
+    }
+
+    // 実体化した瞬間に既にトリガー内へ居座っていた敵を、通常の発動処理へ流す。
+    // 再エンターが飛んでこないケースを救済するための経路で、
+    // _hasTriggered ガードにより二重発動にはならない。
+    public void ForceActivateForOverlappingEnemy(Collider enemyCollider)
+    {
+        HandleEnemyDetected(enemyCollider);
+    }
+
     private void OnTriggerEnter(Collider other)
+    {
+        HandleEnemyDetected(other);
+    }
+
+    // 敵の接触を検知したときの発動処理本体。
+    // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
+    private void HandleEnemyDetected(Collider other)
     {
         // 発動済みなら何もしない（破棄前の再発火による二重発動防止）
         if (_hasTriggered) return;
@@ -60,7 +81,7 @@ public class ArrowTrap : MonoBehaviour
         {
             enemy.SuppressNextDamageFeedback();
         }
-        enemy.TakeDamage(_damage, _elementComponent?.Element);
+        _trapInstance?.DealDamage(enemy, _damage, combo);
         enemy.ReserveStun(_stunDuration);
 
         if (_hitFeedback != null)

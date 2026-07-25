@@ -60,6 +60,25 @@ public class TrapInstance : MonoBehaviour
     // ・ON の二重呼び出しで「ハイライト用マテリアル自体」を元マテリアルとして誤キャッシュする事故を防ぐ
     // ・ON を経ていない OFF で復元処理を走らせ、演出スクリプトのマテリアルを巻き戻す事故を防ぐ
     private bool _isHighlighted = false;
+
+    // 回収を一時的に受け付けない状態かどうか。設置ディレイ（TrapArmingState）中に true になる。
+    // TrapPlacementController の回収対象探索がこのフラグを見て対象外にするため、
+    // ディレイ中はハイライトも回収ゲージも発生しない。
+    // Collider を無効化する方式にしないのは、設置可否判定（重ね置きの禁止）が
+    // Trap レイヤーの Collider に依存しており、無効化すると重ね置きできてしまうため。
+    // TrapArmingState の型には依存させず bool 1つに留め、TrapInstance の責務肥大を避けている。
+    private bool _isPickupBlocked = false;
+
+    /// <summary>回収を受け付けない状態か（設置ディレイ中は true）。</summary>
+    public bool IsPickupBlocked => _isPickupBlocked;
+
+    /// <summary>
+    /// 回収の可否を切り替える。設置ディレイの開始時に true、実体化時に false を設定する。
+    /// </summary>
+    public void SetPickupBlocked(bool blocked)
+    {
+        _isPickupBlocked = blocked;
+    }
         // Scene上に生成された罠が、回収時にどのPrefabとして在庫へ戻るべきかを保持する。
     // 在庫やホットバーにはScene実体ではなく、このSourcePrefab側のTrapInstanceを格納する。
     [SerializeField] private TrapInstance _sourcePrefab;
@@ -202,6 +221,30 @@ public class TrapInstance : MonoBehaviour
         Vector3 destination = transform.position;
         destination.y -= _halfExtents.y;
         enemy.WarpTo(destination);
+    }
+
+    // トラップの発動時に付与する属性（火・水など）。未アタッチなら null＝無属性。
+    // 各罠 Prefab のルート（＝この TrapInstance と同じ GameObject）に ElementComponent を置く運用。
+    private ElementComponent _elementComponent;
+
+    private void Awake()
+    {
+        // ホットパスで GetComponent しないよう、属性コンポーネントは Awake で一度だけ取得する。
+        _elementComponent = GetComponent<ElementComponent>();
+    }
+
+    // トラップのダメージ適用の単一経路（全トラップ共通）。付与された属性（無ければ null）を敵へ渡し、
+    // 属性状態・属性反応の発生を成立させる。各罠は enemy.TakeDamage を直接呼ばず、このメソッドを経由する。
+    // combo はコンボ倍率用（各罠が計算した被弾側のコンボ数）。トラップ由来のため fromTrap:true を渡し、
+    // 残像などトラップ被弾専用の演出（OnTrapDamaged）の起点にする。
+    public void DealDamage(EnemyController enemy, int amount, int combo)
+    {
+        if (enemy == null)
+        {
+            return;
+        }
+
+        enemy.TakeDamage(amount, _elementComponent != null ? _elementComponent.Element : null, combo, fromTrap: true);
     }
 
     // 自身および子オブジェクト全体の Renderer を取得し、

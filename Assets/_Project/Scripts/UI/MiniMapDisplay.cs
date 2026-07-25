@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 using System.Collections.Generic;
 
 public sealed class MiniMapDisplay : MonoBehaviour
@@ -14,8 +15,14 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField] private LayerMask _wallLayerMask = 1 << 3;
     [SerializeField, Min(0.1f)] private float _minimumWallHeight = 0.6f;
     [SerializeField, Min(1)] private int _maxVisibleWalls = 160;
-    [SerializeField] private string _wallsRootName = "Walls";
     [SerializeField] private string _enemiesRootName = "Enemies";
+
+    [Header("Height Map")]
+    [SerializeField, Range(32, 256)] private int _heightMapResolution = 96;
+    [SerializeField, Range(1, 32)] private int _heightMapRowsPerFrame = 8;
+    [SerializeField, Min(0.1f)] private float _heightRayPadding = 8f;
+    [SerializeField] private Color _heightLowColor = new(0.50f, 0.58f, 0.56f, 0.76f);
+    [SerializeField] private Color _heightHighColor = new(0.16f, 0.30f, 0.32f, 0.96f);
 
     [Header("Dots")]
     [SerializeField, Min(2f)] private float _playerDotSize = 14f;
@@ -28,10 +35,10 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField] private LayerMask _trapLayerMask = (1 << 7) | (1 << 9);
 
     [Header("Colors")]
-    [SerializeField] private Color _backgroundColor = new(0.12f, 0.18f, 0.20f, 0.78f);
+    [SerializeField] private Color _backgroundColor = new(0.72f, 0.78f, 0.74f, 0.78f);
     [SerializeField] private Color _innerRingColor = new(1.0f, 0.93f, 0.72f, 0.92f);
     [SerializeField] private Color _outerRingColor = new(0.35f, 0.50f, 0.50f, 1.0f);
-    [SerializeField] private Color _wallColor = new(0.72f, 0.78f, 0.74f, 1.0f);
+    [SerializeField] private Color _wallColor = new(0.12f, 0.18f, 0.20f, 1.0f);
     [SerializeField] private Color _playerColor = new(0.45f, 0.95f, 1.0f, 1.0f);
     [SerializeField] private Color _enemyColor = new(1.0f, 0.30f, 0.35f, 1.0f);
     [SerializeField] private Color _trapColor = new(1.0f, 0.92f, 0.05f, 1.0f);
@@ -39,6 +46,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
     private RectTransform _mapRect;
     private RectTransform _clipRoot;
     private RectTransform _wallRoot;
+    private RectTransform _heightRect;
     private RectTransform _dotRoot;
     private RectTransform _playerDot;
     private RectTransform[] _wallRects;
@@ -48,7 +56,11 @@ public sealed class MiniMapDisplay : MonoBehaviour
     private EnemyController[] _enemies = System.Array.Empty<EnemyController>();
     private TrapInstance[] _traps = System.Array.Empty<TrapInstance>();
     private readonly List<Bounds> _wallBounds = new();
-    private Transform _wallsRoot;
+    private readonly List<Bounds> _heightSurfaceBounds = new();
+    private readonly HashSet<Collider> _heightMapColliders = new();
+    private readonly RaycastHit[] _heightRaycastHits = new RaycastHit[64];
+    private Texture2D _heightTexture;
+    private Coroutine _heightMapBuildRoutine;
     private Transform _enemiesRoot;
     private float _enemyRefreshTimer;
     private float _trapRefreshTimer;
@@ -67,6 +79,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
     {
         ResolveSceneRoots();
         ResolvePlayer();
+        _heightMapBuildRoutine = StartCoroutine(BuildHeightMapRoutine());
         BuildWallCache();
         ApplyWallRects();
         RefreshEnemies();
@@ -105,6 +118,19 @@ public sealed class MiniMapDisplay : MonoBehaviour
         UpdateDots();
     }
 
+    private void OnDestroy()
+    {
+        if (_heightMapBuildRoutine != null)
+        {
+            StopCoroutine(_heightMapBuildRoutine);
+        }
+
+        if (_heightTexture != null)
+        {
+            Destroy(_heightTexture);
+        }
+    }
+
     private void ResolvePlayer()
     {
         _player = FindFirstObjectByType<PlayerMovement>();
@@ -133,9 +159,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
     {
         _wallBounds.Clear();
 
-        Collider[] colliders = _wallsRoot != null
-            ? _wallsRoot.GetComponentsInChildren<Collider>(true)
-            : FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Collider[] colliders = FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (Collider collider in colliders)
         {
@@ -146,6 +170,238 @@ public sealed class MiniMapDisplay : MonoBehaviour
 
             _wallBounds.Add(collider.bounds);
         }
+    }
+
+    private IEnumerator BuildHeightMapRoutine()
+    {
+        if (_heightRect == null)
+        {
+            yield break;
+        }
+
+        if (!TryBuildHeightSampleBounds(out Bounds sampleBounds, out int raycastLayerMask))
+        {
+            _heightRect.gameObject.SetActive(false);
+            yield break;
+        }
+
+        int resolution = Mathf.Clamp(_heightMapResolution, 32, 256);
+        EnsureHeightTexture(resolution);
+
+        float[] heights = new float[resolution * resolution];
+        bool[] hasHeight = new bool[heights.Length];
+        float minHeight = float.PositiveInfinity;
+        float maxHeight = float.NegativeInfinity;
+        float rayTop = sampleBounds.max.y + _heightRayPadding;
+        float rayDistance = sampleBounds.size.y + _heightRayPadding * 2f;
+        int rowsPerFrame = Mathf.Clamp(_heightMapRowsPerFrame, 1, resolution);
+
+        for (int y = 0; y < resolution; y++)
+        {
+            float z = Mathf.Lerp(sampleBounds.min.z, sampleBounds.max.z, (y + 0.5f) / resolution);
+
+            for (int x = 0; x < resolution; x++)
+            {
+                float worldX = Mathf.Lerp(sampleBounds.min.x, sampleBounds.max.x, (x + 0.5f) / resolution);
+                if (!TrySampleHeight(new Vector3(worldX, rayTop, z), rayDistance, raycastLayerMask, out float height)
+                    && !TrySampleHeightSurfaceBounds(worldX, z, out height))
+                {
+                    continue;
+                }
+
+                int index = y * resolution + x;
+                hasHeight[index] = true;
+                heights[index] = height;
+                minHeight = Mathf.Min(minHeight, height);
+                maxHeight = Mathf.Max(maxHeight, height);
+            }
+
+            if ((y + 1) % rowsPerFrame == 0)
+            {
+                yield return null;
+            }
+        }
+
+        if (float.IsPositiveInfinity(minHeight))
+        {
+            _heightRect.gameObject.SetActive(false);
+            yield break;
+        }
+
+        float heightRange = Mathf.Max(0.001f, maxHeight - minHeight);
+        for (int y = 0; y < resolution; y++)
+        {
+            for (int x = 0; x < resolution; x++)
+            {
+                int index = y * resolution + x;
+                Color color = Color.clear;
+
+                if (hasHeight[index])
+                {
+                    float t = Mathf.InverseLerp(minHeight, minHeight + heightRange, heights[index]);
+                    color = Color.Lerp(_heightLowColor, _heightHighColor, t);
+                }
+
+                _heightTexture.SetPixel(x, y, color);
+            }
+
+            if ((y + 1) % rowsPerFrame == 0)
+            {
+                yield return null;
+            }
+        }
+
+        _heightTexture.Apply(false, false);
+        _heightRect.gameObject.SetActive(true);
+        _heightRect.anchoredPosition = new Vector2(sampleBounds.center.x, sampleBounds.center.z) * MapScale;
+        _heightRect.sizeDelta = new Vector2(
+            Mathf.Max(3f, sampleBounds.size.x * MapScale),
+            Mathf.Max(3f, sampleBounds.size.z * MapScale));
+    }
+
+    private bool TryBuildHeightSampleBounds(out Bounds sampleBounds, out int raycastLayerMask)
+    {
+        sampleBounds = default;
+        raycastLayerMask = 0;
+        _heightSurfaceBounds.Clear();
+        _heightMapColliders.Clear();
+
+        MiniMapHeightSurface[] surfaces = FindObjectsByType<MiniMapHeightSurface>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+        bool hasBounds = false;
+
+        foreach (MiniMapHeightSurface surface in surfaces)
+        {
+            if (surface == null || surface.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            Collider[] colliders = surface.GetComponentsInChildren<Collider>(true);
+            foreach (Collider collider in colliders)
+            {
+                if (!IsHeightMapCollider(collider))
+                {
+                    continue;
+                }
+
+                AddHeightSurfaceBounds(collider.bounds, ref sampleBounds, ref hasBounds);
+
+                if (_heightMapColliders.Add(collider))
+                {
+                    raycastLayerMask |= 1 << collider.gameObject.layer;
+                }
+            }
+
+            Renderer[] renderers = surface.GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer renderer in renderers)
+            {
+                if (renderer == null || !renderer.enabled)
+                {
+                    continue;
+                }
+
+                AddHeightSurfaceBounds(renderer.bounds, ref sampleBounds, ref hasBounds);
+            }
+        }
+
+        return hasBounds;
+    }
+
+    private void AddHeightSurfaceBounds(Bounds bounds, ref Bounds sampleBounds, ref bool hasBounds)
+    {
+        if (bounds.size.x <= 0f || bounds.size.z <= 0f)
+        {
+            return;
+        }
+
+        _heightSurfaceBounds.Add(bounds);
+
+        if (!hasBounds)
+        {
+            sampleBounds = bounds;
+            hasBounds = true;
+        }
+        else
+        {
+            sampleBounds.Encapsulate(bounds);
+        }
+    }
+
+    private bool TrySampleHeight(Vector3 rayOrigin, float rayDistance, int raycastLayerMask, out float height)
+    {
+        height = 0f;
+        int hitCount = Physics.RaycastNonAlloc(
+            rayOrigin,
+            Vector3.down,
+            _heightRaycastHits,
+            rayDistance,
+            raycastLayerMask,
+            QueryTriggerInteraction.Ignore);
+
+        float bestDistance = float.PositiveInfinity;
+        bool hasHeight = false;
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            RaycastHit hit = _heightRaycastHits[i];
+
+            if (!_heightMapColliders.Contains(hit.collider) || hit.distance >= bestDistance)
+            {
+                continue;
+            }
+
+            bestDistance = hit.distance;
+            height = hit.point.y;
+            hasHeight = true;
+        }
+
+        return hasHeight;
+    }
+
+    private bool TrySampleHeightSurfaceBounds(float worldX, float worldZ, out float height)
+    {
+        height = 0f;
+        bool hasHeight = false;
+
+        for (int i = 0; i < _heightSurfaceBounds.Count; i++)
+        {
+            Bounds bounds = _heightSurfaceBounds[i];
+
+            if (worldX < bounds.min.x || worldX > bounds.max.x || worldZ < bounds.min.z || worldZ > bounds.max.z)
+            {
+                continue;
+            }
+
+            height = hasHeight ? Mathf.Max(height, bounds.max.y) : bounds.max.y;
+            hasHeight = true;
+        }
+
+        return hasHeight;
+    }
+
+    private void EnsureHeightTexture(int resolution)
+    {
+        if (_heightTexture != null && _heightTexture.width == resolution && _heightTexture.height == resolution)
+        {
+            return;
+        }
+
+        if (_heightTexture != null)
+        {
+            Destroy(_heightTexture);
+        }
+
+        _heightTexture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, false)
+        {
+            name = "MiniMapHeightTexture",
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        RawImage image = _heightRect.GetComponent<RawImage>();
+        image.texture = _heightTexture;
     }
 
     private void ApplyWallRects()
@@ -189,7 +445,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
 
     private bool IsWallCollider(Collider hit)
     {
-        if (hit == null || hit.isTrigger)
+        if (!IsMapGeometryCollider(hit))
         {
             return false;
         }
@@ -199,17 +455,27 @@ public sealed class MiniMapDisplay : MonoBehaviour
             return false;
         }
 
-        if (hit.GetComponentInParent<PlayerMovement>() != null
-            || hit.GetComponentInParent<EnemyController>() != null
-            || hit.GetComponentInParent<TrapInstance>() != null
-            || hit.GetComponentInParent<TrapDropPickup>() != null
-            || hit.GetComponentInParent<DecoyController>() != null)
+        Bounds bounds = hit.bounds;
+        return bounds.size.y >= _minimumWallHeight;
+    }
+
+    private bool IsHeightMapCollider(Collider hit)
+    {
+        return IsMapGeometryCollider(hit);
+    }
+
+    private bool IsMapGeometryCollider(Collider hit)
+    {
+        if (hit == null || hit.isTrigger)
         {
             return false;
         }
 
-        Bounds bounds = hit.bounds;
-        return bounds.size.y >= _minimumWallHeight;
+        return hit.GetComponentInParent<PlayerMovement>() == null
+            && hit.GetComponentInParent<EnemyController>() == null
+            && hit.GetComponentInParent<TrapInstance>() == null
+            && hit.GetComponentInParent<TrapDropPickup>() == null
+            && hit.GetComponentInParent<DecoyController>() == null;
     }
 
     private void UpdateDots()
@@ -331,6 +597,8 @@ public sealed class MiniMapDisplay : MonoBehaviour
         _wallRoot.pivot = new Vector2(0.5f, 0.5f);
         _wallRoot.anchoredPosition = Vector2.zero;
 
+        _heightRect = CreateHeightMapImage(_wallRoot, _size);
+
         _dotRoot = CreateRect("Dots", _clipRoot, _size);
         _dotRoot.anchorMin = new Vector2(0.5f, 0.5f);
         _dotRoot.anchorMax = new Vector2(0.5f, 0.5f);
@@ -409,6 +677,16 @@ public sealed class MiniMapDisplay : MonoBehaviour
         return rect;
     }
 
+    private static RectTransform CreateHeightMapImage(Transform parent, Vector2 size)
+    {
+        RectTransform rect = CreateRect("HeightMap", parent, size);
+        RawImage image = rect.gameObject.AddComponent<RawImage>();
+        image.color = Color.white;
+        image.raycastTarget = false;
+        rect.gameObject.SetActive(false);
+        return rect;
+    }
+
     private void SetVisible(bool visible)
     {
         if (_mapRect != null)
@@ -427,7 +705,6 @@ public sealed class MiniMapDisplay : MonoBehaviour
 
     private void ResolveSceneRoots()
     {
-        _wallsRoot = FindSceneRoot(_wallsRootName);
         _enemiesRoot = FindSceneRoot(_enemiesRootName);
     }
 

@@ -8,7 +8,16 @@ public class DynamiteTrap : MonoBehaviour
 {
     [SerializeField] private int _damage = 100;
     [SerializeField] private float _explosionRadius = 3f;
-    [SerializeField] private float _launchDistance = 3f;
+    // 吹っ飛ばす水平距離（m）。減速度はこの距離と速度から内部で逆算する。
+    [SerializeField, Min(0.01f)] private float _launchDistance = 3f;
+    // 吹っ飛ばしの水平初速（m/s）。見た目の速さそのもの。
+    // 飛距離を変えずに速度だけ落としたい場合は _launchSpeed を下げる
+    // （減速度 = _launchSpeed² / (2 × _launchDistance) で逆算するため、距離は維持される）。
+    [SerializeField, Min(0f)] private float _launchSpeed = 4f;
+    // 吹っ飛ばし時に与える上方向の初速（打ち上げの勢い）。
+    [SerializeField, Min(0f)] private float _launchVerticalSpeed = 1.8f;
+    // 最低滞空時間（秒）。離地直後の isGrounded 誤検知を防ぐ。
+    [SerializeField, Min(0f)] private float _launchMinAirTime = 0.15f;
     // 設置から点火までの遅延（秒）。
     // _autoIgniteOnPlaced が true のとき: 設置からこの秒数後に自動点火する（0 なら設置した瞬間に点火）。
     // _autoIgniteOnPlaced が false のとき: この秒数が経過するまでプレイヤー接触による点火を受け付けない。
@@ -42,9 +51,6 @@ public class DynamiteTrap : MonoBehaviour
     private bool _hasPlayedIgniteWarning;
     private bool _hasExploded;
 
-    private const float LaunchDuration = 0.45f;
-    private const float LaunchVerticalSpeed = 6f;
-    private const float LaunchMinAirTime = 0.15f;
 
     private static readonly int IgniteHash = Animator.StringToHash("Ignite");
     private static readonly int IgniteStateHash = Animator.StringToHash("Base Layer.Ignite");
@@ -215,7 +221,10 @@ public class DynamiteTrap : MonoBehaviour
             {
                 enemy.SuppressNextDamageFeedback();
             }
-            enemy.TakeDamage(_damage);
+            // グループコンボにより各敵の CurrentCombo は同じ値へ揃っている。
+            // ComboTracker を持たない敵は 0（コンボ倍率なし）として扱う。
+            int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
+            _trapInstance?.DealDamage(enemy, _damage, combo);
         }
 
         return maxCombo;
@@ -234,9 +243,11 @@ public class DynamiteTrap : MonoBehaviour
 
         launchDirection.Normalize();
 
-        float horizontalSpeed = 2f * _launchDistance / LaunchDuration;
-        float deceleration = horizontalSpeed / LaunchDuration;
-        Vector3 initialVelocity = launchDirection * horizontalSpeed + Vector3.up * LaunchVerticalSpeed;
+        // 到達距離 _launchDistance を保ったまま速度 _launchSpeed で吹っ飛ばすため、減速度を逆算する。
+        // 距離 D = 初速² / (2 × 減速度) を減速度について解いたもの（_launchDistance は Min(0.01) で 0 除算を防ぐ）。
+        float horizontalSpeed = _launchSpeed;
+        float deceleration = _launchSpeed * _launchSpeed / (2f * _launchDistance);
+        Vector3 initialVelocity = launchDirection * horizontalSpeed + Vector3.up * _launchVerticalSpeed;
 
         LaunchMovement movement = new LaunchMovement(
             initialVelocity,
@@ -244,7 +255,7 @@ public class DynamiteTrap : MonoBehaviour
             0f
         );
 
-        enemy.BeginExternalMovement(movement, LaunchMinAirTime);
+        enemy.BeginExternalMovement(movement, _launchMinAirTime);
     }
 
     private IEnumerator BlinkUntilExplosion()

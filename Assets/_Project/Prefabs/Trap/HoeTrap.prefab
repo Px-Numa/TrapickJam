@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3021494185123162522}
   - component: {fileID: 3964650294068337645}
   - component: {fileID: 1942919481547348601}
+  - component: {fileID: 7730661540431902986}
   m_Layer: 7
   m_Name: HoeTrap
   m_TagString: Untagged
@@ -73,8 +74,10 @@ MonoBehaviour:
   _icon: {fileID: 0}
   _halfExtents: {x: 0.65, y: 0.15, z: 1.25}
   _category: 1
+  _placementSurface: 0
   _overview: "\u8E0F\u3080\u3068\u67C4\u304C\u8D77\u304D\u4E0A\u304C\u308A\u3001\u6575\u3092\u5439\u304D\u98DB\u3070\u3059\u30AF\u30EF\u3002"
   _placementDistanceOverride: 0
+  _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 3021494185123162522}
 --- !u!114 &3964650294068337645
 MonoBehaviour:
@@ -88,11 +91,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26283ba78dd79684aa86e587b4c7a7db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
+  _mode: 0
   _launchAngleDeg: 70
-  _initialSpeed: 12
-  _deceleration: 0
-  _terminalSpeed: 0
+  _launchSpeed: 12
   _minAirTime: 0.25
+  _launchDistance: 4.6944
+  _terminalSpeed: 0
 --- !u!114 &1942919481547348601
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -110,6 +114,21 @@ MonoBehaviour:
   _triggerFeedback: {fileID: 0}
   _metalForwardLocal: {x: 0, y: 0, z: 1}
   _collectDelay: 1
+--- !u!114 &7730661540431902986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8365159428469589096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 0.6
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}
 --- !u!1001 &6455362326301708062
 PrefabInstance:
   m_ObjectHideFlags: 0

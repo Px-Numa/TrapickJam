@@ -13,6 +13,12 @@ public class StunnedState : EnemyStateBase
     {
         Enemy.StopMovement();
 
+        // 拘束中も移動・攻撃アニメーションが再生され続けると、
+        // ルート（当たり判定）は接地していても見た目だけが跳ね続けてしまう。
+        // トラバサミに挟まれた敵が浮いて見える問題を防ぐため明示的に停止する。
+        Enemy.Behaviour.StopMoveAnimation();
+        Enemy.Behaviour.StopAttackAnimation();
+
         _timer = Enemy.CurrentStunDuration;
     }
 
