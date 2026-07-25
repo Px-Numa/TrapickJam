@@ -95,7 +95,7 @@ MonoBehaviour:
   _turnSpeed: 10
   _stunDuration: 2
   _visualRoot: {fileID: 5580242267290698105}
-  _maxHp: 150
+  _maxHp: 200
   _weaknesses: []
   _weaknessMultiplier: 2
   _attackRange: 1.5
@@ -222,7 +222,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a6874fc8d1ad4c578f8fbd6c45fb8c04, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyPatrol
   _patrolRadius: 4
   _minimumTravelDistance: 1
@@ -316,7 +316,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d79681879a6cb54bba09b432fcaba43, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAfterimageVFX
 --- !u!1 &6030522140645140805
 GameObject:

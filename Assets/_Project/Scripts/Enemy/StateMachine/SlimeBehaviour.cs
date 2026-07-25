@@ -23,6 +23,9 @@ public class SlimeBehaviour :
     private Vector3 _moveDirection;
     private IEnemyContext _context;
 
+    protected Animator Animator => _animator;
+    protected IEnemyContext Context => _context;
+
     private static readonly int IsMovingHash =
         Animator.StringToHash("IsMoving");
 
@@ -56,7 +59,7 @@ public class SlimeBehaviour :
         }
     }
 
-    public void Initialize(IEnemyContext context)
+    public virtual void Initialize(IEnemyContext context)
     {
         _context = context;
 
@@ -362,7 +365,7 @@ public class SlimeBehaviour :
         );
     }
 
-    public bool TryStartAttack()
+    public virtual bool TryStartAttack()
     {
         if (!IsAttackTargetInRange())
         {
