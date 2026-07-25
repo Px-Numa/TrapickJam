@@ -2,11 +2,15 @@ using UnityEngine;
 
 public class SlimeBehaviour :
     MonoBehaviour,
-    IEnemyBehaviour
+    IEnemyBehaviour,
+    IDiscoveryPauseBehaviour
 {
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 2.0f;
     [SerializeField] private FeedbackCue _attackFeedback;
+    [Tooltip("ビックリマーク表示後、追跡を開始するまで停止する秒数です。")]
+    [SerializeField, Min(0f)]
+    private float _discoveryPauseDuration = 0.35f;
 
     // 突進開始時に与える上方向の初速。跳び上がりながら突進する挙動の高さを決める。
     [SerializeField] private float _chargeHopForce = 8.0f;
@@ -26,6 +30,30 @@ public class SlimeBehaviour :
 
     private static readonly int HitHash =
         Animator.StringToHash("Hit");
+
+    public float DiscoveryPauseDuration =>
+        _discoveryPauseDuration;
+
+    public void DoDiscoveryPause()
+    {
+        Transform target = _context.GetCurrentTarget();
+
+        if (target == null)
+        {
+            return;
+        }
+
+        Vector3 direction =
+            target.position - _context.Position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            _context.RotateVisualToward(
+                direction.normalized
+            );
+        }
+    }
 
     public void Initialize(IEnemyContext context)
     {

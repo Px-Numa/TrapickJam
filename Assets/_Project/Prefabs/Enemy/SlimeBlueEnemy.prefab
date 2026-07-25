@@ -208,6 +208,7 @@ MonoBehaviour:
   _animator: {fileID: 3346851665308670984}
   _moveSpeed: 2
   _attackFeedback: {fileID: 11400000, guid: ad1af961410a49bbaf84802d136f9428, type: 2}
+  _discoveryPauseDuration: 0.35
   _chargeHopForce: 8
   _chargeStartSpeed: 4
 --- !u!114 &781120001000000003

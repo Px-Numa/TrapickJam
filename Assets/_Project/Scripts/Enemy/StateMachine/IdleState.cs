@@ -21,9 +21,31 @@ public class IdleState : EnemyStateBase
 
     public override void Tick()
     {
-        if (Enemy.IsTargetInRange())
+        if (IsActivationTargetInRange())
         {
+            if (Enemy.Behaviour is
+                IDiscoveryPauseBehaviour discoveryPause)
+            {
+                Enemy.DiscoveryPauseState.Setup(
+                    discoveryPause.DiscoveryPauseDuration
+                );
+                Enemy.StateMachine.ChangeState(
+                    Enemy.DiscoveryPauseState
+                );
+                return;
+            }
+
             Enemy.Behaviour.OnIdleFinished();
         }
+    }
+
+    /// <summary>
+    /// 待機状態を終了する条件。
+    /// 通常敵はプレイヤーとデコイを対象にするが、敵種固有の知覚ルールを
+    /// サブクラスで差し替えられるようにする。
+    /// </summary>
+    protected virtual bool IsActivationTargetInRange()
+    {
+        return Enemy.IsTargetInRange();
     }
 }

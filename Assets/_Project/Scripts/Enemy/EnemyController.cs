@@ -56,12 +56,17 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     public event Action OnDied;
     public static event Action<EnemyController> OnAnyEnemyDied;
 
-    public IdleState IdleState { get; private set; }
+    public IdleState IdleState { get; protected set; }
     public HopState HopState { get; private set; }
     public WindupState WindupState { get; private set; }
     public ChargeState ChargeState { get; private set; }
     public RestState RestState { get; private set; }
     public StunnedState StunnedState { get; private set; }
+    public DiscoveryPauseState DiscoveryPauseState
+    {
+        get;
+        private set;
+    }
 
     private int _currentHp;
     protected CharacterController _characterController;
@@ -174,6 +179,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         LaunchedState = new LaunchedState(this);
         StunnedState = new StunnedState(this);
+        DiscoveryPauseState =
+            new DiscoveryPauseState(this);
 
         SlimeAttackState = new SlimeAttackState(this);
         GolemAttackState = new GolemAttackState(this);
