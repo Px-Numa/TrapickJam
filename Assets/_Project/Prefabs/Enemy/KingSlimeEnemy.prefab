@@ -39,7 +39,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: -1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5580242267290698105}
@@ -209,6 +209,7 @@ MonoBehaviour:
   _animator: {fileID: 3346851665308670984}
   _moveSpeed: 2
   _attackFeedback: {fileID: 11400000, guid: ad1af961410a49bbaf84802d136f9428, type: 2}
+  _maximumAttackHeightDifference: 1.5
   _discoveryPauseDuration: 0.35
   _chargeHopForce: 8
   _chargeStartSpeed: 4
@@ -378,9 +379,41 @@ Transform:
   m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7495700683508447503}
+  - {fileID: 5233352179718812437}
   m_Father: {fileID: 5494043968990295802}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6823204458357264037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5233352179718812437}
+  m_Layer: 0
+  m_Name: ModelPivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5233352179718812437
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6823204458357264037}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7495700683508447503}
+  m_Father: {fileID: 5580242267290698105}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &7145227317611593091
 GameObject:
   m_ObjectHideFlags: 0
@@ -547,7 +580,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 5580242267290698105}
+    m_TransformParent: {fileID: 5233352179718812437}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: d27695420cc14bf48bb3efe9daba21e6, type: 3}
       propertyPath: m_LocalPosition.x

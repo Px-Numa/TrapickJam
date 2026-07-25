@@ -9,6 +9,10 @@ public class SlimeBehaviour :
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 2.0f;
     [SerializeField] private FeedbackCue _attackFeedback;
+    [Tooltip("通常攻撃が届く、敵とターゲットの足元の最大高低差です。")]
+    [SerializeField, Min(0f)]
+    private float _maximumAttackHeightDifference =
+        1.5f;
     [Tooltip("ビックリマーク表示後、追跡を開始するまで停止する秒数です。")]
     [SerializeField, Min(0f)]
     private float _discoveryPauseDuration = 0.35f;
@@ -137,6 +141,14 @@ public class SlimeBehaviour :
 
         Vector3 difference =
             target.position - _context.Position;
+
+        if (
+            Mathf.Abs(difference.y) >
+            _maximumAttackHeightDifference
+        )
+        {
+            return false;
+        }
 
         difference.y = 0f;
 
