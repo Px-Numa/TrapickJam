@@ -11,6 +11,7 @@ public class CrossbowSensorRelay : MonoBehaviour, ITrapArmingTarget
 {
     // 中継先の CrossbowTrap（親階層から Awake でキャッシュ）
     private CrossbowTrap _trap;
+    private bool _isArmed = true;
 
     private void Awake()
     {
@@ -28,6 +29,7 @@ public class CrossbowSensorRelay : MonoBehaviour, ITrapArmingTarget
     // 呼ばれる側が無効でも実行されてしまう。必ず中継側（このクラス）を無効化すること。
     public void SetTrapArmed(bool armed)
     {
+        _isArmed = armed;
         enabled = armed;
     }
 
@@ -42,6 +44,8 @@ public class CrossbowSensorRelay : MonoBehaviour, ITrapArmingTarget
 
     private void OnTriggerEnter(Collider other)
     {
+        if (!_isArmed) return;
+
         // 新規侵入。再発動時に撃つ対象はこちらのみ。
         _trap?.OnSensorDetected(other, false);
     }
@@ -55,6 +59,8 @@ public class CrossbowSensorRelay : MonoBehaviour, ITrapArmingTarget
     // 本ゲームの敵は常時追跡移動するため実害はない。
     private void OnTriggerStay(Collider other)
     {
+        if (!_isArmed) return;
+
         _trap?.OnSensorDetected(other, true);
     }
 }

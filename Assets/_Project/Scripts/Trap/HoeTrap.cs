@@ -19,6 +19,7 @@ public sealed class HoeTrap : MonoBehaviour, ITrapArmingTarget
 
     private TrapInstance _trapInstance;
     private LaunchSettings _launchSettings;
+    private bool _isArmed = true;
     private Collider _triggerCollider;
     private bool _hasTriggered;
 
@@ -42,6 +43,7 @@ public sealed class HoeTrap : MonoBehaviour, ITrapArmingTarget
     // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
     public void SetTrapArmed(bool armed)
     {
+        _isArmed = armed;
         enabled = armed;
     }
 
@@ -61,7 +63,7 @@ public sealed class HoeTrap : MonoBehaviour, ITrapArmingTarget
     // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
     private void HandleEnemyDetected(Collider other)
     {
-        if (_hasTriggered || _launchSettings == null)
+        if (!_isArmed || _hasTriggered || _launchSettings == null)
         {
             return;
         }

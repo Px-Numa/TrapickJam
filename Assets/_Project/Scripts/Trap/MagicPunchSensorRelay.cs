@@ -7,6 +7,7 @@ using UnityEngine;
 public sealed class MagicPunchSensorRelay : MonoBehaviour, ITrapArmingTarget
 {
     [SerializeField] private MagicPunchTrap _owner;
+    private bool _isArmed = true;
 
     private void Awake()
     {
@@ -19,6 +20,7 @@ public sealed class MagicPunchSensorRelay : MonoBehaviour, ITrapArmingTarget
     // 設置ディレイ中の発動を止める。
     public void SetTrapArmed(bool armed)
     {
+        _isArmed = armed;
         enabled = armed;
     }
 
@@ -32,6 +34,8 @@ public sealed class MagicPunchSensorRelay : MonoBehaviour, ITrapArmingTarget
 
     private void OnTriggerEnter(Collider other)
     {
+        if (!_isArmed) return;
+
         _owner?.OnSensorDetected(other);
     }
 
@@ -40,6 +44,8 @@ public sealed class MagicPunchSensorRelay : MonoBehaviour, ITrapArmingTarget
     // 本体側は _hasFired で二重発動を防ぐ。
     private void OnTriggerStay(Collider other)
     {
+        if (!_isArmed) return;
+
         _owner?.OnSensorDetected(other);
     }
 }

@@ -124,7 +124,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
   _mode: 0
   _launchAngleDeg: 88
-  _launchSpeed: 20
+  _launchSpeed: 22
   _minAirTime: 0.3
   _launchDistance: 4.6944
   _terminalSpeed: 0

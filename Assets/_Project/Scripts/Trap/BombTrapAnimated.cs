@@ -19,6 +19,7 @@ public sealed class BombTrapAnimated : MonoBehaviour, ITrapArmingTarget
     private LaunchSettings _launchSettings;
     private Collider _triggerCollider;
     private bool _hasTriggered;
+    private bool _isArmed = true;
     private PlayableGraph _animationGraph;
     private float _animationDuration;
 
@@ -36,10 +37,11 @@ public sealed class BombTrapAnimated : MonoBehaviour, ITrapArmingTarget
     }
 
     // 設置ディレイ（アーミング）中の発動を止める。
-    // Unity は無効化された MonoBehaviour に OnTriggerEnter を配送しないため、これだけでゲートになる。
+    // enabled に加えて _isArmed も確認し、物理メッセージの配送タイミングに依存せずゲートする。
     // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
     public void SetTrapArmed(bool armed)
     {
+        _isArmed = armed;
         enabled = armed;
     }
 
@@ -59,7 +61,7 @@ public sealed class BombTrapAnimated : MonoBehaviour, ITrapArmingTarget
     // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
     private void HandleEnemyDetected(Collider other)
     {
-        if (_hasTriggered || _launchSettings == null)
+        if (!_isArmed || _hasTriggered || _launchSettings == null)
         {
             return;
         }

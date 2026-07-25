@@ -16,9 +16,9 @@ public interface ITrapArmingTarget
 {
     /// <summary>
     /// トラップの発動可否を切り替える。
-    /// 実装は原則 <c>enabled = armed;</c> の1行でよい。
-    /// Unity は無効化された MonoBehaviour に OnTriggerEnter / OnTriggerStay を配送しないため、
-    /// これだけで発動ゲートとして機能する。
+    /// 実装側は armed 状態を保持し、Triggerイベントから発動処理へ入る前にも
+    /// その状態を明示的に確認すること。<c>enabled = armed;</c>だけに依存すると、
+    /// 物理メッセージの配送タイミングによってディレイ中に反応する可能性がある。
     ///
     /// 注意：当たり判定（Collider）自体は無効化しないこと。
     /// 設置可否判定（TrapPlacementController.IsPlacementAreaFree）が Trap レイヤーの

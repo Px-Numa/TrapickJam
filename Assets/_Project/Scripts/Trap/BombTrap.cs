@@ -14,6 +14,7 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
     [SerializeField] private Animator _animator;
     private TrapInstance _trapInstance;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
+    private bool _isArmed = true;
     // 発動済みフラグ。ワープ時の CharacterController 再有効化などで
     // 破棄前に OnTriggerEnter が再発火しても、二重発動（コンボ・ダメージの二重加算）を防ぐ。
     private bool _hasTriggered;
@@ -39,10 +40,11 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
     }
 
     // 設置ディレイ（アーミング）中の発動を止める。
-    // Unity は無効化された MonoBehaviour に OnTriggerEnter を配送しないため、これだけでゲートになる。
+    // enabled に加えて _isArmed も確認し、物理メッセージの配送タイミングに依存せずゲートする。
     // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
     public void SetTrapArmed(bool armed)
     {
+        _isArmed = armed;
         enabled = armed;
     }
 
@@ -87,6 +89,8 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
     // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
     private void HandleEnemyDetected(Collider other)
     {
+        if (!_isArmed) return;
+
         // 発動済みなら何もしない（破棄前の再発火による二重発動防止）
         if (_hasTriggered) return;
 
