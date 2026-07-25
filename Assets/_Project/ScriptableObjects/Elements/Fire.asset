@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: Fire
   m_EditorClassIdentifier: Assembly-CSharp::ElementDefinition
   _elementName: Fire
+  _statusColor: {r: 1, g: 0.18, b: 0.12, a: 1}
+  _statusDuration: 2

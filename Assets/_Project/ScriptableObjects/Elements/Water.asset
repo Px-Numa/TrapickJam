@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: Water
   m_EditorClassIdentifier: Assembly-CSharp::ElementDefinition
   _elementName: Water
+  _statusColor: {r: 0.2, g: 0.5, b: 1, a: 1}
+  _statusDuration: 2

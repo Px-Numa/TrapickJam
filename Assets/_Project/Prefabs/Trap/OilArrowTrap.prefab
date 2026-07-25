@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3960287976578727258}
   - component: {fileID: 2973449497752320231}
   - component: {fileID: 5923470899577626383}
+  - component: {fileID: 4131603763027759794}
   m_Layer: 7
   m_Name: OilArrowTrap
   m_TagString: Trap
@@ -76,6 +77,7 @@ MonoBehaviour:
   _category: 1
   _overview: "\u6C7A\u307E\u3063\u3066\u306A\u3044\u3063\u3074"
   _placementDistanceOverride: 0
+  _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 3451622607055684007}
 --- !u!114 &3960287976578727258
 MonoBehaviour:
@@ -105,7 +107,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3aca257667d5ea64bb73a24870aa4e8f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElementComponent
-  _element: {fileID: 11400000, guid: d7cb932e02011694cb1f8a340ec93784, type: 2}
+  _element: {fileID: 11400000, guid: 00f9734efab9a1a4b9af3de7dfb4b7c9, type: 2}
 --- !u!114 &5923470899577626383
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118,11 +120,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26283ba78dd79684aa86e587b4c7a7db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
+  _mode: 0
   _launchAngleDeg: 0
-  _initialSpeed: 13
-  _deceleration: 18
-  _terminalSpeed: 0
+  _launchSpeed: 3.9
   _minAirTime: 0
+  _launchDistance: 4.6944
+  _terminalSpeed: 0
+--- !u!114 &4131603763027759794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897023300512336677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
+  _armDuration: 0.6
+  _gaugeAnchor: {fileID: 0}
+  _armCheckPadding: {x: 0, y: 0, z: 0}
 --- !u!1001 &4956935001053522140
 PrefabInstance:
   m_ObjectHideFlags: 0
