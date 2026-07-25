@@ -74435,6 +74435,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SlimeBlueEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 3801363090694802312, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+      propertyPath: m_Center.y
+      value: 1.3
+      objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.x
       value: 9.511829
