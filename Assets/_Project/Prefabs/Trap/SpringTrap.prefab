@@ -109,7 +109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3aca257667d5ea64bb73a24870aa4e8f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElementComponent
-  _element: {fileID: 11400000, guid: d7cb932e02011694cb1f8a340ec93784, type: 2}
+  _element: {fileID: 0}
 --- !u!114 &4298373351058894673
 MonoBehaviour:
   m_ObjectHideFlags: 0
