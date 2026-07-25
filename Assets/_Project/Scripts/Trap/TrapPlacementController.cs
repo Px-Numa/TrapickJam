@@ -464,7 +464,7 @@ public class TrapPlacementController : MonoBehaviour
         int wallMask = _wallLayerMask.value != 0 ? _wallLayerMask.value : _blockingLayerMask.value;
 
         if (!Physics.Raycast(origin, direction, out RaycastHit hit, placementDistance, wallMask, QueryTriggerInteraction.Ignore)
-            || Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) > 0.25f)
+            || !IsValidWallPlacementSurface(hit))
         {
             _canPlace = false;
             _hasPlacementPosition = false;
@@ -491,6 +491,19 @@ public class TrapPlacementController : MonoBehaviour
         SetPreviewActive(true);
         UpdatePreviewTransform();
         _ghostPreview.SetPlacementValid(_canPlace);
+    }
+
+    private static bool IsValidWallPlacementSurface(RaycastHit hit)
+    {
+        // 敵のColliderが壁用マスクに含まれていても、壁設置トラップの接着面にはしない。
+        // 最初に当たった敵を無視して背後の壁へ設置すると、敵越しに罠を置けてしまうため、
+        // Raycast自体は単発のまま、敵に当たったフレームは配置不可として扱う。
+        if (hit.collider.GetComponentInParent<EnemyController>() != null)
+        {
+            return false;
+        }
+
+        return Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) <= 0.25f;
     }
 
     private void UpdatePickupTarget()
