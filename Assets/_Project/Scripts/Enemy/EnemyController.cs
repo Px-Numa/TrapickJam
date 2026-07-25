@@ -23,6 +23,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     [SerializeField] private float _rigidbodyPushPower = 2.0f;      // 接触した動かせるオブジェクト（デコイ等）を押し出す目標速度（体当たりは少し強め。Inspectorで微調整可）
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
+    public bool IsDead => _isDead;
     public ComboTracker ComboTracker => _comboTracker;
     public EnemyStateMachine StateMachine { get; private set; }
 
@@ -66,6 +67,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected CharacterController _characterController;
     protected Transform _playerTransform;
     private ComboTracker _comboTracker;
+    private EnemyElementStatus _elementStatus;
 
     // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
     // 敵プレハブごとに参照を持たせるとドリフトするため、静的にキャッシュして単一情報源とする。
@@ -185,6 +187,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _comboTracker =
             GetComponent<ComboTracker>();
 
+        // 属性状態の付与・反応判定を行うコンポーネント（任意）。Update 等のホットパスで取得しないようキャッシュする。
+        _elementStatus =
+            GetComponent<EnemyElementStatus>();
+
         _currentHp = _maxHp;
 
         Behaviour =
@@ -290,6 +296,17 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
 
         OnDamaged?.Invoke();
+
+        // 属性攻撃の処理は死亡判定より前に行う。
+        // これにより、致死ダメージで敵を倒しきった場合でも属性反応（スコア加算・効果音）が発動する。
+        // また将来「HP0でも即死せず一定時間点滅してから消滅」する仕様にした際、
+        // 死亡演出の開始時点で属性状態が付与済みになる（点滅中に属性状態を反映できる）。
+        // 反応の固定ダメージ／DoT は element を渡さずに TakeDamage を呼ぶため、ここへ再入して二重発火することはない。
+        // Die() は _isDead ガード付きのため、反応のバーストが先に倒しても二重死亡にはならない。
+        if (element != null)
+        {
+            _elementStatus?.ApplyElementalHit(element);
+        }
 
         if (_currentHp <= 0)
         {

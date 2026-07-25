@@ -521,6 +521,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SlimeBehaviour
   _animator: {fileID: 0}
   _moveSpeed: 2
+  _attackFeedback: {fileID: 0}
   _chargeHopForce: 8
   _chargeStartSpeed: 4
 --- !u!1001 &146307493
@@ -6428,6 +6429,18 @@ MonoBehaviour:
   _maxConfetti: 80
   _confettiSizeRange: {x: 9, y: 20}
   _confettiLifetime: 1.05
+  _enableCheerStickmen: 1
+  _cheerStickmanSprite: {fileID: 0}
+  _cheerStickmanMaterial: {fileID: 0}
+  _maxCheerStickmen: 48
+  _cheerStickmanSizeRange: {x: 190, y: 270}
+  _cheerStickmanLifetimeRange: {x: 1.15, y: 1.75}
+  _cheerStickmanOpacityRange: {x: 0.42, y: 0.66}
+  _cheerStickmanVisibleRiseRatio: 0.095
+  _cheerStickmanEdgeInsetRatio: 0.05
+  _twoThreeComboDefeatCheerClip: {fileID: 0}
+  _fourPlusComboDefeatCheerClip: {fileID: 0}
+  _defeatCheerVolume: 1.35
 --- !u!114 &628071494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7028,6 +7041,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1278710884764200173, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+      propertyPath: _maxHp
+      value: 400
+      objectReference: {fileID: 0}
     - target: {fileID: 3729795784518234566, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_Name
       value: SlimeBlueEnemy

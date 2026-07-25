@@ -18,6 +18,8 @@ GameObject:
   - component: {fileID: 7892114377562216712}
   - component: {fileID: 781120001000000003}
   - component: {fileID: 781120001000000005}
+  - component: {fileID: 7623976885288773280}
+  - component: {fileID: 9149048434600933559}
   - component: {fileID: 5040409619690762157}
   m_Layer: 8
   m_Name: SlimeBlueEnemy
@@ -81,7 +83,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d80266fc2a33bd241bf5d29efefea180, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  _detectionRange: 17
+  _detectionRange: 10
   _windupDuration: 0.7
   _windupRetreatSpeed: 1.7
   _chargeSpeed: 15
@@ -95,7 +97,7 @@ MonoBehaviour:
   _maxHp: 150
   _weaknesses: []
   _weaknessMultiplier: 2
-  _attackRange: 1
+  _attackRange: 1.5
   _rigidbodyPushPower: 2
 --- !u!114 &7317159709590547342
 MonoBehaviour:
@@ -251,6 +253,35 @@ MonoBehaviour:
   _appearSound: {fileID: 8300000, guid: fa573f8a8828e1348bc6ea2d426e4f1a, type: 3}
   _appearSoundVolume: 2.5
   _soundOffset: {x: 0, y: 0, z: 0}
+--- !u!114 &7623976885288773280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3729795784518234566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3f64ae357a88424cad814adcd9926f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyElementStatus
+  _reactionTable: {fileID: 11400000, guid: dc0917e68e1930141ac7007c3d100070, type: 2}
+--- !u!114 &9149048434600933559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3729795784518234566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f94ce83a02f2ea44cb2ae5a26ff908ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyElementStatusOverlay
+  _shellMaterial: {fileID: 2100000, guid: b0a434edc385bb6489e737bc98353e8e, type: 2}
+  _blinkSpeed: 3
+  _minAlpha: 0.15
+  _maxAlpha: 0.6
 --- !u!114 &5040409619690762157
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -261,7 +292,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d79681879a6cb54bba09b432fcaba43, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAfterimageVFX
 --- !u!1 &6030522140645140805
 GameObject:

@@ -67,8 +67,7 @@ public class CrossbowTrap : MonoBehaviour
     // 吹っ飛び所要時間の下限値（秒）。Inspector で 0 以下が設定された場合の 0 除算防止
 
     private BoxCollider _pickupCollider;         // ルートの本体サイズ回収受付用トリガー（Awake でキャッシュ）
-    private TrapInstance _trapInstance;          // 回収・破棄を担うトラップ本体情報
-    private ElementComponent _elementComponent;  // 属性（火・水など）。未アタッチなら無属性
+    private TrapInstance _trapInstance;          // 回収・破棄と、属性込みダメージ適用（DealDamage）を担うトラップ本体情報
     private bool _isOnCooldown;                  // 発動不可インターバル中かどうか。同フレーム複数侵入時の二重発動ガードも兼ねる
 
     // 居座り検知（OnTriggerStay）による発動を許可するか。
@@ -109,7 +108,6 @@ public class CrossbowTrap : MonoBehaviour
         }
 
         _trapInstance = GetComponentInParent<TrapInstance>();
-        _elementComponent = GetComponent<ElementComponent>();
 
         // 寸法 SerializeField を単一情報源として、トリガーとビジュアルの形状を同期する
         ApplyDimensions();
@@ -246,7 +244,7 @@ public class CrossbowTrap : MonoBehaviour
         {
             enemy.SuppressNextDamageFeedback();
         }
-        enemy.TakeDamage(_damage, _elementComponent?.Element, combo, fromTrap: true);
+        _trapInstance?.DealDamage(enemy, _damage, combo);
         enemy.ReserveStun(_stunDuration);
 
         // --- 矢の軌跡（光の線）を発射口→ワープ位置へ表示 ---
