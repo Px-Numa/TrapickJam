@@ -11,10 +11,8 @@ public class WindupState : EnemyStateBase
 
     public override void Enter()
     {
-
         _timer = Enemy.WindupDuration;
-
-        Debug.Log(Enemy.Behaviour.StartCharge());
+        Enemy.Behaviour.StartCharge();
     }
 
     public override void Tick()

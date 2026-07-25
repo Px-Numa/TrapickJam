@@ -8,6 +8,13 @@ public class InventorySlot : BaseSlot,
     IBeginDragHandler, IDragHandler, IEndDragHandler, 
     IDropHandler, IPointerClickHandler
 {
+    private const int DragSoundSampleRate = 44100;
+    private const float DragSoundFrequency = 660f;
+    private const float DragSoundDuration = 0.04f;
+    private const float DragSoundVolume = 0.13f;
+
+    private static AudioClip _dragStartClip;
+
     private Transform _dragDomain; //ドラッグアイコンを描画するためのCanvas
     private GameObject _dragIcon; //ドラッグ時にマウスに追従するアイテム画像
     [SerializeField] private RectTransform _itemInSlot; //ドラッグ時にマウスに追従するオブジェクト
@@ -46,6 +53,10 @@ public class InventorySlot : BaseSlot,
             Debug.LogError("StatusItemOverviewが未設定です。", this);
             return;
         }
+
+        _statusItemName.fontStyle |= FontStyles.Bold;
+        _statusItemParameter.fontStyle |= FontStyles.Bold;
+        _statusItemOverview.fontStyle |= FontStyles.Bold;
 
         //ドラッグアイコンの描画オブジェクトを取得
         _dragDomain = GameObject.Find("InventoryCanvas").transform;
@@ -106,6 +117,7 @@ public class InventorySlot : BaseSlot,
         TrapSlot slot = GetSlot();
         if (slot == null || slot.IsEmpty) return;
 
+        PlayDragStartSound();
         InventoryController.Instance.IsDraggingItem = true; //ドラッグ開始
 
         // アイテムオブジェクトを複製し、元を非表示にする
@@ -129,6 +141,43 @@ public class InventorySlot : BaseSlot,
             img.raycastTarget = false;
         foreach (var txt in _dragIcon.GetComponentsInChildren<TMP_Text>())
             txt.raycastTarget = false;
+    }
+
+    private static void PlayDragStartSound()
+    {
+        _dragStartClip ??= CreateDragStartClip();
+
+        if (_dragStartClip == null)
+        {
+            return;
+        }
+
+        GameObject audioObject = new GameObject("InventoryDragStartAudio");
+        AudioSource source = audioObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = false;
+        source.spatialBlend = 0f;
+        source.ignoreListenerPause = true;
+        source.PlayOneShot(_dragStartClip, DragSoundVolume);
+        Destroy(audioObject, _dragStartClip.length + 0.05f);
+    }
+
+    private static AudioClip CreateDragStartClip()
+    {
+        int sampleCount = Mathf.Max(1, Mathf.CeilToInt(DragSoundSampleRate * DragSoundDuration));
+        float[] samples = new float[sampleCount];
+
+        for (int i = 0; i < sampleCount; i++)
+        {
+            float t = (float)i / DragSoundSampleRate;
+            float progress = (float)i / sampleCount;
+            float envelope = 1f - progress;
+            samples[i] = Mathf.Sin(t * DragSoundFrequency * Mathf.PI * 2f) * envelope;
+        }
+
+        AudioClip clip = AudioClip.Create("RuntimeInventoryDragStart", sampleCount, 1, DragSoundSampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     public void OnDrag(PointerEventData eventData)

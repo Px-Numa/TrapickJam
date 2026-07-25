@@ -253,7 +253,7 @@ public class HUDController : MonoBehaviour
         _descriptionTitleText.alignment = TextAlignmentOptions.BottomLeft;
         _descriptionTitleText.color = new Color(1f, 0.88f, 0.48f);
 
-        _descriptionBodyText = CreateDescriptionText("Body", _descriptionPanel, _descriptionBodySize, FontStyles.Normal);
+        _descriptionBodyText = CreateDescriptionText("Body", _descriptionPanel, _descriptionBodySize, FontStyles.Bold);
         RectTransform bodyRect = _descriptionBodyText.rectTransform;
         bodyRect.anchorMin = new Vector2(0f, 0f);
         bodyRect.anchorMax = new Vector2(1f, 0.7f);

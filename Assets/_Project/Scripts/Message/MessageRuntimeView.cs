@@ -1,24 +1,39 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public sealed class MessageRuntimeView : MonoBehaviour
 {
-    // 現段階では正式Prefabではなく、動作確認用の仮UIを実行時に生成している。
-    // 本番UIが決まったら、このクラスをPrefab参照方式へ差し替える想定。
+    private static readonly Vector2 ReferenceResolution = new(1920f, 1080f);
+    private static readonly Vector2 ConversationAnchorMin = new(0.08f, 0.05f);
+    private static readonly Vector2 ConversationAnchorMax = new(0.92f, 0.30f);
+    private static readonly Vector2 HintAnchorMin = new(0.48f, 0.77f);
+    private static readonly Vector2 HintAnchorMax = new(0.78f, 0.94f);
+    private const float HintCharacterWidthScale = 1.2f;
+
     private GameObject _conversationPanel;
     private GameObject _conversationImageFrame;
     private RawImage _conversationImage;
     private TextMeshProUGUI _conversationSpeaker;
     private TextMeshProUGUI _conversationBody;
+    private TextMeshProUGUI _conversationAdvanceIndicator;
     private GameObject _hintPanel;
     private GameObject _hintImageFrame;
     private RawImage _hintImage;
+    private TextMeshProUGUI _hintSpeaker;
     private TextMeshProUGUI _hintBody;
+    private Button _hintRetryButton;
+    private TextMeshProUGUI _hintRetryLabel;
+    private Button _hintNextButton;
+    private TextMeshProUGUI _hintNextLabel;
+
+    public event Action HintRetryRequested;
+    public event Action HintNextRequested;
 
     private void Awake()
     {
-        BuildTemporaryUi();
+        BuildUi();
         HideConversation();
         HideHint();
     }
@@ -30,6 +45,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
         _conversationSpeaker.gameObject.SetActive(!string.IsNullOrWhiteSpace(speaker));
         _conversationSpeaker.text = speaker;
         SetText(_conversationBody, text, visibleCharacters);
+        SetConversationAdvanceIndicatorVisible(visibleCharacters >= GetTextLength(text));
     }
 
     public void HideConversation()
@@ -38,13 +54,22 @@ public sealed class MessageRuntimeView : MonoBehaviour
         {
             _conversationPanel.SetActive(false);
         }
+
+        SetConversationAdvanceIndicatorVisible(false);
+    }
+
+    public void ShowHint(string speaker, string text, int visibleCharacters, Texture characterImage)
+    {
+        _hintPanel.SetActive(true);
+        SetImage(_hintImageFrame, _hintImage, characterImage, HintCharacterWidthScale);
+        _hintSpeaker.gameObject.SetActive(!string.IsNullOrWhiteSpace(speaker));
+        _hintSpeaker.text = speaker;
+        SetText(_hintBody, text, visibleCharacters);
     }
 
     public void ShowHint(string text, int visibleCharacters, Texture characterImage)
     {
-        _hintPanel.SetActive(true);
-        SetImage(_hintImageFrame, _hintImage, characterImage);
-        SetText(_hintBody, text, visibleCharacters);
+        ShowHint(string.Empty, text, visibleCharacters, characterImage);
     }
 
     public void HideHint()
@@ -55,13 +80,35 @@ public sealed class MessageRuntimeView : MonoBehaviour
         }
     }
 
+    public void SetHintRetryVisible(bool visible, string label = "やり直す")
+    {
+        if (_hintRetryButton == null)
+        {
+            return;
+        }
+
+        _hintRetryButton.gameObject.SetActive(visible);
+        _hintRetryLabel.text = label;
+    }
+
+    public void SetHintNextVisible(bool visible, string label = "次へ")
+    {
+        if (_hintNextButton == null)
+        {
+            return;
+        }
+
+        _hintNextButton.gameObject.SetActive(visible);
+        _hintNextLabel.text = label;
+    }
+
     private static void SetText(TMP_Text target, string text, int visibleCharacters)
     {
         target.text = text ?? string.Empty;
         target.maxVisibleCharacters = visibleCharacters;
     }
 
-    private static void SetImage(GameObject frame, RawImage image, Texture texture)
+    private static void SetImage(GameObject frame, RawImage image, Texture texture, float widthScale = 1f)
     {
         bool hasImage = texture != null;
         frame.SetActive(hasImage);
@@ -71,12 +118,11 @@ public sealed class MessageRuntimeView : MonoBehaviour
 
         if (hasImage && fitter != null)
         {
-            // 縦横比を保ったまま、仮の画像枠内に収める。
-            fitter.aspectRatio = (float)texture.width / texture.height;
+            fitter.aspectRatio = (float)texture.width / texture.height * widthScale;
         }
     }
 
-    private void BuildTemporaryUi()
+    private void BuildUi()
     {
         GameObject canvasObject = new("MessageCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasObject.transform.SetParent(transform, false);
@@ -87,23 +133,29 @@ public sealed class MessageRuntimeView : MonoBehaviour
 
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920.0f, 1080.0f);
+        scaler.referenceResolution = ReferenceResolution;
         scaler.matchWidthOrHeight = 0.5f;
 
+        BuildConversation(canvasObject.transform);
+        BuildHint(canvasObject.transform);
+    }
+
+    private void BuildConversation(Transform parent)
+    {
         _conversationPanel = CreatePanel(
             "ConversationPanel",
-            canvasObject.transform,
-            new Vector2(0.08f, 0.05f),
-            new Vector2(0.92f, 0.30f),
-            new Color(0.04f, 0.05f, 0.08f, 0.90f)
+            parent,
+            ConversationAnchorMin,
+            ConversationAnchorMax,
+            new Color(0.015f, 0.018f, 0.028f, 0.96f)
         );
-        // 会話・強制イベントでは、キャラクター画像をテキストボックス左側に置く。
+
         _conversationImageFrame = CreatePanel(
             "CharacterImageFrame",
             _conversationPanel.transform,
             new Vector2(0.035f, 0.12f),
             new Vector2(0.20f, 0.88f),
-            new Color(0.0f, 0.0f, 0.0f, 0.35f)
+            new Color(0f, 0f, 0f, 0.35f)
         );
         _conversationImage = CreateRawImage(
             "CharacterImage",
@@ -116,47 +168,141 @@ public sealed class MessageRuntimeView : MonoBehaviour
             _conversationPanel.transform,
             new Vector2(0.23f, 0.70f),
             new Vector2(0.96f, 0.94f),
-            30.0f,
+            30f,
             FontStyles.Bold
         );
         _conversationBody = CreateText(
             "Body",
             _conversationPanel.transform,
             new Vector2(0.23f, 0.12f),
-            new Vector2(0.96f, 0.70f),
-            34.0f,
-            FontStyles.Normal
+            new Vector2(0.91f, 0.70f),
+            34f,
+            FontStyles.Bold
         );
 
-        _hintPanel = CreatePanel(
-            "HintPanel",
-            canvasObject.transform,
-            new Vector2(0.68f, 0.78f),
-            new Vector2(0.96f, 0.95f),
-            new Color(0.04f, 0.05f, 0.08f, 0.82f)
+        _conversationAdvanceIndicator = CreateText(
+            "AdvanceIndicator",
+            _conversationPanel.transform,
+            new Vector2(0.92f, 0.07f),
+            new Vector2(0.97f, 0.24f),
+            34f,
+            FontStyles.Bold
         );
-        // ヒントでは、本文を左に残してキャラクター画像を右側に置く。
+        _conversationAdvanceIndicator.text = "▼";
+        _conversationAdvanceIndicator.alignment = TextAlignmentOptions.Center;
+        _conversationAdvanceIndicator.color = new Color(1f, 1f, 1f, 0.88f);
+        _conversationAdvanceIndicator.gameObject.SetActive(false);
+    }
+
+    private void BuildHint(Transform parent)
+    {
+        _hintPanel = CreatePanel(
+            "CharacterHintPanel",
+            parent,
+            HintAnchorMin,
+            HintAnchorMax,
+            new Color(0.012f, 0.016f, 0.026f, 0.94f)
+        );
+
         _hintImageFrame = CreatePanel(
             "CharacterImageFrame",
             _hintPanel.transform,
-            new Vector2(0.73f, 0.14f),
-            new Vector2(0.94f, 0.86f),
-            new Color(0.0f, 0.0f, 0.0f, 0.35f)
+            new Vector2(0.05f, 0.08f),
+            new Vector2(0.23f, 0.92f),
+            Color.clear
         );
         _hintImage = CreateRawImage(
             "CharacterImage",
             _hintImageFrame.transform,
-            new Vector2(0.06f, 0.06f),
-            new Vector2(0.94f, 0.94f)
+            Vector2.zero,
+            Vector2.one
         );
+
+        _hintSpeaker = CreateText(
+            "Speaker",
+            _hintPanel.transform,
+            new Vector2(0.28f, 0.67f),
+            new Vector2(0.76f, 0.90f),
+            23f,
+            FontStyles.Bold
+        );
+        _hintSpeaker.color = new Color(1f, 0.86f, 0.48f);
+
         _hintBody = CreateText(
             "Body",
             _hintPanel.transform,
-            new Vector2(0.06f, 0.12f),
-            new Vector2(0.70f, 0.88f),
-            26.0f,
-            FontStyles.Normal
+            new Vector2(0.28f, 0.13f),
+            new Vector2(0.76f, 0.77f),
+            25f,
+            FontStyles.Bold
         );
+        _hintBody.enableAutoSizing = true;
+        _hintBody.fontSizeMin = 18f;
+        _hintBody.fontSizeMax = 25f;
+
+        _hintRetryButton = CreateHintButton(
+            "HintRetryButton",
+            new Vector2(0.79f, 0.52f),
+            new Vector2(0.95f, 0.78f),
+            out _hintRetryLabel);
+        _hintRetryButton.onClick.AddListener(() => HintRetryRequested?.Invoke());
+        _hintRetryLabel.text = "やり直す";
+
+        _hintNextButton = CreateHintButton(
+            "HintNextButton",
+            new Vector2(0.79f, 0.18f),
+            new Vector2(0.95f, 0.44f),
+            out _hintNextLabel);
+        _hintNextButton.onClick.AddListener(() => HintNextRequested?.Invoke());
+        _hintNextLabel.text = "次へ";
+
+        _hintRetryButton.gameObject.SetActive(false);
+        _hintNextButton.gameObject.SetActive(false);
+    }
+
+    private Button CreateHintButton(
+        string objectName,
+        Vector2 anchorMin,
+        Vector2 anchorMax,
+        out TextMeshProUGUI label)
+    {
+        GameObject buttonObject = new(objectName, typeof(RectTransform), typeof(Image), typeof(Button));
+        buttonObject.transform.SetParent(_hintPanel.transform, false);
+
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        buttonRect.anchorMin = anchorMin;
+        buttonRect.anchorMax = anchorMax;
+        buttonRect.offsetMin = Vector2.zero;
+        buttonRect.offsetMax = Vector2.zero;
+
+        Image buttonImage = buttonObject.GetComponent<Image>();
+        buttonImage.color = new Color(0.22f, 0.27f, 0.38f, 0.95f);
+
+        label = CreateText(
+            "Label",
+            buttonObject.transform,
+            Vector2.zero,
+            Vector2.one,
+            20f,
+            FontStyles.Bold
+        );
+        label.alignment = TextAlignmentOptions.Center;
+
+        return buttonObject.GetComponent<Button>();
+    }
+
+    private void SetConversationAdvanceIndicatorVisible(bool visible)
+    {
+        if (_conversationAdvanceIndicator != null
+            && _conversationAdvanceIndicator.gameObject.activeSelf != visible)
+        {
+            _conversationAdvanceIndicator.gameObject.SetActive(visible);
+        }
+    }
+
+    private static int GetTextLength(string text)
+    {
+        return string.IsNullOrEmpty(text) ? 0 : text.Length;
     }
 
     private static GameObject CreatePanel(
@@ -203,7 +349,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
 
         AspectRatioFitter fitter = imageObject.GetComponent<AspectRatioFitter>();
         fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-        fitter.aspectRatio = 1.0f;
+        fitter.aspectRatio = 0.5f * HintCharacterWidthScale;
 
         return image;
     }
