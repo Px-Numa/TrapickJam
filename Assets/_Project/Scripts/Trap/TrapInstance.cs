@@ -23,6 +23,7 @@ public class TrapInstance : MonoBehaviour
     [SerializeField] private Vector3 _halfExtents = new Vector3(0.5f, 0.15f, 0.5f);
     // トラップの分類（フィニッシュ／ムーブ）。Prefab ごとに Inspector で設定する。
     [SerializeField] private TrapCategory _category = TrapCategory.Move;
+    [SerializeField, Min(1)] private int _maxStack = 99;
     [Tooltip("床置きか壁付けかを指定する。壁付けは正面（transform.forward）が壁の外向きになる。")]
     [SerializeField] private PlacementSurface _placementSurface = PlacementSurface.Floor;
     [SerializeField, TextArea(2, 5)] private string _overview;
@@ -38,6 +39,7 @@ public class TrapInstance : MonoBehaviour
     public Sprite Icon => _icon;
     public Vector3 HalfExtents => _halfExtents;
     public TrapCategory Category => _category;
+    public int MaxStack => Mathf.Max(1, _maxStack);
     public PlacementSurface Surface => _placementSurface;
     public string Overview => _overview;
     public float PlacementDistanceOverride => _placementDistanceOverride;

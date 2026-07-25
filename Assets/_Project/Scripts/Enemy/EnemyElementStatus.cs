@@ -30,6 +30,21 @@ public sealed class EnemyElementStatus : MonoBehaviour
     /// <summary>現在の属性状態。無ければ null。</summary>
     public ElementDefinition CurrentElement => _currentElement;
 
+    /// <summary>
+    /// Removes the current status only when it matches the requested element.
+    /// Element-combo traps use this to consume a status without applying another hit.
+    /// </summary>
+    public bool TryConsume(ElementDefinition element)
+    {
+        if (element == null || _currentElement != element)
+        {
+            return false;
+        }
+
+        ClearStatus();
+        return true;
+    }
+
     private void Awake()
     {
         _enemy = GetComponent<EnemyController>();

@@ -64,6 +64,23 @@ public class CircularProgressGaugeStyle
         };
     }
 
+    public static CircularProgressGaugeStyle ElectricCharge()
+    {
+        Color electricBlue = new Color(0.12f, 0.72f, 1f, 0.98f);
+        return new CircularProgressGaugeStyle
+        {
+            _progressColor = electricBlue,
+            _warningColor = new Color(0.75f, 0.95f, 1f, 1f),
+            _warningThreshold = 0.72f,
+            _worldOffset = new Vector3(0f, 0.35f, 0f),
+            _screenOffsetPixels = new Vector2(0f, 104f),
+            _worldDiameter = 1.2f,
+            _pulseNearComplete = true,
+            _pulseThreshold = 0.78f,
+            _pulseScale = 0.14f
+        };
+    }
+
     /// <summary>
     /// トラップ設置ディレイ（実体化までの待ち時間）専用のプリセット。
     ///

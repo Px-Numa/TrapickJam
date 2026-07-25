@@ -25,7 +25,7 @@ public class TrapSlot
     public void Set(TrapInstance trapPrefab, int count)
     {
         _trapPrefab = trapPrefab;
-        _count = count;
+        _count = trapPrefab != null ? Mathf.Clamp(count, 0, trapPrefab.MaxStack) : 0;
 
         if(_count == 0)
         {
@@ -36,13 +36,14 @@ public class TrapSlot
     // 同じ罠ならスタック可能とする（異なる罠はスタック不可）
     public bool CanStack(TrapInstance trapPrefab)
     {
-        return !IsEmpty && _trapPrefab == trapPrefab; // 同じ罠ならスタック可能
+        return !IsEmpty && _trapPrefab == trapPrefab && _count < _trapPrefab.MaxStack; // 同じ罠ならスタック可能
     }
 
     // 在庫を増減させる。減らす場合は負の値を渡す。減らす場合、在庫が足りないときは0にする。
     public void Add(int amount)
     {
-        _count = Mathf.Max(0, _count + amount);
+        int maximum = _trapPrefab != null ? _trapPrefab.MaxStack : int.MaxValue;
+        _count = Mathf.Clamp(_count + amount, 0, maximum);
     }
 
     // 在庫を消費する。消費に成功したらtrue、在庫が足りない場合はfalseを返す。
@@ -73,4 +74,3 @@ public class TrapSlot
         return clone;
     }
 }
-
