@@ -12847,6 +12847,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0285e46f85c6576459797c8abbb78b8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorButton
+--- !u!4 &291608668 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6852067584002583949, guid: 6e12cdd27e013a94887a11308dc28c05, type: 3}
+  m_PrefabInstance: {fileID: 1764193898}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &294434661 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1783239720449851408, guid: 9e89cb4a5f31f5c49b57a04e2a6dab35, type: 3}
@@ -92579,7 +92584,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1871271241}
     m_Modifications:
     - target: {fileID: 6078944176802707255, guid: 6e12cdd27e013a94887a11308dc28c05, type: 3}
       propertyPath: m_Name
@@ -92603,15 +92608,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6852067584002583949, guid: 6e12cdd27e013a94887a11308dc28c05, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6852067584002583949, guid: 6e12cdd27e013a94887a11308dc28c05, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6852067584002583949, guid: 6e12cdd27e013a94887a11308dc28c05, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 6852067584002583949, guid: 6e12cdd27e013a94887a11308dc28c05, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -103243,6 +103248,7 @@ Transform:
   - {fileID: 950897886}
   - {fileID: 1789240512}
   - {fileID: 983598902}
+  - {fileID: 291608668}
   m_Father: {fileID: 1843356506}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1872206377 stripped
@@ -126594,15 +126600,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 46.28034
+      value: 37.47
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.9999948
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 105.59355
+      value: 47.79
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalRotation.w
@@ -126610,7 +126616,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalRotation.y
@@ -126724,15 +126730,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 44.88
+      value: 29.6
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 100.76
+      value: 44.99
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -126806,7 +126812,6 @@ SceneRoots:
   - {fileID: 6562969455842927458}
   - {fileID: 581493754}
   - {fileID: 1843356506}
-  - {fileID: 1764193898}
   - {fileID: 1541252887}
-  - {fileID: 172176111}
   - {fileID: 3440599055934008136}
+  - {fileID: 172176111}
