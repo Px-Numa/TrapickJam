@@ -64,6 +64,34 @@ public class CircularProgressGaugeStyle
         };
     }
 
+    /// <summary>
+    /// トラップ設置ディレイ（実体化までの待ち時間）専用のプリセット。
+    ///
+    /// 他のプリセットと違い、進捗が進んでも色が変わらない「常に水色」のデザインにする。
+    /// SetProgress() は進捗に応じて必ず ProgressColor から WarningColor へ Lerp するため、
+    /// 両方に同じ水色を入れることで補間結果を常に同じ色に固定している
+    /// （CircularProgressGauge 側を分岐で汚さずに済ませるための設計）。
+    /// </summary>
+    public static CircularProgressGaugeStyle Placement()
+    {
+        // 実体化ゲージの水色。ProgressColor と WarningColor は必ず同じ値にすること。
+        // 片方だけ変更すると進捗後半で色が変化してしまう。
+        Color placementCyan = new Color(0.30f, 0.80f, 1f, 0.95f);
+
+        return new CircularProgressGaugeStyle
+        {
+            _progressColor = placementCyan,
+            _warningColor = placementCyan,
+            _warningThreshold = 0.9f,
+            _worldOffset = new Vector3(0f, 0.9f, 0f),
+            _screenOffsetPixels = new Vector2(0f, 84f),
+            _worldDiameter = 1.0f,
+            _pulseNearComplete = true,
+            _pulseThreshold = 0.9f,
+            _pulseScale = 0.08f
+        };
+    }
+
     public void EnsureMinimumVisibility(float minWorldDiameter, float minScreenOffsetY)
     {
         _worldDiameter = Mathf.Max(_worldDiameter, minWorldDiameter);
