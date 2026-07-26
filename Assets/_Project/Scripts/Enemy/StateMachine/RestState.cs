@@ -3,7 +3,7 @@ using UnityEngine;
 public class RestState : EnemyStateBase
 {
     private float _timer;
-    private float _duration = 1.2f;
+    private float _duration;
 
     public RestState(EnemyController enemy)
         : base(enemy)
@@ -12,7 +12,12 @@ public class RestState : EnemyStateBase
 
     public override void Enter()
     {
-        _timer = Enemy.BrakeDuration;
+        _duration =
+            Mathf.Max(
+                0.0001f,
+                Enemy.BrakeDuration
+            );
+        _timer = _duration;
     }
 
     public override void Tick()
