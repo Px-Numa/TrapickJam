@@ -1,5 +1,3 @@
-using UnityEngine;
-
 public class IdleState : EnemyStateBase
 {
     public IdleState(EnemyController enemy)
@@ -9,7 +7,6 @@ public class IdleState : EnemyStateBase
 
     public override void Enter()
     {
-
         Enemy.StopMovement();
 
         Enemy.Behaviour.StopMoveAnimation();
@@ -22,9 +19,24 @@ public class IdleState : EnemyStateBase
     {
         Enemy.ApplyGravityOnly();
 
-        if (Enemy.IsTargetInRange())
+        if (Enemy.IsActivationTargetInRange())
         {
+            if (Enemy.Behaviour is
+                IDiscoveryPauseBehaviour discoveryPause)
+            {
+                Enemy.DiscoveryPauseState.Setup(
+                    discoveryPause.DiscoveryPauseDuration
+                );
+                Enemy.StateMachine.ChangeState(
+                    Enemy.DiscoveryPauseState
+                );
+                return;
+            }
+
             Enemy.Behaviour.OnIdleFinished();
+            return;
         }
+
+        Enemy.TryStartPatrol();
     }
 }

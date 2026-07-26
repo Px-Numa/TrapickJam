@@ -2,11 +2,20 @@ using UnityEngine;
 
 public class SlimeBehaviour :
     MonoBehaviour,
-    IEnemyBehaviour
+    IEnemyBehaviour,
+    IDiscoveryPauseBehaviour,
+    IPatrolAnimationBehaviour
 {
     [SerializeField] private Animator _animator;
     [SerializeField] private float _moveSpeed = 2.0f;
     [SerializeField] private FeedbackCue _attackFeedback;
+    [Tooltip("通常攻撃が届く、敵とターゲットの足元の最大高低差です。")]
+    [SerializeField, Min(0f)]
+    private float _maximumAttackHeightDifference =
+        1.5f;
+    [Tooltip("ビックリマーク表示後、追跡を開始するまで停止する秒数です。")]
+    [SerializeField, Min(0f)]
+    private float _discoveryPauseDuration = 0.35f;
 
     // 突進開始時に与える上方向の初速。跳び上がりながら突進する挙動の高さを決める。
     [SerializeField] private float _chargeHopForce = 8.0f;
@@ -18,6 +27,9 @@ public class SlimeBehaviour :
     private Vector3 _moveDirection;
     private IEnemyContext _context;
 
+    protected Animator Animator => _animator;
+    protected IEnemyContext Context => _context;
+
     private static readonly int IsMovingHash =
         Animator.StringToHash("IsMoving");
 
@@ -27,7 +39,31 @@ public class SlimeBehaviour :
     private static readonly int HitHash =
         Animator.StringToHash("Hit");
 
-    public void Initialize(IEnemyContext context)
+    public float DiscoveryPauseDuration =>
+        _discoveryPauseDuration;
+
+    public void DoDiscoveryPause()
+    {
+        Transform target = _context.GetCurrentTarget();
+
+        if (target == null)
+        {
+            return;
+        }
+
+        Vector3 direction =
+            target.position - _context.Position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            _context.RotateVisualToward(
+                direction.normalized
+            );
+        }
+    }
+
+    public virtual void Initialize(IEnemyContext context)
     {
         _context = context;
 
@@ -81,6 +117,19 @@ public class SlimeBehaviour :
         _animator.SetBool(IsMovingHash, false);
     }
 
+    public void StartPatrolAnimation()
+    {
+        if (_animator != null)
+        {
+            _animator.SetBool(IsMovingHash, true);
+        }
+    }
+
+    public void StopPatrolAnimation()
+    {
+        StopMoveAnimation();
+    }
+
     public bool IsAttackTargetInRange()
     {
         Transform target = _context.GetCurrentTarget();
@@ -92,6 +141,14 @@ public class SlimeBehaviour :
 
         Vector3 difference =
             target.position - _context.Position;
+
+        if (
+            Mathf.Abs(difference.y) >
+            _maximumAttackHeightDifference
+        )
+        {
+            return false;
+        }
 
         difference.y = 0f;
 
@@ -320,7 +377,7 @@ public class SlimeBehaviour :
         );
     }
 
-    public bool TryStartAttack()
+    public virtual bool TryStartAttack()
     {
         if (!IsAttackTargetInRange())
         {

@@ -15,7 +15,7 @@ public class HopState : EnemyStateBase
     public override void Tick()
     {
         // 索敵範囲外なら待機状態へ戻る
-        if (!Enemy.IsPlayerInRange())
+        if (!Enemy.IsActivationTargetInRange())
         {
             Enemy.Behaviour.StopMoveAnimation();
 
