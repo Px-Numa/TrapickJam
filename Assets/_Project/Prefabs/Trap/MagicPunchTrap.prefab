@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 7851135302070499128}
   - component: {fileID: 8690994381835579878}
   - component: {fileID: 2353282715814293555}
-  - component: {fileID: 3532639330570364779}
   m_Layer: 7
   m_Name: MagicPunchTrap
   m_TagString: Untagged
@@ -92,7 +91,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41df084a4d19c4a44a001d44761437e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MagicPunchTrap
-  _damage: 60
+  _damage: 2
   _stunDuration: 1.5
   _punchSpeed: 30
   _enemyLaunchSpeed: 14
@@ -109,21 +108,6 @@ MonoBehaviour:
   _storedArmVisual: {fileID: 8186131386030379010}
   _detectionLineVisual: {fileID: 2692229462822259830}
   _hitFeedback: {fileID: 0}
---- !u!114 &3532639330570364779
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1382346003117634655}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9cd505ec063dcc442963b8a45e72b393, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TrapArmingState
-  _armDuration: 0.6
-  _gaugeAnchor: {fileID: 0}
-  _armCheckPadding: {x: 0, y: 0, z: 0}
 --- !u!1 &1808066267199456347
 GameObject:
   m_ObjectHideFlags: 0

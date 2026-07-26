@@ -116,6 +116,12 @@ public class ResultWindow : UIWindowBase
                                 .SetEase(Ease.OutQuart)
                                 .SetUpdate(true);
 
+        GameplayResultSnapshot result = GameplayResultTracker.Instance.CurrentResult;
+        var totalScore = result.TotalScore;
+        var maxCombo = result.MaxCombo;
+        var defeatedEnemies = result.DefeatedEnemyCount;
+        var clearTime = result.ClearTime;
+
         _enabled = true;
 
         yield return null;
