@@ -141,7 +141,7 @@ public sealed class KingSlimeStampState :
         }
 
         Enemy.StateMachine.ChangeState(
-            Enemy.IsPlayerInRange()
+            Enemy.IsActivationTargetInRange()
                 ? Enemy.HopState
                 : Enemy.IdleState
         );

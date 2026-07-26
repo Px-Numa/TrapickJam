@@ -60,7 +60,7 @@ public sealed class KingSlimeNormalAttackState :
     private void ChangeToNextState()
     {
         Enemy.StateMachine.ChangeState(
-            Enemy.IsPlayerInRange()
+            Enemy.IsActivationTargetInRange()
                 ? Enemy.HopState
                 : Enemy.IdleState
         );

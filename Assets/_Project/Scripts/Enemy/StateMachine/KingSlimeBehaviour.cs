@@ -26,6 +26,9 @@ public sealed class KingSlimeBehaviour :
     private float _stampLaunchSpeed = 11f;
     [SerializeField, Min(0f)]
     private float _stampMaximumTravelDistance = 6f;
+    [Tooltip("デコイへのStamp時に、互いのコライダー間へ確保する水平距離です。")]
+    [SerializeField, Min(0f)]
+    private float _stampDecoyClearance = 0.25f;
     [SerializeField, Min(0f)]
     private float _stampMinimumAirTime = 0.25f;
     [SerializeField, Min(0.1f)]
@@ -534,9 +537,11 @@ public sealed class KingSlimeBehaviour :
     private void LockStampDestination(
         Transform target)
     {
+        Vector3 targetPosition =
+            ResolveStampTargetPosition(target);
         Vector3 displacement =
             target != null
-                ? target.position - Context.Position
+                ? targetPosition - Context.Position
                 : Vector3.zero;
 
         displacement.y = 0f;
@@ -556,6 +561,74 @@ public sealed class KingSlimeBehaviour :
                 )
             );
         }
+    }
+
+    private Vector3 ResolveStampTargetPosition(
+        Transform target)
+    {
+        if (target == null)
+        {
+            return Context.Position;
+        }
+
+        DecoyController decoy =
+            target.GetComponentInParent<DecoyController>();
+
+        if (decoy == null)
+        {
+            return target.position;
+        }
+
+        Vector3 approachDirection =
+            target.position - Context.Position;
+        approachDirection.y = 0f;
+
+        if (approachDirection.sqrMagnitude <= 0.001f)
+        {
+            approachDirection = transform.forward;
+            approachDirection.y = 0f;
+        }
+
+        approachDirection.Normalize();
+
+        float kingRadius =
+            GetWorldHorizontalRadius(
+                Context.CharacterController
+            );
+        Collider decoyCollider =
+            decoy.GetComponent<Collider>();
+        float decoyRadius =
+            decoyCollider != null
+                ? Mathf.Max(
+                    decoyCollider.bounds.extents.x,
+                    decoyCollider.bounds.extents.z
+                )
+                : 0f;
+        float separation =
+            kingRadius +
+            decoyRadius +
+            _stampDecoyClearance;
+
+        return target.position -
+            approachDirection * separation;
+    }
+
+    private static float GetWorldHorizontalRadius(
+        CharacterController controller)
+    {
+        if (controller == null)
+        {
+            return 0f;
+        }
+
+        Vector3 scale =
+            controller.transform.lossyScale;
+
+        return controller.radius *
+            Mathf.Max(
+                Mathf.Abs(scale.x),
+                Mathf.Abs(scale.z)
+            );
     }
 
     private Vector3 ResolveLandingIndicatorPosition(
