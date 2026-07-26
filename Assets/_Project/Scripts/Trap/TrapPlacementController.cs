@@ -4,12 +4,22 @@ using UnityEngine.InputSystem;
 
 public class TrapPlacementController : MonoBehaviour
 {
+    private const float MaxPlacementHeightAbovePlayer = 0.3f;
+
     public event Action<TrapInstance> TrapPlaced;
     public event Action<TrapInstance> TrapRecovered;
 
     public Func<Vector3, Quaternion, TrapInstance, bool> AdditionalPlacementValidator { get; set; }
     public bool HasRecoverableTrapTarget => _currentPickupTarget != null;
     public bool HasSelectedTrap => _selectedTrap != null;
+
+    /// <summary>
+    /// 設置プレビューの現在のワールドY軸角（度）。
+    /// 入力手段（マウスフリック／スペース／R／右クリック）に依らず、
+    /// 「プレイヤーが罠の向きを変えたか」を外部から判定するために公開する。
+    /// チュートリアルの回転ステップの進行判定で使用。
+    /// </summary>
+    public float PlacementYawDeg => _placementYawDeg;
 
     [Header("References")]
     [SerializeField] private PlayerMovement _playerMovement;
@@ -25,6 +35,12 @@ public class TrapPlacementController : MonoBehaviour
     // ゴーストの見た目設定（不透明度・Tint・リム/全体発光）。
     // 演出パラメータを増やす際は GhostPreviewSettings 側にフィールドを追加するだけで済む。
     [SerializeField] private GhostPreviewSettings _ghostSettings;
+
+    [Header("Trap Arming")]
+    // 設置ディレイ（実体化までの待ち時間）で使う共有設定。
+    // 実体化までの秒数はトラップ種別ごとに変えるため、各 Prefab の TrapArmingState 側に持たせている。
+    // 半透明の見た目は上記のゴースト設定をそのまま流用し、設置プレビューと同じ表示にする。
+    [SerializeField] private TrapArmingSettings _armingSettings = new TrapArmingSettings();
 
     [Header("Launch Prediction")]
     // 吹っ飛び予告線（シェブロン）に使う URP デカールマテリアル（M_KnockbackPrediction）。
@@ -74,6 +90,8 @@ public class TrapPlacementController : MonoBehaviour
 
     [Header("Layer Masks")]
     [SerializeField] private LayerMask _groundLayerMask;
+    [Tooltip("壁設置トラップが接着面を探すレイヤー。未設定(0)ならBlocking Layer Maskを使う。")]
+    [SerializeField] private LayerMask _wallLayerMask;
     [SerializeField] private LayerMask _blockingLayerMask;
     [SerializeField] private LayerMask _trapLayerMask;
 
@@ -100,6 +118,7 @@ public class TrapPlacementController : MonoBehaviour
     // 抑制時間内でもマウスエイムを再開させるマウス移動量の閾値（ピクセル/フレーム）。
     // 明確に大きくマウスを動かした場合は、抑制中でもマウスエイムを優先する。
     [Min(0f)] [SerializeField] private float _mouseAimResumeDeltaThreshold = 20f;
+    [Min(0f)] [SerializeField] private float _placeInputCooldownAfterEnable = 0.2f;
 
     [SerializeField] private InventoryModelProvider _inventoryModelProvider;
 
@@ -119,11 +138,13 @@ public class TrapPlacementController : MonoBehaviour
     // 最後に手動回転（スペース/R/右クリック）した時刻。マウスエイム抑制時間の起点として使う。
     // 初期値は負の無限大とし、起動直後からマウスエイムが機能するようにする。
     private float _lastManualRotateTime = float.NegativeInfinity;
+    private float _ignorePlaceInputUntil = float.NegativeInfinity;
 
     private bool _canPlace;
     private bool _hasPlacementPosition;
     private Vector3 _placementPosition;
     private Quaternion _placementRotation = Quaternion.identity;
+    private Collider _placementSurfaceCollider;
     // 設置プレビューのワールドY軸角（度）。ワールド北（+Z）を0度とする絶対角度で保持するため、
     // プレイヤー（メグ）が向きを変えてもプレビューの角度は変わらず、設置後も次のプレビューへ引き継がれる。
     private float _placementYawDeg = 0f;
@@ -144,12 +165,32 @@ public class TrapPlacementController : MonoBehaviour
 
     private void Start()
     {
+        _ignorePlaceInputUntil = Time.unscaledTime + _placeInputCooldownAfterEnable;
+
         if (_playerMovement == null)
         {
             _playerMovement = UnityEngine.Object.FindFirstObjectByType<PlayerMovement>();
             if (_playerMovement == null)
             {
                 Debug.LogWarning($"{nameof(TrapPlacementController)}: PlayerMovement が見つかりませんでした。");
+            }
+        }
+
+        if (_inventoryModelProvider == null)
+        {
+            // Systems.prefab をシーンへ配置した場合、Prefab アセットは他のシーンオブジェクト
+            // （MainGameUI 配下の InventoryModelProvider）への参照を保持できないため null になる。
+            // 未設定のままだと Model が null になり、ホットバーが構築されず選択罠も決まらないため、
+            // 設置プレビューごと表示されなくなる。シーンごとの配線漏れで機能停止しないよう自動解決する。
+            _inventoryModelProvider = UnityEngine.Object.FindFirstObjectByType<InventoryModelProvider>(FindObjectsInactive.Include);
+
+            if (_inventoryModelProvider == null)
+            {
+                Debug.LogWarning(
+                    $"{nameof(TrapPlacementController)}: InventoryModelProvider が見つかりませんでした。" +
+                    "罠の選択・設置ができません。",
+                    this
+                );
             }
         }
 
@@ -229,7 +270,7 @@ public class TrapPlacementController : MonoBehaviour
             {
                 StartPickup(_currentPickupTarget);
             }
-            else
+            else if (Time.unscaledTime >= _ignorePlaceInputUntil)
             {
                 TryPlaceTrap();
             }
@@ -360,6 +401,12 @@ public class TrapPlacementController : MonoBehaviour
             ? _selectedTrap.PlacementDistanceOverride
             : _placementDistance;
 
+        if (_selectedTrap.Surface == TrapInstance.PlacementSurface.Wall)
+        {
+            UpdateWallPlacementPreview(direction, placementDistance);
+            return;
+        }
+
         Vector3 candidatePosition = _playerMovement.transform.position + direction * placementDistance;
 
         if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
@@ -371,8 +418,18 @@ public class TrapPlacementController : MonoBehaviour
         }
 
         Vector3 halfExtents = CurrentHalfExtents;
+        float playerGroundHeight = _playerMovement.transform.position.y;
+        bool isWithinPlacementHeight =
+            groundPoint.y <= playerGroundHeight + MaxPlacementHeightAbovePlayer;
+        float previewGroundHeight = isWithinPlacementHeight
+            ? groundPoint.y
+            : playerGroundHeight;
 
-        _placementPosition = groundPoint + Vector3.up * halfExtents.y;
+        _placementPosition = new Vector3(
+            groundPoint.x,
+            previewGroundHeight + halfExtents.y,
+            groundPoint.z
+        );
 
         // 最初のプレビュー更新時のみ、メグの向いている方向からワールド角を初期化する。
         // 刻み角度（45度）にスナップして、以降の手動回転・マウスエイムと同じグリッドに揃える。
@@ -391,7 +448,9 @@ public class TrapPlacementController : MonoBehaviour
         _placementRotation = Quaternion.Euler(0f, _placementYawDeg, 0f);
         _hasPlacementPosition = true;
 
-        _canPlace = IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents)
+        _placementSurfaceCollider = null;
+        _canPlace = isWithinPlacementHeight
+            && IsPlacementAreaFree(_placementPosition, _placementRotation, halfExtents, null)
             && (AdditionalPlacementValidator == null
                 || AdditionalPlacementValidator(_placementPosition, _placementRotation, _selectedTrap));
 
@@ -399,6 +458,42 @@ public class TrapPlacementController : MonoBehaviour
         UpdatePreviewTransform();
 
         // 設置可否に応じてゴーストの見た目（素の半透明／赤Tint）を切り替える。
+        _ghostPreview.SetPlacementValid(_canPlace);
+    }
+
+    private void UpdateWallPlacementPreview(Vector3 direction, float placementDistance)
+    {
+        Vector3 halfExtents = CurrentHalfExtents;
+        Vector3 origin = _playerMovement.transform.position + Vector3.up * Mathf.Max(halfExtents.y, 0.5f);
+        int wallMask = _wallLayerMask.value != 0 ? _wallLayerMask.value : _blockingLayerMask.value;
+
+        if (!Physics.Raycast(origin, direction, out RaycastHit hit, placementDistance, wallMask, QueryTriggerInteraction.Ignore)
+            || Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) > 0.25f)
+        {
+            _canPlace = false;
+            _hasPlacementPosition = false;
+            _placementSurfaceCollider = null;
+            SetPreviewActive(false);
+            return;
+        }
+
+        // Prefab の原点は壁面中央、正面は +Z。法線方向へわずかに浮かせてZ-fightingを防ぐ。
+        _placementPosition = hit.point + hit.normal * 0.01f;
+        Quaternion surfaceRotation = Quaternion.LookRotation(hit.normal, Vector3.up);
+        _placementRotation = surfaceRotation * Quaternion.AngleAxis(_placementYawDeg, Vector3.forward);
+        _placementSurfaceCollider = hit.collider;
+        _hasPlacementPosition = true;
+
+        _canPlace = IsPlacementAreaFree(
+                _placementPosition + hit.normal * halfExtents.z,
+                _placementRotation,
+                halfExtents,
+                _placementSurfaceCollider)
+            && (AdditionalPlacementValidator == null
+                || AdditionalPlacementValidator(_placementPosition, _placementRotation, _selectedTrap));
+
+        SetPreviewActive(true);
+        UpdatePreviewTransform();
         _ghostPreview.SetPlacementValid(_canPlace);
     }
 
@@ -469,8 +564,15 @@ public class TrapPlacementController : MonoBehaviour
 
             TrapInstance trapInstance = hit.GetComponentInParent<TrapInstance>();
 
-            if (trapInstance == null)
+            if (trapInstance == null || !trapInstance.CanRecover)
             {
+                continue;
+            }
+
+            if (trapInstance.IsPickupBlocked)
+            {
+                // 設置ディレイ中（実体化前）のトラップは回収対象にしない。
+                // 対象から外すことで、ハイライトも回収ゲージも発生しなくなる。
                 continue;
             }
 
@@ -509,7 +611,11 @@ public class TrapPlacementController : MonoBehaviour
         return false;
     }
 
-    private bool IsPlacementAreaFree(Vector3 center, Quaternion rotation, Vector3 halfExtents)
+    private bool IsPlacementAreaFree(
+        Vector3 center,
+        Quaternion rotation,
+        Vector3 halfExtents,
+        Collider allowedSurface)
     {
         int hitCount = Physics.OverlapBoxNonAlloc(
             center,
@@ -530,6 +636,11 @@ public class TrapPlacementController : MonoBehaviour
             }
 
             if (_previewTransform != null && hit.transform.IsChildOf(_previewTransform))
+            {
+                continue;
+            }
+
+            if (allowedSurface != null && hit == allowedSurface)
             {
                 continue;
             }
@@ -628,8 +739,25 @@ public class TrapPlacementController : MonoBehaviour
 
         if (placedTrap != null)
         {
+            // 鳴らす設置音は Prefab ごとの個別指定を優先し、未設定なら共通の Cue を使う。
             FeedbackCue placementFeedback = placedTrap.GetPlacementFeedback(_placeFeedback);
-            FeedbackPlayer.Play(placementFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+
+            // 設置ディレイを開始する。TrapArmingState を持たない Prefab（ダイナマイト等）は
+            // 対象外となり、従来どおり設置直後から発動可能な状態を維持する。
+            // 半透明の見た目は設置プレビューと同じ設定を渡して揃える。
+            // 設置音も渡し、設置した瞬間ではなく実体化した瞬間に鳴らしてもらう。
+            TrapArmingState armingState = placedTrap.GetComponent<TrapArmingState>();
+
+            bool armingStarted =
+                armingState != null
+                && armingState.BeginArming(_armingSettings, _ghostTemplateMaterial, _ghostSettings, placementFeedback);
+
+            if (!armingStarted)
+            {
+                // 設置ディレイが無いトラップは、鳴らす相手がいないためここで即時再生する。
+                FeedbackPlayer.Play(placementFeedback, placedTrap.transform.position, placedTrap.transform.forward);
+            }
+
             TrapPlaced?.Invoke(placedTrap);
         }
 
@@ -761,7 +889,13 @@ public class TrapPlacementController : MonoBehaviour
 
     public void SetInputEnabled(bool enabled)
     {
+        bool wasEnabled = _inputEnabled;
         _inputEnabled = enabled;
+
+        if (_inputEnabled && !wasEnabled)
+        {
+            _ignorePlaceInputUntil = Time.unscaledTime + _placeInputCooldownAfterEnable;
+        }
 
         if (!_inputEnabled)
         {

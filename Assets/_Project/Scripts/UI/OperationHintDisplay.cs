@@ -19,6 +19,8 @@ public sealed class OperationHintDisplay : MonoBehaviour
     private PlayerMovement _player;
     private float _nextReferenceRefreshTime;
 
+    public static RectTransform Root => _instance != null ? _instance._root : null;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void CreateInstance()
     {

@@ -18,6 +18,8 @@ public interface IEnemyContext
 
     float DiscoveryHopForce { get; }
 
+    float HopMinDuration { get; }
+
     float WindupRetreatSpeed { get; }
 
     float ChargeSpeed { get; }

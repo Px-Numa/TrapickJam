@@ -1,16 +1,41 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public sealed class TutorialController : MonoBehaviour
 {
+    private const int SingleAttackEnemyHealth = 100;
+    private const int ComboAttackEnemyHealth = 110;
+    private const int TransparentRenderQueue = 3000;
+    private const int DirectionIndicatorPointCount = 5;
+    private const int DirectionChevronPointCount = 3;
+    private const float DirectionMagnitudeEpsilonSqr = 0.001f;
+    private const float FullCircleRadians = Mathf.PI * 2f;
+    private const float HalfLengthMultiplier = 0.5f;
+    private const float ReversedDirectionDegrees = 180f;
+
     private enum TrapBasicsPhase
     {
-        SelectArrow,
-        Rotate,
-        Place,
-        Recover,
-        Strafe
+        OpenInventory,
+        InventoryIntroMessage,
+        MoveTrapsToHotbar,
+        HotbarReadyMessage,
+        CloseInventory,
+        ComboPlacementIntroMessage,
+        PlaceComboTraps,
+        ComboReadyMessage,
+        DecoyIntroMessage
+    }
+
+    private sealed class ComboTrapGuide
+    {
+        public TrapInstance RequiredPrefab;
+        public Vector3 Position;
+        public Quaternion Rotation;
+        public TrapInstance PlacedTrap;
+        public GameObject Ghost;
+        public GameObject DirectionIndicator;
     }
 
     [Header("Scene References")]
@@ -20,26 +45,137 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] private InventoryModelProvider _inventoryProvider;
     [SerializeField] private UIWindowManager _uiWindowManager;
     [SerializeField] private InventoryWindow _inventoryWindow;
+    [SerializeField] private DecoySpawner _decoySpawner;
+    [SerializeField] private TopDownCameraController _cameraController;
     [SerializeField] private TutorialHintView _hintView;
     [SerializeField] private GameObject _exitGate;
     [SerializeField] private EnemyController[] _postTutorialEnemies;
 
+    [Header("Opening Message")]
+    [SerializeField] private Texture2D _messageCharacterImage;
+    [SerializeField] [Min(1f)] private float _messageCharactersPerSecond = 28f;
+    [SerializeField] [Min(0)] private int _openingGuideSlimeFocusPageIndex = 1;
+    [SerializeField] [TextArea(3, 8)] private string[] _openingMessages =
+    {
+        "ようやく目的のダンジョンについたね...\nちょっと怖いけど、トラップを宣伝するために全力でサポートするよ！",
+        "あ、あそこにスライムがいるね。試しに近づいてみようか。"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _approachCompleteMessages =
+    {
+        "どうやらこのスライム、こっちにはまだ気づいてないみたい...",
+        "今のうちにトラップを上手においてぶっ倒しちゃおう！"
+    };
+
+    [SerializeField] [TextArea(3, 8)] private string[] _combatIntroMessages =
+    {
+        "って、まだトラップが手元になかったね。",
+        "まずはインベントリからトラップを取り出してみよう。"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _trapInventoryIntroMessages =
+    {
+        "インベントリの左上に、矢印トラップが2つとボムトラップが1つ入っているよ。",
+        "これらを画面下のスロットへドラッグして、設置ができるようにしてみよう。"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _hotbarReadyMessages =
+    {
+        "いいね。スロットに入ったトラップは、数字キーかマウスホイールで選べるよ。",
+        "さて、準備できたら、もう一度Eキーでインベントリを閉じよう。"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _comboPlacementIntroMessages =
+    {
+        "今度はトラップを組み合わせて置いてみよう。",
+        "床に出ているトラップの影と同じ種類・向きになるように、矢印を2つ、ボムを1つ置いてみて。"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _comboReadyMessages =
+    {
+        "よし、うまくトラップを設置できたね。",
+        "この形なら、スライムを誘導したときに気持ちよくトラップコンボがつながるはずだよ！"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _decoyIntroMessages =
+    {
+        "次は、スライムの気を引くためのデコイを置いてみよう。",
+        "デコイは一定時間、近くの敵を引きつけてくれるんだ。"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _decoyNoticeMessages =
+    {
+        "お！こちらに気づいたみたいだよ。",
+        "静かに、スライムとトラップの動きを見てみよう。"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _dropPromptMessages =
+    {
+        "いい感じにコンボが決まったね！\nコンボをすればするほどいいことが起きるから、どんどん試すといいかもね！",
+        "...おや、さっそく倒したスライムが、何かを落としたみたい。",
+        "近づいて拾ってみよう。新しいトラップが手に入るはずだよ。"
+    };
+    [SerializeField] [TextArea(3, 8)] private string[] _tutorialFinishMessages =
+    {
+        "たくさんトラップが拾えたね！",
+        "これでここから先も怖くないかな。\nここからは、いろんなトラップで自由にコンボを組んで敵を倒しちゃおう！"
+    };
+
     [Header("Prefabs")]
     [SerializeField] private TrapInstance _arrowPrefab;
     [SerializeField] private TrapInstance _bombPrefab;
+    [SerializeField] private TrapInstance[] _finishDropPrefabs;
     [SerializeField] private EnemyController _enemyPrefab;
     [SerializeField] private TrapDropPickup _dropPickupPrefab;
 
     [Header("Player Starts")]
     [SerializeField] private Transform _movementPlayerStart;
+    [SerializeField] private Transform _guideSlimeSpawn;
 
     [Header("Placement")]
     [SerializeField] private TrapPlacementZone _basicPlacementZone;
     [SerializeField] private TrapPlacementZone _singlePlacementZone;
     [SerializeField] private TrapPlacementZone _comboPlacementZone;
     [SerializeField] private Transform _comboFinishTrapPoint;
+    [SerializeField] [Min(0.1f)] private float _comboGuideRadius = 1.25f;
+    [SerializeField] [Range(0f, 180f)] private float _comboGuideDirectionTolerance = 12f;
+    [SerializeField] private Color _comboGuidePreviewColor = new Color(0.85f, 1f, 1f, 0.18f);
+    [SerializeField] private Color _comboGuidePlacedEffectColor = new Color(1f, 0.95f, 0.35f, 0.95f);
+    [SerializeField] [Min(0.05f)] private float _comboGuidePlacedEffectDuration = 0.45f;
+    [SerializeField] [Min(0.1f)] private float _comboGuidePlacedEffectStartRadius = 0.45f;
+    [SerializeField] [Min(0.1f)] private float _comboGuidePlacedEffectEndRadius = 1.35f;
+    [SerializeField] [Min(0.005f)] private float _comboGuidePlacedEffectLineWidth = 0.06f;
+    [SerializeField] [Min(3)] private int _comboGuidePlacedEffectSegments = 40;
+    [SerializeField] [Min(0)] private int _comboGuidePlacedEffectCornerVertices = 4;
+    [SerializeField] [Min(0)] private int _comboGuidePlacedEffectCapVertices = 4;
+    [SerializeField] private float _comboGuidePlacedEffectHeightOffset = 0.08f;
+    [SerializeField] private Color _comboGuideDirectionColor = new Color(1f, 0.9f, 0.05f, 1f);
+    [SerializeField] private Color _comboGuideDirectionChevronColor = new Color(0f, 0.95f, 1f, 1f);
+    [SerializeField] [Min(0.1f)] private float _comboGuideDirectionLength = 2.25f;
+    [SerializeField] [Min(0.05f)] private float _comboGuideDirectionHeadLength = 0.55f;
+    [SerializeField] [Range(5f, 80f)] private float _comboGuideDirectionHeadAngle = 35f;
+    [SerializeField] [Min(0.005f)] private float _comboGuideDirectionLineWidth = 0.12f;
+    [SerializeField] [Min(0.005f)] private float _comboGuideDirectionChevronLineWidth = 0.14f;
+    [SerializeField] [Min(1)] private int _comboGuideDirectionChevronCount = 3;
+    [SerializeField] [Min(0.05f)] private float _comboGuideDirectionChevronLength = 0.55f;
+    [SerializeField] [Min(0.05f)] private float _comboGuideDirectionChevronWidth = 0.8f;
+    [SerializeField] private float _comboGuideDirectionHeightOffset = 0.12f;
+    [SerializeField] private Vector3 _comboGuideDownArrowOffset = new Vector3(4.5f, 0f, 0f);
+    [SerializeField] private Vector3 _comboGuideRightArrowOffset = new Vector3(4.5f, 0f, -5.5f);
+    [SerializeField] private Vector3 _comboGuideBombOffset = new Vector3(9.5f, 0f, -5.5f);
+    [SerializeField] private float _comboGuideDownArrowYaw = 180f;
+    [SerializeField] private float _comboGuideRightArrowYaw = 90f;
+    [SerializeField] [Min(0f)] private float _comboSlimePlacementBlockRadius = 3.25f;
+    [SerializeField] private Vector3 _guideSlimeIdleFacing = Vector3.left;
+    [SerializeField] private Vector3 _decoyGuideOffset = new Vector3(7f, 0f, 0f);
+    [SerializeField] [Min(0.1f)] private float _decoyGuideRadius = 1.25f;
+    [SerializeField] [Min(0.1f)] private float _decoyGuidePlayerActivationRadius = 2.25f;
+    [SerializeField] private Color _decoyGuideColor = new Color(0.1f, 1f, 0.45f, 0.62f);
+    [SerializeField] [Min(0.001f)] private float _decoyGuideMarkerHeight = 0.03f;
+    [SerializeField] [Min(0f)] private float _decoyGuideMarkerHeightOffset = 0.03f;
+    [SerializeField] [Min(0f)] private float _decoyNoticeDelayAfterSurprise = 0.35f;
+    [SerializeField] [Min(0f)] private float _dropPromptDelayAfterDefeat = 3.2f;
+    [SerializeField] [Min(1)] private int _finishDropPickupCount = 6;
+    [SerializeField] [Min(0)] private int _finishArrowExtraDropCount = 3;
+    [SerializeField] [Min(0)] private int _finishHotbarStackCount = 5;
+    [SerializeField] [Min(0f)] private float _finishDropScatterRadius = 1.6f;
+    [SerializeField] [Min(0f)] private float _finishDropLaunchSpeed = 2.5f;
 
     [Header("Enemy Paths")]
+    [SerializeField] private Transform _decoyEnemySpawnLeft;
+    [SerializeField] private Transform _decoyEnemySpawnRight;
     [SerializeField] private Transform _singleEnemySpawn;
     [SerializeField] private Transform _singleEnemyGoal;
     [SerializeField] private Transform _comboEnemySpawn;
@@ -48,15 +184,15 @@ public sealed class TutorialController : MonoBehaviour
 
     [Header("Progress")]
     [SerializeField] [Min(0.1f)] private float _movementDistancePerDirection = 0.6f;
+    [SerializeField] [Min(0.1f)] private float _guideSlimeApproachDistance = 4f;
     [SerializeField] [Min(0.1f)] private float _strafeDistance = 1.2f;
-    [SerializeField] [Min(0f)] private float _successDelay = 3f;
+    [SerializeField] [Min(0.1f)] private float _decoyObserveSeconds = 6f;
     [SerializeField] [Min(0f)] private float _dropExplanationMinimumSeconds = 1f;
     [SerializeField] [Min(0f)] private float _completionHintSeconds = 2.5f;
 
     private TutorialStep _currentStep;
     private TutorialStep? _pendingStep;
-    private float _transitionRemaining;
-    private string _transitionStatus = "完了";
+    private float _decoyObserveRemaining;
     private Vector3 _previousPlayerPosition;
     private readonly float[] _movementProgress = new float[4];
     private TrapBasicsPhase _basicPhase;
@@ -69,18 +205,75 @@ public sealed class TutorialController : MonoBehaviour
     private EnemyController _activeEnemy;
     private TutorialEnemyPathDriver _enemyPathDriver;
     private TrapDropPickup _ownedDrop;
+    private readonly List<ComboTrapGuide> _comboTrapGuides = new();
+    private readonly List<EnemyController> _decoyEnemies = new();
+    private bool _decoyEnemiesSpawned;
+    private bool _decoyObserveComplete;
+    private MessageSequence _decoyNoticeSequence;
+    private MessageSequence _dropPromptSequence;
+    private MessageSequence _tutorialFinishSequence;
+    private bool _decoyNoticeMessageActive;
+    private bool _dropPromptMessageActive;
+    private bool _tutorialFinishMessageActive;
+    private GameObject _decoyGuideMarker;
+    private Coroutine _decoyNoticeRoutine;
+    private Coroutine _dropPromptRoutine;
+    private readonly List<TrapDropPickup> _finishDrops = new();
+    private Vector3 _pendingFinishDropCenter;
+    private int _finishDropsCollected;
+    private bool _finishDropCollectionActive;
     private bool _attemptFailed;
     private bool _controlsLocked;
-    private bool _initialPositionApplied;
     private bool _dropExplanationActive;
     private float _dropExplanationRemaining;
     private float _completionHintRemaining;
     private bool _completionHintVisible;
+    private MessageSequence _openingSequence;
+    private MessageSequence _approachCompleteSequence;
+    private MessageSequence _combatIntroSequence;
+    private MessageSequence _trapBasicsSequence;
+    private bool _openingMessageActive;
+    private bool _approachCompleteMessageActive;
+    private bool _combatIntroMessageActive;
+    private bool _trapBasicsMessageActive;
+    private bool _waitingForOpeningClick;
+    private bool _suppressInventoryOpenChanged;
+    private EnemyController _guideSlime;
     private readonly HashSet<TrapInstance> _tutorialPlacedTraps = new();
 
     public TutorialStep CurrentStep => _currentStep;
 
     private InventoryModel Inventory => _inventoryProvider != null ? _inventoryProvider.Model : null;
+
+    public void ApplyDialogueOverrides(TutorialStageAssets assets)
+    {
+        if (assets == null)
+        {
+            return;
+        }
+
+        ApplyMessagesIfPresent(ref _openingMessages, assets.OpeningMessages);
+        ApplyMessagesIfPresent(ref _approachCompleteMessages, assets.ApproachCompleteMessages);
+        ApplyMessagesIfPresent(ref _combatIntroMessages, assets.CombatIntroMessages);
+        ApplyMessagesIfPresent(ref _trapInventoryIntroMessages, assets.TrapInventoryIntroMessages);
+        ApplyMessagesIfPresent(ref _hotbarReadyMessages, assets.HotbarReadyMessages);
+        ApplyMessagesIfPresent(ref _comboPlacementIntroMessages, assets.ComboPlacementIntroMessages);
+        ApplyMessagesIfPresent(ref _comboReadyMessages, assets.ComboReadyMessages);
+        ApplyMessagesIfPresent(ref _decoyIntroMessages, assets.DecoyIntroMessages);
+        ApplyMessagesIfPresent(ref _decoyNoticeMessages, assets.DecoyNoticeMessages);
+        ApplyMessagesIfPresent(ref _dropPromptMessages, assets.DropPromptMessages);
+        ApplyMessagesIfPresent(ref _tutorialFinishMessages, assets.TutorialFinishMessages);
+    }
+
+    private static void ApplyMessagesIfPresent(ref string[] target, string[] source)
+    {
+        if (source == null || source.Length == 0)
+        {
+            return;
+        }
+
+        target = source;
+    }
 
     public void Configure(
         PlayerMovement player,
@@ -89,16 +282,23 @@ public sealed class TutorialController : MonoBehaviour
         InventoryModelProvider inventoryProvider,
         UIWindowManager uiWindowManager,
         InventoryWindow inventoryWindow,
+        DecoySpawner decoySpawner,
+        TopDownCameraController cameraController,
         TutorialHintView hintView,
+        Texture2D messageCharacterImage,
         TrapInstance arrowPrefab,
         TrapInstance bombPrefab,
+        TrapInstance[] finishDropPrefabs,
         EnemyController enemyPrefab,
         TrapDropPickup dropPickupPrefab,
         Transform movementPlayerStart,
+        Transform guideSlimeSpawn,
         TrapPlacementZone basicPlacementZone,
         TrapPlacementZone singlePlacementZone,
         TrapPlacementZone comboPlacementZone,
         Transform comboFinishTrapPoint,
+        Transform decoyEnemySpawnLeft,
+        Transform decoyEnemySpawnRight,
         Transform singleEnemySpawn,
         Transform singleEnemyGoal,
         Transform comboEnemySpawn,
@@ -112,16 +312,23 @@ public sealed class TutorialController : MonoBehaviour
         _inventoryProvider = inventoryProvider;
         _uiWindowManager = uiWindowManager;
         _inventoryWindow = inventoryWindow;
+        _decoySpawner = decoySpawner;
+        _cameraController = cameraController;
         _hintView = hintView;
+        _messageCharacterImage = messageCharacterImage;
         _arrowPrefab = arrowPrefab;
         _bombPrefab = bombPrefab;
+        _finishDropPrefabs = finishDropPrefabs;
         _enemyPrefab = enemyPrefab;
         _dropPickupPrefab = dropPickupPrefab;
         _movementPlayerStart = movementPlayerStart;
+        _guideSlimeSpawn = guideSlimeSpawn;
         _basicPlacementZone = basicPlacementZone;
         _singlePlacementZone = singlePlacementZone;
         _comboPlacementZone = comboPlacementZone;
         _comboFinishTrapPoint = comboFinishTrapPoint;
+        _decoyEnemySpawnLeft = decoyEnemySpawnLeft;
+        _decoyEnemySpawnRight = decoyEnemySpawnRight;
         _singleEnemySpawn = singleEnemySpawn;
         _singleEnemyGoal = singleEnemyGoal;
         _comboEnemySpawn = comboEnemySpawn;
@@ -140,12 +347,21 @@ public sealed class TutorialController : MonoBehaviour
 
         _trapPlacement.TrapPlaced += HandleTrapPlaced;
         _trapPlacement.TrapRecovered += HandleTrapRecovered;
+        _decoySpawner.DecoySpawned += HandleDecoySpawned;
         _hud.OnCurrentSlotChanged += HandleHotbarChanged;
         _inventoryWindow.OpenChanged += HandleInventoryOpenChanged;
         Inventory.OnTrapAdded += HandleTrapAdded;
         _hintView.ResetRequested += ResetCurrentStep;
+        _hintView.NextRequested += AdvancePendingStep;
 
-        BeginStep(TutorialStep.Movement);
+        if (MessageManager.Instance != null)
+        {
+            MessageManager.Instance.SequenceFinished += HandleMessageSequenceFinished;
+            MessageManager.Instance.ConversationPageChanged += HandleConversationPageChanged;
+        }
+
+        PrepareOpeningMessage();
+        StartCoroutine(BeginOpeningWhenSceneTransitionReadyRoutine());
     }
 
     private void OnDestroy()
@@ -155,6 +371,12 @@ public sealed class TutorialController : MonoBehaviour
             _trapPlacement.TrapPlaced -= HandleTrapPlaced;
             _trapPlacement.TrapRecovered -= HandleTrapRecovered;
             _trapPlacement.AdditionalPlacementValidator = null;
+        }
+
+        if (_decoySpawner != null)
+        {
+            _decoySpawner.DecoySpawned -= HandleDecoySpawned;
+            _decoySpawner.AdditionalSpawnValidator = null;
         }
 
         if (_hud != null)
@@ -175,6 +397,13 @@ public sealed class TutorialController : MonoBehaviour
         if (_hintView != null)
         {
             _hintView.ResetRequested -= ResetCurrentStep;
+            _hintView.NextRequested -= AdvancePendingStep;
+        }
+
+        if (MessageManager.Instance != null)
+        {
+            MessageManager.Instance.SequenceFinished -= HandleMessageSequenceFinished;
+            MessageManager.Instance.ConversationPageChanged -= HandleConversationPageChanged;
         }
 
         ReleaseEnemySubscriptions();
@@ -183,6 +412,52 @@ public sealed class TutorialController : MonoBehaviour
 
     private void Update()
     {
+        if (_waitingForOpeningClick)
+        {
+            if (WasExplanationAdvancePressed())
+            {
+                _waitingForOpeningClick = false;
+                ShowOpeningMessage();
+            }
+
+            return;
+        }
+
+        if (_openingMessageActive)
+        {
+            return;
+        }
+
+        if (_approachCompleteMessageActive)
+        {
+            return;
+        }
+
+        if (_combatIntroMessageActive)
+        {
+            return;
+        }
+
+        if (_trapBasicsMessageActive)
+        {
+            return;
+        }
+
+        if (_decoyNoticeMessageActive)
+        {
+            return;
+        }
+
+        if (_dropPromptMessageActive)
+        {
+            return;
+        }
+
+        if (_tutorialFinishMessageActive)
+        {
+            return;
+        }
+
         if (_dropExplanationActive)
         {
             UpdateDropExplanation();
@@ -192,16 +467,6 @@ public sealed class TutorialController : MonoBehaviour
 
         if (_pendingStep.HasValue)
         {
-            _transitionRemaining -= Time.unscaledDeltaTime;
-            _hintView.SetStatus($"{_transitionStatus}  次へ: {Mathf.Max(0, Mathf.CeilToInt(_transitionRemaining))}");
-
-            if (_transitionRemaining <= 0f)
-            {
-                TutorialStep nextStep = _pendingStep.Value;
-                _pendingStep = null;
-                BeginStep(nextStep);
-            }
-
             _previousPlayerPosition = _player.transform.position;
             return;
         }
@@ -224,6 +489,9 @@ public sealed class TutorialController : MonoBehaviour
             case TutorialStep.Movement:
                 UpdateMovementStep();
                 break;
+            case TutorialStep.Decoy:
+                UpdateDecoyStep();
+                break;
             case TutorialStep.TrapBasics:
                 UpdateTrapBasicsStep();
                 break;
@@ -238,13 +506,26 @@ public sealed class TutorialController : MonoBehaviour
         SetPlayerControlsLocked(false);
         _currentStep = step;
         _attemptFailed = false;
+        _hintView.SetNextButtonVisible(false);
+
+        if (step != TutorialStep.Movement && step != TutorialStep.TrapBasics)
+        {
+            DestroyGuideSlime();
+        }
+
         _inventoryWindow.SetInventoryInteractionEnabled(true);
-        _inventoryWindow.InputEnabled = (step == TutorialStep.Inventory || step == TutorialStep.Complete);
+        _inventoryWindow.InputEnabled =
+            step == TutorialStep.TrapBasics
+            || step == TutorialStep.Inventory
+            || step == TutorialStep.Complete;
 
         switch (step)
         {
             case TutorialStep.Movement:
                 BeginMovementStep();
+                break;
+            case TutorialStep.Decoy:
+                BeginDecoyStep();
                 break;
             case TutorialStep.TrapBasics:
                 BeginTrapBasicsStep();
@@ -264,15 +545,223 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
+    private void PrepareOpeningMessage()
+    {
+        _waitingForOpeningClick = false;
+        _openingMessageActive = false;
+        _hintView.Hide();
+        _cameraController?.SetFollowTarget(_player.transform);
+        _cameraController?.SnapToCurrentMode();
+
+        if (_trapPlacement != null)
+        {
+            _trapPlacement.SetInputEnabled(false);
+        }
+    }
+
+    private IEnumerator BeginOpeningWhenSceneTransitionReadyRoutine()
+    {
+        yield return null;
+        ShowOpeningMessage();
+    }
+
+    private void ShowOpeningMessage()
+    {
+        if (MessageManager.Instance == null)
+        {
+            BeginStep(TutorialStep.Movement);
+            return;
+        }
+
+        SpawnGuideSlime();
+
+        _openingSequence = CreateTutorialConversation(
+            "TutorialOpeningMessage",
+            _openingMessages,
+            "まずは少し歩いてみよう。");
+        _openingMessageActive = true;
+        SetPlayerControlsLocked(true);
+        _hintView.Hide();
+        MessageManager.Instance.Enqueue(_openingSequence);
+    }
+
+    private void HandleMessageSequenceFinished(MessageSequence sequence)
+    {
+        if (sequence == _openingSequence)
+        {
+            _openingMessageActive = false;
+            _openingSequence = null;
+            _cameraController?.ReturnToFollowTarget();
+            BeginStep(TutorialStep.Movement);
+            return;
+        }
+
+        if (sequence == _approachCompleteSequence)
+        {
+            _approachCompleteMessageActive = false;
+            _approachCompleteSequence = null;
+            ShowCombatIntroMessage();
+            return;
+        }
+
+        if (sequence == _combatIntroSequence)
+        {
+            _combatIntroMessageActive = false;
+            _combatIntroSequence = null;
+            BeginStep(TutorialStep.TrapBasics);
+            return;
+        }
+
+        if (sequence == _trapBasicsSequence)
+        {
+            HandleTrapBasicsMessageFinished();
+            return;
+        }
+
+        if (sequence == _decoyNoticeSequence)
+        {
+            _decoyNoticeMessageActive = false;
+            _decoyNoticeSequence = null;
+
+            if (_decoyObserveComplete)
+            {
+                _cameraController?.ReturnToFollowTarget();
+            }
+            else
+            {
+                FocusCameraOnGuideSlime();
+            }
+
+            return;
+        }
+
+        if (sequence == _dropPromptSequence)
+        {
+            _dropPromptMessageActive = false;
+            _dropPromptSequence = null;
+            BeginFinishDropCollection();
+            return;
+        }
+
+        if (sequence == _tutorialFinishSequence)
+        {
+            _tutorialFinishMessageActive = false;
+            _tutorialFinishSequence = null;
+            BeginStep(TutorialStep.Complete);
+        }
+    }
+
+    private void HandleConversationPageChanged(MessageSequence sequence, int pageIndex)
+    {
+        if (sequence == _openingSequence && pageIndex == _openingGuideSlimeFocusPageIndex)
+        {
+            FocusCameraOnGuideSlime();
+        }
+    }
+
+    private MessageSequence CreateTutorialConversation(string name, string[] messages, string fallbackMessage)
+    {
+        List<MessagePage> pages = new();
+
+        if (messages != null)
+        {
+            foreach (string message in messages)
+            {
+                if (!string.IsNullOrWhiteSpace(message))
+                {
+                    pages.Add(MessagePage.Create("IHone", message));
+                }
+            }
+        }
+
+        if (pages.Count == 0)
+        {
+            pages.Add(MessagePage.Create("IHone", fallbackMessage));
+        }
+
+        return MessageSequence.CreateRuntime(
+            name,
+            MessageDisplayMode.Conversation,
+            _messageCharacterImage,
+            _messageCharactersPerSecond,
+            4f,
+            pages);
+    }
+
+    private void SpawnGuideSlime()
+    {
+        if (_guideSlime != null || _enemyPrefab == null || _guideSlimeSpawn == null)
+        {
+            return;
+        }
+
+        _guideSlime = Instantiate(_enemyPrefab, _guideSlimeSpawn.position, _guideSlimeSpawn.rotation);
+        ApplyGuideSlimeIdleFacing();
+        _guideSlime.gameObject.SetActive(true);
+        _guideSlime.InitializeHealth(999);
+        _guideSlime.enabled = false;
+
+        EnemyTrapDropper dropper = _guideSlime.GetComponent<EnemyTrapDropper>();
+
+        if (dropper != null)
+        {
+            Destroy(dropper);
+        }
+    }
+
+    private void FocusCameraOnGuideSlime()
+    {
+        if (_cameraController != null && _guideSlime != null)
+        {
+            _cameraController.FocusTemporaryTarget(_guideSlime.transform);
+        }
+    }
+
+    private void DestroyGuideSlime()
+    {
+        DestroyIfPresent(_guideSlime);
+        _guideSlime = null;
+    }
+
+    private void ShowApproachCompleteMessage()
+    {
+        if (MessageManager.Instance == null)
+        {
+            ShowCombatIntroMessage();
+            return;
+        }
+
+        _approachCompleteSequence = CreateTutorialConversation(
+            "TutorialApproachSlimeCompleteMessage",
+            _approachCompleteMessages,
+            "いいね、ちゃんと近づけた！");
+        _approachCompleteMessageActive = true;
+        SetPlayerControlsLocked(true);
+        _hintView.Hide();
+        MessageManager.Instance.Enqueue(_approachCompleteSequence);
+    }
+
+    private void ShowCombatIntroMessage()
+    {
+        if (MessageManager.Instance == null)
+        {
+            BeginStep(TutorialStep.TrapBasics);
+            return;
+        }
+
+        _combatIntroSequence = CreateTutorialConversation(
+            "TutorialCombatIntroMessage",
+            _combatIntroMessages,
+            "次は罠を置いてみよう。");
+        _combatIntroMessageActive = true;
+        SetPlayerControlsLocked(true);
+        _hintView.Hide();
+        MessageManager.Instance.Enqueue(_combatIntroSequence);
+    }
+
     private void BeginMovementStep()
     {
         ClearInventory();
-
-        if (!_initialPositionApplied)
-        {
-            TeleportPlayer(_movementPlayerStart);
-            _initialPositionApplied = true;
-        }
 
         System.Array.Clear(_movementProgress, 0, _movementProgress.Length);
         _previousPlayerPosition = _player.transform.position;
@@ -282,37 +771,31 @@ public sealed class TutorialController : MonoBehaviour
 
     private void UpdateMovementStep()
     {
-        Keyboard keyboard = Keyboard.current;
-
-        if (keyboard == null)
-        {
-            return;
-        }
-
-        Vector3 delta = _player.transform.position - _previousPlayerPosition;
-        delta.y = 0f;
-
-        if (keyboard.wKey.isPressed && delta.z > 0f) _movementProgress[0] += delta.z;
-        if (keyboard.aKey.isPressed && delta.x < 0f) _movementProgress[1] -= delta.x;
-        if (keyboard.sKey.isPressed && delta.z < 0f) _movementProgress[2] -= delta.z;
-        if (keyboard.dKey.isPressed && delta.x > 0f) _movementProgress[3] += delta.x;
-
         ShowMovementHint();
 
-        if (AllMovementDirectionsComplete())
+        if (IsPlayerNearGuideSlime())
         {
-            CompleteStep(TutorialStep.TrapBasics);
+            ShowApproachCompleteMessage();
         }
     }
 
     private void ShowMovementHint()
     {
         _hintView.Show(
-            "1 / 5  移動",
-            $"{Check(_movementProgress[0] >= _movementDistancePerDirection)} Wで前へ移動\n"
-            + $"{Check(_movementProgress[1] >= _movementDistancePerDirection)} Aで左へ移動\n"
-            + $"{Check(_movementProgress[2] >= _movementDistancePerDirection)} Sで後ろへ移動\n"
-            + $"{Check(_movementProgress[3] >= _movementDistancePerDirection)} Dで右へ移動");
+            "移動",
+            "WASDで少し動き回ってみて！");
+    }
+
+    private bool IsPlayerNearGuideSlime()
+    {
+        if (_guideSlime == null || _player == null)
+        {
+            return false;
+        }
+
+        Vector3 toSlime = _guideSlime.transform.position - _player.transform.position;
+        toSlime.y = 0f;
+        return toSlime.magnitude <= _guideSlimeApproachDistance;
     }
 
     private bool AllMovementDirectionsComplete()
@@ -328,68 +811,438 @@ public sealed class TutorialController : MonoBehaviour
         return true;
     }
 
+    private void BeginDecoyStep()
+    {
+        ClearInventory();
+        _decoyEnemiesSpawned = false;
+        _decoyObserveComplete = false;
+        _decoyObserveRemaining = _decoyObserveSeconds;
+        _decoySpawner.AdditionalSpawnValidator = ValidateDecoyPlacement;
+        _decoySpawner.SpawnPositionOverride = GetDecoyGuidePosition;
+        ShowDecoyGuideMarker();
+        _hintView.SetResetButtonVisible(true);
+        _hintView.Show("デコイ", "光っている場所に近づいて、Qキーでデコイを出してみよう。");
+    }
+
+    private void UpdateDecoyStep()
+    {
+        if (_decoyObserveComplete)
+        {
+            return;
+        }
+
+        DecoyController decoy = FindFirstObjectByType<DecoyController>(FindObjectsInactive.Exclude);
+
+        if (decoy == null)
+        {
+            return;
+        }
+
+        if (!_decoyEnemiesSpawned)
+        {
+            return;
+        }
+
+        _decoyObserveRemaining -= Time.deltaTime;
+
+        if (_decoyObserveRemaining <= 0f)
+        {
+            _decoyObserveComplete = true;
+            _hintView.Show("デコイ", "デコイ誘導OK。次はこの流れでスライムを罠にかける処理へつなげる。");
+        }
+    }
+
+    private void StartGuideSlimeDecoyRun()
+    {
+        if (_guideSlime == null)
+        {
+            SpawnGuideSlime();
+        }
+
+        if (_guideSlime == null)
+        {
+            return;
+        }
+
+        _guideSlime.InitializeHealth(ComboAttackEnemyHealth);
+        _guideSlime.enabled = true;
+
+        _activeEnemy = _guideSlime;
+        _activeEnemy.OnDied -= HandleGuideSlimeDiedDuringDecoy;
+        _activeEnemy.OnDied += HandleGuideSlimeDiedDuringDecoy;
+    }
+
+    private void HandleDecoySpawned(DecoyController decoy)
+    {
+        if (_currentStep != TutorialStep.Decoy || _decoyEnemiesSpawned || decoy == null)
+        {
+            return;
+        }
+
+        _decoyEnemiesSpawned = true;
+        _decoyObserveRemaining = _decoyObserveSeconds;
+        HideDecoyGuideMarker();
+        _decoySpawner.AdditionalSpawnValidator = null;
+        _decoySpawner.SpawnPositionOverride = null;
+        SetPlayerControlsLocked(true);
+        StartGuideSlimeDecoyRun();
+        PlayGuideSlimeSurprise();
+        ScheduleDecoyNoticeMessage();
+    }
+
+    private void ScheduleDecoyNoticeMessage()
+    {
+        if (_decoyNoticeRoutine != null)
+        {
+            StopCoroutine(_decoyNoticeRoutine);
+        }
+
+        _decoyNoticeRoutine = StartCoroutine(ShowDecoyNoticeAfterSurpriseRoutine());
+    }
+
+    private IEnumerator ShowDecoyNoticeAfterSurpriseRoutine()
+    {
+        if (_decoyNoticeDelayAfterSurprise > 0f)
+        {
+            yield return new WaitForSeconds(_decoyNoticeDelayAfterSurprise);
+        }
+
+        _decoyNoticeRoutine = null;
+        ShowDecoyNoticeMessage();
+    }
+
+    private void ShowDecoyNoticeMessage()
+    {
+        if (MessageManager.Instance == null)
+        {
+            FocusCameraOnGuideSlime();
+            return;
+        }
+
+        _decoyNoticeSequence = CreateTutorialConversation(
+            "TutorialDecoyNotice",
+            _decoyNoticeMessages,
+            "こちらに気づいたみたい。様子を見てみよう。");
+        _decoyNoticeMessageActive = true;
+        _hintView.Hide();
+        MessageManager.Instance.Enqueue(_decoyNoticeSequence);
+    }
+
+    private void PlayGuideSlimeSurprise()
+    {
+        if (_guideSlime == null)
+        {
+            return;
+        }
+
+        EnemySightSurpriseVFX surprise = _guideSlime.GetComponent<EnemySightSurpriseVFX>();
+        surprise?.PlayNow();
+    }
+
+    private void HandleGuideSlimeDiedDuringDecoy()
+    {
+        if (_activeEnemy != null)
+        {
+            _activeEnemy.OnDied -= HandleGuideSlimeDiedDuringDecoy;
+        }
+
+        _cameraController?.ReturnToFollowTarget();
+        _decoyObserveComplete = true;
+        _pendingFinishDropCenter = _activeEnemy != null ? _activeEnemy.transform.position : GetDecoyGuidePosition();
+        ScheduleDropPromptMessage();
+    }
+
+    private void ScheduleDropPromptMessage()
+    {
+        if (_dropPromptRoutine != null)
+        {
+            StopCoroutine(_dropPromptRoutine);
+        }
+
+        _dropPromptRoutine = StartCoroutine(ShowDropPromptAfterDefeatFeedbackRoutine());
+    }
+
+    private IEnumerator ShowDropPromptAfterDefeatFeedbackRoutine()
+    {
+        if (_dropPromptDelayAfterDefeat > 0f)
+        {
+            yield return new WaitForSecondsRealtime(_dropPromptDelayAfterDefeat);
+        }
+
+        _dropPromptRoutine = null;
+        ShowDropPromptMessage();
+    }
+
+    private void ShowDropPromptMessage()
+    {
+        if (MessageManager.Instance == null)
+        {
+            BeginFinishDropCollection();
+            return;
+        }
+
+        _dropPromptSequence = CreateTutorialConversation(
+            "TutorialDropPrompt",
+            _dropPromptMessages,
+            "倒したスライムが何かを落としたみたい。拾ってみよう。");
+        _dropPromptMessageActive = true;
+        _hintView.Hide();
+        MessageManager.Instance.Enqueue(_dropPromptSequence);
+    }
+
+    private void BeginFinishDropCollection()
+    {
+        SetPlayerControlsLocked(false);
+        SpawnFinishDrops(_pendingFinishDropCenter);
+        _hintView.Show("ドロップ", "落ちた罠を拾ってみよう。");
+    }
+
+    private void SpawnFinishDrops(Vector3 center)
+    {
+        ClearFinishDrops();
+        _finishDropsCollected = 0;
+        _finishDropCollectionActive = true;
+        List<TrapInstance> rewards = BuildFinishDropRewards();
+
+        for (int i = 0; i < rewards.Count; i++)
+        {
+            TrapInstance prefab = rewards[i];
+
+            if (prefab == null)
+            {
+                continue;
+            }
+
+            float angle = FullCircleRadians * i / Mathf.Max(1, rewards.Count);
+            Vector3 horizontal = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            Vector3 position = center + horizontal * (_finishDropScatterRadius * HalfLengthMultiplier) + Vector3.up * 0.5f;
+            Vector3 launchVelocity = horizontal * _finishDropLaunchSpeed + Vector3.up * _finishDropLaunchSpeed;
+            TrapDropPickup pickup = Instantiate(_dropPickupPrefab, position, Quaternion.identity);
+            pickup.Initialize(prefab, launchVelocity);
+            _finishDrops.Add(pickup);
+        }
+
+        if (_finishDrops.Count == 0)
+        {
+            FinishTutorialAfterDrops();
+        }
+    }
+
+    private List<TrapInstance> BuildFinishDropRewards()
+    {
+        List<TrapInstance> rewards = new();
+        HashSet<TrapInstance> added = new();
+
+        if (_finishDropPrefabs != null)
+        {
+            foreach (TrapInstance prefab in _finishDropPrefabs)
+            {
+                AddUniqueReward(rewards, added, prefab);
+            }
+        }
+
+        AddUniqueReward(rewards, added, _arrowPrefab);
+        AddUniqueReward(rewards, added, _bombPrefab);
+
+        int arrowExtras = Mathf.Max(_finishArrowExtraDropCount, _finishDropPickupCount - rewards.Count);
+
+        for (int i = 0; i < arrowExtras; i++)
+        {
+            if (_arrowPrefab != null)
+            {
+                rewards.Insert(0, _arrowPrefab);
+            }
+        }
+
+        return rewards;
+    }
+
+    private static void AddUniqueReward(List<TrapInstance> rewards, HashSet<TrapInstance> added, TrapInstance prefab)
+    {
+        if (prefab == null || added.Contains(prefab))
+        {
+            return;
+        }
+
+        rewards.Add(prefab);
+        added.Add(prefab);
+    }
+
+    private TrapInstance GetFinishDropPrefab(int index)
+    {
+        if (_finishDropPrefabs != null && _finishDropPrefabs.Length > 0)
+        {
+            TrapInstance prefab = _finishDropPrefabs[index % _finishDropPrefabs.Length];
+
+            if (prefab != null)
+            {
+                return prefab;
+            }
+        }
+
+        return index % 2 == 0 ? _arrowPrefab : _bombPrefab;
+    }
+
+    private void ClearFinishDrops()
+    {
+        foreach (TrapDropPickup pickup in _finishDrops)
+        {
+            DestroyIfPresent(pickup);
+        }
+
+        _finishDrops.Clear();
+    }
+
+    private bool ValidateDecoyPlacement(Vector3 position)
+    {
+        Vector3 guidePosition = GetDecoyGuidePosition();
+        Vector2 horizontalOffset = new Vector2(position.x - guidePosition.x, position.z - guidePosition.z);
+
+        if (horizontalOffset.sqrMagnitude > _decoyGuideRadius * _decoyGuideRadius)
+        {
+            return false;
+        }
+
+        if (_player == null)
+        {
+            return true;
+        }
+
+        Vector3 playerPosition = _player.transform.position;
+        Vector2 playerOffset = new Vector2(playerPosition.x - guidePosition.x, playerPosition.z - guidePosition.z);
+        return playerOffset.sqrMagnitude <= _decoyGuidePlayerActivationRadius * _decoyGuidePlayerActivationRadius;
+    }
+
+    private Vector3 GetDecoyGuidePosition()
+    {
+        Vector3 origin = _guideSlimeSpawn != null
+            ? _guideSlimeSpawn.position
+            : new Vector3(0f, 0f, 42f);
+
+        origin.y = 0.15f;
+        return origin + _decoyGuideOffset;
+    }
+
+    private void ShowDecoyGuideMarker()
+    {
+        HideDecoyGuideMarker();
+
+        _decoyGuideMarker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        _decoyGuideMarker.name = "TutorialDecoyGuideMarker";
+        _decoyGuideMarker.transform.position = GetDecoyGuidePosition() + Vector3.up * _decoyGuideMarkerHeightOffset;
+        _decoyGuideMarker.transform.localScale = new Vector3(
+            _decoyGuideRadius / HalfLengthMultiplier,
+            _decoyGuideMarkerHeight,
+            _decoyGuideRadius / HalfLengthMultiplier);
+
+        Collider markerCollider = _decoyGuideMarker.GetComponent<Collider>();
+
+        if (markerCollider != null)
+        {
+            Destroy(markerCollider);
+        }
+
+        Renderer markerRenderer = _decoyGuideMarker.GetComponent<Renderer>();
+
+        if (markerRenderer != null)
+        {
+            markerRenderer.material = CreateDecoyGuideMaterial();
+        }
+    }
+
+    private Material CreateDecoyGuideMaterial()
+    {
+        Shader shader =
+            Shader.Find("Universal Render Pipeline/Unlit")
+            ?? Shader.Find("Unlit/Transparent")
+            ?? Shader.Find("Unlit/Color");
+
+        Material material = new Material(shader)
+        {
+            name = "TutorialDecoyGuide",
+            renderQueue = TransparentRenderQueue
+        };
+
+        SetMaterialColor(material, "_BaseColor", _decoyGuideColor);
+        SetMaterialColor(material, "_Color", _decoyGuideColor);
+        SetMaterialFloat(material, "_Surface", 1f);
+        SetMaterialFloat(material, "_Blend", 0f);
+        SetMaterialInt(material, "_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        SetMaterialInt(material, "_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        SetMaterialInt(material, "_ZWrite", 0);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+
+        return material;
+    }
+
+    private void HideDecoyGuideMarker()
+    {
+        DestroyIfPresent(_decoyGuideMarker);
+        _decoyGuideMarker = null;
+    }
+
     private void BeginTrapBasicsStep()
     {
         ClearInventory();
-        _basicPhase = TrapBasicsPhase.SelectArrow;
+        ClearComboTrapGuides();
+        _basicPhase = TrapBasicsPhase.OpenInventory;
         _strafeProgress = 0f;
-        _requiredHotbarIndex = (_hud.CurrentSlotIndex + 1) % Inventory.HotbarSlotCount;
-        Inventory.SetSlot(true, _requiredHotbarIndex, _arrowPrefab, 1);
+        Inventory.SetSlot(false, 0, _arrowPrefab, 2);
+        Inventory.SetSlot(false, 1, _bombPrefab, 1);
         _basicPlacementZone.SetAvailable(false);
-        _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
+        _trapPlacement.SetInputEnabled(false);
+        _trapPlacement.AdditionalPlacementValidator = null;
+        _inventoryWindow.InputEnabled = true;
+        _inventoryWindow.SetInventoryInteractionEnabled(false);
         ShowTrapBasicsHint();
     }
 
     private void UpdateTrapBasicsStep()
     {
-        Keyboard keyboard = Keyboard.current;
-
-        if (_basicPhase == TrapBasicsPhase.Rotate
-            && keyboard != null
-            && keyboard.spaceKey.wasPressedThisFrame)
-        {
-            _basicPhase = TrapBasicsPhase.Place;
-            _basicPlacementZone.SetAvailable(true);
-            ShowTrapBasicsHint();
-        }
-
-        if (_basicPhase != TrapBasicsPhase.Strafe
-            || keyboard == null
-            || !keyboard.shiftKey.isPressed)
+        if (_basicPhase != TrapBasicsPhase.MoveTrapsToHotbar)
         {
             return;
         }
 
-        Vector3 delta = _player.transform.position - _previousPlayerPosition;
-        delta.y = 0f;
-        _strafeProgress += delta.magnitude;
-        ShowTrapBasicsHint();
-
-        if (_strafeProgress >= _strafeDistance)
+        if (HasHotbarTrapCount(_arrowPrefab, 2) && HasHotbarTrapCount(_bombPrefab, 1))
         {
-            CompleteStep(TutorialStep.SingleAttack);
+            _basicPhase = TrapBasicsPhase.HotbarReadyMessage;
+            _inventoryWindow.InputEnabled = false;
+            _inventoryWindow.SetInventoryInteractionEnabled(false);
+            ShowTrapBasicsMessage(
+                "TutorialHotbarReady",
+                _hotbarReadyMessages,
+                "スロットへの移動OK。Eキーでインベントリを閉じよう。");
         }
+    }
+
+    private void ApplyGuideSlimeIdleFacing()
+    {
+        if (_guideSlime == null || _guideSlimeIdleFacing.sqrMagnitude <= DirectionMagnitudeEpsilonSqr)
+        {
+            return;
+        }
+
+        Vector3 facing = _guideSlimeIdleFacing;
+        facing.y = 0f;
+        _guideSlime.transform.rotation = Quaternion.LookRotation(facing.normalized, Vector3.up);
     }
 
     private void ShowTrapBasicsHint()
     {
         string instruction = _basicPhase switch
         {
-            TrapBasicsPhase.SelectArrow => $"ホットバーのArrowを選択しよう（スロット {_requiredHotbarIndex + 1}）",
-            TrapBasicsPhase.Rotate => "スペースキーでArrowを回転させよう",
-            TrapBasicsPhase.Place => "マーカー内へArrowを設置しよう",
-            TrapBasicsPhase.Recover => "設置したArrowへ近づき、左クリック長押しで回収しよう",
-            TrapBasicsPhase.Strafe => "Shiftで向きを固定したまま移動しよう",
+            TrapBasicsPhase.OpenInventory => "Eキーでインベントリを開こう。",
+            TrapBasicsPhase.MoveTrapsToHotbar => "インベントリ左上のArrow x2 / Bomb x1をスロットへドラッグしよう。",
+            TrapBasicsPhase.CloseInventory => "Eキーでインベントリを閉じよう。",
+            TrapBasicsPhase.PlaceComboTraps => "数字キーかマウスホイールで罠を選択。左クリックで設置、右クリック / R / Spaceで回転。失敗したら左クリック長押しで回収できるよ。",
+            TrapBasicsPhase.ComboReadyMessage => "コンボ配置OK！",
             _ => string.Empty
         };
 
         _hintView.Show(
-            "2 / 5  罠の基本",
-            $"{Check(IsBasicPhasePast(TrapBasicsPhase.SelectArrow))} Arrowを選択\n"
-            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Rotate))} 罠を回転\n"
-            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Place))} 罠を設置\n"
-            + $"{Check(IsBasicPhasePast(TrapBasicsPhase.Recover))} 罠を回収\n"
-            + $"{Check(_strafeProgress >= _strafeDistance)} カニ歩きで移動",
+            "罠の準備",
+            string.Empty,
             instruction);
     }
 
@@ -399,8 +1252,8 @@ public sealed class TutorialController : MonoBehaviour
         Inventory.SetSlot(true, _hud.CurrentSlotIndex, _bombPrefab, 1);
         _singlePlacementZone.SetAvailable(true);
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
-        SpawnTutorialEnemy(_singleEnemySpawn, _singleEnemyGoal, 100);
-        _hintView.Show("3 / 5  単発攻撃", "マーカー内へBombを設置し、敵を倒そう");
+        SpawnTutorialEnemy(_singleEnemySpawn, _singleEnemyGoal, SingleAttackEnemyHealth);
+        _hintView.Show("単発攻撃", "数字キー（1〜9）かマウスホイールでBombを選んで、光っている場所に置こう。");
     }
 
     private void BeginComboAttackStep()
@@ -422,8 +1275,8 @@ public sealed class TutorialController : MonoBehaviour
         _comboFinishTrap.InitializeSourcePrefab(_bombPrefab);
         _comboPlacementZone.SetAvailable(true);
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
-        SpawnTutorialEnemy(_comboEnemySpawn, _comboEnemyGoal, 130);
-        _hintView.Show("4 / 5  トラップコンボ", "Rで向きを合わせてArrowを設置し、敵をBombへ飛ばそう");
+        SpawnTutorialEnemy(_comboEnemySpawn, _comboEnemyGoal, ComboAttackEnemyHealth);
+        _hintView.Show("トラップコンボ", "Bombの方へArrowを向けて、スライムを飛ばそう。");
     }
 
     private void BeginInventoryStep()
@@ -434,7 +1287,7 @@ public sealed class TutorialController : MonoBehaviour
         Inventory.SetSlot(false, 0, _arrowPrefab, 5);
         Inventory.SetSlot(false, 1, _bombPrefab, 3);
         _trapPlacement.SetInputEnabled(false);
-        _hintView.Show("5 / 5  インベントリ", "Eキーでインベントリを開こう");
+        _hintView.Show("インベントリ", "Eキーでインベントリを開いてみよう。");
     }
 
     private void BeginCompleteStep()
@@ -457,7 +1310,7 @@ public sealed class TutorialController : MonoBehaviour
         }
 
         _hintView.SetResetButtonVisible(false);
-        _hintView.Show("チュートリアル終了", "基本操作は以上です。", "本編へ進もう");
+        _hintView.Show("チュートリアル終了", "基本操作は以上です。", "この先は本番。右の道へ進もう。");
         _completionHintRemaining = _completionHintSeconds;
         _completionHintVisible = true;
     }
@@ -465,13 +1318,11 @@ public sealed class TutorialController : MonoBehaviour
     private void HandleHotbarChanged(int index)
     {
         if (_currentStep != TutorialStep.TrapBasics
-            || _basicPhase != TrapBasicsPhase.SelectArrow
-            || index != _requiredHotbarIndex)
+            || _basicPhase != TrapBasicsPhase.PlaceComboTraps)
         {
             return;
         }
 
-        _basicPhase = TrapBasicsPhase.Rotate;
         ShowTrapBasicsHint();
     }
 
@@ -489,11 +1340,8 @@ public sealed class TutorialController : MonoBehaviour
 
         switch (_currentStep)
         {
-            case TutorialStep.TrapBasics when _basicPhase == TrapBasicsPhase.Place && IsTrap(placedTrap, _arrowPrefab):
-                _basicPlacedTrap = placedTrap;
-                _basicPlacementZone.SetAvailable(false);
-                _basicPhase = TrapBasicsPhase.Recover;
-                ShowTrapBasicsHint();
+            case TutorialStep.TrapBasics when _basicPhase == TrapBasicsPhase.PlaceComboTraps:
+                RegisterComboTrapPlacement(placedTrap);
                 break;
 
             case TutorialStep.SingleAttack when IsTrap(placedTrap, _bombPrefab):
@@ -513,17 +1361,602 @@ public sealed class TutorialController : MonoBehaviour
     private void HandleTrapRecovered(TrapInstance recoveredTrap)
     {
         if (_currentStep != TutorialStep.TrapBasics
-            || _basicPhase != TrapBasicsPhase.Recover
-            || recoveredTrap != _basicPlacedTrap)
+            || _basicPhase != TrapBasicsPhase.PlaceComboTraps)
         {
             return;
         }
 
-        _basicPlacedTrap = null;
         _tutorialPlacedTraps.Remove(recoveredTrap);
-        _basicPhase = TrapBasicsPhase.Strafe;
-        _previousPlayerPosition = _player.transform.position;
+        ReleaseComboTrapPlacement(recoveredTrap);
+    }
+
+    private void HandleTrapBasicsMessageFinished()
+    {
+        _trapBasicsMessageActive = false;
+        _trapBasicsSequence = null;
+
+        switch (_basicPhase)
+        {
+            case TrapBasicsPhase.InventoryIntroMessage:
+                _basicPhase = TrapBasicsPhase.MoveTrapsToHotbar;
+                SetTutorialInventoryInputEnabled(true, true);
+                ShowTrapBasicsHint();
+                break;
+
+            case TrapBasicsPhase.HotbarReadyMessage:
+                _basicPhase = TrapBasicsPhase.CloseInventory;
+                SetTutorialInventoryInputEnabled(true, false);
+                ShowTrapBasicsHint();
+                break;
+
+            case TrapBasicsPhase.ComboPlacementIntroMessage:
+                BeginComboTrapPlacementTask();
+                break;
+
+            case TrapBasicsPhase.ComboReadyMessage:
+                _trapPlacement.SetInputEnabled(false);
+                _basicPhase = TrapBasicsPhase.DecoyIntroMessage;
+                ShowTrapBasicsMessage(
+                    "TutorialDecoyIntro",
+                    _decoyIntroMessages,
+                    "次はQキーでデコイを置いて、スライムを誘導してみよう。");
+                break;
+
+            case TrapBasicsPhase.DecoyIntroMessage:
+                BeginDecoyStepKeepingComboTraps();
+                break;
+        }
+    }
+
+    private void ShowTrapBasicsMessage(string name, string[] messages, string fallbackMessage)
+    {
+        if (MessageManager.Instance == null)
+        {
+            HandleTrapBasicsMessageFinished();
+            return;
+        }
+
+        _trapBasicsSequence = CreateTutorialConversation(name, messages, fallbackMessage);
+        _trapBasicsMessageActive = true;
+        SetTutorialInventoryInputEnabled(false, false);
+        _hintView.Hide();
+        MessageManager.Instance.Enqueue(_trapBasicsSequence);
+    }
+
+    private void BeginComboTrapPlacementTask()
+    {
+        _basicPhase = TrapBasicsPhase.PlaceComboTraps;
+        _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
+        _trapPlacement.SetInputEnabled(true);
+        SetTutorialInventoryInputEnabled(false, false);
+        BuildComboTrapGuides();
         ShowTrapBasicsHint();
+    }
+
+    private void BeginDecoyStepKeepingComboTraps()
+    {
+        _currentStep = TutorialStep.Decoy;
+        _attemptFailed = false;
+        _pendingStep = null;
+        SetPlayerControlsLocked(false);
+        _trapPlacement.AdditionalPlacementValidator = null;
+        _trapPlacement.SetInputEnabled(false);
+        SetTutorialInventoryInputEnabled(false, false);
+        BeginDecoyStep();
+    }
+
+    private void SetTutorialInventoryInputEnabled(bool inputEnabled, bool interactionEnabled)
+    {
+        if (_inventoryWindow == null)
+        {
+            return;
+        }
+
+        _inventoryWindow.InputEnabled = inputEnabled;
+        _inventoryWindow.SetInventoryInteractionEnabled(interactionEnabled);
+    }
+
+    private void RegisterComboTrapPlacement(TrapInstance placedTrap)
+    {
+        ComboTrapGuide guide = FindComboGuide(placedTrap.transform.position, placedTrap.transform.rotation, placedTrap);
+
+        if (guide == null)
+        {
+            _hintView.Show(
+                "罠の準備",
+                "そこにも置けるけど、指定された影の位置じゃないとコンボにはならないよ。",
+                "回収して、影に合わせて置き直そう。");
+            return;
+        }
+
+        guide.PlacedTrap = placedTrap;
+        placedTrap.transform.root.SetPositionAndRotation(guide.Position, guide.Rotation);
+        PlayComboGuidePlacedEffect(guide.Position);
+
+        if (guide.Ghost != null)
+        {
+            guide.Ghost.SetActive(false);
+        }
+
+        if (guide.DirectionIndicator != null)
+        {
+            guide.DirectionIndicator.SetActive(false);
+        }
+
+        if (!AreAllComboGuidesFilled())
+        {
+            return;
+        }
+
+        _basicPhase = TrapBasicsPhase.ComboReadyMessage;
+        _trapPlacement.SetInputEnabled(false);
+        ShowTrapBasicsMessage(
+            "TutorialComboReady",
+            _comboReadyMessages,
+            "よし、うまくコンボになりそう。");
+    }
+
+    private void ReleaseComboTrapPlacement(TrapInstance recoveredTrap)
+    {
+        foreach (ComboTrapGuide guide in _comboTrapGuides)
+        {
+            if (guide.PlacedTrap != recoveredTrap)
+            {
+                continue;
+            }
+
+            guide.PlacedTrap = null;
+
+            if (guide.Ghost != null)
+            {
+                guide.Ghost.SetActive(true);
+            }
+
+            if (guide.DirectionIndicator != null)
+            {
+                guide.DirectionIndicator.SetActive(true);
+            }
+
+            return;
+        }
+    }
+
+    private void BuildComboTrapGuides()
+    {
+        ClearComboTrapGuides();
+
+        Vector3 origin = _guideSlimeSpawn != null
+            ? _guideSlimeSpawn.position
+            : new Vector3(0f, 0f, 42f);
+
+        origin.y = 0.15f;
+
+        AddComboTrapGuide(
+            _arrowPrefab,
+            origin + _comboGuideDownArrowOffset,
+            Quaternion.Euler(0f, _comboGuideDownArrowYaw, 0f));
+        AddComboTrapGuide(
+            _arrowPrefab,
+            origin + _comboGuideRightArrowOffset,
+            Quaternion.Euler(0f, _comboGuideRightArrowYaw, 0f));
+        AddComboTrapGuide(
+            _bombPrefab,
+            origin + _comboGuideBombOffset,
+            Quaternion.identity);
+    }
+
+    private void AddComboTrapGuide(TrapInstance requiredPrefab, Vector3 position, Quaternion rotation)
+    {
+        ComboTrapGuide guide = new ComboTrapGuide()
+        {
+            RequiredPrefab = requiredPrefab,
+            Position = position,
+            Rotation = rotation,
+            Ghost = CreateTrapGhost(requiredPrefab, position, rotation),
+            DirectionIndicator = CreateComboGuideDirectionIndicator(requiredPrefab, position, rotation)
+        };
+
+        _comboTrapGuides.Add(guide);
+    }
+
+    private GameObject CreateTrapGhost(TrapInstance prefab, Vector3 position, Quaternion rotation)
+    {
+        if (prefab == null)
+        {
+            return null;
+        }
+
+        GameObject ghost = Instantiate(prefab.transform.root.gameObject, position, rotation);
+        ghost.name = $"TutorialGhost_{prefab.name}";
+
+        foreach (Collider collider in ghost.GetComponentsInChildren<Collider>(true))
+        {
+            collider.enabled = false;
+        }
+
+        foreach (Rigidbody rigidbody in ghost.GetComponentsInChildren<Rigidbody>(true))
+        {
+            rigidbody.isKinematic = true;
+            rigidbody.detectCollisions = false;
+        }
+
+        foreach (Behaviour behaviour in ghost.GetComponentsInChildren<Behaviour>(true))
+        {
+            behaviour.enabled = false;
+        }
+
+        foreach (Renderer renderer in ghost.GetComponentsInChildren<Renderer>(true))
+        {
+            renderer.enabled = true;
+            Material[] sourceMaterials = renderer.sharedMaterials;
+            Material[] previewMaterials = new Material[sourceMaterials.Length];
+
+            for (int i = 0; i < sourceMaterials.Length; i++)
+            {
+                previewMaterials[i] = CreateComboGuidePreviewMaterial(sourceMaterials[i]);
+            }
+
+            renderer.sharedMaterials = previewMaterials;
+        }
+
+        _tutorialPlacedTraps.Remove(ghost.GetComponentInChildren<TrapInstance>());
+        return ghost;
+    }
+
+    private GameObject CreateComboGuideDirectionIndicator(TrapInstance prefab, Vector3 position, Quaternion rotation)
+    {
+        if (!IsTrap(prefab, _arrowPrefab))
+        {
+            return null;
+        }
+
+        GameObject indicator = new GameObject("TutorialComboGuideDirection");
+        indicator.transform.position = position + Vector3.up * _comboGuideDirectionHeightOffset;
+        Material material = CreateComboGuideDirectionMaterial(_comboGuideDirectionColor);
+        float directionLength = GetComboGuideDirectionLength(prefab);
+
+        LineRenderer line = indicator.AddComponent<LineRenderer>();
+        line.useWorldSpace = true;
+        line.positionCount = DirectionIndicatorPointCount;
+        line.widthMultiplier = _comboGuideDirectionLineWidth;
+        line.numCornerVertices = _comboGuidePlacedEffectCornerVertices;
+        line.numCapVertices = _comboGuidePlacedEffectCapVertices;
+        line.material = material;
+        line.startColor = _comboGuideDirectionColor;
+        line.endColor = _comboGuideDirectionColor;
+
+        SetComboGuideDirectionPositions(line, position, rotation, directionLength);
+        AddComboGuideDirectionChevrons(indicator.transform, position, rotation, directionLength);
+        return indicator;
+    }
+
+    private Material CreateComboGuideDirectionMaterial(Color color)
+    {
+        Shader shader =
+            Shader.Find("Universal Render Pipeline/Unlit")
+            ?? Shader.Find("Unlit/Transparent")
+            ?? Shader.Find("Unlit/Color");
+
+        Material material = new Material(shader)
+        {
+            name = "TutorialComboGuideDirection",
+            renderQueue = TransparentRenderQueue
+        };
+
+        SetMaterialColor(material, "_BaseColor", color);
+        SetMaterialColor(material, "_Color", color);
+        SetMaterialFloat(material, "_Surface", 1f);
+        SetMaterialFloat(material, "_Blend", 0f);
+        SetMaterialInt(material, "_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        SetMaterialInt(material, "_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        SetMaterialInt(material, "_ZWrite", 0);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+
+        return material;
+    }
+
+    private float GetComboGuideDirectionLength(TrapInstance prefab)
+    {
+        ILaunchPreviewProvider launchProvider = prefab != null
+            ? prefab.GetComponentInChildren<ILaunchPreviewProvider>(true)
+            : null;
+        float predictedLength = launchProvider != null ? launchProvider.GetPredictedLaunchDistance() : 0f;
+        return Mathf.Max(_comboGuideDirectionLength, predictedLength);
+    }
+
+    private void AddComboGuideDirectionChevrons(Transform parent, Vector3 position, Quaternion rotation, float directionLength)
+    {
+        Vector3 forward = GetFlatForward(rotation);
+        Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+        int chevronCount = Mathf.Max(1, _comboGuideDirectionChevronCount);
+        Material material = CreateComboGuideDirectionMaterial(_comboGuideDirectionChevronColor);
+
+        for (int i = 0; i < chevronCount; i++)
+        {
+            float t = (i + 1f) / (chevronCount + 1f);
+            Vector3 center = position
+                - forward * (directionLength * HalfLengthMultiplier)
+                + forward * (directionLength * t)
+                + Vector3.up * (_comboGuideDirectionHeightOffset + 0.01f);
+            GameObject chevron = new GameObject($"TutorialComboGuideChevron_{i + 1}");
+            chevron.transform.SetParent(parent, false);
+
+            LineRenderer line = chevron.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.positionCount = DirectionChevronPointCount;
+            line.widthMultiplier = _comboGuideDirectionChevronLineWidth;
+            line.numCornerVertices = _comboGuidePlacedEffectCornerVertices;
+            line.numCapVertices = _comboGuidePlacedEffectCapVertices;
+            line.material = material;
+            line.startColor = _comboGuideDirectionChevronColor;
+            line.endColor = _comboGuideDirectionChevronColor;
+
+            SetComboGuideChevronPositions(line, center, forward, right);
+        }
+    }
+
+    private void SetComboGuideDirectionPositions(LineRenderer line, Vector3 position, Quaternion rotation, float directionLength)
+    {
+        Vector3 forward = GetFlatForward(rotation);
+        Vector3 rightHeadDirection =
+            Quaternion.AngleAxis(ReversedDirectionDegrees - _comboGuideDirectionHeadAngle, Vector3.up) * forward;
+        Vector3 leftHeadDirection =
+            Quaternion.AngleAxis(ReversedDirectionDegrees + _comboGuideDirectionHeadAngle, Vector3.up) * forward;
+        Vector3 center = position + Vector3.up * _comboGuideDirectionHeightOffset;
+        Vector3 tail = center - forward * (directionLength * HalfLengthMultiplier);
+        Vector3 head = center + forward * (directionLength * HalfLengthMultiplier);
+
+        line.SetPosition(0, tail);
+        line.SetPosition(1, head);
+        line.SetPosition(2, head + rightHeadDirection.normalized * _comboGuideDirectionHeadLength);
+        line.SetPosition(3, head);
+        line.SetPosition(4, head + leftHeadDirection.normalized * _comboGuideDirectionHeadLength);
+    }
+
+    private void SetComboGuideChevronPositions(LineRenderer line, Vector3 center, Vector3 forward, Vector3 right)
+    {
+        Vector3 tip = center + forward * (_comboGuideDirectionChevronLength * HalfLengthMultiplier);
+        Vector3 back = center - forward * (_comboGuideDirectionChevronLength * HalfLengthMultiplier);
+        Vector3 leftBack = back - right * (_comboGuideDirectionChevronWidth * HalfLengthMultiplier);
+        Vector3 rightBack = back + right * (_comboGuideDirectionChevronWidth * HalfLengthMultiplier);
+
+        line.SetPosition(0, leftBack);
+        line.SetPosition(1, tip);
+        line.SetPosition(2, rightBack);
+    }
+
+    private static Vector3 GetFlatForward(Quaternion rotation)
+    {
+        Vector3 forward = rotation * Vector3.forward;
+        forward.y = 0f;
+
+        if (forward.sqrMagnitude <= DirectionMagnitudeEpsilonSqr)
+        {
+            forward = Vector3.forward;
+        }
+
+        return forward.normalized;
+    }
+
+    private Material CreateComboGuidePreviewMaterial(Material sourceMaterial)
+    {
+        Shader shader =
+            Shader.Find("Universal Render Pipeline/Unlit")
+            ?? Shader.Find("Unlit/Transparent")
+            ?? Shader.Find("Unlit/Color");
+
+        Material material = new Material(shader)
+        {
+            name = "TutorialComboGuidePreview",
+            renderQueue = TransparentRenderQueue
+        };
+
+        Texture texture = null;
+
+        if (sourceMaterial != null)
+        {
+            if (sourceMaterial.HasProperty("_BaseMap"))
+            {
+                texture = sourceMaterial.GetTexture("_BaseMap");
+            }
+            else if (sourceMaterial.HasProperty("_MainTex"))
+            {
+                texture = sourceMaterial.GetTexture("_MainTex");
+            }
+        }
+
+        if (texture != null)
+        {
+            if (material.HasProperty("_BaseMap"))
+            {
+                material.SetTexture("_BaseMap", texture);
+            }
+
+            if (material.HasProperty("_MainTex"))
+            {
+                material.SetTexture("_MainTex", texture);
+            }
+        }
+
+        SetMaterialColor(material, "_BaseColor", _comboGuidePreviewColor);
+        SetMaterialColor(material, "_Color", _comboGuidePreviewColor);
+        SetMaterialFloat(material, "_Surface", 1f);
+        SetMaterialFloat(material, "_Blend", 0f);
+        SetMaterialInt(material, "_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        SetMaterialInt(material, "_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        SetMaterialInt(material, "_ZWrite", 0);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+
+        return material;
+    }
+
+    private static void SetMaterialColor(Material material, string propertyName, Color color)
+    {
+        if (material != null && material.HasProperty(propertyName))
+        {
+            material.SetColor(propertyName, color);
+        }
+    }
+
+    private static void SetMaterialFloat(Material material, string propertyName, float value)
+    {
+        if (material != null && material.HasProperty(propertyName))
+        {
+            material.SetFloat(propertyName, value);
+        }
+    }
+
+    private static void SetMaterialInt(Material material, string propertyName, int value)
+    {
+        if (material != null && material.HasProperty(propertyName))
+        {
+            material.SetInt(propertyName, value);
+        }
+    }
+
+    private void ClearComboTrapGuides()
+    {
+        foreach (ComboTrapGuide guide in _comboTrapGuides)
+        {
+            DestroyIfPresent(guide.Ghost);
+            DestroyIfPresent(guide.DirectionIndicator);
+        }
+
+        _comboTrapGuides.Clear();
+    }
+
+    private ComboTrapGuide FindComboGuide(Vector3 position, Quaternion rotation, TrapInstance trap)
+    {
+        foreach (ComboTrapGuide guide in _comboTrapGuides)
+        {
+            if (guide.PlacedTrap == null && ComboGuideAllows(guide, position, rotation, trap))
+            {
+                return guide;
+            }
+        }
+
+        return null;
+    }
+
+    private bool ComboGuideAllows(ComboTrapGuide guide, Vector3 position, Quaternion rotation, TrapInstance trap)
+    {
+        if (guide == null || guide.PlacedTrap != null || !IsTrap(trap, guide.RequiredPrefab))
+        {
+            return false;
+        }
+
+        Vector2 horizontalOffset = new Vector2(position.x - guide.Position.x, position.z - guide.Position.z);
+
+        if (horizontalOffset.sqrMagnitude > _comboGuideRadius * _comboGuideRadius)
+        {
+            return false;
+        }
+
+        if (IsTrap(trap, _bombPrefab))
+        {
+            return true;
+        }
+
+        Vector3 placedForward = rotation * Vector3.forward;
+        Vector3 requiredForward = guide.Rotation * Vector3.forward;
+        placedForward.y = 0f;
+        requiredForward.y = 0f;
+
+        if (placedForward.sqrMagnitude <= DirectionMagnitudeEpsilonSqr
+            || requiredForward.sqrMagnitude <= DirectionMagnitudeEpsilonSqr)
+        {
+            return true;
+        }
+
+        return Vector3.Angle(placedForward, requiredForward) <= _comboGuideDirectionTolerance;
+    }
+
+    private bool AreAllComboGuidesFilled()
+    {
+        return _comboTrapGuides.Count > 0 && _comboTrapGuides.TrueForAll(guide => guide.PlacedTrap != null);
+    }
+
+    private void PlayComboGuidePlacedEffect(Vector3 position)
+    {
+        StartCoroutine(ComboGuidePlacedEffectRoutine(position));
+    }
+
+    private IEnumerator ComboGuidePlacedEffectRoutine(Vector3 position)
+    {
+        GameObject effect = new GameObject("TutorialComboGuidePlacedEffect");
+        effect.transform.position = position + Vector3.up * _comboGuidePlacedEffectHeightOffset;
+
+        LineRenderer line = effect.AddComponent<LineRenderer>();
+        line.useWorldSpace = false;
+        line.loop = true;
+        line.positionCount = _comboGuidePlacedEffectSegments;
+        line.widthMultiplier = _comboGuidePlacedEffectLineWidth;
+        line.numCornerVertices = _comboGuidePlacedEffectCornerVertices;
+        line.numCapVertices = _comboGuidePlacedEffectCapVertices;
+
+        Material material = CreateComboGuideEffectMaterial();
+        line.material = material;
+
+        float elapsed = 0f;
+
+        while (elapsed < _comboGuidePlacedEffectDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / _comboGuidePlacedEffectDuration);
+            float radius = Mathf.Lerp(_comboGuidePlacedEffectStartRadius, _comboGuidePlacedEffectEndRadius, EaseOutCubic(t));
+            Color color = _comboGuidePlacedEffectColor;
+            color.a *= 1f - t;
+            line.startColor = color;
+            line.endColor = color;
+            SetCircleLineRendererPositions(line, radius);
+            yield return null;
+        }
+
+        Destroy(effect);
+        Destroy(material);
+    }
+
+    private Material CreateComboGuideEffectMaterial()
+    {
+        Shader shader =
+            Shader.Find("Universal Render Pipeline/Unlit")
+            ?? Shader.Find("Unlit/Transparent")
+            ?? Shader.Find("Unlit/Color");
+
+        Material material = new Material(shader)
+        {
+            name = "TutorialComboGuidePlacedEffect",
+            renderQueue = TransparentRenderQueue
+        };
+
+        SetMaterialColor(material, "_BaseColor", _comboGuidePlacedEffectColor);
+        SetMaterialColor(material, "_Color", _comboGuidePlacedEffectColor);
+        SetMaterialFloat(material, "_Surface", 1f);
+        SetMaterialFloat(material, "_Blend", 0f);
+        SetMaterialInt(material, "_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        SetMaterialInt(material, "_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        SetMaterialInt(material, "_ZWrite", 0);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+
+        return material;
+    }
+
+    private static void SetCircleLineRendererPositions(LineRenderer line, float radius)
+    {
+        int count = line.positionCount;
+
+        for (int i = 0; i < count; i++)
+        {
+            float angle = (FullCircleRadians * i) / count;
+            line.SetPosition(i, new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius));
+        }
+    }
+
+    private static float EaseOutCubic(float value)
+    {
+        float inverse = 1f - value;
+        return 1f - inverse * inverse * inverse;
     }
 
     private void BeginEnemyRun()
@@ -550,6 +1983,37 @@ public sealed class TutorialController : MonoBehaviour
         _enemyPathDriver.Initialize(goal.position, _enemyPathSpeed);
         _enemyPathDriver.GoalReached += HandleEnemyGoalReached;
         _activeEnemy.OnDied += HandleEnemyDied;
+    }
+
+    private void SpawnDecoyEnemyNearDecoy(DecoyController decoy, Transform spawnOffsetSource)
+    {
+        if (decoy == null || spawnOffsetSource == null)
+        {
+            return;
+        }
+
+        Vector3 offset = spawnOffsetSource.position - _movementPlayerStart.position;
+        offset.y = 0f;
+
+        Vector3 spawnPosition = decoy.transform.position + offset;
+        Vector3 directionToDecoy = decoy.transform.position - spawnPosition;
+        directionToDecoy.y = 0f;
+        Quaternion spawnRotation = directionToDecoy.sqrMagnitude > DirectionMagnitudeEpsilonSqr
+            ? Quaternion.LookRotation(directionToDecoy.normalized, Vector3.up)
+            : Quaternion.identity;
+
+        EnemyController enemy = Instantiate(_enemyPrefab, spawnPosition, spawnRotation);
+        enemy.gameObject.SetActive(true);
+        enemy.InitializeHealth(999);
+
+        EnemyTrapDropper dropper = enemy.GetComponent<EnemyTrapDropper>();
+
+        if (dropper != null)
+        {
+            Destroy(dropper);
+        }
+
+        _decoyEnemies.Add(enemy);
     }
 
     private void HandleEnemyDied()
@@ -591,9 +2055,9 @@ public sealed class TutorialController : MonoBehaviour
         _dropExplanationActive = true;
         _dropExplanationRemaining = _dropExplanationMinimumSeconds;
         _hintView.Show(
-            "3 / 5  敵を撃破",
-            "■ 敵を倒した\n■ Arrowがドロップした\n□ Arrowを回収する",
-            "クリック / Enter で回収へ");
+            "敵を撃破",
+            "いい感じ！ 倒した敵からは、球になったトラップが落ちることがあるよ。",
+            "クリック / Enter で次へ");
     }
 
     private void UpdateDropExplanation()
@@ -609,20 +2073,32 @@ public sealed class TutorialController : MonoBehaviour
         _ownedDrop?.SetAttractionEnabled(true);
         SetPlayerControlsLocked(false);
         _hintView.Show(
-            "3 / 5  単発攻撃",
-            "敵が落としたArrowへ近づいて回収しよう",
+            "単発攻撃",
+            "落ちたArrowの球に近づいて拾ってみよう。",
             "Arrowを拾おう");
     }
 
     private void HandleTrapAdded(TrapInstance trap, int amount)
     {
+        if (_currentStep == TutorialStep.Decoy && _finishDropCollectionActive)
+        {
+            _finishDropsCollected += Mathf.Max(1, amount);
+
+            if (_finishDropsCollected >= _finishDrops.Count)
+            {
+                FinishTutorialAfterDrops();
+            }
+
+            return;
+        }
+
         if (_currentStep == TutorialStep.SingleAttack && IsTrap(trap, _arrowPrefab))
         {
             _ownedDrop = null;
             _hintView.Show(
-                "3 / 5  単発攻撃",
-                "■ 敵を倒した\n■ Arrowがドロップした\n■ Arrowを回収した");
-            CompleteStep(TutorialStep.ComboAttack, "Arrow GET!");
+                "単発攻撃",
+                "Arrow回収OK！");
+            CompleteStep(TutorialStep.ComboAttack, "OK！");
         }
     }
 
@@ -633,6 +2109,37 @@ public sealed class TutorialController : MonoBehaviour
 
     private void HandleInventoryOpenChanged()
     {
+        if (_suppressInventoryOpenChanged)
+        {
+            return;
+        }
+
+        if (_currentStep == TutorialStep.TrapBasics)
+        {
+            if (_basicPhase == TrapBasicsPhase.OpenInventory && _inventoryWindow.IsOpen)
+            {
+                _basicPhase = TrapBasicsPhase.InventoryIntroMessage;
+                _inventoryWindow.InputEnabled = false;
+                _inventoryWindow.SetInventoryInteractionEnabled(false);
+                ShowTrapBasicsMessage(
+                    "TutorialTrapInventoryIntro",
+                    _trapInventoryIntroMessages,
+                    "インベントリ左上のArrow x2とBomb x1をスロットへ移そう。");
+                return;
+            }
+
+            if (_basicPhase == TrapBasicsPhase.CloseInventory && !_inventoryWindow.IsOpen)
+            {
+                _basicPhase = TrapBasicsPhase.ComboPlacementIntroMessage;
+                _trapPlacement.SetInputEnabled(false);
+                ShowTrapBasicsMessage(
+                    "TutorialComboPlacementIntro",
+                    _comboPlacementIntroMessages,
+                    "床の影に合わせて、Arrow x2とBomb x1を置いてみよう。");
+                return;
+            }
+        }
+
         if (_currentStep == TutorialStep.Inventory && _inventoryWindow.IsOpen)
         {
             _inventoryWindow.InputEnabled = false;
@@ -641,7 +2148,7 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
-    private void CompleteStep(TutorialStep nextStep, string status = "完了")
+    private void CompleteStep(TutorialStep nextStep, string status = "OK！")
     {
         if (_pendingStep.HasValue)
         {
@@ -650,9 +2157,21 @@ public sealed class TutorialController : MonoBehaviour
 
         SetPlayerControlsLocked(false);
         _hintView.SetStatus(status);
-        _transitionStatus = status;
         _pendingStep = nextStep;
-        _transitionRemaining = _successDelay;
+        _hintView.SetNextButtonVisible(true);
+    }
+
+    private void AdvancePendingStep()
+    {
+        if (!_pendingStep.HasValue)
+        {
+            return;
+        }
+
+        TutorialStep nextStep = _pendingStep.Value;
+        _pendingStep = null;
+        _hintView.SetNextButtonVisible(false);
+        BeginStep(nextStep);
     }
 
     private void FailAttempt(string message)
@@ -667,14 +2186,22 @@ public sealed class TutorialController : MonoBehaviour
     {
         _dropExplanationActive = false;
         _pendingStep = null;
+        _hintView.SetNextButtonVisible(false);
         BeginStep(_currentStep);
     }
 
     private bool ValidatePlacement(Vector3 position, Quaternion rotation, TrapInstance trap)
     {
+        if (_currentStep == TutorialStep.TrapBasics)
+        {
+            return !_attemptFailed
+                && _basicPhase == TrapBasicsPhase.PlaceComboTraps
+                && !IsInsideComboSlimePlacementBlock(position)
+                && IsExpectedComboTrap(trap);
+        }
+
         TrapPlacementZone zone = _currentStep switch
         {
-            TutorialStep.TrapBasics => _basicPlacementZone,
             TutorialStep.SingleAttack => _singlePlacementZone,
             TutorialStep.ComboAttack => _comboPlacementZone,
             _ => null
@@ -683,13 +2210,55 @@ public sealed class TutorialController : MonoBehaviour
         return !_attemptFailed && zone != null && zone.Allows(position, rotation, trap);
     }
 
+    private bool IsInsideComboSlimePlacementBlock(Vector3 position)
+    {
+        if (_comboSlimePlacementBlockRadius <= 0f)
+        {
+            return false;
+        }
+
+        if (_basicPhase != TrapBasicsPhase.PlaceComboTraps)
+        {
+            return false;
+        }
+
+        Vector3 slimePosition = _guideSlime != null
+            ? _guideSlime.transform.position
+            : _guideSlimeSpawn != null
+                ? _guideSlimeSpawn.position
+                : Vector3.positiveInfinity;
+
+        if (float.IsNaN(slimePosition.x)
+            || float.IsNaN(slimePosition.z)
+            || float.IsInfinity(slimePosition.x)
+            || float.IsInfinity(slimePosition.z))
+        {
+            return false;
+        }
+
+        Vector2 horizontalOffset = new Vector2(position.x - slimePosition.x, position.z - slimePosition.z);
+        return horizontalOffset.sqrMagnitude <= _comboSlimePlacementBlockRadius * _comboSlimePlacementBlockRadius;
+    }
+
+    private bool IsExpectedComboTrap(TrapInstance trap)
+    {
+        return IsTrap(trap, _arrowPrefab) || IsTrap(trap, _bombPrefab);
+    }
+
     private void CleanupStepObjects()
     {
         _dropExplanationActive = false;
         _trapPlacement.AdditionalPlacementValidator = null;
+        _decoySpawner.AdditionalSpawnValidator = null;
+        _decoySpawner.SpawnPositionOverride = null;
+        StopDecoyNoticeRoutine();
+        StopDropPromptRoutine();
+        HideDecoyGuideMarker();
+        ClearFinishDrops();
         _basicPlacementZone.SetAvailable(false);
         _singlePlacementZone.SetAvailable(false);
         _comboPlacementZone.SetAvailable(false);
+        ClearComboTrapGuides();
         ReleaseEnemySubscriptions();
 
         foreach (TrapInstance placedTrap in _tutorialPlacedTraps)
@@ -705,6 +2274,22 @@ public sealed class TutorialController : MonoBehaviour
         DestroyIfPresent(_comboMoveTrap);
         DestroyIfPresent(_comboFinishTrap);
         DestroyIfPresent(_ownedDrop);
+
+        foreach (EnemyController decoyEnemy in _decoyEnemies)
+        {
+            DestroyIfPresent(decoyEnemy);
+        }
+
+        DestroyActiveDecoys();
+        _decoyEnemies.Clear();
+        _decoyEnemiesSpawned = false;
+        _decoyObserveComplete = false;
+        _finishDropCollectionActive = false;
+        _dropPromptMessageActive = false;
+        _dropPromptSequence = null;
+        _finishDropsCollected = 0;
+        _pendingFinishDropCenter = Vector3.zero;
+        _decoyObserveRemaining = 0f;
         _activeEnemy = null;
         _enemyPathDriver = null;
         _basicPlacedTrap = null;
@@ -715,7 +2300,94 @@ public sealed class TutorialController : MonoBehaviour
 
         if (_inventoryWindow.IsOpen)
         {
-            _uiWindowManager.CloseWindow(_inventoryWindow);
+            _suppressInventoryOpenChanged = true;
+            try
+            {
+                _uiWindowManager.CloseWindow(_inventoryWindow);
+            }
+            finally
+            {
+                _suppressInventoryOpenChanged = false;
+            }
+        }
+    }
+
+    private void FinishTutorialAfterDrops()
+    {
+        if (!_finishDropCollectionActive)
+        {
+            return;
+        }
+
+        _finishDropCollectionActive = false;
+        FillHotbarForPostTutorial();
+        ShowTutorialFinishMessage();
+    }
+
+    private void FillHotbarForPostTutorial()
+    {
+        InventoryModel inventory = Inventory;
+
+        if (inventory == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < inventory.HotbarSlotCount; i++)
+        {
+            TrapInstance prefab = GetFinishDropPrefab(i);
+            inventory.SetSlot(true, i, prefab, _finishHotbarStackCount);
+        }
+    }
+
+    private void ShowTutorialFinishMessage()
+    {
+        if (MessageManager.Instance == null)
+        {
+            BeginStep(TutorialStep.Complete);
+            return;
+        }
+
+        _tutorialFinishSequence = CreateTutorialConversation(
+            "TutorialFinish",
+            _tutorialFinishMessages,
+            "これでチュートリアルはおしまい。ここからは自由に進もう。");
+        _tutorialFinishMessageActive = true;
+        _hintView.Hide();
+        MessageManager.Instance.Enqueue(_tutorialFinishSequence);
+    }
+
+    private void StopDecoyNoticeRoutine()
+    {
+        if (_decoyNoticeRoutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(_decoyNoticeRoutine);
+        _decoyNoticeRoutine = null;
+    }
+
+    private void StopDropPromptRoutine()
+    {
+        if (_dropPromptRoutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(_dropPromptRoutine);
+        _dropPromptRoutine = null;
+    }
+
+    private static void DestroyActiveDecoys()
+    {
+        DecoyController[] decoys = FindObjectsByType<DecoyController>(
+            FindObjectsInactive.Exclude,
+            FindObjectsSortMode.None);
+
+        foreach (DecoyController decoy in decoys)
+        {
+            DestroyIfPresent(decoy);
         }
     }
 
@@ -728,6 +2400,7 @@ public sealed class TutorialController : MonoBehaviour
 
         if (_activeEnemy != null)
         {
+            _activeEnemy.OnDied -= HandleGuideSlimeDiedDuringDecoy;
             _activeEnemy.OnDied -= HandleEnemyDied;
         }
     }
@@ -738,6 +2411,11 @@ public sealed class TutorialController : MonoBehaviour
 
         if (_player != null)
         {
+            if (locked)
+            {
+                _player.ForceIdle();
+            }
+
             _player.enabled = !locked;
         }
 
@@ -770,6 +2448,33 @@ public sealed class TutorialController : MonoBehaviour
         {
             inventory.SetSlot(false, i, null, 0);
         }
+    }
+
+    private bool HasHotbarTrapCount(TrapInstance prefab, int requiredCount)
+    {
+        return CountTrapInSlots(Inventory.HotbarSlots, prefab) >= requiredCount;
+    }
+
+    private static int CountTrapInSlots(TrapSlot[] slots, TrapInstance prefab)
+    {
+        if (slots == null || prefab == null)
+        {
+            return 0;
+        }
+
+        int count = 0;
+
+        foreach (TrapSlot slot in slots)
+        {
+            if (slot == null || slot.IsEmpty || slot.TrapPrefab != prefab)
+            {
+                continue;
+            }
+
+            count += slot.Count;
+        }
+
+        return count;
     }
 
     private void TeleportPlayer(Transform destination)
@@ -844,6 +2549,14 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
+    private static void DestroyIfPresent(GameObject gameObject)
+    {
+        if (gameObject != null)
+        {
+            Destroy(gameObject);
+        }
+    }
+
     private bool ValidateReferences()
     {
         bool valid = _player != null
@@ -852,16 +2565,20 @@ public sealed class TutorialController : MonoBehaviour
             && _inventoryProvider != null
             && Inventory != null
             && _inventoryWindow != null
+            && _decoySpawner != null
             && _hintView != null
             && _arrowPrefab != null
             && _bombPrefab != null
             && _enemyPrefab != null
             && _dropPickupPrefab != null
             && _movementPlayerStart != null
+            && _guideSlimeSpawn != null
             && _basicPlacementZone != null
             && _singlePlacementZone != null
             && _comboPlacementZone != null
             && _comboFinishTrapPoint != null
+            && _decoyEnemySpawnLeft != null
+            && _decoyEnemySpawnRight != null
             && _singleEnemySpawn != null
             && _singleEnemyGoal != null
             && _comboEnemySpawn != null

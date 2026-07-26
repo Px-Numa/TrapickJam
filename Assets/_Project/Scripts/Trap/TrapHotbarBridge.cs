@@ -14,6 +14,49 @@ public class TrapHotbarBridge : MonoBehaviour
 
     private int _lastSlot = -1;
 
+    /// <summary>
+    /// シーン上の参照を解決する。
+    ///
+    /// Systems.prefab をシーンへ配置した場合、Prefab アセットは他のシーンオブジェクト
+    /// （MainGameUI 配下の HUDController / InventoryModelProvider）への参照を保持できないため
+    /// これらは null になる。シーンごとの配線漏れでホットバー連携が黙って死ぬのを防ぐため、
+    /// 未設定なら実行時に探して補完する。
+    ///
+    /// Start ではなく Awake で行うのは、直後の OnEnable がこれらの参照を使って
+    /// イベント購読を行うため（実行順は Awake → OnEnable → Start）。
+    /// </summary>
+    private void Awake()
+    {
+        if (_inventoryModelProvider == null)
+        {
+            _inventoryModelProvider = FindFirstObjectByType<InventoryModelProvider>(FindObjectsInactive.Include);
+
+            if (_inventoryModelProvider == null)
+            {
+                Debug.LogWarning(
+                    $"{nameof(TrapHotbarBridge)}: InventoryModelProvider が見つかりませんでした。" +
+                    "ホットバーの選択が罠に反映されません。",
+                    this
+                );
+            }
+        }
+
+        if (_hudController == null)
+        {
+            // HUD は初期状態で非アクティブな場合があるため、非アクティブも検索対象に含める。
+            _hudController = FindFirstObjectByType<HUDController>(FindObjectsInactive.Include);
+
+            if (_hudController == null)
+            {
+                Debug.LogWarning(
+                    $"{nameof(TrapHotbarBridge)}: HUDController が見つかりませんでした。" +
+                    "ホットバーの選択が罠に反映されません。",
+                    this
+                );
+            }
+        }
+    }
+
     private void OnEnable()
     {
         _subscribedModel = Model;

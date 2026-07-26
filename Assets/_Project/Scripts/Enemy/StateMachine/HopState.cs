@@ -14,8 +14,8 @@ public class HopState : EnemyStateBase
 
     public override void Tick()
     {
-        // õ“G”ÍˆÍŠO‚È‚ç‘Ò‹@ó‘Ô‚Ö–ß‚é
-        if (!Enemy.IsPlayerInRange())
+        // ç´¢æ•µç¯„å›²å¤–ãªã‚‰å¾…æ©ŸçŠ¶æ…‹ã¸æˆ»ã‚‹
+        if (!Enemy.IsActivationTargetInRange())
         {
             Enemy.Behaviour.StopMoveAnimation();
 
@@ -26,14 +26,14 @@ public class HopState : EnemyStateBase
             return;
         }
 
-        // UŒ‚‰Â”\‚È‚çAttackState‚Ö‘JˆÚ
+        // æ”»æ’ƒå¯èƒ½ãªã‚‰AttackStateã¸é·ç§»
         if (Enemy.Behaviour.TryStartAttack())
         {
             return;
         }
 
 
-        // ƒvƒŒƒCƒ„[‚ğ’ÇÕ‚µ‚È‚ª‚çˆÚ“®
+        // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’è¿½è·¡ã—ãªãŒã‚‰ç§»å‹•
         Enemy.Behaviour.DoHopMovement();
     }
 

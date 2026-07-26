@@ -23,6 +23,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     [SerializeField] private float _rigidbodyPushPower = 2.0f;      // 接触した動かせるオブジェクト（デコイ等）を押し出す目標速度（体当たりは少し強め。Inspectorで微調整可）
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
+    public bool IsDead => _isDead;
     public ComboTracker ComboTracker => _comboTracker;
     public EnemyStateMachine StateMachine { get; private set; }
 
@@ -44,7 +45,14 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public LaunchedState LaunchedState { get; private set; }
 
+    // 見た目のルート Transform。残像エフェクト（EnemyAfterimageVFX）が本体モデルの
+    // Renderer をこの配下から拾うために公開する。未設定なら自身の transform を返す。
+    public Transform VisualRoot => _visualRoot != null ? _visualRoot : transform;
+
     public event Action OnDamaged;
+    // プレイヤーが設置したトラップ由来のダメージを受け、かつ生存しているときだけ発火する。
+    // 「トラップを踏んだときだけ」の演出（被弾残像 EnemyAfterimageVFX）が購読する。
+    public event Action OnTrapDamaged;
     public event Action OnDied;
     public static event Action<EnemyController> OnAnyEnemyDied;
 
@@ -54,11 +62,25 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     public ChargeState ChargeState { get; private set; }
     public RestState RestState { get; private set; }
     public StunnedState StunnedState { get; private set; }
+    public DiscoveryPauseState DiscoveryPauseState
+    {
+        get;
+        private set;
+    }
+    public PatrolState PatrolState { get; private set; }
+    public EnemyPatrol Patrol { get; private set; }
 
     private int _currentHp;
     protected CharacterController _characterController;
     protected Transform _playerTransform;
     private ComboTracker _comboTracker;
+    private EnemyElementStatus _elementStatus;
+
+    // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
+    // 敵プレハブごとに参照を持たせるとドリフトするため、静的にキャッシュして単一情報源とする。
+    private static ComboDamageTable _comboDamageTable;
+    // 上記テーブルのアセット名（Resources 直下、拡張子なし）。
+    private const string ComboDamageTableResourceName = "ComboDamageTable";
     protected Vector3 _verticalVelocity;
     private bool _pendingStun = false;
     private float _pendingStunDuration = 0f;
@@ -131,6 +153,11 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         return IsPlayerInRange();
     }
 
+    public virtual bool IsActivationTargetInRange()
+    {
+        return IsTargetInRange();
+    }
+
     public Transform GetCurrentTarget()
     {
         DecoyController decoy = DecoyController.GetNearestActive(transform.position, _detectionRange);
@@ -159,9 +186,33 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         LaunchedState = new LaunchedState(this);
         StunnedState = new StunnedState(this);
+        DiscoveryPauseState =
+            new DiscoveryPauseState(this);
+
+        Patrol = GetComponent<EnemyPatrol>();
+
+        if (Patrol != null)
+        {
+            Patrol.Initialize(this);
+            PatrolState =
+                new PatrolState(this, Patrol);
+        }
 
         SlimeAttackState = new SlimeAttackState(this);
         GolemAttackState = new GolemAttackState(this);
+    }
+
+    public bool TryStartPatrol()
+    {
+        if (Patrol == null ||
+            PatrolState == null ||
+            !Patrol.TryPreparePatrol())
+        {
+            return false;
+        }
+
+        StateMachine.ChangeState(PatrolState);
+        return true;
     }
 
     protected virtual void Awake()
@@ -171,6 +222,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         _comboTracker =
             GetComponent<ComboTracker>();
+
+        // 属性状態の付与・反応判定を行うコンポーネント（任意）。Update 等のホットパスで取得しないようキャッシュする。
+        _elementStatus =
+            GetComponent<EnemyElementStatus>();
 
         _currentHp = _maxHp;
 
@@ -254,27 +309,55 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         ApplyGravityOnly();
     }
 
-    public void TakeDamage(int amount, ElementDefinition element = null)
+    // combo はこのダメージを与えたヒットのコンボ数（1始まり）。
+    // 0（既定）を渡すとコンボ倍率はかからない。コンボと無関係なダメージ源はこの既定を使う。
+    // コンボ倍率と弱点倍率は掛け算で重なる（例：3コンボ×弱点2倍 = 1.7×2 = 3.4倍）。
+    // fromTrap はプレイヤーが設置したトラップ由来のダメージかどうか。true のとき生存していれば
+    // OnTrapDamaged を発火する（被弾残像など「トラップを踏んだとき限定」の演出用）。
+    // スパイクなどトラップ以外のダメージ源は既定の false を使う。
+    public void TakeDamage(int amount, ElementDefinition element = null, int combo = 0, bool fromTrap = false)
     {
         if (_isDead || amount <= 0)
         {
             return;
         }
 
-        int finalDamage =
-            IsWeakTo(element)
-            ? amount * _weaknessMultiplier
-            : amount;
+        float comboMultiplier = GetComboMultiplier(combo);
+        float weaknessMultiplier = IsWeakTo(element) ? _weaknessMultiplier : 1f;
 
-    
+        // 端数は四捨五入。倍率はいずれも1以上のため、finalDamage は元の amount を下回らない。
+        int finalDamage = Mathf.RoundToInt(amount * comboMultiplier * weaknessMultiplier);
+
         _currentHp -= finalDamage;
 
 
         OnDamaged?.Invoke();
 
+        // 属性攻撃の処理は死亡判定より前に行う。
+        // これにより、致死ダメージで敵を倒しきった場合でも属性反応（スコア加算・効果音）が発動する。
+        // また将来「HP0でも即死せず一定時間点滅してから消滅」する仕様にした際、
+        // 死亡演出の開始時点で属性状態が付与済みになる（点滅中に属性状態を反映できる）。
+        // 反応の固定ダメージ／DoT は element を渡さずに TakeDamage を呼ぶため、ここへ再入して二重発火することはない。
+        // Die() は _isDead ガード付きのため、反応のバーストが先に倒しても二重死亡にはならない。
+        if (element != null)
+        {
+            _elementStatus?.ApplyElementalHit(element);
+        }
+
         if (_currentHp <= 0)
         {
             Die();
+            return;
+        }
+
+        // 死亡時は GameObject が破棄されるため、生存している場合のみ被弾アニメーションを再生する。
+        // Behaviour 側が対応していない敵（ChargerBehaviour）では空実装のため何も起きない。
+        Behaviour?.PlayHitAnimation();
+
+        // トラップ被弾かつ生存時のみ、トラップ専用の被弾通知を出す（残像などの起点）。
+        if (fromTrap)
+        {
+            OnTrapDamaged?.Invoke();
         }
     }
 
@@ -313,6 +396,33 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     public void StopMovement()
     {
         _currentChargeSpeed = 0f;
+    }
+
+    // 指定コンボ数に対応するダメージ倍率を返す。
+    // combo が0以下（コンボ情報なし）のときは等倍。テーブル未設定時も等倍にフォールバックする。
+    private float GetComboMultiplier(int combo)
+    {
+        if (combo <= 0)
+        {
+            return 1f;
+        }
+
+        if (_comboDamageTable == null)
+        {
+            _comboDamageTable = Resources.Load<ComboDamageTable>(ComboDamageTableResourceName);
+
+            if (_comboDamageTable == null)
+            {
+                Debug.LogWarning(
+                    $"[EnemyController] Resources/{ComboDamageTableResourceName} が見つからないため、" +
+                    "コンボによるダメージ倍率を適用しません（等倍で処理します）。"
+                );
+
+                return 1f;
+            }
+        }
+
+        return _comboDamageTable.GetMultiplier(combo);
     }
 
     private bool IsWeakTo(ElementDefinition element)
@@ -439,6 +549,32 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         StateMachine.ChangeState(
             StunnedState
         );
+    }
+
+    /// <summary>
+    /// 吹っ飛び中であっても、その場で即座に拘束する。
+    ///
+    /// 通常の <see cref="ApplyStun"/> は吹っ飛び中の敵に対してスタンを予約扱いにし、
+    /// 着地してから拘束する。これは「吹っ飛ばして、落ちた先で目を回す」表現のためだが、
+    /// トラバサミのように「触れた位置で捕らえる」トラップでは、
+    /// ワープでトラップ中央へ寄せても飛行が継続して位置を上書きしてしまう。
+    ///
+    /// そのため、飛行を打ち切って現在位置で拘束する経路を用意する。
+    /// 呼び出し側はこの直前に敵を目的の位置へワープさせておくこと。
+    /// </summary>
+    public void StunAtCurrentPosition(float duration)
+    {
+        // 着地時にもう一度拘束されないよう、予約済みスタンを破棄する
+        _pendingStun = false;
+        _pendingStunDuration = 0f;
+
+        // 吹っ飛びの移動処理と残存速度を打ち切る。
+        // これを消さないと、拘束中の重力適用で残った上方向の速度が効いて
+        // ワープさせた位置から浮き上がってしまう
+        _currentMovement = null;
+        _verticalVelocity = Vector3.zero;
+
+        ForceStun(duration);
     }
 
     public void ReserveStun(float duration)

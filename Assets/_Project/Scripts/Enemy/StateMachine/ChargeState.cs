@@ -23,6 +23,12 @@ public class ChargeState : EnemyStateBase
             return;
         }
 
+        if (Enemy.Behaviour is
+            IChargeStatePresentation presentation)
+        {
+            presentation.BeginChargePresentation();
+        }
+
         Enemy.ResetChargeHitWall();
     }
 
@@ -40,5 +46,10 @@ public class ChargeState : EnemyStateBase
 
     public override void Exit()
     {
+        if (Enemy.Behaviour is
+            IChargeStatePresentation presentation)
+        {
+            presentation.EndChargePresentation();
+        }
     }
 }

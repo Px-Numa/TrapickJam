@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9a0271dc8d62e649a60a2c5927ed235, type: 3}
+  m_Name: EnemyAfterimageSettings
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAfterimageSettings
+  _material: {fileID: 2100000, guid: bffd6163af0ec1f4790c124616d1e36d, type: 2}
+  _color: {r: 0.3, g: 0.8, b: 1, a: 0.5}
+  _startAlpha: 0.5
+  _spawnCount: 3
+  _spawnInterval: 0.102
+  _fadeDuration: 0.8

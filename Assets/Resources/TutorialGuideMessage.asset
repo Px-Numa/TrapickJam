@@ -15,5 +15,5 @@ MonoBehaviour:
   _displayMode: 1
   _charactersPerSecond: 40
   _hintDisplaySeconds: 4
-  _characterImage: {fileID: 2800000, guid: 9e11aabe6478d8e4ca822ba25be51c54, type: 3}
+  _characterImage: {fileID: 2800000, guid: 23bd4a726539d484680827e38cd87560, type: 3}
   _pages: []

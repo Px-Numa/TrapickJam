@@ -21,6 +21,16 @@ public sealed class MessagePage
     public string Speaker => _speaker;
     public string Text => _text;
     public Texture2D CharacterImageOverride => _characterImageOverride;
+
+    public static MessagePage Create(string speaker, string text, Texture2D characterImageOverride = null)
+    {
+        return new MessagePage
+        {
+            _speaker = speaker,
+            _text = text,
+            _characterImageOverride = characterImageOverride
+        };
+    }
 }
 
 [CreateAssetMenu(
@@ -30,7 +40,7 @@ public sealed class MessageSequence : ScriptableObject
 {
     [SerializeField] private MessageDisplayMode _displayMode = MessageDisplayMode.Conversation;
     [Min(1.0f)]
-    [SerializeField] private float _charactersPerSecond = 40.0f;
+    [SerializeField] private float _charactersPerSecond = 30.0f;
     [Min(0.1f)]
     [SerializeField] private float _hintDisplaySeconds = 4.0f;
     // 会話全体で使う基本画像。ページ側の上書きがある場合はそちらを優先する。
@@ -42,6 +52,24 @@ public sealed class MessageSequence : ScriptableObject
     public float HintDisplaySeconds => _hintDisplaySeconds;
     public Texture2D CharacterImage => _characterImage;
     public IReadOnlyList<MessagePage> Pages => _pages;
+
+    public static MessageSequence CreateRuntime(
+        string name,
+        MessageDisplayMode displayMode,
+        Texture2D characterImage,
+        float charactersPerSecond,
+        float hintDisplaySeconds,
+        IEnumerable<MessagePage> pages)
+    {
+        MessageSequence sequence = CreateInstance<MessageSequence>();
+        sequence.name = name;
+        sequence._displayMode = displayMode;
+        sequence._characterImage = characterImage;
+        sequence._charactersPerSecond = Mathf.Max(1f, charactersPerSecond);
+        sequence._hintDisplaySeconds = Mathf.Max(0.1f, hintDisplaySeconds);
+        sequence._pages = new List<MessagePage>(pages ?? Array.Empty<MessagePage>());
+        return sequence;
+    }
 
     public Texture2D GetCharacterImage(MessagePage page)
     {

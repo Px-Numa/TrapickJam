@@ -6,15 +6,42 @@ using UnityEngine.UI;
 public static class TutorialSceneBootstrap
 {
     private const string TutorialSceneName = "TutorialScene";
+    private const string TutorialStageAssetsName = "TutorialStageAssets";
+    private const string ArrowTrapName = "ArrowTrap";
+    private const string BombTrapName = "BombTrap";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterSceneLoaded()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Install()
+    private static void InstallAfterInitialSceneLoad()
+    {
+        InstallForActiveScene();
+    }
+
+    private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name != TutorialSceneName)
+        {
+            return;
+        }
+
+        InstallForActiveScene();
+    }
+
+    private static void InstallForActiveScene()
     {
         if (SceneManager.GetActiveScene().name != TutorialSceneName
             || Object.FindFirstObjectByType<TutorialController>() != null)
         {
             return;
         }
+
+        EnsureMessageManager();
 
         PlayerMovement player = Object.FindFirstObjectByType<PlayerMovement>();
         TrapPlacementController trapPlacement = Object.FindFirstObjectByType<TrapPlacementController>();
@@ -23,8 +50,17 @@ public static class TutorialSceneBootstrap
         UIController uiController = Object.FindFirstObjectByType<UIController>(FindObjectsInactive.Include);
         InventoryWindow inventoryWindow = Object.FindFirstObjectByType<InventoryWindow>(FindObjectsInactive.Include);
         UIWindowManager uiWindowManager = Object.FindFirstObjectByType<UIWindowManager>(FindObjectsInactive.Include);
+        DecoySpawner decoySpawner = Object.FindFirstObjectByType<DecoySpawner>(FindObjectsInactive.Include);
+        TopDownCameraController cameraController = Camera.main != null
+            ? Camera.main.GetComponent<TopDownCameraController>()
+            : Object.FindFirstObjectByType<TopDownCameraController>(FindObjectsInactive.Include);
 
-        if (player == null || trapPlacement == null || hud == null || inventoryProvider == null || uiController == null)
+        if (player == null
+            || trapPlacement == null
+            || hud == null
+            || inventoryProvider == null
+            || uiController == null
+            || decoySpawner == null)
         {
             Debug.LogError("TutorialScene is missing a required FuseScene system.");
             return;
@@ -32,19 +68,27 @@ public static class TutorialSceneBootstrap
 
         InventoryModel inventory = inventoryProvider.Model;
         ApplyInventoryBackgroundAlpha(uiController, 0.23529412f);
-        TrapInstance arrowPrefab = FindTrapPrefab(inventory, TrapInstance.TrapCategory.Move);
-        TrapInstance bombPrefab = FindTrapPrefab(inventory, TrapInstance.TrapCategory.Finish);
+        TutorialStageAssets tutorialAssets = Resources.Load<TutorialStageAssets>(TutorialStageAssetsName);
+        TrapInstance arrowPrefab = tutorialAssets != null && tutorialAssets.ArrowPrefab != null
+            ? tutorialAssets.ArrowPrefab
+            : FindTrapPrefab(inventory, ArrowTrapName, TrapInstance.TrapCategory.Move);
+        TrapInstance bombPrefab = tutorialAssets != null && tutorialAssets.BombPrefab != null
+            ? tutorialAssets.BombPrefab
+            : FindTrapPrefab(inventory, BombTrapName, TrapInstance.TrapCategory.Finish);
+        TrapInstance[] finishDropPrefabs = tutorialAssets != null && tutorialAssets.FinishDropPrefabs != null && tutorialAssets.FinishDropPrefabs.Length > 0
+            ? tutorialAssets.FinishDropPrefabs
+            : new[] { arrowPrefab, bombPrefab }.Where(trap => trap != null).Distinct().ToArray();
         EnemyController[] enemies = Object.FindObjectsByType<EnemyController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        EnemyController enemyTemplate = enemies.FirstOrDefault(enemy => enemy.name == "Enemy") ?? enemies.FirstOrDefault();
-        TrapDropPickup dropPickupPrefab = enemies
-            .Select(enemy => enemy.GetComponent<EnemyTrapDropper>())
-            .Where(dropper => dropper != null)
-            .Select(dropper => dropper.DropPickupPrefab)
-            .FirstOrDefault(prefab => prefab != null);
+        EnemyController enemyTemplate = tutorialAssets != null && tutorialAssets.SlimeEnemyPrefab != null
+            ? tutorialAssets.SlimeEnemyPrefab
+            : FindSlimeTemplate(enemies);
+        TrapDropPickup dropPickupPrefab = tutorialAssets != null && tutorialAssets.DropPickupPrefab != null
+            ? tutorialAssets.DropPickupPrefab
+            : FindDropPickupPrefab(enemies);
 
         if (arrowPrefab == null || bombPrefab == null || enemyTemplate == null || dropPickupPrefab == null)
         {
-            Debug.LogError("TutorialScene could not resolve trap or enemy prefab references from FuseScene.");
+            Debug.LogError("TutorialScene could not resolve ArrowTrap, BombTrap, Slime enemy, or drop pickup references.");
             return;
         }
 
@@ -62,7 +106,7 @@ public static class TutorialSceneBootstrap
             FindObjectsInactive.Include,
             FindObjectsSortMode.None);
         MessageSequence guideMessage = Resources.Load<MessageSequence>("TutorialGuideMessage");
-        Texture ihoneImage = guideMessage != null ? guideMessage.CharacterImage : null;
+        Texture2D ihoneImage = guideMessage != null ? guideMessage.CharacterImage : null;
 
         foreach (MessageSequencePlayer sequencePlayer in sequencePlayers)
         {
@@ -70,8 +114,10 @@ public static class TutorialSceneBootstrap
         }
 
         GameObject root = new("TutorialSystem");
+        InstallMessageHudPresenter(uiController, hud);
 
         Transform movementStart = CreatePose(root.transform, "MovementPlayerStart", new Vector3(0f, 0f, 30f), Vector3.forward);
+        Transform guideSlimeSpawn = CreatePose(root.transform, "GuideSlimeSpawn", new Vector3(0f, 0f, 42f), Vector3.back);
 
         TrapPlacementZone basicZone = CreateZone(
             root.transform,
@@ -97,6 +143,8 @@ public static class TutorialSceneBootstrap
 
         Transform singleEnemySpawn = CreatePose(root.transform, "SingleEnemySpawn", new Vector3(0f, 0f, 43f), Vector3.back);
         Transform singleEnemyGoal = CreatePose(root.transform, "SingleEnemyGoal", new Vector3(0f, 0f, 32f), Vector3.back);
+        Transform decoyEnemySpawnLeft = CreatePose(root.transform, "DecoyEnemySpawnLeft", new Vector3(-5f, 0f, 34f), Vector3.right);
+        Transform decoyEnemySpawnRight = CreatePose(root.transform, "DecoyEnemySpawnRight", new Vector3(5f, 0f, 34f), Vector3.left);
         Transform comboEnemySpawn = CreatePose(root.transform, "ComboEnemySpawn", new Vector3(10f, 0f, 44.5f), Vector3.forward);
         Transform comboEnemyGoal = CreatePose(root.transform, "ComboEnemyGoal", new Vector3(10f, 0f, 52f), Vector3.forward);
         GameObject exitGate = CreateExitGate(root.transform);
@@ -105,6 +153,7 @@ public static class TutorialSceneBootstrap
         TutorialHintView hintView = hintObject.AddComponent<TutorialHintView>();
         hintView.SetCharacterImage(ihoneImage);
         TutorialController controller = root.AddComponent<TutorialController>();
+        controller.ApplyDialogueOverrides(tutorialAssets);
         controller.Configure(
             player,
             trapPlacement,
@@ -112,16 +161,23 @@ public static class TutorialSceneBootstrap
             inventoryProvider,
             uiWindowManager,
             inventoryWindow,
+            decoySpawner,
+            cameraController,
             hintView,
+            ihoneImage,
             arrowPrefab,
             bombPrefab,
+            finishDropPrefabs,
             enemyTemplate,
             dropPickupPrefab,
             movementStart,
+            guideSlimeSpawn,
             basicZone,
             singleZone,
             comboZone,
             comboFinish,
+            decoyEnemySpawnLeft,
+            decoyEnemySpawnRight,
             singleEnemySpawn,
             singleEnemyGoal,
             comboEnemySpawn,
@@ -130,25 +186,95 @@ public static class TutorialSceneBootstrap
             enemies);
     }
 
-    private static TrapInstance FindTrapPrefab(InventoryModel inventory, TrapInstance.TrapCategory category)
+    private static void EnsureMessageManager()
     {
-        foreach (TrapSlot slot in inventory.HotbarSlots)
+        if (MessageManager.Instance != null
+            || Object.FindFirstObjectByType<MessageManager>(FindObjectsInactive.Include) != null)
         {
-            if (slot.TrapPrefab != null && slot.TrapPrefab.Category == category)
+            return;
+        }
+
+        new GameObject(nameof(MessageManager)).AddComponent<MessageManager>();
+    }
+
+    private static void InstallMessageHudPresenter(UIController uiController, HUDController hud)
+    {
+        Canvas hudCanvas = hud.GetComponentInParent<Canvas>();
+        GameObject host = hudCanvas != null ? hudCanvas.gameObject : uiController.gameObject;
+        UISlideHider slideHider = Object.FindFirstObjectByType<UISlideHider>(FindObjectsInactive.Include);
+
+        if (slideHider == null)
+        {
+            slideHider = host.GetComponent<UISlideHider>();
+        }
+
+        if (slideHider == null)
+        {
+            // Fallback for scenes without the result HUD hider: move only the HUD canvas top-level groups.
+            slideHider = host.AddComponent<UISlideHider>();
+            slideHider.SetCollectRecursively(false);
+        }
+
+        TutorialMessageHudPresenter presenter = host.GetComponent<TutorialMessageHudPresenter>();
+
+        if (presenter == null)
+        {
+            presenter = host.AddComponent<TutorialMessageHudPresenter>();
+        }
+
+        presenter.Configure(slideHider);
+    }
+
+    private static TrapInstance FindTrapPrefab(
+        InventoryModel inventory,
+        string requiredName,
+        TrapInstance.TrapCategory category)
+    {
+        TrapInstance fallback = null;
+
+        foreach (TrapSlot slot in inventory.HotbarSlots.Concat(inventory.InventorySlots))
+        {
+            TrapInstance prefab = slot.TrapPrefab;
+
+            if (prefab == null || prefab.Category != category)
             {
-                return slot.TrapPrefab;
+                continue;
+            }
+
+            fallback ??= prefab;
+
+            if (IsNamedTrap(prefab, requiredName))
+            {
+                return prefab;
             }
         }
 
-        foreach (TrapSlot slot in inventory.InventorySlots)
-        {
-            if (slot.TrapPrefab != null && slot.TrapPrefab.Category == category)
-            {
-                return slot.TrapPrefab;
-            }
-        }
+        return fallback;
+    }
 
-        return null;
+    private static bool IsNamedTrap(TrapInstance prefab, string requiredName)
+    {
+        string rootName = prefab.transform.root.name;
+        string displayName = prefab.DisplayName ?? string.Empty;
+
+        return rootName.Contains(requiredName, System.StringComparison.OrdinalIgnoreCase)
+            || prefab.name.Contains(requiredName, System.StringComparison.OrdinalIgnoreCase)
+            || displayName.Contains(requiredName, System.StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static EnemyController FindSlimeTemplate(EnemyController[] enemies)
+    {
+        return enemies.FirstOrDefault(enemy => enemy != null && enemy.GetComponent<SlimeBehaviour>() != null);
+    }
+
+    private static TrapDropPickup FindDropPickupPrefab(EnemyController[] enemies)
+    {
+        return enemies
+            .Where(enemy => enemy != null)
+            .Select(enemy => enemy.GetComponent<EnemyTrapDropper>())
+            .Where(dropper => dropper != null)
+            .Select(dropper => dropper.DropPickupPrefab)
+            .FirstOrDefault(prefab => prefab != null);
     }
 
     private static TrapPlacementZone CreateZone(

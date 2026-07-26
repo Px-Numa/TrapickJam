@@ -1,6 +1,7 @@
 public enum TutorialStep
 {
     Movement,
+    Decoy,
     TrapBasics,
     SingleAttack,
     ComboAttack,
