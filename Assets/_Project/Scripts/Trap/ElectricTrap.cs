@@ -1,11 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(SphereCollider))]
 public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
 {
-    private enum State { Idle, Charging, Discharging, Cooldown }
+    private enum State { Idle, Charging, Discharging, Cooldown, Ready }
 
     [Header("Detection")]
     [SerializeField, Min(0.1f)] private float _detectionRadius = 3f;
@@ -16,6 +17,7 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
     [SerializeField, Min(0f)] private float _chargeDuration = 0.65f;
     [SerializeField, Min(0f)] private float _dischargeDuration = 0.35f;
     [SerializeField, Min(0.1f)] private float _cooldownDuration = 5f;
+    [SerializeField, Min(0f)] private float _readyDuration = 0.8f;
 
     [Header("Normal hit")]
     [SerializeField, Min(0)] private int _damage = 18;
@@ -31,19 +33,20 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
     [Header("Visuals")]
     [SerializeField] private Animator _animator;
     [SerializeField, Min(0.01f)] private float _chargeAnimationReferenceDuration = 0.65f;
-    [SerializeField] private Transform _rotationRing;
-    [SerializeField] private Transform _electrodes;
     [SerializeField] private ParticleSystem _normalDischargeEffect;
     [SerializeField] private ParticleSystem _waterDischargeEffect;
     [SerializeField] private Light _warningLight;
     [SerializeField] private Color _readyColor = new Color(0.1f, 0.65f, 1f);
     [SerializeField] private Color _cooldownColor = new Color(1f, 0.25f, 0.03f);
 
-    [Header("Charge Gauge")]
-    [SerializeField] private CircularProgressGauge _chargeGaugePrefab;
-    [SerializeField] private Transform _chargeGaugeTarget;
-    [SerializeField] private CircularProgressGaugeStyle _chargeGaugeStyle =
-        CircularProgressGaugeStyle.ElectricCharge();
+    [Header("Cooldown Gauge")]
+    [FormerlySerializedAs("_chargeGaugePrefab")]
+    [SerializeField] private CircularProgressGauge _cooldownGaugePrefab;
+    [FormerlySerializedAs("_chargeGaugeTarget")]
+    [SerializeField] private Transform _cooldownGaugeTarget;
+    [FormerlySerializedAs("_chargeGaugeStyle")]
+    [SerializeField] private CircularProgressGaugeStyle _cooldownGaugeStyle =
+        CircularProgressGaugeStyle.ElectricCooldown();
 
     private static readonly int StateHash = Animator.StringToHash("State");
     private readonly Collider[] _overlaps = new Collider[64];
@@ -55,10 +58,7 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
     private State _state;
     private bool _armed;
     private Coroutine _cycle;
-    private CircularProgressGauge _chargeGauge;
-    private Vector3 _electrodesBaseScale = Vector3.one;
-    private float _stateElapsed;
-    private float _visualRotation;
+    private CircularProgressGauge _cooldownGauge;
     private float _nextDetectionTime;
     private LineRenderer _detectionRangeVisual;
 
@@ -73,24 +73,17 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
         // Prefabs without the common placement-delay component must be ready immediately.
         // When TrapArmingState exists it explicitly enables this trap after its delay.
         _armed = GetComponent<TrapArmingState>() == null;
-        ResolveAnimatedParts();
         CreateDetectionRangeVisual();
         SetState(State.Idle);
     }
 
     private void Update()
     {
-        _stateElapsed += Time.deltaTime;
         if (IsReady && Time.time >= _nextDetectionTime)
         {
             _nextDetectionTime = Time.time + 0.1f;
             DetectAlreadyOverlappingEnemy();
         }
-    }
-
-    private void LateUpdate()
-    {
-        AnimateParts();
     }
 
     private void OnValidate()
@@ -138,26 +131,27 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
     private IEnumerator ActivationCycle()
     {
         SetState(State.Charging);
-        StartChargeGauge();
-
-        float elapsed = 0f;
-        float duration = Mathf.Max(0.01f, _chargeDuration);
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            _chargeGauge?.SetProgress(elapsed / duration);
-            yield return null;
-        }
+        yield return new WaitForSeconds(_chargeDuration);
 
         bool hasWetTarget = CollectTargetsAndCheckWet();
-        CompleteChargeGauge();
         SetState(State.Discharging, hasWetTarget);
         ApplyDischarge();
         yield return new WaitForSeconds(_dischargeDuration);
 
         SetState(State.Cooldown);
-        yield return new WaitForSeconds(_cooldownDuration);
+        StartCooldownGauge();
+        float elapsed = 0f;
+        float duration = Mathf.Max(0.01f, _cooldownDuration);
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            _cooldownGauge?.SetProgress(elapsed / duration);
+            yield return null;
+        }
+        CompleteCooldownGauge();
 
+        SetState(State.Ready);
+        yield return new WaitForSeconds(_readyDuration);
         SetState(State.Idle);
         _cycle = null;
         DetectAlreadyOverlappingEnemy();
@@ -324,7 +318,6 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
     private void SetState(State state, bool waterDischarge = false)
     {
         _state = state;
-        _stateElapsed = 0f;
         bool pickupBlocked = state != State.Idle;
         _trapInstance?.SetPickupBlocked(pickupBlocked);
         if (_animator != null)
@@ -334,9 +327,17 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
             {
                 animatorState = waterDischarge ? 3 : 2;
             }
+            else if (state == State.Cooldown)
+            {
+                animatorState = 4;
+            }
+            else if (state == State.Ready)
+            {
+                animatorState = 5;
+            }
             else
             {
-                animatorState = state == State.Cooldown ? 4 : (int)state;
+                animatorState = (int)state;
             }
             _animator.speed = state == State.Charging
                 ? Mathf.Max(0.01f, _chargeAnimationReferenceDuration) / Mathf.Max(0.01f, _chargeDuration)
@@ -411,69 +412,6 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
         _detectionRangeVisual.endColor = color;
     }
 
-    private void ResolveAnimatedParts()
-    {
-        Transform model = transform.Find("ElectricTrapModel");
-        if (model == null)
-        {
-            return;
-        }
-
-        if (_rotationRing == null)
-        {
-            _rotationRing = model.Find("RotationRing");
-        }
-        if (_electrodes == null)
-        {
-            _electrodes = model.Find("Electrodes");
-        }
-        if (_electrodes != null)
-        {
-            _electrodesBaseScale = _electrodes.localScale;
-        }
-    }
-
-    private void AnimateParts()
-    {
-        if (_rotationRing == null || _electrodes == null)
-        {
-            ResolveAnimatedParts();
-        }
-
-        float speed;
-        float pulse;
-        switch (_state)
-        {
-            case State.Charging:
-                float chargeT = Mathf.Clamp01(_stateElapsed / Mathf.Max(0.01f, _chargeDuration));
-                speed = Mathf.Lerp(120f, 720f, chargeT);
-                pulse = 1f + Mathf.Sin(_stateElapsed * Mathf.Lerp(10f, 32f, chargeT)) * (0.04f + chargeT * 0.12f);
-                break;
-            case State.Discharging:
-                speed = 1080f;
-                pulse = 1.25f + Mathf.Sin(_stateElapsed * 48f) * 0.12f;
-                break;
-            case State.Cooldown:
-                speed = 25f;
-                pulse = 0.88f + Mathf.Sin(_stateElapsed * 4f) * 0.025f;
-                break;
-            default:
-                speed = 45f;
-                pulse = 1f + Mathf.Sin(_stateElapsed * 3f) * 0.025f;
-                break;
-        }
-
-        _visualRotation = Mathf.Repeat(_visualRotation + speed * Time.deltaTime, 360f);
-        if (_rotationRing != null)
-        {
-            _rotationRing.localRotation = Quaternion.Euler(0f, _visualRotation, 0f);
-        }
-        if (_electrodes != null)
-        {
-            _electrodes.localScale = _electrodesBaseScale * pulse;
-        }
-    }
-
     private void OnDisable()
     {
         if (_cycle != null)
@@ -481,7 +419,7 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
             StopCoroutine(_cycle);
             _cycle = null;
         }
-        CancelChargeGauge();
+        CancelCooldownGauge();
         SetState(State.Idle);
     }
 
@@ -493,36 +431,37 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
         }
     }
 
-    private void StartChargeGauge()
+    private void StartCooldownGauge()
     {
-        CancelChargeGauge();
-        Transform target = _chargeGaugeTarget != null ? _chargeGaugeTarget : transform;
-        if (_chargeGaugeStyle == null)
+        CancelCooldownGauge();
+        Transform target = _cooldownGaugeTarget != null ? _cooldownGaugeTarget : transform;
+        if (_cooldownGaugeStyle == null)
         {
-            _chargeGaugeStyle = CircularProgressGaugeStyle.ElectricCharge();
+            _cooldownGaugeStyle = CircularProgressGaugeStyle.ElectricCooldown();
         }
-        _chargeGaugeStyle.EnsureMinimumVisibility(1.2f, 104f);
-        _chargeGauge = CircularProgressGauge.Create(target, _chargeGaugeStyle, _chargeGaugePrefab);
+        _cooldownGaugeStyle.EnsureMinimumVisibility(1.2f, 104f);
+        _cooldownGauge = CircularProgressGauge.Create(
+            target, _cooldownGaugeStyle, _cooldownGaugePrefab);
     }
 
-    private void CompleteChargeGauge()
+    private void CompleteCooldownGauge()
     {
-        if (_chargeGauge == null)
+        if (_cooldownGauge == null)
         {
             return;
         }
-        _chargeGauge.Complete();
-        _chargeGauge = null;
+        _cooldownGauge.Complete();
+        _cooldownGauge = null;
     }
 
-    private void CancelChargeGauge()
+    private void CancelCooldownGauge()
     {
-        if (_chargeGauge == null)
+        if (_cooldownGauge == null)
         {
             return;
         }
-        _chargeGauge.Cancel();
-        _chargeGauge = null;
+        _cooldownGauge.Cancel();
+        _cooldownGauge = null;
     }
 
     private void OnDrawGizmosSelected()
