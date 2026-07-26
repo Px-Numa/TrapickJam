@@ -6,6 +6,7 @@ using UnityEngine.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using DG.Tweening;
+using TMPro;
 
 /// <summary>
 /// リザルト画面を管理するクラス。
@@ -23,6 +24,11 @@ public class ResultWindow : UIWindowBase
     [SerializeField] private AudioClip _cheers; //歓声
     [SerializeField] private AudioClip _applause; //拍手
     [SerializeField] private RectTransform _gameClearText;
+    [Header("リザルト項目")]
+    [SerializeField] private TMP_Text _score;
+    [SerializeField] private TMP_Text _maxConbo;
+    [SerializeField] private TMP_Text _nDefeatedEnemies;
+    [SerializeField] private TMP_Text _clearTime;
 
     DepthOfField dof;
     private IDisposable _gameplayLockToken;
@@ -117,10 +123,15 @@ public class ResultWindow : UIWindowBase
                                 .SetUpdate(true);
 
         GameplayResultSnapshot result = GameplayResultTracker.Instance.CurrentResult;
-        var totalScore = result.TotalScore;
-        var maxCombo = result.MaxCombo;
-        var defeatedEnemies = result.DefeatedEnemyCount;
-        var clearTime = result.ClearTime;
+        _score.text = result.TotalScore.ToString();
+        _maxConbo.text = result.MaxCombo.ToString();
+        _nDefeatedEnemies.text = result.DefeatedEnemyCount.ToString();
+
+        float clearSeconds = result.ClearTime;
+        TimeSpan ts = TimeSpan.FromSeconds(clearSeconds);
+        float fractional = clearSeconds - Mathf.Floor(clearSeconds);
+        int fractional2Digits = Mathf.FloorToInt(fractional * 100f);
+        _clearTime.text = $"{ts.Hours:00}:{ts.Minutes:00}:{ts.Seconds:00}:{fractional2Digits:00}";
 
         _enabled = true;
 
