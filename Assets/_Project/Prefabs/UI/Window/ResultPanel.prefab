@@ -225,7 +225,7 @@ MonoBehaviour:
   _resultDisplay: {fileID: 1272531846098501139}
   _volume: {fileID: 5056565216041545562}
   _hider: {fileID: 0}
-  _clearBgm: {fileID: 8300000, guid: 3c581a0fe1cb11748b9fb708d6586aa1, type: 3}
+  _clearBgm: {fileID: 8300000, guid: 2f42549280fbb014f8c1dbab0db52eaf, type: 3}
   _effect: {fileID: 6410185620625072601}
   _ping: {fileID: 8300000, guid: fcaa2c527416b494bbae602627845087, type: 3}
   _cheers: {fileID: 8300000, guid: 6d6620d935d2cd6438c17301fc2f31e3, type: 3}
