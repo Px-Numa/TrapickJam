@@ -33,6 +33,10 @@ public class PlayerMovement : MonoBehaviour
     private bool _isMoveCommitted;
     // 向き直り中の入力継続時間（タメ計測用、秒）。
     private float _turnHoldTimer;
+    private Vector3 _knockbackDirection;
+    private float _knockbackSpeed;
+    private float _knockbackDeceleration;
+    private float _knockbackRemainingTime;
 
     private const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
@@ -48,6 +52,17 @@ public class PlayerMovement : MonoBehaviour
 
     public Vector3 MoveDirection { get; private set; }
     public Vector3 LastMoveDirection { get; private set; } = Vector3.forward;
+
+    public void ForceIdle()
+    {
+        MoveDirection = Vector3.zero;
+        ResetInputState();
+
+        if (_animator != null)
+        {
+            _animator.SetBool(IsMovingHash, false);
+        }
+    }
 
     private void Awake()
     {
@@ -71,6 +86,12 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (_knockbackRemainingTime > 0f)
+        {
+            DoKnockbackMovement();
+            return;
+        }
+
         if (GameplayLock.IsLocked)
         {
             MoveDirection = Vector3.zero;
@@ -175,6 +196,86 @@ public class PlayerMovement : MonoBehaviour
                 // 旋回中は歩行モーションを流し、棒立ち回転を防ぐ。向き切ったら Idle。
                 _animator.SetBool(IsMovingHash, stillTurning);
             }
+        }
+    }
+
+    /// <summary>
+    /// CharacterControllerの衝突判定を保ったまま、指定方向へ減速しながら押し出す。
+    /// 被弾中の操作ロックより優先し、衝撃波を受けた直後にも移動が止まらないようにする。
+    /// </summary>
+    public void ApplyKnockback(
+        Vector3 direction,
+        float distance,
+        float duration)
+    {
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude <=
+                MoveInputThresholdSqr ||
+            distance <= 0f ||
+            duration <= 0f)
+        {
+            return;
+        }
+
+        _knockbackDirection = direction.normalized;
+        _knockbackRemainingTime = duration;
+        _knockbackSpeed =
+            2f * distance / duration;
+        _knockbackDeceleration =
+            _knockbackSpeed / duration;
+
+        ResetInputState();
+        MoveDirection = Vector3.zero;
+
+        if (_animator != null)
+        {
+            _animator.SetBool(IsMovingHash, false);
+        }
+    }
+
+    private void DoKnockbackMovement()
+    {
+        float deltaTime =
+            Mathf.Min(
+                Time.deltaTime,
+                _knockbackRemainingTime
+            );
+
+        if (_characterController.isGrounded &&
+            _verticalVelocity.y < 0f)
+        {
+            _verticalVelocity.y = GroundedGravity;
+        }
+
+        _verticalVelocity.y += Gravity * deltaTime;
+
+        float nextSpeed =
+            Mathf.Max(
+                0f,
+                _knockbackSpeed -
+                _knockbackDeceleration *
+                deltaTime
+            );
+        float horizontalDistance =
+            (_knockbackSpeed + nextSpeed) *
+            0.5f *
+            deltaTime;
+
+        Vector3 displacement =
+            _knockbackDirection *
+            horizontalDistance +
+            _verticalVelocity * deltaTime;
+
+        _characterController.Move(displacement);
+
+        _knockbackSpeed = nextSpeed;
+        _knockbackRemainingTime -= deltaTime;
+
+        if (_knockbackRemainingTime <= 0f)
+        {
+            _knockbackRemainingTime = 0f;
+            _knockbackSpeed = 0f;
         }
     }
 

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System;
 
 /// <summary>
 /// プレイヤーに付与し、Qキーでプレイヤーの目の前にデコイ（おとり人形）を生成する。
@@ -10,6 +11,10 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class DecoySpawner : MonoBehaviour
 {
+    public event Action<DecoyController> DecoySpawned;
+    public Func<Vector3, bool> AdditionalSpawnValidator { get; set; }
+    public Func<Vector3> SpawnPositionOverride { get; set; }
+
     [Header("References")]
     // プレイヤーの移動コンポーネント。前方向（LastMoveDirection）と基準位置の取得に使う。
     [SerializeField] private PlayerMovement _playerMovement;
@@ -48,7 +53,7 @@ public class DecoySpawner : MonoBehaviour
 
             if (_playerMovement == null)
             {
-                _playerMovement = Object.FindFirstObjectByType<PlayerMovement>();
+                _playerMovement = UnityEngine.Object.FindFirstObjectByType<PlayerMovement>();
             }
 
             if (_playerMovement == null)
@@ -105,10 +110,17 @@ public class DecoySpawner : MonoBehaviour
         }
 
         Vector3 forward = GetForwardDirection();
-        Vector3 candidatePosition = _playerMovement.transform.position + forward * _spawnDistance;
+        Vector3 candidatePosition = SpawnPositionOverride != null
+            ? SpawnPositionOverride.Invoke()
+            : _playerMovement.transform.position + forward * _spawnDistance;
 
         // 候補位置の真上から地面へレイを下ろし、接地点に生成する。地面が無ければ生成しない。
         if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
+        {
+            return;
+        }
+
+        if (AdditionalSpawnValidator != null && !AdditionalSpawnValidator(groundPoint))
         {
             return;
         }
@@ -123,6 +135,7 @@ public class DecoySpawner : MonoBehaviour
 
         // 消滅を検知してクールダウンを開始する。
         _activeDecoy.OnDied += HandleDecoyDied;
+        DecoySpawned?.Invoke(_activeDecoy);
     }
 
     // 生成したデコイを、コライダーの下端が接地点の高さ（groundY）に乗るよう持ち上げる。
@@ -208,6 +221,9 @@ public class DecoySpawner : MonoBehaviour
 
     private void OnDestroy()
     {
+        AdditionalSpawnValidator = null;
+        SpawnPositionOverride = null;
+
         // 購読の解除漏れを防ぐ。
         if (_activeDecoy != null)
         {

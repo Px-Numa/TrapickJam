@@ -80,20 +80,15 @@ internal static class MagicPunchTrapSetup
 
         TrapInstance instance = root.AddComponent<TrapInstance>();
         MagicPunchTrap trap = root.AddComponent<MagicPunchTrap>();
-        TrapArmingState armingState = root.AddComponent<TrapArmingState>();
 
         SerializedObject instanceData = new SerializedObject(instance);
         instanceData.FindProperty("_displayName").stringValue = "魔法拳トラップ";
         instanceData.FindProperty("_halfExtents").vector3Value = new Vector3(1.4f, 1.4f, 0.14f);
-        instanceData.FindProperty("_category").enumValueIndex = (int)TrapInstance.TrapCategory.Finish;
+        instanceData.FindProperty("_category").enumValueIndex = (int)TrapInstance.TrapCategory.Move;
         instanceData.FindProperty("_placementSurface").enumValueIndex = (int)TrapInstance.PlacementSurface.Wall;
-        instanceData.FindProperty("_overview").stringValue = "壁の魔法陣から高威力の拳を放ち、敵を壁の反対方向へ吹き飛ばす。";
+        instanceData.FindProperty("_overview").stringValue = "壁の魔法陣から拳を放ち、敵を壁の反対方向へ吹き飛ばす。";
         instanceData.FindProperty("_placementDistanceOverride").floatValue = 4f;
         instanceData.ApplyModifiedPropertiesWithoutUndo();
-
-        SerializedObject armingData = new SerializedObject(armingState);
-        armingData.FindProperty("_armDuration").floatValue = 0.6f;
-        armingData.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject visual = new GameObject("Visual");
         visual.transform.SetParent(root.transform, false);

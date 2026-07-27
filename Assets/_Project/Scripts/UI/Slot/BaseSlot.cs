@@ -46,6 +46,11 @@ public abstract class BaseSlot : MonoBehaviour
             _focusHighlight.color = _focusColor;
             _focusHighlight.enabled = false;
         }
+
+        if (_countText != null)
+        {
+            _countText.fontStyle |= FontStyles.Bold;
+        }
     }
 
     /// <summary>

@@ -77,7 +77,6 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 06e36e5972197c645b44d96bb4722285, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 0
-  _placementSurface: 0
   _overview: "\u89E6\u308C\u308B\u3068\u5373\u7206\u767A\u3059\u308B\u3001\u307E\u3093\u4E38\u7206\u5F3E\u3060\u3088\u3002\n\u9AD8\u5A01\u529B\u30FB\u529B\u5F37\u3044\u7A7A\u4E2D\u3078\u306E\u5439\u3063\u98DB\u3073...\n\u307E\u3055\u306B\u30C8\u30E9\u30C3\u30D7\u306E\u738B\u69D8\uFF01\u6700\u9AD8\u3060\u306D\u3002\n\u7206\u767A\u3057\u3066\u7A7A\u3092\u821E\u3046\u30E2\u30F3\u30B9\u30BF\u30FC\u306E\u59FF\u306F\u6109\u5FEB\u3060\u3088\uFF01"
   _placementDistanceOverride: 0
   _placementFeedback: {fileID: 0}
@@ -97,7 +96,6 @@ MonoBehaviour:
   _damage: 60
   _explosionEffect: {fileID: 19848870, guid: a7c694f0877ea874fa57e033221095c3, type: 3}
   _triggerFeedback: {fileID: 11400000, guid: 15632e64cbb84d5181cb57f98509a173, type: 2}
-  _animator: {fileID: 0}
 --- !u!114 &4319921224008056056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -124,8 +122,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
   _mode: 1
-  _launchAngleDeg: 85
-  _launchSpeed: 22
+  _launchAngleDeg: 88
+  _launchSpeed: 11
   _minAirTime: 0.3
   _launchDistance: 1
   _terminalSpeed: 0
