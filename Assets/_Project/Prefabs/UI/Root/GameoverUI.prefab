@@ -606,6 +606,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 130
       objectReference: {fileID: 0}
+    - target: {fileID: 2916668194714050862, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_Name
+      value: TitleBackButton
+      objectReference: {fileID: 0}
     - target: {fileID: 2931703314177829330, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: m_text
       value: "\u30EA\u30C8\u30E9\u30A4"
@@ -629,6 +633,18 @@ PrefabInstance:
     - target: {fileID: 6059119892464870473, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -130
+      objectReference: {fileID: 0}
+    - target: {fileID: 6137924339627108205, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
+      value: 
+      objectReference: {fileID: 554614636862324530}
+    - target: {fileID: 6137924339627108205, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_MethodName
+      value: OnClick
+      objectReference: {fileID: 0}
+    - target: {fileID: 6137924339627108205, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: _onClick.m_PersistentCalls.m_Calls.Array.data[2].m_TargetAssemblyTypeName
+      value: UIButtonSceneTransitioner, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 6511841269297538628, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: m_Pivot.x
@@ -710,6 +726,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6855747819905034511, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_Name
+      value: RestartButton
+      objectReference: {fileID: 0}
     - target: {fileID: 6913329671130243571, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: m_text
       value: "\u30BF\u30A4\u30C8\u30EB\u306B\u3082\u3069\u308B"
@@ -746,12 +766,38 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 7694552590997984772, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
     m_RemovedGameObjects:
     - {fileID: 8136184727095032176, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6855747819905034511, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 554614636862324530}
   m_SourcePrefab: {fileID: 100100000, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+--- !u!1 &2427966418101402727 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6855747819905034511, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+  m_PrefabInstance: {fileID: 9121298626966705512}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &554614636862324530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2427966418101402727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7287ea0831b5b2243827f3b3833681a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSceneTransitioner
+  _sceneType: 1
+  _useFadeOutDuration: 0
+  _fadeOutDuration: 0
+  _useFadeInDuration: 0
+  _fadeInDuration: 0
 --- !u!224 &2651469972654437164 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6511841269297538628, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
