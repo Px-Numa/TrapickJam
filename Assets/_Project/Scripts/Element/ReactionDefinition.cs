@@ -15,6 +15,13 @@ public abstract class ReactionDefinition : ScriptableObject
     /// </summary>
     public abstract void Execute(EnemyController target);
 
+    public virtual void Execute(
+        EnemyController target,
+        ElementalHitContext context)
+    {
+        Execute(target);
+    }
+
     /// <summary>
     /// 反応の結果として敵が遷移する属性状態。無ければ null（＝反応後は属性状態なし）。
     /// </summary>

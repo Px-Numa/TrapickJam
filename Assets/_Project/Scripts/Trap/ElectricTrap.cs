@@ -24,12 +24,9 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
     [SerializeField, Min(0)] private int _damage = 18;
     [SerializeField, Min(0f)] private float _stunDuration = 0.8f;
 
-    [Header("Wet bonus")]
+    [Header("Element")]
+    [SerializeField] private ElementDefinition _electricElement;
     [SerializeField] private ElementDefinition _waterElement;
-    [SerializeField, Min(0)] private int _wetBonusDamage = 22;
-    [SerializeField, Min(0f)] private float _wetBonusStunDuration = 1.2f;
-    [SerializeField, Min(1)] private int _maxChainTargets = 4;
-    [SerializeField, Min(0.1f)] private float _chainDistance = 4f;
 
     [Header("Visuals")]
     [SerializeField] private Animator _animator;
@@ -52,8 +49,6 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
     private static readonly int StateHash = Animator.StringToHash("State");
     private readonly Collider[] _overlaps = new Collider[64];
     private readonly HashSet<EnemyController> _targets = new HashSet<EnemyController>();
-    private readonly HashSet<EnemyController> _hitThisDischarge = new HashSet<EnemyController>();
-    private readonly List<EnemyController> _wetChainOrigins = new List<EnemyController>();
     private SphereCollider _sensor;
     private TrapInstance _trapInstance;
     private State _state;
@@ -186,41 +181,24 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
         // Re-sample at the actual discharge moment so enemies can enter/leave while charging.
         CollectTargetsAndCheckWet();
         bool anyWet = false;
-        _hitThisDischarge.Clear();
-        _wetChainOrigins.Clear();
+        ElementalHitContext hitContext = new ElementalHitContext(
+            _damage,
+            0,
+            true,
+            _electricElement);
 
         foreach (EnemyController enemy in _targets)
         {
-            if (enemy == null || enemy.IsDead)
+            if (enemy == null
+                || enemy.IsDead
+                || hitContext.HasReacted(enemy))
             {
                 continue;
             }
 
             bool wet = IsWet(enemy);
-            _hitThisDischarge.Add(enemy);
-            ApplyElectricHit(enemy, wet);
-            if (wet)
-            {
-                _wetChainOrigins.Add(enemy);
-            }
+            ApplyElectricHit(enemy, wet, hitContext);
             anyWet |= wet;
-        }
-
-        int shockedWetTargets = _wetChainOrigins.Count;
-        for (int i = 0; i < _wetChainOrigins.Count && shockedWetTargets < _maxChainTargets; i++)
-        {
-            EnemyController origin = _wetChainOrigins[i];
-            EnemyController next = FindNearestWetChainTarget(origin);
-            if (next == null)
-            {
-                continue;
-            }
-
-            _hitThisDischarge.Add(next);
-            _wetChainOrigins.Add(next);
-            ApplyElectricHit(next, true);
-            shockedWetTargets++;
-            anyWet = true;
         }
 
         ParticleSystem effect = anyWet ? _waterDischargeEffect : _normalDischargeEffect;
@@ -236,65 +214,28 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
         return status != null && status.CurrentElement == _waterElement;
     }
 
-    private void ApplyElectricHit(EnemyController enemy, bool wet)
+    private void ApplyElectricHit(
+        EnemyController enemy,
+        bool wet,
+        ElementalHitContext hitContext)
     {
         if (enemy == null || enemy.IsDead)
         {
             return;
         }
 
-        EnemyElementStatus status = enemy.GetComponent<EnemyElementStatus>();
-        int damage = _damage + (wet ? _wetBonusDamage : 0);
-        float stun = _stunDuration + (wet ? _wetBonusStunDuration : 0f);
         enemy.ComboTracker?.IncrementCombo();
         int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
-        enemy.TakeDamage(damage, null, combo, fromTrap: true);
-        if (!enemy.IsDead)
+        enemy.TakeDamage(
+            _damage,
+            _electricElement,
+            combo,
+            fromTrap: true,
+            hitContext);
+        if (!enemy.IsDead && !wet)
         {
-            enemy.ApplyStun(stun);
+            enemy.ApplyStun(_stunDuration);
         }
-
-        // Water is consumed after shock damage and stun have been resolved.
-        if (wet)
-        {
-            status?.TryConsume(_waterElement);
-        }
-    }
-
-    private EnemyController FindNearestWetChainTarget(EnemyController origin)
-    {
-        if (origin == null)
-        {
-            return null;
-        }
-
-        int count = Physics.OverlapSphereNonAlloc(
-            origin.transform.position,
-            _chainDistance,
-            _overlaps,
-            _enemyLayers,
-            QueryTriggerInteraction.Collide);
-        EnemyController nearest = null;
-        float nearestSqrDistance = float.PositiveInfinity;
-        for (int i = 0; i < count; i++)
-        {
-            EnemyController candidate = _overlaps[i].GetComponentInParent<EnemyController>();
-            if (candidate == null
-                || candidate.IsDead
-                || _hitThisDischarge.Contains(candidate)
-                || !IsWet(candidate))
-            {
-                continue;
-            }
-
-            float sqrDistance = (candidate.transform.position - origin.transform.position).sqrMagnitude;
-            if (sqrDistance < nearestSqrDistance)
-            {
-                nearest = candidate;
-                nearestSqrDistance = sqrDistance;
-            }
-        }
-        return nearest;
     }
 
     private void DetectAlreadyOverlappingEnemy()

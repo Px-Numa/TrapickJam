@@ -78,6 +78,7 @@ public class GolemBehaviour :
 
         Vector3 velocity =
             _moveDirection * _moveSpeed
+            * _context.MovementSpeedMultiplier
             + _context.VerticalVelocity;
 
         _context.CharacterController.Move(

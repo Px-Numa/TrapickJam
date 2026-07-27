@@ -1,0 +1,142 @@
+using UnityEngine;
+
+[CreateAssetMenu(
+    fileName = "ElectrocutionReaction",
+    menuName = "TrapCollector/Reactions/Electrocution")]
+public sealed class ElectrocutionReactionDefinition : ReactionDefinition
+{
+    [Header("Reaction")]
+    [SerializeField, Min(0)] private int _bonusDamage = 22;
+    [SerializeField, Min(0f)] private float _stunDuration = 2f;
+    [SerializeField, Min(0f)] private float _waterReapplyDelay = 1f;
+
+    [Header("Chain")]
+    [SerializeField] private ElementDefinition _waterElement;
+    [SerializeField] private ElementDefinition _electricElement;
+    [SerializeField, Min(1)] private int _maximumTargets = 4;
+    [SerializeField, Min(0.1f)] private float _chainDistance = 4f;
+    [SerializeField] private LayerMask _enemyLayers = 1 << 8;
+    [SerializeField] private LayerMask _obstacleLayers;
+    [SerializeField, Min(0f)] private float _lineOfSightHeight = 0.8f;
+
+    private readonly Collider[] _overlaps = new Collider[64];
+
+    public override ElementDefinition ResultingElement => null;
+
+    public override void Execute(EnemyController target)
+    {
+        Execute(target, null);
+    }
+
+    public override void Execute(
+        EnemyController target,
+        ElementalHitContext context)
+    {
+        if (target == null || target.IsDead)
+        {
+            return;
+        }
+
+        if (_bonusDamage > 0)
+        {
+            target.TakeDamage(_bonusDamage);
+        }
+
+        if (!target.IsDead && _stunDuration > 0f)
+        {
+            target.ApplyStun(_stunDuration);
+        }
+
+        target.GetComponent<EnemyElementStatus>()
+            ?.SuppressElement(_waterElement, _waterReapplyDelay);
+
+        if (context == null
+            || context.ReactionTargetCount >= _maximumTargets)
+        {
+            return;
+        }
+
+        EnemyController next = FindNearestVisibleWetTarget(target, context);
+        if (next != null)
+        {
+            next.TakeDamage(
+                context.Damage,
+                _electricElement,
+                context.Combo,
+                context.FromTrap,
+                context);
+        }
+    }
+
+    private EnemyController FindNearestVisibleWetTarget(
+        EnemyController origin,
+        ElementalHitContext context)
+    {
+        int count = Physics.OverlapSphereNonAlloc(
+            origin.transform.position,
+            _chainDistance,
+            _overlaps,
+            _enemyLayers,
+            QueryTriggerInteraction.Collide);
+
+        EnemyController nearest = null;
+        float nearestDistance = float.PositiveInfinity;
+        for (int i = 0; i < count; i++)
+        {
+            EnemyController candidate =
+                _overlaps[i].GetComponentInParent<EnemyController>();
+            if (candidate == null
+                || candidate.IsDead
+                || candidate == origin
+                || context.HasReacted(candidate))
+            {
+                continue;
+            }
+
+            EnemyElementStatus candidateStatus =
+                candidate.GetComponent<EnemyElementStatus>();
+            if (candidateStatus == null
+                || candidateStatus.CurrentElement != _waterElement
+                || !HasLineOfSight(origin, candidate))
+            {
+                continue;
+            }
+
+            float distance =
+                (candidate.transform.position - origin.transform.position)
+                .sqrMagnitude;
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = candidate;
+            }
+        }
+
+        return nearest;
+    }
+
+    private bool HasLineOfSight(
+        EnemyController origin,
+        EnemyController target)
+    {
+        if (_obstacleLayers.value == 0)
+        {
+            return true;
+        }
+
+        Vector3 start =
+            origin.transform.position + Vector3.up * _lineOfSightHeight;
+        Vector3 end =
+            target.transform.position + Vector3.up * _lineOfSightHeight;
+        Vector3 difference = end - start;
+        float distance = difference.magnitude;
+
+        return distance <= 0.001f
+            || !Physics.Raycast(
+                start,
+                difference / distance,
+                distance,
+                _obstacleLayers,
+                QueryTriggerInteraction.Ignore);
+    }
+}

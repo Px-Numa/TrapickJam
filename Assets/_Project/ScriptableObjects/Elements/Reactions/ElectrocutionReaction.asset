@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c47d2a6f5b284620a4b60da4f7ae9112, type: 3}
+  m_Name: ElectrocutionReaction
+  m_EditorClassIdentifier: Assembly-CSharp::ElectrocutionReactionDefinition
+  _bonusDamage: 22
+  _stunDuration: 3.2
+  _waterReapplyDelay: 1
+  _waterElement: {fileID: 11400000, guid: c12b8bf52b21e874a88e952f8cb54e84, type: 2}
+  _electricElement: {fileID: 11400000, guid: 45a751e47f1a47d58c27d33c2bc010a4, type: 2}
+  _maximumTargets: 4
+  _chainDistance: 4
+  _enemyLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  _obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 8
+  _lineOfSightHeight: 0.8

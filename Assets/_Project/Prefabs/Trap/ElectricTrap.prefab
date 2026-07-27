@@ -5048,12 +5048,9 @@ MonoBehaviour:
   _cooldownDuration: 5
   _readyDuration: 0.8
   _damage: 30
-  _stunDuration: 2
+  _stunDuration: 1
+  _electricElement: {fileID: 11400000, guid: 45a751e47f1a47d58c27d33c2bc010a4, type: 2}
   _waterElement: {fileID: 11400000, guid: c12b8bf52b21e874a88e952f8cb54e84, type: 2}
-  _wetBonusDamage: 22
-  _wetBonusStunDuration: 1.2
-  _maxChainTargets: 4
-  _chainDistance: 4
   _animator: {fileID: 5783514511884288410}
   _chargeAnimationReferenceDuration: 0.65
   _normalDischargeEffect: {fileID: 8557396378886337315}

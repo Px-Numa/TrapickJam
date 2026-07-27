@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8687532570111238894}
   - component: {fileID: 6094240234924819702}
   - component: {fileID: 70595161952834959}
+  - component: {fileID: 9015723658912470031}
   m_Layer: 6
   m_Name: WaterFloor
   m_TagString: Untagged
@@ -358,3 +359,22 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!114 &9015723658912470031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 126323606592576351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d35aa8e567c4ad3bd5beec644b8ce01, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::WaterStatusArea
+  _waterElement: {fileID: 11400000, guid: c12b8bf52b21e874a88e952f8cb54e84, type: 2}
+  _enemyLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  _contactHeight: 0.5
+  _contactDepth: 0.1
+  _refreshInterval: 0.1
