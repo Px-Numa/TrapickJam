@@ -44,7 +44,6 @@ public sealed class HoeTrap : MonoBehaviour, ITrapArmingTarget
     public void SetTrapArmed(bool armed)
     {
         _isArmed = armed;
-        enabled = armed;
     }
 
     // 実体化した瞬間に既にトリガー内へ居座っていた敵を、通常の発動処理へ流す。
@@ -55,6 +54,11 @@ public sealed class HoeTrap : MonoBehaviour, ITrapArmingTarget
     }
 
     private void OnTriggerEnter(Collider other)
+    {
+        HandleEnemyDetected(other);
+    }
+
+    private void OnTriggerStay(Collider other)
     {
         HandleEnemyDetected(other);
     }

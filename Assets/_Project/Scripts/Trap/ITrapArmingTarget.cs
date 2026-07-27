@@ -16,9 +16,9 @@ public interface ITrapArmingTarget
 {
     /// <summary>
     /// トラップの発動可否を切り替える。
-    /// 実装側は armed 状態を保持し、Triggerイベントから発動処理へ入る前にも
-    /// その状態を明示的に確認すること。<c>enabled = armed;</c>だけに依存すると、
-    /// 物理メッセージの配送タイミングによってディレイ中に反応する可能性がある。
+    /// 実装側は armed 状態を保持し、Triggerイベントから発動処理へ入る前に
+    /// その状態を明示的に確認すること。コンポーネント自体は無効化せず、
+    /// アーミング完了直後の OnTriggerEnter / OnTriggerStay を受け取れる状態に保つ。
     ///
     /// 注意：当たり判定（Collider）自体は無効化しないこと。
     /// 設置可否判定（TrapPlacementController.IsPlacementAreaFree）が Trap レイヤーの

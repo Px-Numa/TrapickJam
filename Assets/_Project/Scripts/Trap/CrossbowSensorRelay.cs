@@ -30,14 +30,13 @@ public class CrossbowSensorRelay : MonoBehaviour, ITrapArmingTarget
     public void SetTrapArmed(bool armed)
     {
         _isArmed = armed;
-        enabled = armed;
     }
 
     // クロスボウでは意図的に何もしない。
     // 実体化時の居座り敵チェックはトラップ本体の HalfExtents を使った OverlapBox で行われるが、
     // クロスボウの判定領域は本体ではなく前方に伸びる SensorArea であるため、
     // 本体範囲の敵で発動させると監視レーン外の敵まで中心線へワープさせる誤爆になる。
-    // 再有効化さえすれば、既にレーン内にいる敵は下の OnTriggerStay が次の物理ステップで拾う。
+    // アーミング完了後、既にレーン内にいる敵は下の OnTriggerStay が次の物理ステップで拾う。
     public void ForceActivateForOverlappingEnemy(Collider enemyCollider)
     {
     }
@@ -51,8 +50,8 @@ public class CrossbowSensorRelay : MonoBehaviour, ITrapArmingTarget
     }
 
     // 設置した時点で既にエリア内にいた敵への対策。
-    // 設置ディレイ中はこの中継コンポーネント自体が無効化されており、明けても
-    // OnTriggerEnter は再発火しないため、Stay でも発動判定を中継する必要がある。
+    // 設置ディレイ中に入った敵には OnTriggerEnter で発動しないため、
+    // ディレイ完了後は Stay でも発動判定を中継する必要がある。
     // ただしこの経路が有効なのは初回発動までで、以降は CrossbowTrap 側が無視する
     // （再発動時は新たに入ってきた敵だけを撃つ仕様のため）。
     // 注意：CharacterController 駆動の敵は Move() で動いたフレームしか Stay を発火しないが、

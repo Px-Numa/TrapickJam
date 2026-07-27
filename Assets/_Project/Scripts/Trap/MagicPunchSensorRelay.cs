@@ -21,12 +21,11 @@ public sealed class MagicPunchSensorRelay : MonoBehaviour, ITrapArmingTarget
     public void SetTrapArmed(bool armed)
     {
         _isArmed = armed;
-        enabled = armed;
     }
 
     // 意図的に何もしない。実体化時の居座り敵チェックは本体 HalfExtents の OverlapBox で行われるが、
     // MagicPunch の判定領域は本体ではなく前方の SensorArea であるため、本体範囲の敵で発動させると
-    // 監視レーン外の敵まで撃つ誤爆になる。再有効化さえすれば、既にレーン内にいる敵は下の
+    // 監視レーン外の敵まで撃つ誤爆になる。アーミング完了後、既にレーン内にいる敵は下の
     // OnTriggerStay が次の物理ステップで拾う（CrossbowSensorRelay と同じ方針）。
     public void ForceActivateForOverlappingEnemy(Collider enemyCollider)
     {
@@ -39,8 +38,8 @@ public sealed class MagicPunchSensorRelay : MonoBehaviour, ITrapArmingTarget
         _owner?.OnSensorDetected(other);
     }
 
-    // 設置ディレイ明けに再有効化された時点で既にエリア内にいた敵への対策。
-    // 無効化中に OnTriggerEnter が飛んでこなかった敵は再エンターしないため、Stay でも中継する。
+    // 設置ディレイ完了時点で既にエリア内にいた敵への対策。
+    // ディレイ中に OnTriggerEnter で発動しなかった敵を拾うため、Stay でも中継する。
     // 本体側は _hasFired で二重発動を防ぐ。
     private void OnTriggerStay(Collider other)
     {

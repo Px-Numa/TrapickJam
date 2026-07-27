@@ -33,12 +33,11 @@ public class SpringTrap : MonoBehaviour, ITrapArmingTarget
     }
 
     // 設置ディレイ（アーミング）中の発動を止める。
-    // enabled に加えて _isArmed も確認し、物理メッセージの配送タイミングに依存せずゲートする。
+    // コンポーネントは有効なまま保ち、_isArmed で発動だけをゲートする。
     // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
     public void SetTrapArmed(bool armed)
     {
         _isArmed = armed;
-        enabled = armed;
     }
 
     // 実体化した瞬間に既にトリガー内へ居座っていた敵を、通常の発動処理へ流す。
@@ -53,6 +52,11 @@ public class SpringTrap : MonoBehaviour, ITrapArmingTarget
         HandleEnemyDetected(other);
     }
 
+    private void OnTriggerStay(Collider other)
+    {
+        HandleEnemyDetected(other);
+    }
+
     // 敵の接触を検知したときの発動処理本体。
     // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
     private void HandleEnemyDetected(Collider other)
@@ -62,7 +66,7 @@ public class SpringTrap : MonoBehaviour, ITrapArmingTarget
         // 発動済みなら何もしない（破棄前の再発火による二重発動防止）
         if (_hasTriggered) return;
 
-        EnemyController enemy = other.GetComponent<EnemyController>();
+        EnemyController enemy = other.GetComponentInParent<EnemyController>();
         if (enemy == null) return;
 
         // LaunchSettings 未設定時は発動させない（中途半端に動かして設定ミスを隠さない）
