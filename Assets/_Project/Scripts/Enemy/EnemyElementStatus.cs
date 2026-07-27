@@ -16,6 +16,7 @@ public sealed class EnemyElementStatus : MonoBehaviour
     private EnemyController _enemy;
     private ElementDefinition _currentElement;
     private float _remaining;
+    private EnemyWaterStatusVisual _waterVisual;
 
     /// <summary>現在の属性状態が変化したときに発火する。属性が無くなった場合は null を通知する。</summary>
     public event Action<ElementDefinition> StatusChanged;
@@ -30,9 +31,29 @@ public sealed class EnemyElementStatus : MonoBehaviour
     /// <summary>現在の属性状態。無ければ null。</summary>
     public ElementDefinition CurrentElement => _currentElement;
 
+    /// <summary>
+    /// Removes the current status only when it matches the requested element.
+    /// Element-combo traps use this to consume a status without applying another hit.
+    /// </summary>
+    public bool TryConsume(ElementDefinition element)
+    {
+        if (element == null || _currentElement != element)
+        {
+            return false;
+        }
+
+        ClearStatus();
+        return true;
+    }
+
     private void Awake()
     {
         _enemy = GetComponent<EnemyController>();
+        _waterVisual = GetComponent<EnemyWaterStatusVisual>();
+        if (_waterVisual == null)
+        {
+            _waterVisual = gameObject.AddComponent<EnemyWaterStatusVisual>();
+        }
     }
 
     /// <summary>
@@ -104,6 +125,7 @@ public sealed class EnemyElementStatus : MonoBehaviour
         bool changed = _currentElement != element;
         _currentElement = element;
         _remaining = Mathf.Max(0.01f, duration);
+        _waterVisual?.SetWet(IsWater(element));
 
         if (changed)
         {
@@ -120,6 +142,13 @@ public sealed class EnemyElementStatus : MonoBehaviour
 
         _currentElement = null;
         _remaining = 0f;
+        _waterVisual?.SetWet(false);
         StatusChanged?.Invoke(null);
+    }
+
+    private static bool IsWater(ElementDefinition element)
+    {
+        return element != null
+            && string.Equals(element.ElementName, "Water", StringComparison.OrdinalIgnoreCase);
     }
 }

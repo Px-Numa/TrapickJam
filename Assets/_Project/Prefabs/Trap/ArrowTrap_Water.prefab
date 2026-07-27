@@ -165,6 +165,8 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: a7f615c0874b5a0499ab746404417ec6, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
+  _maxStack: 999
+  _placementSurface: 0
   _overview: "\u6C7A\u307E\u3063\u3066\u306A\u3044\u304A"
   _placementDistanceOverride: 0
   _placementFeedback: {fileID: 0}
@@ -181,10 +183,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b793e1671df91044a8a23d947bb46cc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowTrap
-  _damage: 30
-  _stunDuration: 2
+  _damage: 5
+  _stunDuration: 0
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
   _hitFeedback: {fileID: 11400000, guid: c167c5e5162f45bcb6532bfa97a2eede, type: 2}
+  _centerEnemy: 0
+  _launchEnemy: 0
+  _applyStun: 0
 --- !u!114 &6216944504654939125
 MonoBehaviour:
   m_ObjectHideFlags: 0

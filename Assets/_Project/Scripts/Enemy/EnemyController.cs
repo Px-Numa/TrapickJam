@@ -226,6 +226,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // 属性状態の付与・反応判定を行うコンポーネント（任意）。Update 等のホットパスで取得しないようキャッシュする。
         _elementStatus =
             GetComponent<EnemyElementStatus>();
+        if (_elementStatus == null)
+        {
+            _elementStatus = gameObject.AddComponent<EnemyElementStatus>();
+        }
 
         _currentHp = _maxHp;
 
