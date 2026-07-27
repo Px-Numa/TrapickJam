@@ -65577,8 +65577,8 @@ MonoBehaviour:
   _followOffset: {x: 0, y: 20, z: -5.5}
   _followEulerAngles: {x: 75, y: 0, z: 0}
   _fixedAreaCenter: {x: 0, y: 0, z: 0}
-  _fixedAreaOffset: {x: 0, y: 35, z: -8}
-  _fixedAreaEulerAngles: {x: 801, y: 0, z: 0}
+  _fixedAreaOffset: {x: 0, y: 39.5, z: -34.5}
+  _fixedAreaEulerAngles: {x: 780, y: 0, z: 0}
   _moveSmoothTime: 0.12
   _rotationSmoothSpeed: 12
 --- !u!114 &1211030330
@@ -127147,7 +127147,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 28.85
+      value: 139.8
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -127155,7 +127155,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 45.23
+      value: 192.5
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalRotation.w
