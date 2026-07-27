@@ -10,6 +10,7 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
 
     [Header("Detection")]
     [SerializeField, Min(0.1f)] private float _detectionRadius = 3f;
+    [SerializeField, Min(0.1f)] private float _pickupRadius = 0.5f;
     [SerializeField] private LayerMask _enemyLayers = 1 << 8;
     [SerializeField] private bool _showDetectionRange = true;
     [SerializeField] private Color _detectionRangeColor = new Color(0.1f, 0.7f, 1f, 0.7f);
@@ -68,7 +69,9 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
     {
         _sensor = GetComponent<SphereCollider>();
         _sensor.isTrigger = true;
-        _sensor.radius = _detectionRadius;
+        // This collider belongs to the Trap layer and is therefore used for pickup.
+        // Enemy detection itself uses OverlapSphereNonAlloc with _detectionRadius.
+        _sensor.radius = _pickupRadius;
         _trapInstance = GetComponentInParent<TrapInstance>();
         // Prefabs without the common placement-delay component must be ready immediately.
         // When TrapArmingState exists it explicitly enables this trap after its delay.
@@ -92,7 +95,7 @@ public sealed class ElectricTrap : MonoBehaviour, ITrapArmingTarget
         if (sensor != null)
         {
             sensor.isTrigger = true;
-            sensor.radius = _detectionRadius;
+            sensor.radius = _pickupRadius;
         }
     }
 

@@ -5021,7 +5021,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 3
+  m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &9138199070818985241
 MonoBehaviour:
@@ -5036,6 +5036,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElectricTrap
   _detectionRadius: 3
+  _pickupRadius: 0.5
   _enemyLayers:
     serializedVersion: 2
     m_Bits: 256
