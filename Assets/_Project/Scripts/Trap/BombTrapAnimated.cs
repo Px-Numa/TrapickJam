@@ -19,6 +19,7 @@ public sealed class BombTrapAnimated : MonoBehaviour, ITrapArmingTarget
     private LaunchSettings _launchSettings;
     private Collider _triggerCollider;
     private bool _hasTriggered;
+    private bool _isArmed = true;
     private PlayableGraph _animationGraph;
     private float _animationDuration;
 
@@ -36,11 +37,11 @@ public sealed class BombTrapAnimated : MonoBehaviour, ITrapArmingTarget
     }
 
     // 設置ディレイ（アーミング）中の発動を止める。
-    // Unity は無効化された MonoBehaviour に OnTriggerEnter を配送しないため、これだけでゲートになる。
+    // コンポーネントは有効なまま保ち、_isArmed で発動だけをゲートする。
     // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
     public void SetTrapArmed(bool armed)
     {
-        enabled = armed;
+        _isArmed = armed;
     }
 
     // 実体化した瞬間に既にトリガー内へ居座っていた敵を、通常の発動処理へ流す。
@@ -55,16 +56,21 @@ public sealed class BombTrapAnimated : MonoBehaviour, ITrapArmingTarget
         HandleEnemyDetected(other);
     }
 
+    private void OnTriggerStay(Collider other)
+    {
+        HandleEnemyDetected(other);
+    }
+
     // 敵の接触を検知したときの発動処理本体。
     // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
     private void HandleEnemyDetected(Collider other)
     {
-        if (_hasTriggered || _launchSettings == null)
+        if (!_isArmed || _hasTriggered || _launchSettings == null)
         {
             return;
         }
 
-        EnemyController enemy = other.GetComponent<EnemyController>();
+        EnemyController enemy = other.GetComponentInParent<EnemyController>();
         if (enemy == null)
         {
             return;
