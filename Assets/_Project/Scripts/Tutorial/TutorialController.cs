@@ -360,6 +360,13 @@ public sealed class TutorialController : MonoBehaviour
             MessageManager.Instance.ConversationPageChanged += HandleConversationPageChanged;
         }
 
+        if (RespawnSession.TryConsumeTutorialSkip())
+        {
+            ResumeAfterTutorial();
+            return;
+        }
+
+        RespawnSession.BeginNewTutorial();
         PrepareOpeningMessage();
         StartCoroutine(BeginOpeningWhenSceneTransitionReadyRoutine());
     }
@@ -1292,6 +1299,8 @@ public sealed class TutorialController : MonoBehaviour
 
     private void BeginCompleteStep()
     {
+        RespawnSession.MarkTutorialCompleted();
+
         if (_exitGate != null)
         {
             Destroy(_exitGate);
@@ -1313,6 +1322,13 @@ public sealed class TutorialController : MonoBehaviour
         _hintView.Show("チュートリアル終了", "基本操作は以上です。", "この先は本番。右の道へ進もう。");
         _completionHintRemaining = _completionHintSeconds;
         _completionHintVisible = true;
+    }
+
+    private void ResumeAfterTutorial()
+    {
+        BeginStep(TutorialStep.Complete);
+        _completionHintVisible = false;
+        _hintView.Hide();
     }
 
     private void HandleHotbarChanged(int index)

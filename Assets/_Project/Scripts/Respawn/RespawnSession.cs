@@ -6,6 +6,8 @@ public static class RespawnSession
     private static RespawnData _checkpoint;
     private static bool _hasCheckpoint;
     private static bool _respawnRequested;
+    private static bool _tutorialCompleted;
+    private static bool _tutorialSkipRequested;
 
     public static bool HasCheckpoint => _hasCheckpoint;
     public static bool IsRespawnRequested => _respawnRequested;
@@ -31,8 +33,28 @@ public static class RespawnSession
         _checkpoint = new RespawnData(
             sceneName,
             position,
-            rotation);
+            rotation,
+            _tutorialCompleted);
         _hasCheckpoint = true;
+    }
+
+    public static void MarkTutorialCompleted()
+    {
+        _tutorialCompleted = true;
+
+        if (_hasCheckpoint)
+        {
+            _checkpoint = new RespawnData(
+                _checkpoint.SceneName,
+                _checkpoint.Position,
+                _checkpoint.Rotation,
+                true);
+        }
+    }
+
+    public static void BeginNewTutorial()
+    {
+        _tutorialCompleted = false;
     }
 
     public static bool RequestRespawn()
@@ -45,6 +67,18 @@ public static class RespawnSession
         }
 
         _respawnRequested = true;
+        _tutorialSkipRequested = _checkpoint.TutorialCompleted;
+        return true;
+    }
+
+    public static bool TryConsumeTutorialSkip()
+    {
+        if (!_tutorialSkipRequested)
+        {
+            return false;
+        }
+
+        _tutorialSkipRequested = false;
         return true;
     }
 
@@ -77,5 +111,7 @@ public static class RespawnSession
         _checkpoint = default;
         _hasCheckpoint = false;
         _respawnRequested = false;
+        _tutorialCompleted = false;
+        _tutorialSkipRequested = false;
     }
 }

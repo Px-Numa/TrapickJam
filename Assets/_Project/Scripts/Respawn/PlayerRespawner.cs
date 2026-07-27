@@ -43,10 +43,30 @@ public sealed class PlayerRespawner : MonoBehaviour
         _playerMovement.SetFacingDirection(
             data.Rotation * Vector3.forward);
         _characterController.enabled = true;
+        RestorePlayerCamera();
 
         Debug.Log(
             $"[PlayerRespawner] プレイヤーをリスポーンしました: {data.Position}",
             this);
+    }
+
+    private void RestorePlayerCamera()
+    {
+        if (Camera.main == null)
+        {
+            return;
+        }
+
+        TopDownCameraController cameraController =
+            Camera.main.GetComponent<TopDownCameraController>();
+
+        if (cameraController == null)
+        {
+            return;
+        }
+
+        cameraController.SetFollowTarget(transform);
+        cameraController.SnapToCurrentMode();
     }
 
     private void HandlePlayerDied()
