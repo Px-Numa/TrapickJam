@@ -570,6 +570,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: ConfirmDialog
       objectReference: {fileID: 0}
+    - target: {fileID: 2058934771367787732, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2058934771367787732, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93474483
+      objectReference: {fileID: 0}
+    - target: {fileID: 2058934771367787732, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_Color.r
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2294195329790730023, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: _uiManager
       value: 
@@ -706,17 +718,29 @@ PrefabInstance:
       propertyPath: _uiManager
       value: 
       objectReference: {fileID: 5813889712869629322}
+    - target: {fileID: 7767682759997715701, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_Color.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7767682759997715701, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_Color.g
+      value: 0.13836956
+      objectReference: {fileID: 0}
+    - target: {fileID: 7767682759997715701, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8430524292920621442, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: b1165d60cc952734a8b5db1c72c0c122, type: 3}
     - target: {fileID: 8430524292920621442, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: m_Color.b
-      value: 1
+      value: 0.67736244
       objectReference: {fileID: 0}
     - target: {fileID: 8430524292920621442, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: m_Color.g
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8430524292920621442, guid: be18bcb8697b5c544b88a5fff005ea82, type: 3}
       propertyPath: m_Color.r
