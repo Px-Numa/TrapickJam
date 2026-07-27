@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class TrapPlacementController : MonoBehaviour
 {
     private const float MaxPlacementHeightAbovePlayer = 0.3f;
+    private const string EnemyLayerName = "Enemy";
 
     public event Action<TrapInstance> TrapPlaced;
     public event Action<TrapInstance> TrapRecovered;
@@ -70,6 +71,8 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private float _placementDistance = 1.5f;
     [SerializeField] private float _groundCheckStartHeight = 5.0f;
     [SerializeField] private float _groundCheckDistance = 10.0f;
+    [Min(0.1f)]
+    [SerializeField] private float _enemyPlacementClearanceHeight = 1.5f;
     [SerializeField] private string _placedTrapLayerName = "Trap";
     // 設置時のレイヤー一括変更（SetLayerRecursively）から除外する、トラップ専用センサーのレイヤー名。
     // クロスボウの SensorArea のように「Trap レイヤーに含めたくない監視用トリガー」がこのレイヤーを使う。
@@ -161,6 +164,7 @@ public class TrapPlacementController : MonoBehaviour
     private readonly Collider[] _placementOverlapResults = new Collider[32];
     private readonly Collider[] _pickupOverlapResults = new Collider[32];
     private int _selectedHotbarIndex = -1;
+    private int _enemyLayerMask;
 
 
     private void Start()
@@ -468,7 +472,8 @@ public class TrapPlacementController : MonoBehaviour
         int wallMask = _wallLayerMask.value != 0 ? _wallLayerMask.value : _blockingLayerMask.value;
 
         if (!Physics.Raycast(origin, direction, out RaycastHit hit, placementDistance, wallMask, QueryTriggerInteraction.Ignore)
-            || Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) > 0.25f)
+            || !IsValidWallPlacementSurface(hit)
+            || IsEnemyBlockingWallPlacement(origin, direction, hit.distance))
         {
             _canPlace = false;
             _hasPlacementPosition = false;
@@ -495,6 +500,31 @@ public class TrapPlacementController : MonoBehaviour
         SetPreviewActive(true);
         UpdatePreviewTransform();
         _ghostPreview.SetPlacementValid(_canPlace);
+    }
+
+    private static bool IsValidWallPlacementSurface(RaycastHit hit)
+    {
+        // 敵のColliderが壁用マスクに含まれていても、壁設置トラップの接着面にはしない。
+        // 最初に当たった敵を無視して背後の壁へ設置すると、敵越しに罠を置けてしまうため、
+        // Raycast自体は単発のまま、敵に当たったフレームは配置不可として扱う。
+        if (hit.collider.GetComponentInParent<EnemyController>() != null)
+        {
+            return false;
+        }
+
+        return Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) <= 0.25f;
+    }
+
+    private bool IsEnemyBlockingWallPlacement(Vector3 origin, Vector3 direction, float wallDistance)
+    {
+        int enemyMask = GetEnemyLayerMask();
+        return enemyMask != 0
+            && Physics.Raycast(
+                origin,
+                direction,
+                wallDistance,
+                enemyMask,
+                QueryTriggerInteraction.Ignore);
     }
 
     private void UpdatePickupTarget()
@@ -648,7 +678,47 @@ public class TrapPlacementController : MonoBehaviour
             return false;
         }
 
-        return true;
+        int enemyMask = GetEnemyLayerMask();
+        if (enemyMask == 0)
+        {
+            return true;
+        }
+
+        // Trap の HalfExtents は床面すれすれの薄い範囲であることが多い。
+        // そのまま敵判定にも使うと、CharacterController の足元と境界が接するだけになり、
+        // 敵の真下でも OverlapBox が 0 件になることがある。設置面から上へ専用の
+        // クリアランス領域を伸ばし、敵の胴体まで確実に含める。
+        float enemyCheckHeight = Mathf.Max(
+            _enemyPlacementClearanceHeight,
+            halfExtents.y * 2f
+        );
+        Vector3 enemyCheckCenter = center + Vector3.up * (enemyCheckHeight * 0.5f);
+        Vector3 enemyCheckHalfExtents = new Vector3(
+            halfExtents.x,
+            enemyCheckHeight * 0.5f,
+            halfExtents.z
+        );
+
+        hitCount = Physics.OverlapBoxNonAlloc(
+            enemyCheckCenter,
+            enemyCheckHalfExtents,
+            _placementOverlapResults,
+            rotation,
+            enemyMask,
+            QueryTriggerInteraction.Collide
+        );
+
+        return hitCount == 0;
+    }
+
+    private int GetEnemyLayerMask()
+    {
+        if (_enemyLayerMask == 0)
+        {
+            _enemyLayerMask = LayerMask.GetMask(EnemyLayerName);
+        }
+
+        return _enemyLayerMask;
     }
 
     private void UpdatePreviewTransform()
