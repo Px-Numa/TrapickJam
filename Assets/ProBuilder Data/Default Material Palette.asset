@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Default Material Palette
   m_EditorClassIdentifier: Unity.ProBuilder.Editor::UnityEditor.ProBuilder.MaterialPalette
   array:
-  - {fileID: 2100000, guid: 23ef97433bab71449b242918e9078117, type: 2}
   - {fileID: 2100000, guid: 1032d7e174a949a4abb37f7f9712c2c7, type: 2}
   - {fileID: 2100000, guid: e4d2308faeb590a4b849ef7b6d7ead28, type: 2}
-  - {fileID: 0}
+  - {fileID: -876546973899608171, guid: b0eb5d61fd383c749815dfd438ca2f5c, type: 3}
+  - {fileID: -876546973899608171, guid: 144037f0a02326845b03a3bc9966b68b, type: 3}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
