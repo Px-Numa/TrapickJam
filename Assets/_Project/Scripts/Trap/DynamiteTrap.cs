@@ -177,8 +177,14 @@ public class DynamiteTrap : MonoBehaviour
         SetRenderersEnabled(false);
         CompleteProgressGauge();
 
-        int maxCombo = DamageEnemiesInRange();
-        FeedbackPlayer.Play(_explosionFeedback, transform.position, transform.forward, maxCombo);
+        int maxCombo = DamageEnemiesInRange(out bool hitEnemy);
+        FeedbackPlayer.Play(
+            _explosionFeedback,
+            transform.position,
+            transform.forward,
+            maxCombo,
+            hitEnemy
+        );
 
         if (_trapInstance != null)
         {
@@ -190,7 +196,7 @@ public class DynamiteTrap : MonoBehaviour
         }
     }
 
-    private int DamageEnemiesInRange()
+    private int DamageEnemiesInRange(out bool hitEnemy)
     {
         Collider[] hits = Physics.OverlapSphere(transform.position, _explosionRadius);
         HashSet<EnemyController> damagedEnemies = new HashSet<EnemyController>();
@@ -203,6 +209,8 @@ public class DynamiteTrap : MonoBehaviour
                 continue;
             }
         }
+
+        hitEnemy = damagedEnemies.Count > 0;
 
         List<ComboTracker> comboTrackers = new List<ComboTracker>(damagedEnemies.Count);
         foreach (EnemyController enemy in damagedEnemies)
