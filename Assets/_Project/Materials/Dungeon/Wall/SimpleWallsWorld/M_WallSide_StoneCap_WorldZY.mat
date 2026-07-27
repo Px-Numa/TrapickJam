@@ -20,8 +20,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_WallTop_StoneCap_WorldXY
-  m_Shader: {fileID: -6465566751694194690, guid: 9bfdad8863e933f4a9509b68341280d0, type: 3}
+  m_Name: M_WallSide_StoneCap_WorldZY
+  m_Shader: {fileID: -6465566751694194690, guid: ad7ce765529703d4a84d4fb3bf236d86, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
