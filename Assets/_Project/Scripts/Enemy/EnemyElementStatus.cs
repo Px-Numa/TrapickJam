@@ -16,6 +16,9 @@ public sealed class EnemyElementStatus : MonoBehaviour
     private EnemyController _enemy;
     private ElementDefinition _currentElement;
     private float _remaining;
+    private EnemyWaterStatusVisual _waterVisual;
+    private ElementDefinition _suppressedElement;
+    private float _suppressedUntil;
 
     /// <summary>現在の属性状態が変化したときに発火する。属性が無くなった場合は null を通知する。</summary>
     public event Action<ElementDefinition> StatusChanged;
@@ -29,19 +32,72 @@ public sealed class EnemyElementStatus : MonoBehaviour
 
     /// <summary>現在の属性状態。無ければ null。</summary>
     public ElementDefinition CurrentElement => _currentElement;
+    public float MovementSpeedMultiplier =>
+        _currentElement != null
+            ? _currentElement.MovementSpeedMultiplier
+            : 1f;
+
+    /// <summary>
+    /// Removes the current status only when it matches the requested element.
+    /// Element-combo traps use this to consume a status without applying another hit.
+    /// </summary>
+    public bool TryConsume(
+        ElementDefinition element,
+        float reapplyDelay = 0f)
+    {
+        if (element == null || _currentElement != element)
+        {
+            return false;
+        }
+
+        if (reapplyDelay > 0f)
+        {
+            SuppressElement(element, reapplyDelay);
+        }
+        ClearStatus();
+        return true;
+    }
+
+    public void SuppressElement(
+        ElementDefinition element,
+        float duration)
+    {
+        if (element == null || duration <= 0f)
+        {
+            return;
+        }
+
+        _suppressedElement = element;
+        _suppressedUntil = Mathf.Max(
+            _suppressedUntil,
+            Time.time + duration);
+    }
 
     private void Awake()
     {
         _enemy = GetComponent<EnemyController>();
+        _waterVisual = GetComponent<EnemyWaterStatusVisual>();
+        if (_waterVisual == null)
+        {
+            _waterVisual = gameObject.AddComponent<EnemyWaterStatusVisual>();
+        }
     }
 
     /// <summary>
     /// 属性攻撃を受けたときに <see cref="EnemyController.TakeDamage"/> から呼ばれる本体。
     /// 反応があれば反応を実行し、無ければ状態を上書きする。
     /// </summary>
-    public void ApplyElementalHit(ElementDefinition incoming)
+    public void ApplyElementalHit(
+        ElementDefinition incoming,
+        ElementalHitContext context = null)
     {
         if (incoming == null || _enemy == null || _enemy.IsDead)
+        {
+            return;
+        }
+
+        if (incoming == _suppressedElement
+            && Time.time < _suppressedUntil)
         {
             return;
         }
@@ -53,11 +109,16 @@ public sealed class EnemyElementStatus : MonoBehaviour
 
         if (reaction != null)
         {
+            context ??= new ElementalHitContext(0, 0, false, incoming);
+            if (!context.TryRegisterReactionTarget(_enemy))
+            {
+                return;
+            }
             // 反応が発生した瞬間を外部へ通知する（敵が反応のバーストで倒れても「反応は起きた」ため先に通知する）。
             OnAnyElementReaction?.Invoke(reaction);
 
             // 反応発生：効果を適用し、反応後の属性状態へ遷移する。
-            reaction.Execute(_enemy);
+            reaction.Execute(_enemy, context);
 
             // 反応内のバーストで倒れた場合は状態を付けない。
             if (_enemy == null || _enemy.IsDead)
@@ -80,7 +141,14 @@ public sealed class EnemyElementStatus : MonoBehaviour
         else
         {
             // 反応なし：新しい属性で上書きし、残り時間をリセットする。
-            SetStatus(incoming, incoming.StatusDuration);
+            if (incoming.PersistsAsStatus)
+            {
+                SetStatus(incoming, incoming.StatusDuration);
+            }
+            else
+            {
+                ClearStatus();
+            }
         }
     }
 
@@ -104,6 +172,7 @@ public sealed class EnemyElementStatus : MonoBehaviour
         bool changed = _currentElement != element;
         _currentElement = element;
         _remaining = Mathf.Max(0.01f, duration);
+        _waterVisual?.SetWet(IsWater(element));
 
         if (changed)
         {
@@ -120,6 +189,13 @@ public sealed class EnemyElementStatus : MonoBehaviour
 
         _currentElement = null;
         _remaining = 0f;
+        _waterVisual?.SetWet(false);
         StatusChanged?.Invoke(null);
+    }
+
+    private static bool IsWater(ElementDefinition element)
+    {
+        return element != null
+            && string.Equals(element.ElementName, "Water", StringComparison.OrdinalIgnoreCase);
     }
 }

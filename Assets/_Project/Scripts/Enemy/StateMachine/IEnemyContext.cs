@@ -24,6 +24,8 @@ public interface IEnemyContext
 
     float ChargeSpeed { get; }
 
+    float MovementSpeedMultiplier { get; }
+
     float AttackRange { get; }
 
     void RotateVisualToward(Vector3 direction);

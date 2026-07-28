@@ -14,6 +14,7 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
     [SerializeField] private Animator _animator;
     private TrapInstance _trapInstance;
     private LaunchSettings _launchSettings;                          // 吹っ飛ばしパラメータの単一情報源（予告線と共用）
+    private bool _isArmed = true;
     // 発動済みフラグ。ワープ時の CharacterController 再有効化などで
     // 破棄前に OnTriggerEnter が再発火しても、二重発動（コンボ・ダメージの二重加算）を防ぐ。
     private bool _hasTriggered;
@@ -39,11 +40,11 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
     }
 
     // 設置ディレイ（アーミング）中の発動を止める。
-    // Unity は無効化された MonoBehaviour に OnTriggerEnter を配送しないため、これだけでゲートになる。
+    // コンポーネントは有効なまま保ち、_isArmed で発動だけをゲートする。
     // Collider は設置可否判定に使われるため無効化しないこと（詳細は ITrapArmingTarget 参照）。
     public void SetTrapArmed(bool armed)
     {
-        enabled = armed;
+        _isArmed = armed;
     }
 
     // 実体化した瞬間に既にトリガー内へ居座っていた敵を、通常の発動処理へ流す。
@@ -67,7 +68,7 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
     // Collider が無効→有効に切り替わった瞬間（＝設置ディレイ明けなど）に Activate アニメを鳴らす。
     private void UpdateColliderActivation()
     {
-        bool colliderEnabled = _triggerCollider != null && _triggerCollider.enabled;
+        bool colliderEnabled = _isArmed && _triggerCollider != null && _triggerCollider.enabled;
 
         if (colliderEnabled && !_wasColliderEnabled && _animator != null)
         {
@@ -83,14 +84,21 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
         HandleEnemyDetected(other);
     }
 
+    private void OnTriggerStay(Collider other)
+    {
+        HandleEnemyDetected(other);
+    }
+
     // 敵の接触を検知したときの発動処理本体。
     // 通常のトリガー検知と、実体化時の居座り敵チェックの両方から呼ばれる。
     private void HandleEnemyDetected(Collider other)
     {
+        if (!_isArmed) return;
+
         // 発動済みなら何もしない（破棄前の再発火による二重発動防止）
         if (_hasTriggered) return;
 
-        EnemyController enemy = other.GetComponent<EnemyController>();
+        EnemyController enemy = other.GetComponentInParent<EnemyController>();
         if (enemy == null) return;
 
         // LaunchSettings 未設定時は発動させない（中途半端に動かして設定ミスを隠さない）

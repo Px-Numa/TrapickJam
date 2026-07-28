@@ -286,13 +286,19 @@ public class TrapArmingState : MonoBehaviour
         }
 
         // 敵の当たり判定は CharacterController（非トリガー）のため、トリガーは無視する。
+        Vector3 halfExtents = _trapInstance.HalfExtents + _armCheckPadding;
+        float checkHeight = Mathf.Max(halfExtents.y * 2f, 1.5f);
+        Vector3 checkCenter =
+            transform.position + transform.up * (checkHeight * 0.5f);
+        halfExtents.y = checkHeight * 0.5f;
+
         int hitCount = Physics.OverlapBoxNonAlloc(
-            transform.position,
-            _trapInstance.HalfExtents + _armCheckPadding,
+            checkCenter,
+            halfExtents,
             _overlapBuffer,
             transform.rotation,
             _settings.EnemyLayerMask,
-            QueryTriggerInteraction.Ignore
+            QueryTriggerInteraction.Collide
         );
 
         for (int i = 0; i < hitCount; i++)

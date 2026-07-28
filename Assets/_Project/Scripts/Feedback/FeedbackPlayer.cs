@@ -68,12 +68,22 @@ public class FeedbackPlayer : MonoBehaviour
 
     public static void Play(FeedbackCue cue, Vector3 position, Vector3 direction, int combo)
     {
+        Play(cue, position, direction, combo, true);
+    }
+
+    public static void Play(
+        FeedbackCue cue,
+        Vector3 position,
+        Vector3 direction,
+        int combo,
+        bool playHitStop)
+    {
         if (cue == null)
         {
             return;
         }
 
-        Instance.PlayCue(cue, position, direction, combo);
+        Instance.PlayCue(cue, position, direction, combo, playHitStop);
     }
 
     public void PlayCue(FeedbackCue cue, Vector3 position, Vector3 direction)
@@ -82,6 +92,16 @@ public class FeedbackPlayer : MonoBehaviour
     }
 
     public void PlayCue(FeedbackCue cue, Vector3 position, Vector3 direction, int combo)
+    {
+        PlayCue(cue, position, direction, combo, true);
+    }
+
+    public void PlayCue(
+        FeedbackCue cue,
+        Vector3 position,
+        Vector3 direction,
+        int combo,
+        bool playHitStop)
     {
         if (cue == null)
         {
@@ -103,7 +123,7 @@ public class FeedbackPlayer : MonoBehaviour
             PlayLightPulse(cue, position, combo);
         }
 
-        if (cue.HasHitStop)
+        if (playHitStop && cue.HasHitStop)
         {
             PlayHitStop(cue.GetHitStopDuration(combo), cue.HitStopTimeScale);
         }

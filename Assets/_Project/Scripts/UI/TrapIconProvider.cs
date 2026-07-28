@@ -218,7 +218,11 @@ public static class TrapIconProvider
         for (int i = 0; i < renderers.Length; i++)
         {
             Renderer renderer = renderers[i];
-            if (renderer == null || !renderer.enabled)
+            if (renderer == null
+                || !renderer.enabled
+                || renderer is ParticleSystemRenderer
+                || renderer is TrailRenderer
+                || renderer is LineRenderer)
             {
                 continue;
             }

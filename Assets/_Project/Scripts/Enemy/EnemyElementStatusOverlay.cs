@@ -60,6 +60,21 @@ public sealed class EnemyElementStatusOverlay : MonoBehaviour
             return;
         }
 
+        if (string.Equals(
+            element.ElementName,
+            "Water",
+            System.StringComparison.OrdinalIgnoreCase))
+        {
+            // Water needs a bright reflective shell in addition to droplets.
+            // A cyan-white highlight remains readable on blue enemies.
+            _baseColor = new Color(0.55f, 0.93f, 1f, 1f);
+            _active = true;
+            _blinkTime = 0f;
+            SetShellsVisible(true);
+            ApplyBlink();
+            return;
+        }
+
         _baseColor = element.StatusColor;
         _active = true;
         _blinkTime = 0f;

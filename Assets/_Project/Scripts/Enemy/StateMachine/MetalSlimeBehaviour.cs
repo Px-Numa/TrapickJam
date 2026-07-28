@@ -139,7 +139,8 @@ public sealed class MetalSlimeBehaviour :
         _context.RotateVisualToward(_fleeDirection);
 
         Vector3 velocity =
-            _fleeDirection * _moveSpeed +
+            _fleeDirection * _moveSpeed
+            * _context.MovementSpeedMultiplier +
             _context.VerticalVelocity;
 
         _context.CharacterController.Move(

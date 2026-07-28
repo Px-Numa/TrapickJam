@@ -216,7 +216,7 @@ public class EnemyAfterimageVFX : MonoBehaviour
             {
                 // BakeMesh はスケールを焼き込むため、位置・回転のみ合わせスケールは1にする。
                 child.transform.SetPositionAndRotation(source.transform.position, source.transform.rotation);
-                child.transform.localScale = Vector3.one;
+                child.transform.localScale = source.transform.lossyScale;
                 ownedMeshes.Add(mesh);
             }
             else

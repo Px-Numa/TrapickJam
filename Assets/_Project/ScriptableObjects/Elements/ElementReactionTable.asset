@@ -16,3 +16,6 @@ MonoBehaviour:
   - CurrentElement: {fileID: 11400000, guid: 00f9734efab9a1a4b9af3de7dfb4b7c9, type: 2}
     IncomingElement: {fileID: 11400000, guid: d7cb932e02011694cb1f8a340ec93784, type: 2}
     Reaction: {fileID: 11400000, guid: 8faf72ce8e1a796429fd2d29bdf0c711, type: 2}
+  - CurrentElement: {fileID: 11400000, guid: c12b8bf52b21e874a88e952f8cb54e84, type: 2}
+    IncomingElement: {fileID: 11400000, guid: 45a751e47f1a47d58c27d33c2bc010a4, type: 2}
+    Reaction: {fileID: 11400000, guid: f2cfd9983a8e44109a9a1b48a6fd4fa3, type: 2}

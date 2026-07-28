@@ -128,12 +128,17 @@ public class InventoryModel: ScriptableObject
 
         EnsureSlots();
 
-        bool added = TryStackIntoSlots(_hotbarSlots, true, trapPrefab, amount)
-            || TryStackIntoSlots(_inventorySlots, false, trapPrefab, amount)
-            || TryAddToFirstEmptySlot(_hotbarSlots, true, trapPrefab, amount)
-            || TryAddToFirstEmptySlot(_inventorySlots, false, trapPrefab, amount);
+        int availableCapacity = GetAvailableCapacity(_hotbarSlots, trapPrefab)
+            + GetAvailableCapacity(_inventorySlots, trapPrefab);
+        if (availableCapacity < amount)
+        {
+            return false;
+        }
 
-        
+        int remaining = AddToSlots(_hotbarSlots, true, trapPrefab, amount);
+        remaining = AddToSlots(_inventorySlots, false, trapPrefab, remaining);
+        bool added = remaining == 0;
+
         if (added)
         {
             OnTrapAdded?.Invoke(trapPrefab, amount);
@@ -161,10 +166,14 @@ public class InventoryModel: ScriptableObject
         if (from.IsEmpty) return; //ドラッグされてきたものが空であれば交換を中止
 
         //両スロットのアイテムが同種の場合は合算
-        if (to.CanStack(from.TrapPrefab))
+        if (!to.IsEmpty && to.TrapPrefab == from.TrapPrefab)
         {
-            to.Add(from.Count); // 合算
-            from.Set(null, 0);  // 元スロットを空にする
+            int moved = to.Add(from.Count);
+            if (moved <= 0)
+            {
+                return;
+            }
+            from.TryConsume(moved);
         }
         //それ以外の場合は普通に入れ替える
         else
@@ -193,39 +202,55 @@ public class InventoryModel: ScriptableObject
     }
 
     // 同種の罠を保持しているスロットへ加算する。対象がなければfalseを返す。
-    private bool TryStackIntoSlots(TrapSlot[] slots, bool isHotbar, TrapInstance trapPrefab, int amount)
+    private static int GetAvailableCapacity(TrapSlot[] slots, TrapInstance trapPrefab)
     {
-        for (int i = 0; i < slots.Length; i++)
-        {
-            if (slots[i].CanStack(trapPrefab))
-            {
-                slots[i].Add(amount);
-                OnSlotChanged?.Invoke(isHotbar, i);
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool TryAddToFirstEmptySlot(
-        TrapSlot[] slots,
-        bool isHotbar,
-        TrapInstance trapPrefab,
-        int amount
-    )
-    {
+        int capacity = 0;
         for (int i = 0; i < slots.Length; i++)
         {
             if (slots[i].IsEmpty)
             {
-                slots[i].Set(trapPrefab, amount);
-                OnSlotChanged?.Invoke(isHotbar, i);
-                return true;
+                capacity += trapPrefab.MaxStack;
+            }
+            else if (slots[i].TrapPrefab == trapPrefab)
+            {
+                capacity += Mathf.Max(0, trapPrefab.MaxStack - slots[i].Count);
             }
         }
 
-        return false;
+        return capacity;
+    }
+
+    private int AddToSlots(
+        TrapSlot[] slots,
+        bool isHotbar,
+        TrapInstance trapPrefab,
+        int remaining
+    )
+    {
+        for (int i = 0; i < slots.Length && remaining > 0; i++)
+        {
+            if (!slots[i].CanStack(trapPrefab))
+            {
+                continue;
+            }
+
+            int added = slots[i].Add(remaining);
+            remaining -= added;
+            OnSlotChanged?.Invoke(isHotbar, i);
+        }
+
+        for (int i = 0; i < slots.Length && remaining > 0; i++)
+        {
+            if (slots[i].IsEmpty)
+            {
+                int added = Mathf.Min(remaining, trapPrefab.MaxStack);
+                slots[i].Set(trapPrefab, added);
+                remaining -= added;
+                OnSlotChanged?.Invoke(isHotbar, i);
+            }
+        }
+
+        return remaining;
     }
 
     // スロット配列の初期化とサイズ保証を行う。必要に応じて呼び出す。

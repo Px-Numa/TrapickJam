@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 781120001000000002}
   - component: {fileID: 781120001000000004}
   - component: {fileID: 5557555960821779094}
+  - component: {fileID: 8201745531902647001}
   m_Layer: 8
   m_Name: Enemy
   m_TagString: Enemy
@@ -245,6 +246,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d79681879a6cb54bba09b432fcaba43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAfterimageVFX
+--- !u!114 &8201745531902647001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46350547155754139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3f64ae357a88424cad814adcd9926f5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyElementStatus
+  _reactionTable: {fileID: 11400000, guid: dc0917e68e1930141ac7007c3d100070, type: 2}
 --- !u!1 &265106946927293595
 GameObject:
   m_ObjectHideFlags: 0

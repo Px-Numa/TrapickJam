@@ -78,6 +78,7 @@ public class GolemBehaviour :
 
         Vector3 velocity =
             _moveDirection * _moveSpeed
+            * _context.MovementSpeedMultiplier
             + _context.VerticalVelocity;
 
         _context.CharacterController.Move(
@@ -319,7 +320,7 @@ public class GolemBehaviour :
 
         Vector3 forward =
             _visualRoot != null
-            ? -_visualRoot.forward
+            ? _visualRoot.forward
             : transform.forward;
 
         forward.y = 0f;

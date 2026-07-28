@@ -15,3 +15,5 @@ MonoBehaviour:
   _elementName: Oil
   _statusColor: {r: 1, g: 0.72, b: 0.12, a: 1}
   _statusDuration: 2
+  _movementSpeedMultiplier: 1
+  _persistsAsStatus: 1

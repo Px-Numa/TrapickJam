@@ -220,6 +220,7 @@ public class SlimeBehaviour :
 
         Vector3 velocity =
             _moveDirection * _moveSpeed
+            * _context.MovementSpeedMultiplier
             + _context.VerticalVelocity;
 
         _context.CharacterController.Move(
@@ -269,6 +270,7 @@ public class SlimeBehaviour :
         Vector3 velocity =
             -directionToTarget
             * _context.WindupRetreatSpeed
+            * _context.MovementSpeedMultiplier
             + _context.VerticalVelocity;
 
         _context.CharacterController.Move(
@@ -317,6 +319,7 @@ public class SlimeBehaviour :
         Vector3 velocity =
             _context.ChargeDirection
             * _context.CurrentChargeSpeed
+            * _context.MovementSpeedMultiplier
             + _context.VerticalVelocity;
 
         _context.CharacterController.Move(
@@ -336,6 +339,7 @@ public class SlimeBehaviour :
         Vector3 velocity =
             _context.ChargeDirection
             * _context.CurrentChargeSpeed
+            * _context.MovementSpeedMultiplier
             + _context.VerticalVelocity;
 
         _context.CharacterController.Move(
