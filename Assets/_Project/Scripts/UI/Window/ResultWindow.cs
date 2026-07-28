@@ -15,6 +15,7 @@ public class ResultWindow : UIWindowBase
 {
     [SerializeField] private ConfirmDialogWindow _confirmDialogWindow; //タイトルに戻る確認ダイアログ
     [SerializeField] private CanvasGroup _resultDisplay; //リザルト画面
+    [SerializeField] private CanvasGroup _mouseGuide;
 
     [SerializeField] private Volume _volume;
     [SerializeField] private UISlideHider _hider;
@@ -128,6 +129,11 @@ public class ResultWindow : UIWindowBase
         _resultDisplay.transform.DOLocalMove(new Vector3(0, 0, 0), 1.0f)
                                 .SetEase(Ease.OutQuart)
                                 .SetUpdate(true);
+        
+        yield return new WaitForSecondsRealtime(2.0f);
+        _mouseGuide.DOFade(1, 2.0f)
+                        .SetEase(Ease.OutQuart)
+                        .SetUpdate(true);
 
         _enabled = true;
 
