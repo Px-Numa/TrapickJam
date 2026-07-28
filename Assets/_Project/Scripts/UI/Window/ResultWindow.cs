@@ -14,7 +14,7 @@ using TMPro;
 public class ResultWindow : UIWindowBase
 {
     [SerializeField] private ConfirmDialogWindow _confirmDialogWindow; //タイトルに戻る確認ダイアログ
-    [SerializeField] private Image _resultDisplay; //リザルト画面
+    [SerializeField] private CanvasGroup _resultDisplay; //リザルト画面
 
     [SerializeField] private Volume _volume;
     [SerializeField] private UISlideHider _hider;
@@ -113,6 +113,17 @@ public class ResultWindow : UIWindowBase
         //3D空間をぼかす
         EnableBlur();
 
+        //リザルト情報を格納
+        GameplayResultSnapshot result = GameplayResultTracker.Instance.CurrentResult;
+        _score.text = result.TotalScore.ToString();
+        _maxConbo.text = result.MaxCombo.ToString();
+        _nDefeatedEnemies.text = result.DefeatedEnemyCount.ToString();
+        float clearSeconds = result.ClearTime;
+        TimeSpan ts = TimeSpan.FromSeconds(clearSeconds);
+        float fractional = clearSeconds - Mathf.Floor(clearSeconds);
+        int fractional2Digits = Mathf.FloorToInt(fractional * 100f);
+        _clearTime.text = $"{ts.Hours:00}:{ts.Minutes:00}:{ts.Seconds:00}:{fractional2Digits:00}";
+        
         //リザルト画面を開く
         TimeController.Pause();
         _resultDisplay.DOFade(1, 1.0f)
@@ -121,17 +132,6 @@ public class ResultWindow : UIWindowBase
         _resultDisplay.transform.DOLocalMove(new Vector3(0, 0, 0), 1.0f)
                                 .SetEase(Ease.OutQuart)
                                 .SetUpdate(true);
-
-        GameplayResultSnapshot result = GameplayResultTracker.Instance.CurrentResult;
-        _score.text = result.TotalScore.ToString();
-        _maxConbo.text = result.MaxCombo.ToString();
-        _nDefeatedEnemies.text = result.DefeatedEnemyCount.ToString();
-
-        float clearSeconds = result.ClearTime;
-        TimeSpan ts = TimeSpan.FromSeconds(clearSeconds);
-        float fractional = clearSeconds - Mathf.Floor(clearSeconds);
-        int fractional2Digits = Mathf.FloorToInt(fractional * 100f);
-        _clearTime.text = $"{ts.Hours:00}:{ts.Minutes:00}:{ts.Seconds:00}:{fractional2Digits:00}";
 
         _enabled = true;
 

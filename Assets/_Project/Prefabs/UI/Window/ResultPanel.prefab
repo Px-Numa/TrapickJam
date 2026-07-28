@@ -92,6 +92,7 @@ GameObject:
   - component: {fileID: 6575000982260585317}
   - component: {fileID: 6820793819390305600}
   - component: {fileID: 1272531846098501139}
+  - component: {fileID: 8356832608871739407}
   m_Layer: 5
   m_Name: Result
   m_TagString: Untagged
@@ -140,7 +141,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -157,6 +158,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &8356832608871739407
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4815664088065130971}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6518769182162641524
 GameObject:
   m_ObjectHideFlags: 0
@@ -222,7 +235,7 @@ MonoBehaviour:
   _uiManager: {fileID: 0}
   _rootObject: {fileID: 6518769182162641524}
   _confirmDialogWindow: {fileID: 0}
-  _resultDisplay: {fileID: 1272531846098501139}
+  _resultDisplay: {fileID: 8356832608871739407}
   _volume: {fileID: 5056565216041545562}
   _hider: {fileID: 0}
   _clearBgm: {fileID: 8300000, guid: 2f42549280fbb014f8c1dbab0db52eaf, type: 3}
