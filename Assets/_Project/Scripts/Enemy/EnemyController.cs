@@ -319,7 +319,12 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // fromTrap はプレイヤーが設置したトラップ由来のダメージかどうか。true のとき生存していれば
     // OnTrapDamaged を発火する（被弾残像など「トラップを踏んだとき限定」の演出用）。
     // スパイクなどトラップ以外のダメージ源は既定の false を使う。
-    public void TakeDamage(int amount, ElementDefinition element = null, int combo = 0, bool fromTrap = false)
+    public void TakeDamage(
+        int amount,
+        ElementDefinition element = null,
+        int combo = 0,
+        bool fromTrap = false,
+        ElementalHitContext elementalContext = null)
     {
         if (_isDead || amount <= 0)
         {
@@ -345,7 +350,14 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // Die() は _isDead ガード付きのため、反応のバーストが先に倒しても二重死亡にはならない。
         if (element != null)
         {
-            _elementStatus?.ApplyElementalHit(element);
+            elementalContext ??= new ElementalHitContext(
+                amount,
+                combo,
+                fromTrap,
+                element);
+            _elementStatus?.ApplyElementalHit(
+                element,
+                elementalContext);
         }
 
         if (_currentHp <= 0)
@@ -649,5 +661,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     {
         get { return _chargeSpeed; }
     }
+
+    public float MovementSpeedMultiplier =>
+        _elementStatus != null
+            ? _elementStatus.MovementSpeedMultiplier
+            : 1f;
 
 }

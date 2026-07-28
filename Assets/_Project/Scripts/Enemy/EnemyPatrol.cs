@@ -133,7 +133,8 @@ public sealed class EnemyPatrol : MonoBehaviour
         _controller.RotateVisualToward(direction);
 
         Vector3 velocity =
-            direction * _moveSpeed +
+            direction * _moveSpeed
+            * _controller.MovementSpeedMultiplier +
             _controller.VerticalVelocity;
 
         _controller.CharacterController.Move(

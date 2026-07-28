@@ -117,7 +117,8 @@ public sealed class ChargerBehaviour :
 
         Vector3 velocity =
             -direction *
-            _context.WindupRetreatSpeed +
+            _context.WindupRetreatSpeed *
+            _context.MovementSpeedMultiplier +
             _context.VerticalVelocity;
 
         _context.CharacterController.Move(
@@ -162,7 +163,8 @@ public sealed class ChargerBehaviour :
 
         Vector3 velocity =
             _context.ChargeDirection *
-            _context.CurrentChargeSpeed +
+            _context.CurrentChargeSpeed *
+            _context.MovementSpeedMultiplier +
             _context.VerticalVelocity;
 
         _context.CharacterController.Move(
@@ -181,7 +183,8 @@ public sealed class ChargerBehaviour :
 
         Vector3 velocity =
             _context.ChargeDirection *
-            _context.CurrentChargeSpeed +
+            _context.CurrentChargeSpeed *
+            _context.MovementSpeedMultiplier +
             _context.VerticalVelocity;
 
         _context.CharacterController.Move(
