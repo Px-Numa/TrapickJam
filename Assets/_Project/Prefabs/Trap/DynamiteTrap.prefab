@@ -381,6 +381,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DynamiteTrap
   _damage: 100
+  _playerDamage: 2
   _explosionRadius: 3
   _launchDistance: 3
   _launchSpeed: 4
@@ -391,6 +392,11 @@ MonoBehaviour:
   _animator: {fileID: 4075644708834864099}
   _igniteWarningFeedback: {fileID: 11400000, guid: 7c58c2f2495740e586536e04635877be, type: 2}
   _explosionFeedback: {fileID: 11400000, guid: 096dc787f01040878468cfdcb9fab303, type: 2}
+  _warningCenterRadius: 0.8
+  _warningLineWidth: 0.18
+  _warningPulsePeriod: 0.65
+  _warningSurfaceOffset: 0.08
+  _warningColor: {r: 1, g: 0.15, b: 0.05, a: 0.9}
   _progressGaugePrefab: {fileID: 0}
   _progressGaugeTarget: {fileID: 0}
   _explosionGaugeStyle:
