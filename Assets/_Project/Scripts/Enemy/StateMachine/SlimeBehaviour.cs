@@ -92,7 +92,7 @@ public class SlimeBehaviour :
         _animator.SetBool(IsAttackingHash, true);
     }
 
-    public void PlayHitAnimation()
+    public virtual void PlayHitAnimation()
     {
         if (_animator == null)
         {
@@ -100,6 +100,14 @@ public class SlimeBehaviour :
         }
 
         _animator.SetTrigger(HitHash);
+    }
+
+    protected void ClearHitAnimationTrigger()
+    {
+        if (_animator != null)
+        {
+            _animator.ResetTrigger(HitHash);
+        }
     }
 
     public void PlayAttackFeedback(Vector3 position)

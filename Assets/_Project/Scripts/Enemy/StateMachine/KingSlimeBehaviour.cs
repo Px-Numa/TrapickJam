@@ -128,6 +128,10 @@ public sealed class KingSlimeBehaviour :
         _stampImpactSyncTimeout;
     public float StampRecoveryDuration =>
         _stampRecoveryDuration;
+    public bool IsStamping =>
+        _enemy != null &&
+        _enemy.StateMachine.CurrentState ==
+            _stampState;
 
     public override void Initialize(
         IEnemyContext context)
@@ -188,6 +192,17 @@ public sealed class KingSlimeBehaviour :
             _normalAttackState
         );
         return true;
+    }
+
+    public override void PlayHitAnimation()
+    {
+        if (_enemy != null &&
+            _enemy.StateMachine.CurrentState == _stampState)
+        {
+            return;
+        }
+
+        base.PlayHitAnimation();
     }
 
     public void FaceCurrentTarget()
@@ -273,6 +288,7 @@ public sealed class KingSlimeBehaviour :
     {
         StopMoveAnimation();
         StopAttackAnimation();
+        ClearHitAnimationTrigger();
         Transform target = Context.GetCurrentTarget();
         LockStampDestination(target);
         IgnoreStampTargetCollisions(target);
