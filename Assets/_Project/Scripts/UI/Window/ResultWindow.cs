@@ -79,36 +79,32 @@ public class ResultWindow : UIWindowBase
 
     private IEnumerator GameClear()
     {
-        Debug.Log("ゲームクリア演出発動");
-
         //キャラクターの動きを停止
         _gameplayLockToken = GameplayLock.Acquire();
 
         //BGMをフェードアウト
         yield return BGMManager.Instance?.FadeOutAsync(1.0f);
-        Debug.Log("フェードアウト完了");
 
         //HUDのUIを隠す
         _hider.HideAllChildren();
 
         //間を発生
-        yield return new WaitForSecondsRealtime(2.0f);
-        Debug.Log("無音完了");
+        yield return new WaitForSecondsRealtime(3.0f);
 
         //クリア効果音とBGMを流す
+        yield return BGMManager.Instance?.FadeInAsync(_clearBgm, 0.0f);
         _gameClearText.DOScale(new Vector3(1, 1, 1), 0.5f)
             .SetEase(Ease.OutBack);
         _effect.PlayOneShot(_ping);
         _effect.PlayOneShot(_cheers);
         _effect.PlayOneShot(_applause);
+
         yield return new WaitForSecondsRealtime(3.0f);
         _gameClearText.DOScale(new Vector3(0, 0, 0), 0.5f)
             .SetEase(Ease.InOutBack);
-        yield return BGMManager.Instance?.FadeInAsync(_clearBgm, 0.0f);
 
         //間を発生
         yield return new WaitForSecondsRealtime(2.0f);
-        Debug.Log("無音完了");
 
         //3D空間をぼかす
         EnableBlur();
