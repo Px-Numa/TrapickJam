@@ -21,6 +21,8 @@ public sealed class EnemyBurningEffect : MonoBehaviour
 
     private Coroutine _routine;
     private GameObject _auraInstance;
+    private ParticleSystemRenderer[] _auraRenderers;
+    private KingSlimeBehaviour _kingSlime;
     private WaitForSeconds _tickWait;
 
     /// <summary>
@@ -39,6 +41,8 @@ public sealed class EnemyBurningEffect : MonoBehaviour
         FeedbackCue burnTickFeedback)
     {
         _enemy = enemy;
+        _kingSlime =
+            enemy.GetComponent<KingSlimeBehaviour>();
         _burstDamage = Mathf.Max(0, burstDamage);
         _dotPerTick = Mathf.Max(0, dotPerTick);
         _tickCount = Mathf.Max(0, tickCount);
@@ -131,6 +135,39 @@ public sealed class EnemyBurningEffect : MonoBehaviour
         _auraInstance = Instantiate(_auraVfxPrefab, transform.position, Quaternion.identity, transform);
         _auraInstance.transform.localPosition = Vector3.zero;
         _auraInstance.transform.localScale *= _vfxScale;
+        _auraRenderers =
+            _auraInstance.GetComponentsInChildren<
+                ParticleSystemRenderer
+            >(true);
+        UpdateAuraVisibility();
+    }
+
+    private void LateUpdate()
+    {
+        UpdateAuraVisibility();
+    }
+
+    private void UpdateAuraVisibility()
+    {
+        if (_auraRenderers == null)
+        {
+            return;
+        }
+
+        bool shouldBeVisible =
+            _kingSlime == null ||
+            !_kingSlime.IsStamping;
+
+        foreach (ParticleSystemRenderer renderer
+            in _auraRenderers)
+        {
+            if (renderer != null &&
+                renderer.enabled != shouldBeVisible)
+            {
+                renderer.enabled =
+                    shouldBeVisible;
+            }
+        }
     }
 
     private void CleanupAura()
@@ -140,6 +177,8 @@ public sealed class EnemyBurningEffect : MonoBehaviour
             Destroy(_auraInstance);
             _auraInstance = null;
         }
+
+        _auraRenderers = null;
     }
 
     private void OnDestroy()
