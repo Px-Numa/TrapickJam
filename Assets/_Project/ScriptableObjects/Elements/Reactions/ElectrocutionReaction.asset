@@ -26,3 +26,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   _lineOfSightHeight: 0.8
+  _reactionFeedback: {fileID: 11400000, guid: eb0830f5676c4824827921065118ebec, type: 2}
+  _electricColor: {r: 0.35, g: 0.85, b: 1, a: 1}
+  _coreColor: {r: 1, g: 1, b: 0.72, a: 1}
+  _burstScale: 1.35
+  _chainWidth: 0.16
+  _chainVisualDuration: 0.24
+  _chainStepDelay: 0.07

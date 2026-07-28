@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public sealed class ElementalHitContext
 {
     private readonly HashSet<EnemyController> _reactedTargets = new();
+    private bool _primaryReactionFeedbackConsumed;
 
     public ElementalHitContext(
         int damage,
@@ -31,5 +32,20 @@ public sealed class ElementalHitContext
     public bool HasReacted(EnemyController target)
     {
         return target != null && _reactedTargets.Contains(target);
+    }
+
+    /// <summary>
+    /// Returns true once for the whole logical hit. Chained reactions use this
+    /// to avoid stacking strong hit-stop and camera feedback for every target.
+    /// </summary>
+    public bool TryConsumePrimaryReactionFeedback()
+    {
+        if (_primaryReactionFeedbackConsumed)
+        {
+            return false;
+        }
+
+        _primaryReactionFeedbackConsumed = true;
+        return true;
     }
 }

@@ -19,6 +19,15 @@ public sealed class ElectrocutionReactionDefinition : ReactionDefinition
     [SerializeField] private LayerMask _obstacleLayers;
     [SerializeField, Min(0f)] private float _lineOfSightHeight = 0.8f;
 
+    [Header("Presentation")]
+    [SerializeField] private FeedbackCue _reactionFeedback;
+    [SerializeField] private Color _electricColor = new Color(0.35f, 0.85f, 1f, 1f);
+    [SerializeField] private Color _coreColor = new Color(1f, 1f, 0.72f, 1f);
+    [SerializeField, Min(0.1f)] private float _burstScale = 1.35f;
+    [SerializeField, Min(0.01f)] private float _chainWidth = 0.16f;
+    [SerializeField, Min(0.01f)] private float _chainVisualDuration = 0.24f;
+    [SerializeField, Min(0f)] private float _chainStepDelay = 0.07f;
+
     private readonly Collider[] _overlaps = new Collider[64];
 
     public override ElementDefinition ResultingElement => null;
@@ -35,6 +44,32 @@ public sealed class ElectrocutionReactionDefinition : ReactionDefinition
         if (target == null || target.IsDead)
         {
             return;
+        }
+
+        int reactionIndex = context != null
+            ? Mathf.Max(0, context.ReactionTargetCount - 1)
+            : 0;
+        float presentationDelay = reactionIndex * _chainStepDelay;
+        ElectrocutionVisualEffect.PlayTarget(
+            target,
+            presentationDelay,
+            _stunDuration,
+            _burstScale,
+            _electricColor,
+            _coreColor);
+
+        bool playPrimaryFeedback = context == null
+            || context.TryConsumePrimaryReactionFeedback();
+        if (playPrimaryFeedback)
+        {
+            int combo = target.ComboTracker != null
+                ? target.ComboTracker.CurrentCombo
+                : 0;
+            FeedbackPlayer.Play(
+                _reactionFeedback,
+                target.transform.position,
+                Vector3.up,
+                combo);
         }
 
         if (_bonusDamage > 0)
@@ -59,6 +94,17 @@ public sealed class ElectrocutionReactionDefinition : ReactionDefinition
         EnemyController next = FindNearestVisibleWetTarget(target, context);
         if (next != null)
         {
+            float chainDelay =
+                context.ReactionTargetCount * _chainStepDelay;
+            ElectrocutionVisualEffect.PlayChain(
+                target,
+                next,
+                chainDelay,
+                _chainVisualDuration,
+                _chainWidth,
+                _electricColor,
+                _coreColor);
+
             next.ComboTracker?.IncrementCombo();
             int combo = next.ComboTracker != null
                 ? next.ComboTracker.CurrentCombo
