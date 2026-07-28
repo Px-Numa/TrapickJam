@@ -7,6 +7,7 @@ using UnityEngine.Serialization;
 public class DynamiteTrap : MonoBehaviour
 {
     [SerializeField] private int _damage = 100;
+    [SerializeField, Min(1)] private int _playerDamage = 2;
     [SerializeField] private float _explosionRadius = 3f;
     // 吹っ飛ばす水平距離（m）。減速度はこの距離と速度から内部で逆算する。
     [SerializeField, Min(0.01f)] private float _launchDistance = 3f;
@@ -29,6 +30,13 @@ public class DynamiteTrap : MonoBehaviour
     [SerializeField] private Animator _animator;
     [SerializeField] private FeedbackCue _igniteWarningFeedback;
     [SerializeField] private FeedbackCue _explosionFeedback;
+    [Header("Explosion Warning")]
+    [SerializeField, Min(0.1f)] private float _warningCenterRadius = 0.8f;
+    [SerializeField, Min(0.02f)] private float _warningLineWidth = 0.18f;
+    [SerializeField, Min(0.1f)] private float _warningPulsePeriod = 0.65f;
+    [SerializeField, Min(0f)] private float _warningSurfaceOffset = 0.08f;
+    [SerializeField] private Color _warningColor =
+        new Color(1f, 0.15f, 0.05f, 0.9f);
     [Header("Progress Gauge")]
     [SerializeField] private CircularProgressGauge _progressGaugePrefab;
     [SerializeField] private Transform _progressGaugeTarget;
@@ -42,6 +50,7 @@ public class DynamiteTrap : MonoBehaviour
     private Renderer[] _renderers;
     private Coroutine _blinkCoroutine;
     private CircularProgressGauge _progressGauge;
+    private KingSlimeLandingIndicator _explosionWarningIndicator;
     private float _placedTime;
     private float _igniteTime;
     private float _explosionGaugeDuration;
@@ -130,6 +139,7 @@ public class DynamiteTrap : MonoBehaviour
             _animator.SetTrigger(IgniteHash);
         }
 
+        ShowExplosionWarning();
         StartProgressGauge();
     }
 
@@ -175,9 +185,11 @@ public class DynamiteTrap : MonoBehaviour
         }
 
         SetRenderersEnabled(false);
+        HideExplosionWarning();
         CompleteProgressGauge();
 
         int maxCombo = DamageEnemiesInRange(out bool hitEnemy);
+        DamagePlayersInRange();
         FeedbackPlayer.Play(
             _explosionFeedback,
             transform.position,
@@ -236,6 +248,31 @@ public class DynamiteTrap : MonoBehaviour
         }
 
         return maxCombo;
+    }
+
+    private void DamagePlayersInRange()
+    {
+        Collider[] hits =
+            Physics.OverlapSphere(
+                transform.position,
+                _explosionRadius,
+                ~0,
+                QueryTriggerInteraction.Collide
+            );
+        HashSet<PlayerHealth> damagedPlayers =
+            new HashSet<PlayerHealth>();
+
+        foreach (Collider hit in hits)
+        {
+            PlayerHealth player =
+                hit.GetComponentInParent<PlayerHealth>();
+
+            if (player != null &&
+                damagedPlayers.Add(player))
+            {
+                player.TakeDamage(_playerDamage);
+            }
+        }
     }
 
     private void LaunchEnemy(EnemyController enemy)
@@ -410,12 +447,44 @@ public class DynamiteTrap : MonoBehaviour
         _progressGauge = null;
     }
 
+    private void ShowExplosionWarning()
+    {
+        if (_explosionWarningIndicator == null)
+        {
+            _explosionWarningIndicator =
+                KingSlimeLandingIndicator.Create(
+                    name,
+                    _explosionRadius,
+                    _warningCenterRadius,
+                    _warningLineWidth,
+                    _warningPulsePeriod,
+                    _warningColor
+                );
+        }
+
+        _explosionWarningIndicator?.Show(
+            transform.position +
+            Vector3.up * _warningSurfaceOffset
+        );
+    }
+
+    private void HideExplosionWarning()
+    {
+        _explosionWarningIndicator?.Hide();
+    }
+
     private void OnDestroy()
     {
         if (_progressGauge != null)
         {
             _progressGauge.HideImmediate();
             _progressGauge = null;
+        }
+
+        if (_explosionWarningIndicator != null)
+        {
+            _explosionWarningIndicator.Dispose();
+            _explosionWarningIndicator = null;
         }
     }
 
