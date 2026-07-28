@@ -59,10 +59,14 @@ public sealed class ElectrocutionReactionDefinition : ReactionDefinition
         EnemyController next = FindNearestVisibleWetTarget(target, context);
         if (next != null)
         {
+            next.ComboTracker?.IncrementCombo();
+            int combo = next.ComboTracker != null
+                ? next.ComboTracker.CurrentCombo
+                : 0;
             next.TakeDamage(
                 context.Damage,
                 _electricElement,
-                context.Combo,
+                combo,
                 context.FromTrap,
                 context);
         }
