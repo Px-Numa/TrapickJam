@@ -1,9 +1,11 @@
 using UnityEngine;
 using System;
+using DG.Tweening;
 
 public class InventoryWindow: UIWindowBase
 {
     [SerializeField] private TrapPlacementController _trapPlacementController;
+    [SerializeField] private GameObject _inventoryDisplay;
 
     /// <summary>
     /// Eキーによる開閉が有効か？
@@ -21,6 +23,7 @@ public class InventoryWindow: UIWindowBase
             TimeController.Pause();
             if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(false);
             OpenChanged?.Invoke();
+            _inventoryDisplay.transform.DOLocalMove(new Vector3(0, 0, 0), 0.1f).SetUpdate(true);
             return true;
         }
         else return false;
@@ -33,6 +36,7 @@ public class InventoryWindow: UIWindowBase
             TimeController.Resume();
             if (_trapPlacementController != null) _trapPlacementController.SetInputEnabled(true);
             OpenChanged?.Invoke();
+            _inventoryDisplay.transform.DOLocalMove(new Vector3(0, 1000, 0), 0.2f).SetUpdate(true);
             return true;
         }
         else return false;

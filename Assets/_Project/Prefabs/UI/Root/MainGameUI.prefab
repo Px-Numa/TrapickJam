@@ -1010,6 +1010,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 4335897087461999816}
   m_SourcePrefab: {fileID: 100100000, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
+--- !u!1 &3874759151530971964 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2195402322831726575, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
+  m_PrefabInstance: {fileID: 3148660645113709779}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &6315003407597232487 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8939975151256577460, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
@@ -1030,6 +1035,7 @@ MonoBehaviour:
   _uiManager: {fileID: 6434757860264845828}
   _rootObject: {fileID: 6315003407597232487}
   _trapPlacementController: {fileID: 0}
+  _inventoryDisplay: {fileID: 3874759151530971964}
 --- !u!224 &8119824343250288461 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6565442403069721502, guid: 283eb8ac697ce1e4fa1ce01154e2c4b1, type: 3}
