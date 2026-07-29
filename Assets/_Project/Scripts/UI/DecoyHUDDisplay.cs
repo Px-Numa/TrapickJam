@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -112,6 +113,15 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
         _iconImage.color = Color.white;
         _iconImage.preserveAspect = true;
         _iconImage.raycastTarget = false;
+
+        TextMeshProUGUI keyText = CreateText("Key", slot.transform, "Q", 24f);
+        RectTransform keyRect = keyText.rectTransform;
+        keyRect.anchorMin = new Vector2(0f, 0f);
+        keyRect.anchorMax = new Vector2(0f, 0f);
+        keyRect.pivot = new Vector2(0f, 0f);
+        keyRect.anchoredPosition = new Vector2(8f, 5f);
+        keyRect.sizeDelta = new Vector2(30f, 30f);
+        keyText.alignment = TextAlignmentOptions.BottomLeft;
     }
 
     private float GetHotbarWidth()
@@ -141,6 +151,22 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
         result.layer = 5;
         result.transform.SetParent(parent, false);
         return result;
+    }
+
+    private static TextMeshProUGUI CreateText(
+        string name,
+        Transform parent,
+        string value,
+        float fontSize)
+    {
+        GameObject textObject = CreateUIObject(name, parent);
+        TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
+        text.text = value;
+        text.fontSize = fontSize;
+        text.fontStyle = FontStyles.Bold;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        return text;
     }
 
     private static void Stretch(RectTransform rect, float inset)
