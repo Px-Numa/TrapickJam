@@ -11,7 +11,15 @@ using System;
 /// </summary>
 public class DecoySpawner : MonoBehaviour
 {
+    public enum AvailabilityState
+    {
+        Ready,
+        Active,
+        Cooldown
+    }
+
     public event Action<DecoyController> DecoySpawned;
+    public event Action<AvailabilityState> AvailabilityChanged;
     public Func<Vector3, bool> AdditionalSpawnValidator { get; set; }
     public Func<Vector3> SpawnPositionOverride { get; set; }
 
@@ -43,6 +51,25 @@ public class DecoySpawner : MonoBehaviour
     private DecoyController _activeDecoy;
     // 次に生成可能になる時刻（Time.time 基準）。クールダウン管理に使う。
     private float _nextSpawnTime;
+
+    public AvailabilityState CurrentAvailability
+    {
+        get
+        {
+            if (_activeDecoy != null)
+            {
+                return AvailabilityState.Active;
+            }
+
+            return Time.time < _nextSpawnTime
+                ? AvailabilityState.Cooldown
+                : AvailabilityState.Ready;
+        }
+    }
+
+    public bool IsReady => CurrentAvailability == AvailabilityState.Ready;
+    public float CooldownRemaining => Mathf.Max(0f, _nextSpawnTime - Time.time);
+    public DecoyController DecoyPrefab => _decoyPrefab;
 
     private void Start()
     {
@@ -136,6 +163,7 @@ public class DecoySpawner : MonoBehaviour
         // 消滅を検知してクールダウンを開始する。
         _activeDecoy.OnDied += HandleDecoyDied;
         DecoySpawned?.Invoke(_activeDecoy);
+        AvailabilityChanged?.Invoke(AvailabilityState.Active);
     }
 
     // 生成したデコイを、コライダーの下端が接地点の高さ（groundY）に乗るよう持ち上げる。
@@ -182,6 +210,7 @@ public class DecoySpawner : MonoBehaviour
         }
 
         _nextSpawnTime = Time.time + _cooldown;
+        AvailabilityChanged?.Invoke(CurrentAvailability);
     }
 
     // プレイヤーの前方向（水平）を返す。TrapPlacementController.GetPlayerForwardDirection と同ロジック。
