@@ -80,6 +80,17 @@ public class ResultWindow : UIWindowBase
 
     private IEnumerator GameClear()
     {
+        //リザルト情報を格納
+        GameplayResultSnapshot result = GameplayResultTracker.Instance.CurrentResult;
+        _score.text = result.TotalScore.ToString();
+        _maxConbo.text = result.MaxCombo.ToString();
+        _nDefeatedEnemies.text = result.DefeatedEnemyCount.ToString();
+        float clearTime = result.ClearTime; //タイマーストップ
+        TimeSpan ts = TimeSpan.FromSeconds(clearTime);
+        float fractional = clearTime - Mathf.Floor(clearTime);
+        int fractional2Digits = Mathf.FloorToInt(fractional * 100f);
+        _clearTime.text = $"{ts.Hours:00}:{ts.Minutes:00}:{ts.Seconds:00}:{fractional2Digits:00}";
+        
         //キャラクターの動きを停止
         _gameplayLockToken = GameplayLock.Acquire();
 
@@ -110,16 +121,6 @@ public class ResultWindow : UIWindowBase
         //3D空間をぼかす
         EnableBlur();
 
-        //リザルト情報を格納
-        GameplayResultSnapshot result = GameplayResultTracker.Instance.CurrentResult;
-        _score.text = result.TotalScore.ToString();
-        _maxConbo.text = result.MaxCombo.ToString();
-        _nDefeatedEnemies.text = result.DefeatedEnemyCount.ToString();
-        float clearSeconds = result.ClearTime;
-        TimeSpan ts = TimeSpan.FromSeconds(clearSeconds);
-        float fractional = clearSeconds - Mathf.Floor(clearSeconds);
-        int fractional2Digits = Mathf.FloorToInt(fractional * 100f);
-        _clearTime.text = $"{ts.Hours:00}:{ts.Minutes:00}:{ts.Seconds:00}:{fractional2Digits:00}";
         
         //リザルト画面を開く
         TimeController.Pause();
