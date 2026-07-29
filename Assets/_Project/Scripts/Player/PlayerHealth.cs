@@ -103,6 +103,10 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         {
             TakeDamage(_debugKeyDamage);
         }
+        if (keyboard != null && keyboard.kKey.wasPressedThisFrame)
+        {
+            TakeDamage(1000); //即死
+        }
     }
 #endif
 
@@ -158,6 +162,21 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         }
 
         _invincibleCoroutine = StartCoroutine(InvincibleRoutine());
+    }
+
+    /// <summary>
+    /// HPを最大値まで回復し、HP表示の更新イベントを発火する。
+    /// 死亡後、または既に全回復している場合は何もしない。
+    /// </summary>
+    public void RestoreFullHealth()
+    {
+        if (_isDead || _currentHp >= _maxHp)
+        {
+            return;
+        }
+
+        _currentHp = _maxHp;
+        OnHealthChanged?.Invoke();
     }
 
     /// <summary>

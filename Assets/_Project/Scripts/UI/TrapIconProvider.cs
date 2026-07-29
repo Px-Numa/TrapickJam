@@ -8,6 +8,7 @@ public static class TrapIconProvider
     private const int CaptureLayer = 31;
     private const float CaptureSpacing = 1000f;
     private static readonly Dictionary<TrapInstance, Sprite> GeneratedIcons = new Dictionary<TrapInstance, Sprite>();
+    private static readonly Dictionary<GameObject, Sprite> GeneratedPrefabIcons = new Dictionary<GameObject, Sprite>();
     private static int _captureSequence;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -46,6 +47,41 @@ public static class TrapIconProvider
         return trapPrefab.Icon;
     }
 
+    /// <summary>
+    /// TrapInstanceを持たないPrefabを、トラップと同じ撮影条件でアイコン化する。
+    /// </summary>
+    public static Sprite GetIcon(GameObject prefab)
+    {
+        return GetIcon(prefab, new Vector3(0.2f, 1f, -0.2f));
+    }
+
+    /// <summary>
+    /// Prefabを指定方向から撮影してアイコン化する。
+    /// viewDirectionは被写体中心からカメラへ向かう方向。
+    /// </summary>
+    public static Sprite GetIcon(GameObject prefab, Vector3 viewDirection)
+    {
+        if (prefab == null)
+        {
+            return null;
+        }
+
+        GameObject sourceRoot = prefab.transform.root.gameObject;
+
+        if (GeneratedPrefabIcons.TryGetValue(sourceRoot, out Sprite cachedIcon))
+        {
+            return cachedIcon;
+        }
+
+        Sprite generatedIcon = GenerateIcon(sourceRoot, sourceRoot.name, sourceRoot, viewDirection);
+        if (generatedIcon != null)
+        {
+            GeneratedPrefabIcons[sourceRoot] = generatedIcon;
+        }
+
+        return generatedIcon;
+    }
+
     public static void ClearCache()
     {
         foreach (Sprite generatedIcon in GeneratedIcons.Values)
@@ -54,6 +90,13 @@ public static class TrapIconProvider
         }
 
         GeneratedIcons.Clear();
+
+        foreach (Sprite generatedIcon in GeneratedPrefabIcons.Values)
+        {
+            DestroyGeneratedIcon(generatedIcon);
+        }
+
+        GeneratedPrefabIcons.Clear();
     }
 
     private static void OnActiveSceneChanged(Scene oldScene, Scene newScene)
@@ -64,6 +107,19 @@ public static class TrapIconProvider
     private static Sprite GenerateIcon(TrapInstance trapPrefab)
     {
         GameObject sourceRoot = trapPrefab.transform.root.gameObject;
+        return GenerateIcon(
+            sourceRoot,
+            trapPrefab.name,
+            trapPrefab,
+            new Vector3(0.2f, 1f, -0.2f));
+    }
+
+    private static Sprite GenerateIcon(
+        GameObject sourceRoot,
+        string iconName,
+        Object context,
+        Vector3 viewDirection)
+    {
         GameObject captureRoot = new GameObject("TrapIconCaptureRoot");
         captureRoot.SetActive(false);
 
@@ -89,14 +145,14 @@ public static class TrapIconProvider
             Renderer[] renderers = visualCopy.GetComponentsInChildren<Renderer>(true);
             if (!TryGetRendererBounds(renderers, out Bounds bounds))
             {
-                Debug.LogWarning($"[TrapIconProvider] {trapPrefab.name} has no renderers for icon generation.", trapPrefab);
+                Debug.LogWarning($"[TrapIconProvider] {iconName} has no renderers for icon generation.", context);
                 return null;
             }
 
             GameObject cameraObject = new GameObject("TrapIconCaptureCamera");
             cameraObject.hideFlags = HideFlags.HideAndDontSave;
             captureCamera = cameraObject.AddComponent<Camera>();
-            SetupCamera(captureCamera, bounds);
+            SetupCamera(captureCamera, bounds, viewDirection);
             AddCaptureLight(cameraObject, captureCamera.transform.rotation);
 
             renderTexture = RenderTexture.GetTemporary(IconSize, IconSize, 24, RenderTextureFormat.ARGB32);
@@ -106,7 +162,7 @@ public static class TrapIconProvider
             RenderTexture.active = renderTexture;
 
             Texture2D texture = new Texture2D(IconSize, IconSize, TextureFormat.RGBA32, false);
-            texture.name = trapPrefab.name + "_GeneratedIcon";
+            texture.name = iconName + "_GeneratedIcon";
             texture.hideFlags = HideFlags.HideAndDontSave;
             texture.ReadPixels(new Rect(0, 0, IconSize, IconSize), 0, 0);
             texture.Apply();
@@ -117,7 +173,7 @@ public static class TrapIconProvider
                 new Vector2(0.5f, 0.5f),
                 IconSize
             );
-            sprite.name = trapPrefab.name + "_GeneratedIcon";
+            sprite.name = iconName + "_GeneratedIcon";
             sprite.hideFlags = HideFlags.HideAndDontSave;
             return sprite;
         }
@@ -171,9 +227,11 @@ public static class TrapIconProvider
         }
     }
 
-    private static void SetupCamera(Camera camera, Bounds bounds)
+    private static void SetupCamera(Camera camera, Bounds bounds, Vector3 viewDirection)
     {
-        Vector3 viewOffset = new Vector3(0.2f, 1f, -0.2f).normalized;
+        Vector3 viewOffset = viewDirection.sqrMagnitude > 0.001f
+            ? viewDirection.normalized
+            : Vector3.forward;
         float boundsSize = Mathf.Max(bounds.extents.x, bounds.extents.y, bounds.extents.z);
         float distance = Mathf.Max(2f, boundsSize * 4f);
 
