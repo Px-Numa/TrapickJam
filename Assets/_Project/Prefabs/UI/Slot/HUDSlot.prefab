@@ -390,8 +390,8 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4946306042731969345}
   - {fileID: 2535626514586576257}
+  - {fileID: 4946306042731969345}
   - {fileID: 3132391590223390211}
   m_Father: {fileID: 5702599453668841568}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
