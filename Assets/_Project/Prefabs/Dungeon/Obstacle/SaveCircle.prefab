@@ -353,13 +353,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SavePointLightEffect
   _playerTag: Player
   _bottomLight: {fileID: 3031888097243137848}
-  _sparkParticles: {fileID: 0}
-  _magicCircleRenderer: {fileID: 0}
-  _lightColumnRenderer: {fileID: 0}
-  _activeLightIntensity: 5
+  _auraParticles: {fileID: 0}
+  _magicCircleVisualRoot: {fileID: 0}
+  _activeLightIntensity: 50
   _fadeDuration: 0.5
+  _auraBurstCount: 28
+  _auraRadius: 1.2
+  _auraRadiusExpansion: 0.25
+  _auraWidth: 0.18
+  _auraFlameHeight: 3
+  _auraHeightMultiplier: 1.35
+  _auraLifetime: 0.9
+  _auraEmissionRate: 42
+  _auraColor: {r: 1.5, g: 4, b: 6, a: 1}
   _inactiveEmissionColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
-  _activeEmissionColor: {r: 4, g: 2.5, b: 0.5, a: 1}
+  _activeEmissionColor: {r: 1.0052354, g: 2.680628, b: 3.9999995, a: 1}
 --- !u!4 &8752910195372488278 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2b2642555c3d327409f57fbaf0052243, type: 3}

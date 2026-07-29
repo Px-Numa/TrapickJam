@@ -81588,7 +81588,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 54.7
+      value: 44.02
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.y
@@ -81596,7 +81596,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 33.4
+      value: 47.51
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalRotation.w
@@ -111794,6 +111794,10 @@ PrefabInstance:
     - target: {fileID: 3729795784518234566, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_Name
       value: SlimeBlueEnemy
+      objectReference: {fileID: 0}
+    - target: {fileID: 3729795784518234566, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.x

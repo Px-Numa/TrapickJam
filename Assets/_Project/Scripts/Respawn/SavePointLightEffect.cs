@@ -1,29 +1,42 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class SavePointLightEffect : MonoBehaviour
 {
+    private static SavePointLightEffect _activeSavePoint;
+
     [Header("Detection")]
     [SerializeField] private string _playerTag = "Player";
 
     [Header("Effect References")]
     [SerializeField] private Light _bottomLight;
-    [SerializeField] private ParticleSystem _sparkParticles;
-    [SerializeField] private Renderer _magicCircleRenderer;
-    [SerializeField] private Renderer _lightColumnRenderer;
+    [FormerlySerializedAs("_sparkParticles")]
+    [FormerlySerializedAs("_needleParticles")]
+    [SerializeField] private ParticleSystem _auraParticles;
+    [SerializeField] private Transform _magicCircleVisualRoot;
 
     [Header("Light Settings")]
     [SerializeField] private float _activeLightIntensity = 5.0f;
     [SerializeField] private float _fadeDuration = 0.5f;
 
-    [Header("Spike Light Settings")]
-    [SerializeField] private int _spikeBurstCount = 28;
-    [SerializeField] private float _spikeRadius = 1.2f;
-    [SerializeField] private float _spikeHeight = 3.5f;
-    [SerializeField] private float _spikeWidth = 0.18f;
-    [SerializeField] private float _spikeLifetime = 0.45f;
+    [Header("Outline Aura Settings")]
+    [FormerlySerializedAs("_needleBurstCount")]
+    [FormerlySerializedAs("_needleCount")]
+    [SerializeField] private int _auraBurstCount = 28;
+    [FormerlySerializedAs("_needleRadius")]
+    [SerializeField] private float _auraRadius = 1.2f;
+    [SerializeField] private float _auraRadiusExpansion = 0.25f;
+    [FormerlySerializedAs("_needleWidth")]
+    [SerializeField] private float _auraWidth = 0.42f;
+    [SerializeField] private float _auraFlameHeight = 3f;
+    [SerializeField] private float _auraHeightMultiplier = 1.35f;
+    [SerializeField] private float _auraLifetime = 0.9f;
+    [SerializeField] private float _auraEmissionRate = 42f;
     [ColorUsage(true, true)]
-    [SerializeField] private Color _spikeColor =
+    [FormerlySerializedAs("_needleColor")]
+    [SerializeField] private Color _auraColor =
         new Color(1.5f, 4.0f, 6.0f, 1.0f);
 
     [Header("Emission Settings")]
@@ -40,48 +53,64 @@ public class SavePointLightEffect : MonoBehaviour
     private static readonly int EmissionColorId =
         Shader.PropertyToID("_EmissionColor");
 
-    private static readonly int BaseColorId =
-        Shader.PropertyToID("_BaseColor");
-
-    private Material _magicCircleMaterial;
-    private Material _lightColumnMaterial;
-    private Material _generatedSpikeMaterial;
-    private Mesh _generatedSpikeMesh;
+    private Material[] _magicCircleMaterials;
+    private Material _generatedAuraMaterial;
+    private Texture2D _generatedAuraTexture;
     private Coroutine _transitionCoroutine;
+
+    [RuntimeInitializeOnLoadMethod(
+        RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetActiveSavePoint()
+    {
+        _activeSavePoint = null;
+    }
 
     private void Awake()
     {
-        ConfigureSpikeParticles();
-
-        if (_magicCircleRenderer != null)
-        {
-            _magicCircleMaterial = _magicCircleRenderer.material;
-            _magicCircleMaterial.EnableKeyword("_EMISSION");
-            _magicCircleMaterial.SetColor(
-                EmissionColorId,
-                _inactiveEmissionColor);
-        }
-
-        if (_lightColumnRenderer != null)
-        {
-            _lightColumnMaterial = _lightColumnRenderer.material;
-
-            Color color = _lightColumnMaterial.GetColor(BaseColorId);
-            color.a = 0f;
-            _lightColumnMaterial.SetColor(BaseColorId, color);
-        }
+        ConfigureAuraParticles();
+        InitializeMagicCircleMaterials();
 
         if (_bottomLight != null)
         {
             _bottomLight.intensity = 0f;
         }
 
-        if (_sparkParticles != null)
+        if (_auraParticles != null)
         {
-            _sparkParticles.Stop(
+            _auraParticles.Stop(
                 true,
                 ParticleSystemStopBehavior.StopEmittingAndClear);
         }
+    }
+
+    private void InitializeMagicCircleMaterials()
+    {
+        Transform visualRoot = _magicCircleVisualRoot != null
+            ? _magicCircleVisualRoot
+            : transform;
+
+        MeshRenderer[] renderers =
+            visualRoot.GetComponentsInChildren<MeshRenderer>(true);
+        List<Material> emissionMaterials = new List<Material>();
+
+        foreach (MeshRenderer targetRenderer in renderers)
+        {
+            foreach (Material material in targetRenderer.materials)
+            {
+                if (!material.HasProperty(EmissionColorId))
+                {
+                    continue;
+                }
+
+                material.EnableKeyword("_EMISSION");
+                material.SetColor(
+                    EmissionColorId,
+                    _inactiveEmissionColor);
+                emissionMaterials.Add(material);
+            }
+        }
+
+        _magicCircleMaterials = emissionMaterials.ToArray();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -91,17 +120,18 @@ public class SavePointLightEffect : MonoBehaviour
             return;
         }
 
-        SetEffectActive(true);
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        if (!IsPlayer(other))
+        if (_activeSavePoint == this)
         {
             return;
         }
 
-        SetEffectActive(false);
+        if (_activeSavePoint != null)
+        {
+            _activeSavePoint.SetEffectActive(false);
+        }
+
+        _activeSavePoint = this;
+        SetEffectActive(true);
     }
 
     private bool IsPlayer(Collider other)
@@ -120,191 +150,251 @@ public class SavePointLightEffect : MonoBehaviour
         _transitionCoroutine =
             StartCoroutine(TransitionEffect(isActive));
 
-        if (_sparkParticles == null)
+        if (_auraParticles == null)
         {
             return;
         }
 
         if (isActive)
         {
-            _sparkParticles.Emit(
-                Mathf.Max(1, _spikeBurstCount));
+            _auraParticles.Clear(true);
+            _auraParticles.Play();
+            _auraParticles.Emit(Mathf.Max(64, _auraBurstCount));
         }
         else
         {
-            _sparkParticles.Stop(
+            _auraParticles.Stop(
                 true,
-                ParticleSystemStopBehavior.StopEmitting);
+                ParticleSystemStopBehavior.StopEmittingAndClear);
         }
     }
 
-    private void ConfigureSpikeParticles()
+    private void ConfigureAuraParticles()
     {
-        if (_sparkParticles == null)
+        if (_auraParticles == null)
         {
-            GameObject spikeObject =
-                new GameObject("SpikeLightParticles");
+            GameObject auraObject =
+                new GameObject("RisingAuraParticles");
 
-            spikeObject.transform.SetParent(transform, false);
-            _sparkParticles =
-                spikeObject.AddComponent<ParticleSystem>();
+            auraObject.transform.SetParent(transform, false);
+            auraObject.transform.localPosition =
+                new Vector3(0f, 0.05f, 0f);
+            _auraParticles =
+                auraObject.AddComponent<ParticleSystem>();
         }
 
-        ParticleSystem.MainModule main = _sparkParticles.main;
-        main.loop = false;
+        float lifetime = Mathf.Max(0.1f, _auraLifetime);
+
+        ParticleSystem.MainModule main = _auraParticles.main;
+        main.loop = true;
         main.playOnAwake = false;
-        main.startLifetime = Mathf.Max(0.05f, _spikeLifetime);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(
+            lifetime * 0.8f,
+            lifetime);
         main.startSpeed = 0f;
+        float auraWidth = Mathf.Max(0.36f, _auraWidth);
+        float flameHeight =
+            Mathf.Max(0.8f, _auraFlameHeight)
+            * Mathf.Max(0.1f, _auraHeightMultiplier);
         main.startSize3D = true;
-        main.startSizeX = Mathf.Max(0.01f, _spikeWidth);
+        main.startSizeX = new ParticleSystem.MinMaxCurve(
+            auraWidth * 0.55f,
+            auraWidth);
         main.startSizeY = new ParticleSystem.MinMaxCurve(
-            Mathf.Max(0.01f, _spikeHeight * 0.65f),
-            Mathf.Max(0.01f, _spikeHeight));
+            flameHeight * 0.48f,
+            flameHeight);
         main.startSizeZ = 1f;
-        main.startColor = _spikeColor;
+        main.startRotation = 0f;
+        main.startColor = _auraColor;
         main.simulationSpace = ParticleSystemSimulationSpace.Local;
-        main.maxParticles = Mathf.Max(1, _spikeBurstCount);
+        main.maxParticles = Mathf.Max(
+            32,
+            Mathf.CeilToInt(_auraEmissionRate * lifetime * 1.5f));
 
         ParticleSystem.EmissionModule emission =
-            _sparkParticles.emission;
-        emission.enabled = false;
+            _auraParticles.emission;
+        emission.enabled = true;
+        emission.rateOverTime =
+            Mathf.Max(50f, _auraEmissionRate);
 
-        ParticleSystem.ShapeModule shape = _sparkParticles.shape;
+        ParticleSystem.ShapeModule shape = _auraParticles.shape;
         shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Circle;
-        shape.radius = Mathf.Max(0f, _spikeRadius);
-        shape.radiusThickness = 1f;
-        shape.rotation = new Vector3(90f, 0f, 0f);
+        shape.radius = Mathf.Max(
+            0f,
+            _auraRadius + _auraRadiusExpansion);
+        shape.radiusThickness = 0f;
+        shape.rotation = new Vector3(-90f, 0f, 0f);
 
         ParticleSystem.ColorOverLifetimeModule colorOverLifetime =
-            _sparkParticles.colorOverLifetime;
+            _auraParticles.colorOverLifetime;
         colorOverLifetime.enabled = true;
-        colorOverLifetime.color = new ParticleSystem.MinMaxGradient(
-            CreateSpikeColorGradient());
+        colorOverLifetime.color =
+            new ParticleSystem.MinMaxGradient(CreateAuraColorGradient());
 
         ParticleSystem.SizeOverLifetimeModule sizeOverLifetime =
-            _sparkParticles.sizeOverLifetime;
+            _auraParticles.sizeOverLifetime;
         sizeOverLifetime.enabled = true;
         sizeOverLifetime.separateAxes = true;
-        sizeOverLifetime.x = new ParticleSystem.MinMaxCurve(
-            1f,
-            CreateSpikeWidthCurve());
-        sizeOverLifetime.y = new ParticleSystem.MinMaxCurve(
-            1f,
-            CreateSpikeHeightCurve());
+        sizeOverLifetime.x =
+            new ParticleSystem.MinMaxCurve(1f, CreateAuraWidthCurve());
+        sizeOverLifetime.y =
+            new ParticleSystem.MinMaxCurve(1f, CreateAuraHeightCurve());
         sizeOverLifetime.z = new ParticleSystem.MinMaxCurve(1f);
 
+        ParticleSystem.NoiseModule noise = _auraParticles.noise;
+        noise.enabled = false;
+
         ParticleSystemRenderer particleRenderer =
-            _sparkParticles.GetComponent<ParticleSystemRenderer>();
+            _auraParticles.GetComponent<ParticleSystemRenderer>();
 
         particleRenderer.renderMode =
-            ParticleSystemRenderMode.Mesh;
+            ParticleSystemRenderMode.Billboard;
         particleRenderer.alignment =
             ParticleSystemRenderSpace.View;
+        particleRenderer.sortMode =
+            ParticleSystemSortMode.YoungestInFront;
+        particleRenderer.sortingOrder = 10;
 
-        _generatedSpikeMesh = CreateSpikeMesh();
-        particleRenderer.mesh = _generatedSpikeMesh;
-
-        Shader particleShader = Shader.Find(
-            "Universal Render Pipeline/Particles/Unlit");
+        Shader particleShader = Shader.Find("Sprites/Default");
 
         if (particleShader == null)
         {
-            particleShader = Shader.Find("Particles/Standard Unlit");
+            particleShader = Shader.Find(
+                "Universal Render Pipeline/Particles/Unlit");
         }
 
         if (particleShader != null)
         {
-            _generatedSpikeMaterial = new Material(particleShader);
-            _generatedSpikeMaterial.name =
-                "Runtime SavePoint Spike Material";
-            _generatedSpikeMaterial.SetColor(
-                BaseColorId,
-                _spikeColor);
-            particleRenderer.material = _generatedSpikeMaterial;
+            _generatedAuraMaterial = new Material(particleShader);
+            _generatedAuraMaterial.name =
+                "Runtime SavePoint Aura Material";
+            _generatedAuraTexture = CreateAuraTexture();
+            _generatedAuraMaterial.SetTexture(
+                "_MainTex",
+                _generatedAuraTexture);
+            _generatedAuraMaterial.SetColor(
+                "_Color",
+                Color.white);
+            particleRenderer.material = _generatedAuraMaterial;
         }
 
-        _sparkParticles.Stop(
+        _auraParticles.Stop(
             true,
             ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 
-    private Gradient CreateSpikeColorGradient()
+    private Gradient CreateAuraColorGradient()
     {
         Gradient gradient = new Gradient();
-        Color brightColor = _spikeColor;
-
         gradient.SetKeys(
             new[]
             {
-                new GradientColorKey(brightColor, 0f),
-                new GradientColorKey(brightColor, 0.35f),
-                new GradientColorKey(brightColor, 1f)
+                new GradientColorKey(Color.white, 0f),
+                new GradientColorKey(Color.white, 1f)
             },
             new[]
             {
                 new GradientAlphaKey(0f, 0f),
-                new GradientAlphaKey(1f, 0.08f),
-                new GradientAlphaKey(0.8f, 0.55f),
+                new GradientAlphaKey(0.9f, 0.08f),
+                new GradientAlphaKey(0.65f, 0.68f),
                 new GradientAlphaKey(0f, 1f)
             });
-
         return gradient;
     }
 
-    private AnimationCurve CreateSpikeWidthCurve()
+    private AnimationCurve CreateAuraWidthCurve()
     {
         return new AnimationCurve(
-            new Keyframe(0f, 0f),
+            new Keyframe(0f, 0.15f),
             new Keyframe(0.12f, 1f),
-            new Keyframe(0.65f, 0.65f),
+            new Keyframe(0.62f, 0.72f),
             new Keyframe(1f, 0f));
     }
 
-    private AnimationCurve CreateSpikeHeightCurve()
+    private AnimationCurve CreateAuraHeightCurve()
     {
         return new AnimationCurve(
-            new Keyframe(0f, 0f),
-            new Keyframe(0.18f, 1f),
-            new Keyframe(0.7f, 0.85f),
-            new Keyframe(1f, 0f));
+            new Keyframe(0f, 0.25f),
+            new Keyframe(0.16f, 1f),
+            new Keyframe(0.7f, 0.88f),
+            new Keyframe(1f, 0.15f));
     }
 
-    private Mesh CreateSpikeMesh()
+    private Texture2D CreateAuraTexture()
     {
-        Mesh mesh = new Mesh
+        const int width = 32;
+        const int height = 64;
+        Texture2D texture = new Texture2D(
+            width,
+            height,
+            TextureFormat.RGBA32,
+            false)
         {
-            name = "Runtime SavePoint Spike Mesh",
-            vertices = new[]
-            {
-                new Vector3(-0.5f, 0f, 0f),
-                new Vector3(0.5f, 0f, 0f),
-                new Vector3(0f, 1f, 0f)
-            },
-            uv = new[]
-            {
-                new Vector2(0f, 0f),
-                new Vector2(1f, 0f),
-                new Vector2(0.5f, 1f)
-            },
-            triangles = new[] { 0, 1, 2 }
+            name = "Runtime SavePoint Aura Texture",
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
         };
 
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-        return mesh;
+        Color[] pixels = new Color[width * height];
+
+        for (int y = 0; y < height; y++)
+        {
+            float heightRate = y / (height - 1f);
+            float baseFade = Mathf.Clamp01(heightRate / 0.08f);
+            float tipFade = Mathf.Clamp01(
+                (1f - heightRate) / 0.32f);
+            float halfWidth = Mathf.Lerp(
+                0.46f,
+                0.04f,
+                Mathf.Pow(heightRate, 0.75f));
+
+            for (int x = 0; x < width; x++)
+            {
+                float horizontalRate =
+                    Mathf.Abs(x - (width - 1f) * 0.5f)
+                    / ((width - 1f) * halfWidth);
+                float softFlame = Mathf.Pow(
+                    Mathf.Clamp01(1f - horizontalRate),
+                    1.65f);
+                float alpha = softFlame * baseFade * tipFade;
+
+                pixels[y * width + x] =
+                    new Color(1f, 1f, 1f, alpha);
+            }
+        }
+
+        texture.SetPixels(pixels);
+        texture.Apply(false, true);
+        return texture;
     }
 
     private void OnDestroy()
     {
-        if (_generatedSpikeMaterial != null)
+        if (_activeSavePoint == this)
         {
-            Destroy(_generatedSpikeMaterial);
+            _activeSavePoint = null;
         }
 
-        if (_generatedSpikeMesh != null)
+        if (_magicCircleMaterials != null)
         {
-            Destroy(_generatedSpikeMesh);
+            foreach (Material material in _magicCircleMaterials)
+            {
+                if (material != null)
+                {
+                    Destroy(material);
+                }
+            }
+        }
+
+        if (_generatedAuraMaterial != null)
+        {
+            Destroy(_generatedAuraMaterial);
+        }
+
+        if (_generatedAuraTexture != null)
+        {
+            Destroy(_generatedAuraTexture);
         }
     }
 
@@ -316,33 +406,29 @@ public class SavePointLightEffect : MonoBehaviour
         float targetIntensity =
             isActive ? _activeLightIntensity : 0f;
 
-        Color startEmission =
-            _magicCircleMaterial != null
-                ? _magicCircleMaterial.GetColor(EmissionColorId)
-                : Color.black;
+        Color[] startEmissionColors =
+            new Color[_magicCircleMaterials.Length];
 
         Color targetEmission =
             isActive
                 ? _activeEmissionColor
                 : _inactiveEmissionColor;
 
-        Color startColumnColor = Color.clear;
-
-        if (_lightColumnMaterial != null)
+        for (int i = 0; i < _magicCircleMaterials.Length; i++)
         {
-            startColumnColor =
-                _lightColumnMaterial.GetColor(BaseColorId);
+            startEmissionColors[i] =
+                _magicCircleMaterials[i].GetColor(EmissionColorId);
         }
 
-        float targetColumnAlpha = isActive ? 0.08f : 0f;
+        float duration = Mathf.Max(0.01f, _fadeDuration);
         float elapsedTime = 0f;
 
-        while (elapsedTime < _fadeDuration)
+        while (elapsedTime < duration)
         {
             elapsedTime += Time.deltaTime;
 
             float rate = Mathf.Clamp01(
-                elapsedTime / _fadeDuration);
+                elapsedTime / duration);
 
             // 徐々に加速して、最後に緩やかに止まる補間
             float easedRate =
@@ -356,29 +442,16 @@ public class SavePointLightEffect : MonoBehaviour
                     easedRate);
             }
 
-            if (_magicCircleMaterial != null)
+            for (int i = 0; i < _magicCircleMaterials.Length; i++)
             {
                 Color emission = Color.Lerp(
-                    startEmission,
+                    startEmissionColors[i],
                     targetEmission,
                     easedRate);
 
-                _magicCircleMaterial.SetColor(
+                _magicCircleMaterials[i].SetColor(
                     EmissionColorId,
                     emission);
-            }
-
-            if (_lightColumnMaterial != null)
-            {
-                Color columnColor = startColumnColor;
-                columnColor.a = Mathf.Lerp(
-                    startColumnColor.a,
-                    targetColumnAlpha,
-                    easedRate);
-
-                _lightColumnMaterial.SetColor(
-                    BaseColorId,
-                    columnColor);
             }
 
             yield return null;
