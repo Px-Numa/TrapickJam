@@ -199,6 +199,25 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    public void SetFacingDirection(Vector3 direction)
+    {
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude <= MoveInputThresholdSqr)
+        {
+            return;
+        }
+
+        LastMoveDirection = direction.normalized;
+
+        if (_visualRoot != null)
+        {
+            _visualRoot.rotation = Quaternion.LookRotation(
+                LastMoveDirection,
+                Vector3.up);
+        }
+    }
+
     /// <summary>
     /// CharacterControllerの衝突判定を保ったまま、指定方向へ減速しながら押し出す。
     /// 被弾中の操作ロックより優先し、衝撃波を受けた直後にも移動が止まらないようにする。
