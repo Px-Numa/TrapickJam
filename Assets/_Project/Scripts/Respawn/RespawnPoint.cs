@@ -4,9 +4,49 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(Collider))]
 public sealed class RespawnPoint : MonoBehaviour
 {
+    private const string SaveMessageResourcePath =
+        "TutorialGuideMessage";
+    private const string SaveMessageSpeaker = "IHone";
+    private const string SaveMessageText = "セーブしたよ！";
+
+    private static MessageSequence _saveMessageSequence;
+
+    [Header("References")]
     [SerializeField] private Transform _spawnTransform;
+    [SerializeField] private FeedbackCue _saveFeedback;
 
     public bool IsActivated { get; private set; }
+
+    private void Awake()
+    {
+        if (_saveMessageSequence != null)
+        {
+            return;
+        }
+
+        MessageSequence guideMessage =
+            Resources.Load<MessageSequence>(
+                SaveMessageResourcePath);
+
+        Texture2D characterImage =
+            guideMessage != null
+                ? guideMessage.CharacterImage
+                : null;
+
+        _saveMessageSequence =
+            MessageSequence.CreateRuntime(
+                "SavePointMessage",
+                MessageDisplayMode.Hint,
+                characterImage,
+                40f,
+                3f,
+                new[]
+                {
+                    MessagePage.Create(
+                        SaveMessageSpeaker,
+                        SaveMessageText)
+                });
+    }
 
     private void Reset()
     {
@@ -32,6 +72,24 @@ public sealed class RespawnPoint : MonoBehaviour
             spawnTransform.position,
             spawnTransform.rotation);
 
+        FeedbackPlayer.Play(
+            _saveFeedback,
+            spawnTransform.position,
+            Vector3.up,
+            0,
+            false);
+
+        PlayerHealth playerHealth =
+            other.GetComponentInParent<PlayerHealth>();
+        playerHealth?.RestoreFullHealth();
+
+        if (MessageManager.Instance != null
+            && _saveMessageSequence != null)
+        {
+            MessageManager.Instance.Enqueue(
+                _saveMessageSequence);
+        }
+
         IsActivated = true;
 
         Debug.Log(
@@ -39,4 +97,5 @@ public sealed class RespawnPoint : MonoBehaviour
             + $"{SceneManager.GetActiveScene().name} / {spawnTransform.position}",
             this);
     }
+
 }

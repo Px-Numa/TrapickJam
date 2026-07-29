@@ -161,6 +161,21 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
     }
 
     /// <summary>
+    /// HPを最大値まで回復し、HP表示の更新イベントを発火する。
+    /// 死亡後、または既に全回復している場合は何もしない。
+    /// </summary>
+    public void RestoreFullHealth()
+    {
+        if (_isDead || _currentHp >= _maxHp)
+        {
+            return;
+        }
+
+        _currentHp = _maxHp;
+        OnHealthChanged?.Invoke();
+    }
+
+    /// <summary>
     /// 無敵時間の進行と点滅演出。_blinkInterval ごとにビジュアルの表示を切り替え、
     /// _invincibleDuration 経過後に表示を復帰して無敵を解除する。
     /// </summary>

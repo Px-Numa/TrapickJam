@@ -339,6 +339,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RespawnPoint
   _spawnTransform: {fileID: 8752910195372488278}
+  _saveFeedback: {fileID: 11400000, guid: b04a4ad14c71729468b0fd7f0982c12e, type: 2}
 --- !u!114 &8247670188823260093
 MonoBehaviour:
   m_ObjectHideFlags: 0
