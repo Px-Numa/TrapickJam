@@ -103,6 +103,10 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         {
             TakeDamage(_debugKeyDamage);
         }
+        if (keyboard != null && keyboard.kKey.wasPressedThisFrame)
+        {
+            TakeDamage(1000); //即死
+        }
     }
 #endif
 
