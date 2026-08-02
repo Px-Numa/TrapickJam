@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TrapOutlineSettings
   m_EditorClassIdentifier: Assembly-CSharp::TrapOutlineSettings
   _enabled: 1
-  _width: 0.02
+  _width: 0.07
   _finishColor: {r: 1, g: 0.1, b: 0.1, a: 1}
   _moveColor: {r: 0.1, g: 0.35, b: 1, a: 1}
   _fallbackColor: {r: 1, g: 1, b: 1, a: 1}

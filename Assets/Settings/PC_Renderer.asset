@@ -178,7 +178,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.RenderObjects
   m_Active: 1
   settings:
-    passTag: RenderObjectsFeature
+    passTag: TrapOutline_Visible
     Event: 300
     filterSettings:
       RenderQueueType: 0
