@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_SpikeHit
   m_EditorClassIdentifier: 
-  _audioClip: {fileID: 8300000, guid: f001a191f92a4dc8ab0c961c00010002, type: 3}
+  _audioClip: {fileID: 8300000, guid: 5f4dde579478b0b46a985ed283c23418, type: 3}
   _volume: 0.82
   _spatialBlend: 0
   _pitchRange: {x: 0.92, y: 1.04}
