@@ -2,30 +2,21 @@ using UnityEngine;
 using DG.Tweening;
 
 /// <summary>
-/// タイトルロゴの登場演出と常時モーションを担当するクラス。
-/// ロゴが静止したまま置かれている印象を避けるため、
-/// シーン開始時にフェードインしながら定位置へ収束し、
-/// その後はゆるやかな上下の浮遊と呼吸するような拡縮を続ける。
-/// マテリアルによる光の演出は <see cref="TitleLogoEffect"/> が担当し、本クラスは Transform と不透明度のみ扱う。
+/// タイトルロゴの常時モーション（ゆるやかな浮遊と呼吸するような拡縮）を担当するクラス。
+/// ロゴが静止したまま置かれている印象を避けるために用いる。
+///
+/// 登場演出は汎用モジュール <see cref="UIAppearAnimation"/> が担当するため本クラスには含まない。
+/// 登場の途中でモーションが始まらないよう、_startDelay に登場の所要時間を含めた値を設定すること。
+/// マテリアルによる光の演出は <see cref="TitleLogoEffect"/> が担当する。
 /// </summary>
 [RequireComponent(typeof(RectTransform))]
 public class TitleLogoAnimation : MonoBehaviour
 {
-    // ============================
-    // 登場演出のパラメータ
-    // ============================
-
     [SerializeField]
-    private float _appearDuration = 0.8f; // 登場アニメーションにかける時間
-
-    [SerializeField]
-    private float _appearStartScale = 1.15f; // 登場開始時の拡大率。ここから等倍へ収束する
-
-    [SerializeField]
-    private float _appearStartOffsetY = 40f; // 登場開始時に定位置から上へずらす距離
+    private float _startDelay = 1.6f; // 有効化されてからモーションを始めるまでの待ち時間
 
     // ============================
-    // 常時モーションのパラメータ
+    // 浮遊
     // ============================
 
     [SerializeField]
@@ -34,33 +25,32 @@ public class TitleLogoAnimation : MonoBehaviour
     [SerializeField]
     private float _floatDuration = 3f; // 浮遊の片道にかける時間
 
+    // ============================
+    // 呼吸
+    // ============================
+
     [SerializeField]
     private float _breathScale = 1.02f; // 呼吸で膨らむときの拡大率
 
     [SerializeField]
     private float _breathDuration = 2.4f; // 呼吸の片道にかける時間
 
+    [SerializeField]
+    private bool _useUnscaledTime = true; // Time.timeScale の影響を受けずに動かすか
+
     private RectTransform _rectTransform; // 位置と拡縮の対象
-    private CanvasGroup _canvasGroup; // フェードイン用の不透明度制御
 
     private Vector2 _basePosition; // 浮遊の基準となる定位置
     private Vector3 _baseScale; // 呼吸の基準となる等倍スケール
 
-    private Sequence _appearSequence; // 登場演出のトゥイーン
+    private Sequence _startSequence; // 開始待ちのトゥイーン
     private Tween _floatTween; // 浮遊のトゥイーン
     private Tween _breathTween; // 呼吸のトゥイーン
 
     private void Awake()
     {
-        // 毎フレーム参照するコンポーネントは起動時にキャッシュする
+        // 毎回取得しないよう起動時にキャッシュする
         _rectTransform = GetComponent<RectTransform>();
-
-        // フェードインに CanvasGroup を使う。付いていなければ自動で追加する
-        _canvasGroup = GetComponent<CanvasGroup>();
-        if (_canvasGroup == null)
-        {
-            _canvasGroup = gameObject.AddComponent<CanvasGroup>();
-        }
 
         // インスペクタで設定された配置を基準値として記憶しておく
         _basePosition = _rectTransform.anchoredPosition;
@@ -69,7 +59,7 @@ public class TitleLogoAnimation : MonoBehaviour
 
     private void OnEnable()
     {
-        PlayAppear();
+        StartIdleMotionWithDelay();
     }
 
     private void OnDisable()
@@ -85,41 +75,40 @@ public class TitleLogoAnimation : MonoBehaviour
     }
 
     /// <summary>
-    /// 登場演出を再生する。完了後に常時モーションへ移行する。
+    /// 待ち時間を置いてから常時モーションを開始する。
     /// </summary>
-    private void PlayAppear()
+    private void StartIdleMotionWithDelay()
     {
         KillTweens();
 
-        // 開始状態：透明・やや大きい・少し上
-        _canvasGroup.alpha = 0f;
-        _rectTransform.localScale = _baseScale * _appearStartScale;
-        _rectTransform.anchoredPosition = _basePosition + Vector2.up * _appearStartOffsetY;
+        if (_startDelay <= 0f)
+        {
+            StartIdleMotion();
+            return;
+        }
 
-        // タイトル画面で Time.timeScale が 0 でも動くよう SetUpdate(true) を指定する
-        _appearSequence = DOTween.Sequence().SetUpdate(true);
-        _appearSequence.Append(_canvasGroup.DOFade(1f, _appearDuration).SetEase(Ease.OutQuad));
-        _appearSequence.Join(_rectTransform.DOScale(_baseScale, _appearDuration).SetEase(Ease.OutBack));
-        _appearSequence.Join(_rectTransform.DOAnchorPos(_basePosition, _appearDuration).SetEase(Ease.OutCubic));
-        _appearSequence.OnComplete(StartIdleMotion);
+        // 登場演出が終わるまで待ってからモーションに入る
+        _startSequence = DOTween.Sequence().SetUpdate(_useUnscaledTime);
+        _startSequence.AppendInterval(_startDelay);
+        _startSequence.OnComplete(StartIdleMotion);
     }
 
     /// <summary>
     /// 浮遊と呼吸のループを開始する。
     /// </summary>
-    private void StartIdleMotion()
+    public void StartIdleMotion()
     {
         _floatTween = _rectTransform
             .DOAnchorPosY(_basePosition.y + _floatAmplitude, _floatDuration)
             .SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo)
-            .SetUpdate(true);
+            .SetUpdate(_useUnscaledTime);
 
         _breathTween = _rectTransform
             .DOScale(_baseScale * _breathScale, _breathDuration)
             .SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo)
-            .SetUpdate(true);
+            .SetUpdate(_useUnscaledTime);
     }
 
     /// <summary>
@@ -127,8 +116,8 @@ public class TitleLogoAnimation : MonoBehaviour
     /// </summary>
     private void KillTweens()
     {
-        _appearSequence?.Kill();
-        _appearSequence = null;
+        _startSequence?.Kill();
+        _startSequence = null;
 
         _floatTween?.Kill();
         _floatTween = null;
@@ -138,7 +127,7 @@ public class TitleLogoAnimation : MonoBehaviour
     }
 
     /// <summary>
-    /// 位置・拡縮・不透明度を基準値へ戻す。
+    /// 位置と拡縮を基準値へ戻す。
     /// </summary>
     private void ResetToBase()
     {
@@ -149,10 +138,5 @@ public class TitleLogoAnimation : MonoBehaviour
 
         _rectTransform.anchoredPosition = _basePosition;
         _rectTransform.localScale = _baseScale;
-
-        if (_canvasGroup != null)
-        {
-            _canvasGroup.alpha = 1f;
-        }
     }
 }

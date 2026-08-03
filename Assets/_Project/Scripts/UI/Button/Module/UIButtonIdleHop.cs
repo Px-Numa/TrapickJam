@@ -24,9 +24,13 @@ public class UIButtonIdleHop : MonoBehaviour
     [SerializeField]
     private bool _useUnscaledTime = true; // Time.timeScale の影響を受けずに動かすか
 
+    [SerializeField]
+    private float _startDelay = 0f; // 有効化されてから跳ね始めるまでの待ち時間
+
     private RectTransform _rectTransform; // 位置を動かす対象
     private Vector2 _basePosition; // 跳ねる前の基準位置
     private float _elapsedTime; // 1周期内の経過時間
+    private float _startWaitTime; // 開始待ちの経過時間
     private bool _isHopEnabled = true; // ホップを再生するかどうか
 
     private void Awake()
@@ -36,6 +40,13 @@ public class UIButtonIdleHop : MonoBehaviour
 
         // インスペクタで設定された配置を基準位置として記憶する
         _basePosition = _rectTransform.anchoredPosition;
+    }
+
+    private void OnEnable()
+    {
+        // 登場演出の途中で跳ね始めないよう、待ち時間を測り直す
+        _startWaitTime = 0f;
+        _elapsedTime = 0f;
     }
 
     private void OnDisable()
@@ -52,6 +63,16 @@ public class UIButtonIdleHop : MonoBehaviour
             return;
         }
 
+        float deltaTime = _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+
+        // 開始待ちの間は接地したままにしておく
+        if (_startWaitTime < _startDelay)
+        {
+            _startWaitTime += deltaTime;
+            ApplyHeight(0f);
+            return;
+        }
+
         // 跳ねている時間と休んでいる時間を合わせた長さが1周期になる
         float cycleDuration = _hopDuration + _pauseDuration;
         if (cycleDuration <= 0f)
@@ -61,7 +82,7 @@ public class UIButtonIdleHop : MonoBehaviour
             return;
         }
 
-        _elapsedTime += _useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        _elapsedTime += deltaTime;
         if (_elapsedTime >= cycleDuration)
         {
             _elapsedTime -= cycleDuration;
