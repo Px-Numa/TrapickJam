@@ -151,9 +151,13 @@ Shader "TrapCollector/TrapOutline"
         Pass
         {
             // Pass Index 1 … 遮蔽されていない部分の輪郭。
-            // 膨張ハルの裏面は本体より奥にあるため、ZTest LEqual だと本体の内側では
-            // 深度テストに落ちる。結果として、はみ出した縁だけが残る。
-            // ステンシルは不要（深度だけで内側が除かれる）。
+            //
+            // 不透明なトラップなら、膨張ハルの裏面が本体より奥にあるため
+            // ZTest LEqual だけで本体の内側が落ち、はみ出した縁だけが残る。
+            // ただし設置プレビュー（ゴースト）は ZWrite Off で深度を書かないため、
+            // 深度だけに頼るとシルエット全体が塗りつぶされてしまう。
+            // そのため Pass 0 のステンシルマスクをここでも参照し、
+            // 深度を書かない対象でも「縁だけ」になるようにしている。
             Name "OutlineVisible"
             Tags { "LightMode" = "SRPDefaultUnlit" }
 
@@ -161,6 +165,13 @@ Shader "TrapCollector/TrapOutline"
             ZWrite Off
             ZTest LEqual
             Blend SrcAlpha OneMinusSrcAlpha
+
+            Stencil
+            {
+                Ref 16
+                ReadMask 16
+                Comp NotEqual
+            }
 
             HLSLPROGRAM
             #pragma vertex vert

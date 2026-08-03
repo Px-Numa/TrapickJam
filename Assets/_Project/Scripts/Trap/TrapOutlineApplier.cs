@@ -30,16 +30,11 @@ public static class TrapOutlineApplier
     private static MaterialPropertyBlock _properties;
 
     /// <summary>
-    /// root 以下の全 Renderer にアウトラインの色と太さを適用する。
-    /// 何度呼んでも安全（冪等）。
+    /// root 以下の全 Renderer に、トラップ分類に応じたアウトラインの色と太さを適用する。
+    /// 設置済みトラップ向け。何度呼んでも安全（冪等）。
     /// </summary>
     public static void Apply(GameObject root, TrapInstance.TrapCategory category)
     {
-        if (root == null)
-        {
-            return;
-        }
-
         TrapOutlineSettings settings = TrapOutlineSettings.Resolve();
 
         if (settings == null)
@@ -47,14 +42,59 @@ public static class TrapOutlineApplier
             return;
         }
 
-        _properties ??= new MaterialPropertyBlock();
+        ApplyColors(root, settings.GetColor(category), settings.GetOccludedColor(category));
+    }
 
-        Color color = settings.GetColor(category);
-        Color occludedColor = settings.GetOccludedColor(category);
+    /// <summary>
+    /// root 以下の全 Renderer に、指定した色でアウトラインを適用する。
+    /// 設置プレビュー（ゴースト）のように、分類ではなく状態で色を決める用途に使う。
+    /// </summary>
+    public static void ApplyColor(GameObject root, Color color)
+    {
+        TrapOutlineSettings settings = TrapOutlineSettings.Resolve();
 
-        // 無効化されている場合は色を書かず太さ 0 だけを流し込み、線を消す。
+        if (settings == null)
+        {
+            return;
+        }
+
+        // 遮蔽時は設置済みトラップと同じ係数を掛け、壁の裏での見え方を揃える。
+        ApplyColors(root, color, color * settings.OccludedTint);
+    }
+
+    /// <summary>
+    /// root 以下のアウトラインを非表示にする。
+    /// 設置プレビューが設置不可のときのように、「線を出さないこと自体が情報になる」場面で使う。
+    /// </summary>
+    public static void Hide(GameObject root)
+    {
+        // 太さ 0 にすると膨張量が 0 になり、輪郭が本体に完全に隠れて見えなくなる。
+        // Renderer Feature 側の ON/OFF では対象を個別に制御できないため、この方式を採る。
+        ApplyInternal(root, Color.clear, Color.clear, 0f);
+    }
+
+    private static void ApplyColors(GameObject root, Color color, Color occludedColor)
+    {
+        TrapOutlineSettings settings = TrapOutlineSettings.Resolve();
+
+        if (settings == null)
+        {
+            return;
+        }
+
+        // 設定側で無効化されている場合は太さ 0 を流し込み、線を消す。
         // Renderer Feature 側を触らずに Play 中の比較ができるようにするため。
-        float width = settings.Enabled ? settings.Width : 0f;
+        ApplyInternal(root, color, occludedColor, settings.Enabled ? settings.Width : 0f);
+    }
+
+    private static void ApplyInternal(GameObject root, Color color, Color occludedColor, float width)
+    {
+        if (root == null)
+        {
+            return;
+        }
+
+        _properties ??= new MaterialPropertyBlock();
 
         // 非活性の子（収納状態の腕など、後から有効化される部位）も対象に含める。
         // 有効化された瞬間に線だけ色が付いていない状態になるのを防ぐため。
