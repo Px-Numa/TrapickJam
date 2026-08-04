@@ -95,8 +95,7 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
             itemBarY);
 
         Image border = slot.AddComponent<Image>();
-        border.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
-        border.type = Image.Type.Sliced;
+        border.type = Image.Type.Simple;
         border.color = new Color(0.95f, 0.79f, 0.31f, 0.95f);
         border.raycastTarget = false;
 
