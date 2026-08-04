@@ -10,12 +10,19 @@ public sealed class RespawnPoint : MonoBehaviour
     private const string SaveMessageText = "セーブしたよ！";
 
     private static MessageSequence _saveMessageSequence;
+    private static RespawnPoint _activeRespawnPoint;
 
     [Header("References")]
     [SerializeField] private Transform _spawnTransform;
     [SerializeField] private FeedbackCue _saveFeedback;
 
     public bool IsActivated { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRuntimeState()
+    {
+        _activeRespawnPoint = null;
+    }
 
     private void Awake()
     {
@@ -67,10 +74,14 @@ public sealed class RespawnPoint : MonoBehaviour
             ? _spawnTransform
             : transform;
 
-        RespawnSession.SaveCheckpoint(
-            SceneManager.GetActiveScene().name,
-            spawnTransform.position,
-            spawnTransform.rotation);
+        PlayerHealth playerHealth =
+            other.GetComponentInParent<PlayerHealth>();
+        playerHealth?.RestoreFullHealth();
+
+        if (_activeRespawnPoint == this)
+        {
+            return;
+        }
 
         FeedbackPlayer.Play(
             _saveFeedback,
@@ -79,9 +90,10 @@ public sealed class RespawnPoint : MonoBehaviour
             0,
             false);
 
-        PlayerHealth playerHealth =
-            other.GetComponentInParent<PlayerHealth>();
-        playerHealth?.RestoreFullHealth();
+        RespawnSession.SaveCheckpoint(
+            SceneManager.GetActiveScene().name,
+            spawnTransform.position,
+            spawnTransform.rotation);
 
         if (MessageManager.Instance != null
             && _saveMessageSequence != null)
@@ -90,6 +102,12 @@ public sealed class RespawnPoint : MonoBehaviour
                 _saveMessageSequence);
         }
 
+        if (_activeRespawnPoint != null)
+        {
+            _activeRespawnPoint.IsActivated = false;
+        }
+
+        _activeRespawnPoint = this;
         IsActivated = true;
 
         Debug.Log(
