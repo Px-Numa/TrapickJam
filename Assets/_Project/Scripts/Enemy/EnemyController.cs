@@ -176,7 +176,9 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     private DecoyController GetTrackedDecoy()
     {
-        if (_decoyEvaluationFrame == Time.frameCount)
+        // 再配置で同フレーム中に無効化された旧デコイは、キャッシュせず直ちに再評価する。
+        if (_decoyEvaluationFrame == Time.frameCount
+            && (_evaluatedDecoy == null || _evaluatedDecoy.isActiveAndEnabled))
         {
             return _evaluatedDecoy;
         }
@@ -192,7 +194,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
             ? _characterController.bounds.center
             : transform.position + Vector3.up;
 
-        if (_trackedDecoy != null)
+        if (_trackedDecoy != null && _trackedDecoy.isActiveAndEnabled)
         {
             if (_trackedDecoy.IsWithinReleaseRange(transform.position))
             {
@@ -208,8 +210,9 @@ public class EnemyController : MonoBehaviour, IEnemyContext
                 }
             }
 
-            _trackedDecoy = null;
         }
+
+        _trackedDecoy = null;
 
         DecoyController detectedDecoy = DecoyController.GetNearestDetectable(sightOrigin);
         if (detectedDecoy != null)

@@ -49,7 +49,7 @@ public class DecoySpawner : MonoBehaviour
     // デコイ生成の起動キー。
     [SerializeField] private Key _spawnKey = Key.Q;
 
-    // 現在生存しているデコイ。非nullの間は再生成できない（同時1体制限）。
+    // 現在生存しているデコイ。再配置時はこのデコイを無効化・破棄して新しい1体へ置き換える。
     private DecoyController _activeDecoy;
     // 次に生成可能になる時刻（Time.time 基準）。クールダウン管理に使う。
     private float _nextSpawnTime;
@@ -152,6 +152,13 @@ public class DecoySpawner : MonoBehaviour
         Quaternion rotation = Quaternion.LookRotation(forward, Vector3.up);
 
         DecoyController previousDecoy = _activeDecoy;
+        if (previousDecoy != null)
+        {
+            previousDecoy.OnDied -= HandleDecoyDied;
+            // Destroy はフレーム終端まで遅延するため、先に無効化して検知レジストリから即時除外する。
+            previousDecoy.gameObject.SetActive(false);
+        }
+
         DecoyController newDecoy = Instantiate(_decoyPrefab, groundPoint, rotation);
 
         // 接地補正: Prefabのピボットが中心にあると下半分が地面に埋まるため、
@@ -160,7 +167,6 @@ public class DecoySpawner : MonoBehaviour
 
         if (previousDecoy != null)
         {
-            previousDecoy.OnDied -= HandleDecoyDied;
             Destroy(previousDecoy.gameObject);
         }
 
