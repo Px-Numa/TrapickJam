@@ -31,6 +31,16 @@ public class TrapGhostPreview
     // 直近で適用した可否状態。同じ状態の再適用（毎フレームのマテリアル差し替え）を避けるために保持する。
     private bool _appliedValidState;
 
+    // アウトライン（輪郭線）用。設置可のときだけ分類色で縁取り、設置不可では線を出さない。
+    // 「線が出ている＝置ける」という読み方ができるようにする方針。
+    // 分類は StripNonVisualComponents で TrapInstance ごと消えるため、生成時に控えておく。
+    private TrapInstance.TrapCategory _category;
+
+    // ゴーストを描画対象にするレイヤー名。PC_Renderer の Render Objects（プレビュー用）が
+    // このレイヤーだけを拾って輪郭を描く。設置済みトラップの Trap レイヤーとは分けている。
+    // 同じレイヤーにすると、ゴーストが不透明用の描画パスや設置済み判定と混ざるため。
+    private const string PreviewLayerName = "TrapPreview";
+
     // 外部から直接 new させず、Create() 経由でのみ生成させる。
     private TrapGhostPreview()
     {
@@ -64,6 +74,13 @@ public class TrapGhostPreview
 
         TrapGhostPreview preview = new TrapGhostPreview();
 
+        // 分類は複製・除去を行う前にここで控えておく。
+        // 複製後は StripNonVisualComponents が TrapInstance を破棄するため取得できなくなる。
+        TrapInstance sourceInstance = trapPrefabRoot.GetComponent<TrapInstance>();
+        preview._category = sourceInstance != null
+            ? sourceInstance.Category
+            : TrapInstance.TrapCategory.Move;
+
         // ルートを非アクティブ状態で先に作る。
         // 非アクティブな親の下に Instantiate しておけば OnEnable / Start が走らないため、
         // 生成直後にコンポーネントを除去しても副作用（入力・エフェクト開始等）が起きにくい。
@@ -80,7 +97,61 @@ public class TrapGhostPreview
         // 2セットのゴーストマテリアルを生成する。毎フレームの生成を避けるため、ここで一度だけ作る。
         preview.BuildGhostMaterials(visualCopy, ghostTemplateMaterial, settings);
 
+        // 輪郭線の描画対象にするため、専用レイヤーへ移す。
+        // Collider は StripNonVisualComponents で全て破棄済みのため、
+        // レイヤーを変えても物理判定（設置可否の重なり判定など）には影響しない。
+        preview.ApplyPreviewLayer();
+
+        // 初期状態は「設置可」なので分類色で縁取る。
+        preview.RefreshOutline();
+
         return preview;
+    }
+
+    /// <summary>
+    /// ゴースト階層全体を輪郭描画用のレイヤーへ移す。
+    /// レイヤーが未定義なら何もしない（輪郭が出ないだけで、他の表示は従来どおり動く）。
+    /// </summary>
+    private void ApplyPreviewLayer()
+    {
+        int layer = LayerMask.NameToLayer(PreviewLayerName);
+
+        if (layer < 0)
+        {
+            Debug.LogWarning(
+                $"[TrapGhostPreview] レイヤー '{PreviewLayerName}' が未定義のため、プレビューに輪郭線を表示しません。"
+            );
+            return;
+        }
+
+        Transform[] transforms = Root.GetComponentsInChildren<Transform>(true);
+
+        for (int i = 0; i < transforms.Length; i++)
+        {
+            transforms[i].gameObject.layer = layer;
+        }
+    }
+
+    /// <summary>
+    /// 現在の設置可否に応じて輪郭線を更新する。
+    /// 設置可なら分類色（Finish／Move）で縁取り、設置不可なら輪郭線を出さない。
+    ///
+    /// 設置不可で線を消すのは、「線が出ている＝置ける」と一目で分かるようにするため。
+    /// 不可のときも色付きで出す案だと、分類色の Finish（赤）と不可の赤が同色になり、
+    /// 輪郭だけでは可否を判別できなくなる問題があった。
+    /// 不可であること自体はゴースト本体の赤 Tint が伝えるため、線は不要と判断している。
+    /// </summary>
+    private void RefreshOutline()
+    {
+        TrapOutlineSettings settings = TrapOutlineSettings.Resolve();
+
+        if (!_appliedValidState || settings == null)
+        {
+            TrapOutlineApplier.Hide(Root);
+            return;
+        }
+
+        TrapOutlineApplier.ApplyColor(Root, settings.GetColor(_category));
     }
 
     /// <summary>
@@ -101,6 +172,10 @@ public class TrapGhostPreview
 
         // Renderer が null（子オブジェクトの破棄など）の場合も安全に処理される。
         TrapGhostMaterialFactory.ApplyMaterialSet(_renderers, nextMaterials);
+
+        // 輪郭線も可否に追従させる。マテリアル差し替えと違い MaterialPropertyBlock 経由なので、
+        // ゴーストマテリアルがどちらのセットに切り替わっても独立に効く。
+        RefreshOutline();
     }
 
     /// <summary>
