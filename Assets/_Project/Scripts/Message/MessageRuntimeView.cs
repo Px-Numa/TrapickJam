@@ -2,6 +2,8 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Threading.Tasks;
+using UnityEngine.AddressableAssets;
 
 public sealed class MessageRuntimeView : MonoBehaviour
 {
@@ -27,12 +29,15 @@ public sealed class MessageRuntimeView : MonoBehaviour
     private TextMeshProUGUI _hintRetryLabel;
     private Button _hintNextButton;
     private TextMeshProUGUI _hintNextLabel;
+    private static TMP_FontAsset _msgFont;
 
     public event Action HintRetryRequested;
     public event Action HintNextRequested;
 
-    private void Awake()
+    private async void Awake()
     {
+        _msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>("Assets/_Project/Fonts/DotGothic16-Regular SDF.asset").Task;
+        //_msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>("Assets/_Project/Fonts/cinecaption226 SDF.asset").Task;
         BuildUi();
         HideConversation();
         HideHint();
@@ -372,6 +377,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
         rect.offsetMax = Vector2.zero;
 
         TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+        text.font = _msgFont;
         text.fontSize = fontSize;
         text.fontStyle = fontStyle;
         text.color = Color.white;
