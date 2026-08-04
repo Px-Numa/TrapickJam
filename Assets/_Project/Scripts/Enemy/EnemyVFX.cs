@@ -36,9 +36,13 @@ public class EnemyVFX : MonoBehaviour
     private EnemyController _enemy;
     private Renderer[] _renderers;
     private Material[][] _originalMaterials;
+    // 各 Renderer の元の基本色。死亡猶予の明滅で「暗い側」を作るのに使う。
+    private Color[] _originalBaseColors;
     private MaterialPropertyBlock _flashProperties;
     private Coroutine _flashCoroutine;
     private Coroutine _reactionCoroutine;
+    // 死亡猶予（赤点滅）中に走り続けるループ。敵が破棄されるまで止まらない。
+    private Coroutine _deathGraceCoroutine;
     private Vector3 _originalLocalPosition;
     private Vector3 _originalLocalScale;
 
@@ -55,6 +59,7 @@ public class EnemyVFX : MonoBehaviour
 
         _enemy.OnDamaged += PlayHitFlash;
         _enemy.OnDied += PlayDeathEffect;
+        _enemy.OnDeathGraceBegan += StartDeathGraceBlink;
     }
 
     private void OnDestroy()
@@ -63,6 +68,45 @@ public class EnemyVFX : MonoBehaviour
         {
             _enemy.OnDamaged -= PlayHitFlash;
             _enemy.OnDied -= PlayDeathEffect;
+            _enemy.OnDeathGraceBegan -= StartDeathGraceBlink;
+        }
+    }
+
+    // 死亡猶予に入った瞬間から、敵が破棄されるまで赤点滅を続ける。
+    // 被弾フラッシュとはマテリアルの上書き先（MaterialPropertyBlock）を共有するため、
+    // フラッシュ中はループ側が描画を譲る（DeathGraceBlinkRoutine 参照）。
+    private void StartDeathGraceBlink()
+    {
+        if (_deathGraceCoroutine != null)
+        {
+            return;
+        }
+
+        _deathGraceCoroutine = StartCoroutine(DeathGraceBlinkRoutine());
+    }
+
+    private IEnumerator DeathGraceBlinkRoutine()
+    {
+        OverkillSettings settings = OverkillSettings.Resolve();
+        float elapsed = 0f;
+
+        while (true)
+        {
+            // 被弾フラッシュ中は上書きを譲り、終わり次第このループが描画を取り戻す。
+            if (_flashCoroutine != null)
+            {
+                yield return null;
+                continue;
+            }
+
+            elapsed += Time.unscaledDeltaTime;
+
+            float wave = 0.5f + 0.5f * Mathf.Sin(
+                elapsed / settings.BlinkCycleDuration * Mathf.PI * 2f);
+
+            ApplyDeathGraceBlink(settings, wave);
+
+            yield return null;
         }
     }
 
@@ -107,21 +151,29 @@ public class EnemyVFX : MonoBehaviour
 
     private IEnumerator FlashRoutine(int combo)
     {
+        // 死亡猶予（赤点滅）中の被弾は、白ではなく強い赤の閃光にする。
+        // 白のまま出すと赤点滅と色が競合し、どちらの状態なのか読めなくなるため。
+        bool isDying = _enemy != null && _enemy.IsDying;
+        OverkillSettings overkill = isDying ? OverkillSettings.Resolve() : null;
+        Color peakColor = isDying ? overkill.HitFlashColor : _flashPeakColor;
+        Color afterglowColor = isDying ? overkill.HitFlashColor : _flashAfterglowColor;
+        float basePeakEmission = isDying ? overkill.HitFlashEmission : _flashPeakEmission;
+
         float comboBoost = combo > 1 ? Mathf.Min((combo - 1) * 0.12f, 0.6f) : 0f;
         float peakDuration = Mathf.Max(0.001f, _flashDuration * (1f + comboBoost * 0.25f));
         float afterglowDuration = Mathf.Max(0.001f, _flashAfterglowDuration * (1f + comboBoost * 0.5f));
-        float peakEmission = _flashPeakEmission * (1f + comboBoost);
+        float peakEmission = basePeakEmission * (1f + comboBoost);
         float afterglowEmission = _flashAfterglowEmission * (1f + comboBoost);
 
-        ApplyFlash(_flashPeakColor, peakEmission);
+        ApplyFlash(peakColor, peakEmission);
         yield return new WaitForSecondsRealtime(peakDuration);
 
         if (combo >= _comboPulseStart)
         {
-            ApplyFlash(_flashAfterglowColor, afterglowEmission);
+            ApplyFlash(afterglowColor, afterglowEmission);
             yield return new WaitForSecondsRealtime(_comboPulseDelay);
 
-            ApplyFlash(_flashPeakColor, peakEmission * 0.75f);
+            ApplyFlash(peakColor, peakEmission * 0.75f);
             yield return new WaitForSecondsRealtime(_comboPulseDuration);
         }
 
@@ -131,13 +183,19 @@ public class EnemyVFX : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / afterglowDuration);
             float intensity = 1f - t;
-            Color flashColor = _flashAfterglowColor;
             float emission = Mathf.Lerp(0f, afterglowEmission, intensity);
-            ApplyFlash(flashColor, emission);
+            ApplyFlash(afterglowColor, emission);
             yield return null;
         }
 
-        RestoreOriginal();
+        // 猶予中は元の色へ戻さない。次のフレームから赤点滅ループが描画を取り戻す。
+        // 開始時ではなく現在の状態で判定する。致死打のフラッシュ（開始時点ではまだ猶予前）が
+        // 終わるころには猶予に入っており、ここで戻すと赤点滅が1フレーム途切れるため。
+        if (_enemy == null || !_enemy.IsDying)
+        {
+            RestoreOriginal();
+        }
+
         _flashCoroutine = null;
     }
 
@@ -308,6 +366,7 @@ public class EnemyVFX : MonoBehaviour
     {
         _renderers = GetComponentsInChildren<Renderer>();
         _originalMaterials = new Material[_renderers.Length][];
+        _originalBaseColors = new Color[_renderers.Length];
 
         for (int i = 0; i < _renderers.Length; i++)
         {
@@ -315,10 +374,67 @@ public class EnemyVFX : MonoBehaviour
             if (target == null) continue;
 
             _originalMaterials[i] = target.sharedMaterials;
+            _originalBaseColors[i] = ReadBaseColor(target.sharedMaterial);
             if (_reactionRoot == null)
             {
                 _reactionRoot = target.transform;
             }
+        }
+    }
+
+    // マテリアルの基本色を読む。URP Lit は _BaseColor、旧 Standard 系は _Color を使う。
+    private static Color ReadBaseColor(Material material)
+    {
+        if (material == null)
+        {
+            return Color.white;
+        }
+
+        if (material.HasProperty(BaseColorId))
+        {
+            return material.GetColor(BaseColorId);
+        }
+
+        if (material.HasProperty(ColorId))
+        {
+            return material.GetColor(ColorId);
+        }
+
+        return Color.white;
+    }
+
+    // 死亡猶予の明滅を1フレーム分適用する。
+    //
+    // 低位相では「その敵の元の色を暗く落とした色」、高位相では設定の点滅色（赤）を使う。
+    // 高位相の色だけで塗り替えると、元から赤い敵（FireChargerSlime）では色が変わらず点滅が見えない。
+    // 明度の往復にすることで、ベース色が何色の敵でも点滅として読める。
+    private void ApplyDeathGraceBlink(OverkillSettings settings, float wave)
+    {
+        if (_renderers == null) return;
+
+        _flashProperties ??= new MaterialPropertyBlock();
+
+        float emissionIntensity = Mathf.Lerp(
+            settings.BlinkMinEmission,
+            settings.BlinkMaxEmission,
+            wave);
+
+        for (int i = 0; i < _renderers.Length; i++)
+        {
+            Renderer target = _renderers[i];
+            if (target == null) continue;
+
+            Color dark = _originalBaseColors[i] * settings.BlinkDarkFactor;
+            dark.a = _originalBaseColors[i].a;
+
+            Color color = Color.Lerp(dark, settings.BlinkColor, wave);
+            Color emissionColor = settings.BlinkColor * emissionIntensity;
+
+            _flashProperties.Clear();
+            _flashProperties.SetColor(BaseColorId, color);
+            _flashProperties.SetColor(ColorId, color);
+            _flashProperties.SetColor(EmissionColorId, emissionColor);
+            target.SetPropertyBlock(_flashProperties);
         }
     }
 }

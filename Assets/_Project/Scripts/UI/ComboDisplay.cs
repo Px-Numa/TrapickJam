@@ -22,6 +22,10 @@ public class ComboDisplay : MonoBehaviour
     [SerializeField] private Color _multiplierColor = new Color(0.82f, 0.92f, 1f, 0.98f);
     [SerializeField] private Color _bonusLabelColor = new Color(1f, 0.62f, 0.22f, 1f);
     [SerializeField] private Color _bonusValueColor = new Color(1f, 0.96f, 0.42f, 1f);
+    [SerializeField] private Color _overkillLabelColor = new Color(1f, 0.30f, 0.30f, 1f);
+    [SerializeField] private Color _overkillValueColor = new Color(1f, 0.86f, 0.30f, 1f);
+    // COMBO BONUS / DEFEAT を見せてから OVERKILL BONUS!! へ差し替えるまでの待ち時間。
+    [SerializeField, Min(0f)] private float _overkillSummaryDelay = 0.6f;
     [SerializeField] private Color _outlineColor = new Color(0.08f, 0.045f, 0.025f, 0.98f);
     [SerializeField, Min(0f)] private float _outlineWidth = 0.28f;
 
@@ -82,12 +86,15 @@ public class ComboDisplay : MonoBehaviour
     private Sequence _hideSequence;
     private Tween _settleTween;
     private Tween _resultFlushTween;
+    private Tween _overkillFlushTween;
     private Material _generatedCheerStickmanMaterial;
     private Vector2 _baseTextPosition;
     private Vector2 _baseMultiplierPosition;
     private int _pendingResultCombo;
     private int _recentDefeatCount;
     private int _recentDefeatScore;
+    // 同時に死亡した敵のオーバーキルボーナスを合算してから1回で見せるための待ち箱。
+    private int _pendingOverkillScore;
     private float _hideTimer;
 
     private void OnEnable()
@@ -337,15 +344,23 @@ public class ComboDisplay : MonoBehaviour
         ScheduleResultSummary();
     }
 
-    // 属性反応で加算されたスコアだけを拾い、コンボボーナスと同じ体裁で「ELEMENT COMBO!」表示を出す。
+    // 属性反応・オーバーキルで加算されたスコアを拾い、コンボボーナスと同じ体裁の別表示を出す。
     private void HandleScoreAdded(int score, ScoreGainType type)
     {
-        if (type != ScoreGainType.ElementReaction)
+        if (type == ScoreGainType.ElementReaction)
+        {
+            PlayElementReactionSummary(score);
+            return;
+        }
+
+        if (type != ScoreGainType.Overkill)
         {
             return;
         }
 
-        PlayElementReactionSummary(score);
+        // 同時死亡ぶんを合算する。表示は COMBO BONUS / DEFEAT を見せたあとに1回だけ。
+        _pendingOverkillScore += score;
+        ScheduleOverkillSummary();
     }
 
     private void HandleEnemyDefeatedWithCombo(int combo)
@@ -427,6 +442,76 @@ public class ComboDisplay : MonoBehaviour
         _pendingResultCombo = 0;
         _recentDefeatCount = 0;
         _recentDefeatScore = 0;
+    }
+
+    // オーバーキル表示は COMBO BONUS / DEFEAT のサマリより必ず後に出したいので、
+    // サマリのバッファ（0.05秒）ぶんを足した時刻に予約する。
+    private void ScheduleOverkillSummary()
+    {
+        if (_overkillFlushTween != null && _overkillFlushTween.IsActive())
+        {
+            return;
+        }
+
+        _overkillFlushTween = DOVirtual.DelayedCall(
+                _overkillSummaryDelay + 0.05f,
+                PlayOverkillSummary)
+            .SetUpdate(true)
+            .SetLink(gameObject);
+    }
+
+    // オーバーキルボーナスの表示。属性反応表示と同じ枠を流用し、
+    // ラベル「OVERKILL / BONUS!!」と合算スコア「+N」へ差し替える。
+    private void PlayOverkillSummary()
+    {
+        if (_pendingOverkillScore <= 0 || _comboText == null)
+        {
+            return;
+        }
+
+        if (_textGroup == null)
+        {
+            EnsureRichTextStyle();
+        }
+
+        if (_multiplierText == null || _multiplierGroup == null)
+        {
+            EnsureMultiplierText();
+        }
+
+        EnsureHudRoot();
+        ApplyHudLayout();
+
+        _comboText.text = "OVERKILL\nBONUS!!";
+        _multiplierText.text = $"+{_pendingOverkillScore:N0}";
+        _comboText.color = _overkillLabelColor;
+        _multiplierText.color = _overkillValueColor;
+        _comboText.characterSpacing = 1.5f;
+        SetVisible(true);
+
+        // 高コンボ相当のリビール（強めのパンチ＋横揺れ）で、通常のボーナスと差をつける。
+        PlayReveal(5);
+
+        if (_enableConfetti)
+        {
+            SpawnConfetti(GetConfettiBurstCount(6), 6);
+        }
+
+        PlayOverkillSound();
+
+        _hideTimer = Mathf.Max(_hideTimer, _resultSummaryHoldDuration);
+        _pendingOverkillScore = 0;
+    }
+
+    private void PlayOverkillSound()
+    {
+        OverkillSettings settings = OverkillSettings.Resolve();
+        if (settings.BonusSe == null || settings.BonusSeVolume <= 0f)
+        {
+            return;
+        }
+
+        PlayLayered2DSound(settings.BonusSe, settings.BonusSeVolume);
     }
 
     // 属性反応時の表示。コンボボーナスと同じテキスト枠・リビール演出を流用し、
@@ -1218,6 +1303,7 @@ public class ComboDisplay : MonoBehaviour
         _hideSequence?.Kill();
         _settleTween?.Kill();
         _resultFlushTween?.Kill();
+        _overkillFlushTween?.Kill();
     }
 
     private static string FormatMultiplier(float multiplier)

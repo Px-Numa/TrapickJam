@@ -50,8 +50,9 @@ public class LaunchedState : EnemyStateBase
             return;
         }
 
+        // 死亡猶予中の敵は待機（＝索敵の再開）ではなく DyingState へ戻る。
         Enemy.StateMachine.ChangeState(
-            Enemy.IdleState
+            Enemy.NeutralState
         );
     }
 
