@@ -250,11 +250,10 @@ public class TrapInstance : MonoBehaviour
         ApplyOutline();
     }
 
-    /// <summary>
-    /// アウトラインの色・太さを再適用する。実行時に Renderer を追加した場合や、
-    /// 設定アセットを変更して即座に反映したい場合に呼ぶ。
-    /// </summary>
-    public void ApplyOutline()
+    // アウトラインの色・太さを流し込む。現状の呼び出しは上の Start のみ。
+    // 実行時に Renderer を追加した場合や設定アセットを変えて即座に反映したい場合の
+    // 再適用口として切り出してあるが、外部から呼ぶ必要が生じるまでは private に留める。
+    private void ApplyOutline()
     {
         TrapOutlineApplier.Apply(gameObject, _category);
     }
