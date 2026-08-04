@@ -236,6 +236,28 @@ public class TrapInstance : MonoBehaviour
         _elementComponent = GetComponent<ElementComponent>();
     }
 
+    // アウトライン（輪郭線）の色・太さを Renderer へ流し込む。
+    // 線そのものは PC_Renderer の Render Objects がレイヤー Trap を対象に描くが、
+    // トラップごとの色分けは MaterialPropertyBlock でしか行えないためここで注入する。
+    // TrapInstance は全トラップ Prefab のルートに必ず付くため、ここを起点にすることで
+    // 新しいトラップを追加しても Prefab 側の設定なしに自動でカテゴリ色が付く。
+    //
+    // Awake ではなく Start で呼ぶ理由：
+    // RimLightApplier が OnEnable で MaterialPropertyBlock へ書き込むため、
+    // それが済んだ後（＝同フレームの Start）でないと読み書きの順序が保証されない。
+    private void Start()
+    {
+        ApplyOutline();
+    }
+
+    // アウトラインの色・太さを流し込む。現状の呼び出しは上の Start のみ。
+    // 実行時に Renderer を追加した場合や設定アセットを変えて即座に反映したい場合の
+    // 再適用口として切り出してあるが、外部から呼ぶ必要が生じるまでは private に留める。
+    private void ApplyOutline()
+    {
+        TrapOutlineApplier.Apply(gameObject, _category);
+    }
+
     // トラップのダメージ適用の単一経路（全トラップ共通）。付与された属性（無ければ null）を敵へ渡し、
     // 属性状態・属性反応の発生を成立させる。各罠は enemy.TakeDamage を直接呼ばず、このメソッドを経由する。
     // combo はコンボ倍率用（各罠が計算した被弾側のコンボ数）。トラップ由来のため fromTrap:true を渡し、
