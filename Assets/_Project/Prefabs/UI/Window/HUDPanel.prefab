@@ -163,6 +163,8 @@ MonoBehaviour:
   _slotSize: {x: 108, y: 108}
   _gap: 28
   _unavailableAlpha: 0.28
+  _readyPulseScale: 1.12
+  _readyPulseDuration: 0.3
 --- !u!1 &7205311428835412932
 GameObject:
   m_ObjectHideFlags: 0

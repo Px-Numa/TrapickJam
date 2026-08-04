@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,9 +14,15 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
     [SerializeField, Min(0f)] private float _gap = 28f;
     [SerializeField, Range(0f, 1f)] private float _unavailableAlpha = 0.28f;
 
+    [Header("Ready Feedback")]
+    [SerializeField, Min(1f)] private float _readyPulseScale = 1.12f;
+    [SerializeField, Min(0.05f)] private float _readyPulseDuration = 0.3f;
+
     private DecoySpawner _spawner;
+    private RectTransform _slotRect;
     private CanvasGroup _iconCanvasGroup;
     private Image _iconImage;
+    private Coroutine _readyPulseRoutine;
     private DecoySpawner.AvailabilityState _lastState;
     private bool _hasState;
 
@@ -62,6 +69,10 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
             return;
         }
 
+        bool becameReady = _hasState
+            && _lastState == DecoySpawner.AvailabilityState.Cooldown
+            && state == DecoySpawner.AvailabilityState.Ready;
+
         _hasState = true;
         _lastState = state;
 
@@ -70,6 +81,11 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
             _iconCanvasGroup.alpha = state == DecoySpawner.AvailabilityState.Ready
                 ? 1f
                 : _unavailableAlpha;
+        }
+
+        if (becameReady)
+        {
+            PlayReadyFeedback();
         }
     }
 
@@ -82,15 +98,15 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
         }
 
         GameObject slot = CreateUIObject("DecoySlot", transform);
-        RectTransform slotRect = slot.GetComponent<RectTransform>();
-        slotRect.anchorMin = new Vector2(0.5f, 0f);
-        slotRect.anchorMax = new Vector2(0.5f, 0f);
-        slotRect.pivot = new Vector2(1f, 0.5f);
-        slotRect.sizeDelta = _slotSize;
+        _slotRect = slot.GetComponent<RectTransform>();
+        _slotRect.anchorMin = new Vector2(0.5f, 0f);
+        _slotRect.anchorMax = new Vector2(0.5f, 0f);
+        _slotRect.pivot = new Vector2(1f, 0.5f);
+        _slotRect.sizeDelta = _slotSize;
 
         float itemBarY = _itemBar != null ? _itemBar.anchoredPosition.y : 100f;
         float hotbarWidth = GetHotbarWidth();
-        slotRect.anchoredPosition = new Vector2(
+        _slotRect.anchoredPosition = new Vector2(
             -hotbarWidth * 0.5f - _gap,
             itemBarY);
 
@@ -121,6 +137,51 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
         keyRect.anchoredPosition = new Vector2(8f, 5f);
         keyRect.sizeDelta = new Vector2(30f, 30f);
         keyText.alignment = TextAlignmentOptions.BottomLeft;
+    }
+
+    private void PlayReadyFeedback()
+    {
+        if (_slotRect != null)
+        {
+            if (_readyPulseRoutine != null)
+            {
+                StopCoroutine(_readyPulseRoutine);
+            }
+
+            _readyPulseRoutine = StartCoroutine(PulseReadySlot());
+        }
+    }
+
+    private IEnumerator PulseReadySlot()
+    {
+        float duration = Mathf.Max(0.05f, _readyPulseDuration);
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float normalized = Mathf.Clamp01(elapsed / duration);
+            float pulse = Mathf.Sin(normalized * Mathf.PI);
+            _slotRect.localScale = Vector3.one * Mathf.Lerp(1f, _readyPulseScale, pulse);
+            yield return null;
+        }
+
+        _slotRect.localScale = Vector3.one;
+        _readyPulseRoutine = null;
+    }
+
+    private void OnDisable()
+    {
+        if (_readyPulseRoutine != null)
+        {
+            StopCoroutine(_readyPulseRoutine);
+            _readyPulseRoutine = null;
+        }
+
+        if (_slotRect != null)
+        {
+            _slotRect.localScale = Vector3.one;
+        }
     }
 
     private float GetHotbarWidth()

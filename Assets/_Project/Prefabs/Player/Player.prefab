@@ -127,7 +127,7 @@ MonoBehaviour:
   _playerMovement: {fileID: 6030724983435544252}
   _decoyPrefab: {fileID: 1568652852960613398, guid: 03e99900e4401d54097301ea97e3e00d, type: 3}
   _spawnDistance: 1.5
-  _cooldown: 1
+  _repositionCooldown: 1
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
   _groundLayerMask:

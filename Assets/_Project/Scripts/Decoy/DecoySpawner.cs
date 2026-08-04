@@ -1,10 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using System;
 
 /// <summary>
 /// プレイヤーに付与し、Qキーでプレイヤーの目の前にデコイ（おとり人形）を生成する。
-/// デコイは同時に1体のみ。生存中は再生成できず、消滅後にクールダウンが経過すると再使用可能になる。
+/// デコイは同時に1体のみ。設置時に再配置クールダウンが始まり、完了後は生存中でも置き換えられる。
 ///
 /// 生成位置の決定（前方向＋接地レイキャスト）は TrapPlacementController の設置位置決定と同じ流儀。
 /// 前方向は PlayerMovement.LastMoveDirection（設置方向と共通）を使う。
@@ -14,7 +15,6 @@ public class DecoySpawner : MonoBehaviour
     public enum AvailabilityState
     {
         Ready,
-        Active,
         Cooldown
     }
 
@@ -32,8 +32,10 @@ public class DecoySpawner : MonoBehaviour
     [Header("Spawn")]
     // プレイヤーの前方どれだけ離れた位置に生成するか。
     [SerializeField] private float _spawnDistance = 1.5f;
-    // 再使用までのクールダウン（秒）。デコイ消滅後にこの時間が経過すると再び生成できる。
-    [SerializeField, Min(0f)] private float _cooldown = 1.0f;
+    // 設置してから再配置できるまでのクールダウン（秒）。デコイの消滅時刻には依存しない。
+    [FormerlySerializedAs("_cooldown")]
+    [SerializeField, Min(0f), Tooltip("デコイを設置してから、次に再配置できるまでの秒数")]
+    private float _repositionCooldown = 1.0f;
 
     [Header("Ground Check")]
     // 接地判定レイの開始高さ（生成候補位置の真上この高さからレイを下ろす）。
@@ -51,16 +53,13 @@ public class DecoySpawner : MonoBehaviour
     private DecoyController _activeDecoy;
     // 次に生成可能になる時刻（Time.time 基準）。クールダウン管理に使う。
     private float _nextSpawnTime;
+    private AvailabilityState _lastAvailability;
+    private bool _hasAvailabilityState;
 
     public AvailabilityState CurrentAvailability
     {
         get
         {
-            if (_activeDecoy != null)
-            {
-                return AvailabilityState.Active;
-            }
-
             return Time.time < _nextSpawnTime
                 ? AvailabilityState.Cooldown
                 : AvailabilityState.Ready;
@@ -93,10 +92,14 @@ public class DecoySpawner : MonoBehaviour
         {
             Debug.LogWarning($"{nameof(DecoySpawner)}: デコイPrefabが未設定です。Qキーを押してもデコイは生成されません。", this);
         }
+
+        NotifyAvailabilityIfChanged();
     }
 
     private void Update()
     {
+        NotifyAvailabilityIfChanged();
+
         // 会話中などゲームプレイがロックされている間は入力を受け付けない。
         if (GameplayLock.IsLocked)
         {
@@ -116,16 +119,10 @@ public class DecoySpawner : MonoBehaviour
         }
     }
 
-    // 生成条件（Prefab設定・1体制限・クールダウン・接地）を満たす場合のみデコイを生成する。
+    // 生成条件（Prefab設定・クールダウン・接地）を満たす場合のみデコイを生成する。
     private void TrySpawnDecoy()
     {
         if (_decoyPrefab == null || _playerMovement == null)
-        {
-            return;
-        }
-
-        // 同時1体制限: まだ生存中のデコイがあれば生成しない。
-        if (_activeDecoy != null)
         {
             return;
         }
@@ -154,16 +151,26 @@ public class DecoySpawner : MonoBehaviour
 
         Quaternion rotation = Quaternion.LookRotation(forward, Vector3.up);
 
-        _activeDecoy = Instantiate(_decoyPrefab, groundPoint, rotation);
+        DecoyController previousDecoy = _activeDecoy;
+        DecoyController newDecoy = Instantiate(_decoyPrefab, groundPoint, rotation);
 
         // 接地補正: Prefabのピボットが中心にあると下半分が地面に埋まるため、
         // コライダーの下端が接地点に一致するよう持ち上げる（Prefabのサイズに依存しない）。
-        SnapToGround(_activeDecoy, groundPoint.y);
+        SnapToGround(newDecoy, groundPoint.y);
 
-        // 消滅を検知してクールダウンを開始する。
+        if (previousDecoy != null)
+        {
+            previousDecoy.OnDied -= HandleDecoyDied;
+            Destroy(previousDecoy.gameObject);
+        }
+
+        _activeDecoy = newDecoy;
+
+        // 再配置クールダウンはデコイの生存時間と独立し、設置成功時に開始する。
         _activeDecoy.OnDied += HandleDecoyDied;
+        _nextSpawnTime = Time.time + _repositionCooldown;
         DecoySpawned?.Invoke(_activeDecoy);
-        AvailabilityChanged?.Invoke(AvailabilityState.Active);
+        NotifyAvailabilityIfChanged();
     }
 
     // 生成したデコイを、コライダーの下端が接地点の高さ（groundY）に乗るよう持ち上げる。
@@ -200,7 +207,7 @@ public class DecoySpawner : MonoBehaviour
         }
     }
 
-    // デコイ消滅時のコールバック。参照を解放し、クールダウンの基準時刻を更新する。
+    // デコイ消滅時のコールバック。クールダウンには干渉せず、参照だけを解放する。
     private void HandleDecoyDied()
     {
         if (_activeDecoy != null)
@@ -209,8 +216,20 @@ public class DecoySpawner : MonoBehaviour
             _activeDecoy = null;
         }
 
-        _nextSpawnTime = Time.time + _cooldown;
-        AvailabilityChanged?.Invoke(CurrentAvailability);
+        NotifyAvailabilityIfChanged();
+    }
+
+    private void NotifyAvailabilityIfChanged()
+    {
+        AvailabilityState availability = CurrentAvailability;
+        if (_hasAvailabilityState && availability == _lastAvailability)
+        {
+            return;
+        }
+
+        _hasAvailabilityState = true;
+        _lastAvailability = availability;
+        AvailabilityChanged?.Invoke(availability);
     }
 
     // プレイヤーの前方向（水平）を返す。TrapPlacementController.GetPlayerForwardDirection と同ロジック。
