@@ -148,7 +148,7 @@ TrapInstance.Start()
 | フィールド | 初期値 | 備考 |
 |---|---|---|
 | `_enabled` | true | オフで線を出さない（比較用） |
-| `_width` | 0.02 | メートル。トラップの実寸から見て要調整 |
+| `_width` | 0.07 | メートル。トラップの実寸から見て要調整 |
 | `_finishColor` | (1, 0.1, 0.1) | `TrapCategoryVisualSettings` に合わせる |
 | `_moveColor` | (0.1, 0.35, 1) | 同上 |
 | `_fallbackColor` | white | Category 未設定時 |
