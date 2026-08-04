@@ -399,6 +399,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 472552538}
+    - targetCorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 472552545}
+    - targetCorrespondingSourceObject: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 472552544}
+    - targetCorrespondingSourceObject: {fileID: 1645156264814481206, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1221672048}
   m_SourcePrefab: {fileID: 100100000, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
 --- !u!1 &406921726
 GameObject:
@@ -616,6 +625,37 @@ MonoBehaviour:
   _appearDuration: 0.6
   _startScale: 1.15
   _useUnscaledTime: 1
+--- !u!114 &472552544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 472552529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b90ac5280c048943af0ea121786dd98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIIdleFade
+  _startDelay: 1.85
+  _idleDelay: 5
+  _fadedAlpha: 0.2
+  _fadeOutDuration: 0.8
+  _fadeInDuration: 0.2
+  _mouseMoveThreshold: 0.5
+  _useUnscaledTime: 1
+--- !u!225 &472552545
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 472552529}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &557630445
 GameObject:
   m_ObjectHideFlags: 0
@@ -872,6 +912,23 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1221672043 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1645156264814481206, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+  m_PrefabInstance: {fileID: 98556900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &1221672048
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1221672043}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1266275686
 GameObject:
   m_ObjectHideFlags: 0
@@ -1245,6 +1302,8 @@ GameObject:
   - component: {fileID: 1535163274}
   - component: {fileID: 1535163273}
   - component: {fileID: 1535163275}
+  - component: {fileID: 1535163277}
+  - component: {fileID: 1535163276}
   m_Layer: 5
   m_Name: TitleLogo
   m_TagString: Untagged
@@ -1362,6 +1421,37 @@ MonoBehaviour:
   _appearDuration: 0.6
   _startScale: 1.15
   _useUnscaledTime: 1
+--- !u!114 &1535163276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1535163269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b90ac5280c048943af0ea121786dd98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIIdleFade
+  _startDelay: 1.6
+  _idleDelay: 5
+  _fadedAlpha: 0.2
+  _fadeOutDuration: 0.8
+  _fadeInDuration: 0.2
+  _mouseMoveThreshold: 0.5
+  _useUnscaledTime: 1
+--- !u!225 &1535163277
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1535163269}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1538088958
 GameObject:
   m_ObjectHideFlags: 0
