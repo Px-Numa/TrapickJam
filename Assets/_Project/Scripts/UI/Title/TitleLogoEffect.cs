@@ -62,14 +62,19 @@ public class TitleLogoEffect : MonoBehaviour
         }
 
         // 共有マテリアルを直接書き換えるとプロジェクト資産が変更されてしまうため複製して使う
-        _material = new Material(_image.material);
-        _image.material = _material;
+        Material duplicatedMaterial = new Material(_image.material);
 
-        if (!_material.HasProperty(ShineProgressId) || !_material.HasProperty(GlowIntensityId))
+        // 必要なプロパティを持たない場合は複製を破棄し、Image には元のマテリアルを残す。
+        // 先に Image へ代入してしまうと、複製が破棄されずに残るうえ意図しない見た目になる。
+        if (!duplicatedMaterial.HasProperty(ShineProgressId) || !duplicatedMaterial.HasProperty(GlowIntensityId))
         {
             Debug.LogError("マテリアルのシェーダーが TrapCollector/UILogoEffect ではありません。演出は再生されません。", this);
-            _material = null;
+            Destroy(duplicatedMaterial);
+            return;
         }
+
+        _material = duplicatedMaterial;
+        _image.material = _material;
     }
 
     private void OnEnable()

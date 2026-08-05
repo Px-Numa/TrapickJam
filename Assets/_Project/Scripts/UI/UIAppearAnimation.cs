@@ -29,6 +29,8 @@ public class UIAppearAnimation : MonoBehaviour
     private CanvasGroup _canvasGroup; // フェードインに使う不透明度
 
     private Vector3 _baseScale; // 収束先となる等倍スケール
+    private bool _baseInteractable; // 演出前の操作可否。完了時にこの値へ戻す
+    private bool _baseBlocksRaycasts; // 演出前のレイキャスト遮断設定。完了時にこの値へ戻す
     private Sequence _sequence; // 登場演出のトゥイーン
 
     private void Awake()
@@ -44,6 +46,8 @@ public class UIAppearAnimation : MonoBehaviour
 
         // ここでは値を書き換えない。他モジュールが Awake で基準値を記録するため
         _baseScale = _rectTransform.localScale;
+        _baseInteractable = _canvasGroup.interactable;
+        _baseBlocksRaycasts = _canvasGroup.blocksRaycasts;
     }
 
     private void Start()
@@ -59,6 +63,7 @@ public class UIAppearAnimation : MonoBehaviour
         if (_canvasGroup != null)
         {
             _canvasGroup.alpha = 1f;
+            RestoreInteraction();
         }
 
         if (_rectTransform != null)
@@ -88,10 +93,30 @@ public class UIAppearAnimation : MonoBehaviour
         _canvasGroup.alpha = 0f;
         _rectTransform.localScale = _baseScale * _startScale;
 
+        // 透明で見えていない間にボタンが押せてしまわないよう入力を止める。
+        // 待ち時間が長いほど誤操作の余地が生まれるため、演出完了まで無効にしておく。
+        _canvasGroup.interactable = false;
+        _canvasGroup.blocksRaycasts = false;
+
         _sequence = DOTween.Sequence().SetUpdate(_useUnscaledTime);
         _sequence.AppendInterval(_appearDelay);
         _sequence.Append(_canvasGroup.DOFade(1f, _appearDuration).SetEase(Ease.OutQuad));
         _sequence.Join(_rectTransform.DOScale(_baseScale, _appearDuration).SetEase(Ease.OutBack));
+        _sequence.OnComplete(RestoreInteraction);
+    }
+
+    /// <summary>
+    /// 演出前の操作可否へ戻す。
+    /// </summary>
+    private void RestoreInteraction()
+    {
+        if (_canvasGroup == null)
+        {
+            return;
+        }
+
+        _canvasGroup.interactable = _baseInteractable;
+        _canvasGroup.blocksRaycasts = _baseBlocksRaycasts;
     }
 
     /// <summary>
