@@ -3,6 +3,11 @@ using UnityEngine;
 [RequireComponent(typeof(BoxCollider))]
 public class CameraFixedAreaTrigger : MonoBehaviour
 {
+    [SerializeField] private TopDownCameraController _cameraController;
+    [SerializeField] private Transform _areaCenter;
+    [SerializeField] private bool _returnToFollowOnExit = true;
+    [SerializeField] private bool _controlsCamera = true;
+
     private BoxCollider _boxCollider;
 
     public Bounds AreaBounds =>
@@ -14,6 +19,50 @@ public class CameraFixedAreaTrigger : MonoBehaviour
     {
         _boxCollider = GetComponent<BoxCollider>();
         _boxCollider.isTrigger = true;
+
+        if (_areaCenter == null)
+        {
+            _areaCenter = transform;
+        }
+
+        if (_cameraController == null && Camera.main != null)
+        {
+            _cameraController =
+                Camera.main.GetComponent<TopDownCameraController>();
+        }
+    }
+
+    public void SetCameraControlEnabled(bool enabled)
+    {
+        _controlsCamera = enabled;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (!_controlsCamera || !IsPlayerBody(other) ||
+            _cameraController == null)
+        {
+            return;
+        }
+
+        _cameraController.SetFixedArea(_areaCenter.position);
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (!_controlsCamera || !_returnToFollowOnExit ||
+            !IsPlayerBody(other) || _cameraController == null)
+        {
+            return;
+        }
+
+        _cameraController.ReturnToFollowTarget();
+    }
+
+    private static bool IsPlayerBody(Collider other)
+    {
+        return other.GetComponent<CharacterController>() != null &&
+            other.GetComponent<PlayerMovement>() != null;
     }
 
     private void OnDrawGizmos()

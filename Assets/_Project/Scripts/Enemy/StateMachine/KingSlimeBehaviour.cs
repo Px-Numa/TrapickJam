@@ -1440,11 +1440,6 @@ public sealed class KingSlimeBehaviour :
 
     private Bounds ResolveBattleAreaBounds()
     {
-        if (_battleAreaOverride != null)
-        {
-            return _battleAreaOverride.bounds;
-        }
-
         CameraFixedAreaTrigger[] fixedAreas =
             FindObjectsByType<CameraFixedAreaTrigger>(
                 FindObjectsSortMode.None
@@ -1457,6 +1452,12 @@ public sealed class KingSlimeBehaviour :
                 transform.position.z >= bounds.min.z &&
                 transform.position.z <= bounds.max.z)
             {
+                fixedArea.SetCameraControlEnabled(false);
+                if (_battleAreaOverride != null)
+                {
+                    return _battleAreaOverride.bounds;
+                }
+
                 bounds.center = new Vector3(
                     bounds.center.x,
                     transform.position.y + 2f,
@@ -1469,6 +1470,11 @@ public sealed class KingSlimeBehaviour :
                 );
                 return bounds;
             }
+        }
+
+        if (_battleAreaOverride != null)
+        {
+            return _battleAreaOverride.bounds;
         }
 
         RaycastHit[] hits = Physics.RaycastAll(
