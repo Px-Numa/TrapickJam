@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 9149048434600933559}
   - component: {fileID: 5040409619690762157}
   - component: {fileID: 5721551617338387359}
+  - component: {fileID: 781120001000000007}
   m_Layer: 8
   m_Name: KingSlimeEnemy
   m_TagString: Enemy
@@ -220,6 +221,7 @@ MonoBehaviour:
   _barrierBlockEffectPrefab: {fileID: 0}
   _barrierBlockEffectPoint: {fileID: 0}
   _blockedHintCooldown: 4
+  _blockedHintDisplayDuration: 4
   _ihoneHintImage: {fileID: 2800000, guid: 23bd4a726539d484680827e38cd87560, type: 3}
   _barrierBlockSound: {fileID: 8300000, guid: ac4059f2d6ccafc45b42817b5dd800fb, type: 3}
   _barrierBlockSoundVolume: 1.7
@@ -403,6 +405,21 @@ MonoBehaviour:
   _waitDurationRange: {x: 1.5, y: 3.5}
   _pathRetryDelay: 1
   _destinationAttempts: 8
+--- !u!114 &781120001000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3729795784518234566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7660b7c5ebe4c1d4dbe2538628289d3f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DefeatBoss
+  _boss: {fileID: 1278710884764200173}
+  _uiManager: {fileID: 0}
+  _resultWindow: {fileID: 0}
 --- !u!1 &6030522140645140805
 GameObject:
   m_ObjectHideFlags: 0

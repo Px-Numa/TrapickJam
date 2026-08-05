@@ -29,6 +29,8 @@ public sealed class KingSlimeBehaviour :
     private Transform _barrierBlockEffectPoint;
     [SerializeField, Min(0f)]
     private float _blockedHintCooldown = 4f;
+    [SerializeField, Min(0.1f)]
+    private float _blockedHintDisplayDuration = 4f;
     [SerializeField]
     private Texture2D _ihoneHintImage;
     [SerializeField]
@@ -1572,7 +1574,8 @@ public sealed class KingSlimeBehaviour :
         MessageManager.Instance.ShowImmediateHint(
             "IHone",
             text,
-            _ihoneHintImage
+            _ihoneHintImage,
+            _blockedHintDisplayDuration
         );
     }
 
