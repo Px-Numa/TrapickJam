@@ -479,7 +479,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
             return false;
         }
 
-        if (IsStairsTransform(hit.transform))
+        if (hit.GetComponentInParent<MiniMapStair>() != null)
         {
             return false;
         }
@@ -500,7 +500,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
             return false;
         }
 
-        bool isStairs = IsStairsTransform(hit.transform);
+        bool isStairs = hit.GetComponentInParent<MiniMapStair>() != null;
         if (isStairs)
         {
             return hit is MeshCollider;
@@ -769,21 +769,5 @@ public sealed class MiniMapDisplay : MonoBehaviour
         }
 
         return null;
-    }
-
-    private static bool IsStairsTransform(Transform current)
-    {
-        while (current != null)
-        {
-            if (current.name.IndexOf("Stairs", System.StringComparison.OrdinalIgnoreCase) >= 0
-                || current.name.IndexOf("Stair", System.StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return true;
-            }
-
-            current = current.parent;
-        }
-
-        return false;
     }
 }
