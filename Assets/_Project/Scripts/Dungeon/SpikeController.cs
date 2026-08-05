@@ -154,7 +154,8 @@ public class SpikeController : MonoBehaviour
 
         enemy.BeginExternalMovement(
             movement,
-            _launchMinAirTime
+            _launchMinAirTime,
+            fallDamageFromTrap: false
         );
     }
 }
