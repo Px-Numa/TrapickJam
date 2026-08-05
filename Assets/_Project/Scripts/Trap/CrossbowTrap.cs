@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 前方（transform.forward）の細長い監視エリア（SensorArea 子のトリガー）に侵入した敵を、
 // エリア中心線上へワープさせてから外側方向へ低空水平に吹っ飛ばすクロスボウトラップ。
@@ -24,8 +25,11 @@ using UnityEngine;
 // LaunchSettings / ILaunchPreviewProvider は意図的に付けない：
 // シェブロン予告線の代わりに、エリア中心線の点線クアッド（常時表示）でプレイヤーへ攻撃範囲を明示する仕様のため。
 // （RequireComponent は TrapGhostPreview の破棄順問題を招くため使わない。詳細は LaunchSettings.cs 冒頭コメント参照）
-public class CrossbowTrap : MonoBehaviour
+public class CrossbowTrap : MonoBehaviour, ITrapVisualSetup
 {
+    private const string GoldAccentMaterialName =
+        "MAT_Antique_Gold";
+
     [Header("戦闘")]
     [SerializeField] private int _damage = 1;               // 与えるダメージ量（Move カテゴリなので低め）
     [SerializeField] private float _stunDuration = 2f;      // 命中した敵に予約するスタン継続時間（秒）
@@ -63,6 +67,9 @@ public class CrossbowTrap : MonoBehaviour
     [SerializeField] private Transform _muzzle;              // ビームの始点となる発射口
     [SerializeField] private float _beamHitHeight = 0.6f;    // ビーム終点の敵ワープ位置からの高さ（m）。敵の胴体あたりを狙う
     [SerializeField] private Animator _animator;             // 発射アニメーション用。Crossbow 子（fbx）に付与し Fire トリガーで再生
+    [SerializeField] private bool _useFireImpact;
+    [FormerlySerializedAs("_bodyMaterialOverride")]
+    [SerializeField] private Material _accentMaterialOverride;
 
     // 吹っ飛び所要時間の下限値（秒）。Inspector で 0 以下が設定された場合の 0 除算防止
 
@@ -111,6 +118,7 @@ public class CrossbowTrap : MonoBehaviour
 
         // 寸法 SerializeField を単一情報源として、トリガーとビジュアルの形状を同期する
         ApplyDimensions();
+        ApplyVisualSetup();
     }
 
     // エディタ上で寸法 SerializeField を変更した際にも、トリガー・ビジュアルへ即時反映する。
@@ -143,6 +151,92 @@ public class CrossbowTrap : MonoBehaviour
             _centerLineTransform.localPosition = new Vector3(0f, _centerLineHeight, areaCenterZ);
             _centerLineTransform.localScale = new Vector3(_centerLineWidth, _areaLength, 1f);
         }
+    }
+
+    public void ApplyVisualSetup()
+    {
+        if (_accentMaterialOverride == null)
+        {
+            return;
+        }
+
+        Transform modelRoot = FindChildRecursive(
+            transform,
+            "Crossbow"
+        );
+
+        if (modelRoot == null)
+        {
+            Debug.LogWarning(
+                "CrossbowTrap: Crossbow model was not found for the material override.",
+                this
+            );
+            return;
+        }
+
+        Renderer[] renderers =
+            modelRoot.GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer renderer in renderers)
+        {
+            if (renderer is LineRenderer ||
+                renderer is ParticleSystemRenderer)
+            {
+                continue;
+            }
+
+            Material[] materials = renderer.sharedMaterials;
+            bool changed = false;
+
+            for (int i = 0; i < materials.Length; i++)
+            {
+                if (!IsGoldAccentMaterial(materials[i]))
+                {
+                    continue;
+                }
+
+                materials[i] = _accentMaterialOverride;
+                changed = true;
+            }
+
+            if (changed)
+            {
+                renderer.sharedMaterials = materials;
+            }
+        }
+    }
+
+    private static bool IsGoldAccentMaterial(Material material)
+    {
+        return material != null &&
+            material.name.StartsWith(
+                GoldAccentMaterialName,
+                System.StringComparison.Ordinal
+            );
+    }
+
+    private static Transform FindChildRecursive(
+        Transform root,
+        string childName)
+    {
+        if (root.name == childName)
+        {
+            return root;
+        }
+
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindChildRecursive(
+                root.GetChild(i),
+                childName
+            );
+
+            if (found != null)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     // SensorArea 子の CrossbowSensorRelay から中継される発動入口。
@@ -244,7 +338,12 @@ public class CrossbowTrap : MonoBehaviour
         {
             enemy.SuppressNextDamageFeedback();
         }
-        _trapInstance?.DealDamage(enemy, _damage, combo);
+        bool damageApplied = _trapInstance != null &&
+            _trapInstance.DealDamage(enemy, _damage, combo);
+        if (!damageApplied && _hitFeedback != null)
+        {
+            enemy.ConsumeSuppressNextDamageFeedback();
+        }
         enemy.ReserveStun(_stunDuration);
 
         // --- 矢の軌跡（光の線）を発射口→ワープ位置へ表示 ---
@@ -257,8 +356,17 @@ public class CrossbowTrap : MonoBehaviour
             beam.Show(beamStart, beamEnd);
         }
 
+        if (_useFireImpact)
+        {
+            CrossbowFireImpactVFX.Create(
+                warpPosition +
+                    Vector3.up * _beamHitHeight,
+                forward
+            );
+        }
+
         // --- ヒット演出（SE・パーティクル・ヒットストップ等。コンボ数で演出が強化される） ---
-        if (_hitFeedback != null)
+        if (damageApplied && _hitFeedback != null)
         {
             FeedbackPlayer.Play(_hitFeedback, warpPosition, forward, combo);
         }

@@ -74,7 +74,18 @@ public sealed class ElectrocutionReactionDefinition : ReactionDefinition
 
         if (_bonusDamage > 0)
         {
-            target.TakeDamage(_bonusDamage);
+            // 元の攻撃がトラップ由来ならこの追撃もトラップ扱いにし、致死でも死亡猶予へ入れる。
+            // 連鎖先への攻撃（下の next.TakeDamage）は元から context.FromTrap を渡しており、
+            // 最初の対象だけが例外になっていたのを揃える。
+            // 成立済みの反応が生む二次ダメージなので、ボスのバリア（ダメージゲート）は通す。
+            target.TakeDamage(
+                _bonusDamage,
+                null,
+                0,
+                context != null && context.FromTrap,
+                null,
+                ignoreDamageGate: true
+            );
         }
 
         if (!target.IsDead && _stunDuration > 0f)

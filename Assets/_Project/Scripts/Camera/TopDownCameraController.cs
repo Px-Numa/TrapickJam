@@ -5,7 +5,8 @@ public class TopDownCameraController : MonoBehaviour
     public enum CameraMode
     {
         FollowTarget,
-        FixedArea
+        FixedArea,
+        CinematicTarget
     }
 
     [Header("Mode")]
@@ -27,10 +28,21 @@ public class TopDownCameraController : MonoBehaviour
 
     private Vector3 _currentVelocity;
     private Transform _defaultFollowTarget;
+    private Vector3 _defaultFollowOffset;
+    private Vector3 _defaultFollowEulerAngles;
+    private Transform _cinematicTarget;
+    private Transform _cinematicViewer;
+    private float _cinematicDistance;
+    private float _cinematicHeight;
+    private float _cinematicLookHeight;
+    private Vector3 _desiredPosition;
+    private Quaternion _desiredRotation;
 
     private void Awake()
     {
         _defaultFollowTarget = _followTarget;
+        _defaultFollowOffset = _followOffset;
+        _defaultFollowEulerAngles = _followEulerAngles;
     }
 
     private void LateUpdate()
@@ -43,6 +55,10 @@ public class TopDownCameraController : MonoBehaviour
 
             case CameraMode.FixedArea:
                 UpdateFixedAreaCamera();
+                break;
+
+            case CameraMode.CinematicTarget:
+                UpdateCinematicCamera();
                 break;
         }
     }
@@ -70,6 +86,9 @@ public class TopDownCameraController : MonoBehaviour
 
     private void MoveCamera(Vector3 targetPosition, Quaternion targetRotation)
     {
+        _desiredPosition = targetPosition;
+        _desiredRotation = targetRotation;
+
         transform.position = Vector3.SmoothDamp(
             transform.position,
             targetPosition,
@@ -139,5 +158,88 @@ public class TopDownCameraController : MonoBehaviour
         }
 
         _cameraMode = CameraMode.FollowTarget;
+    }
+
+    public void FocusCinematicTarget(
+        Transform target,
+        Transform viewer,
+        float distance,
+        float height,
+        float lookHeight)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        _cinematicTarget = target;
+        _cinematicViewer = viewer;
+        _cinematicDistance = Mathf.Max(1f, distance);
+        _cinematicHeight = Mathf.Max(0f, height);
+        _cinematicLookHeight = Mathf.Max(0f, lookHeight);
+        _cameraMode = CameraMode.CinematicTarget;
+    }
+
+    public bool IsNearDesiredView(
+        float positionTolerance = 0.15f,
+        float angleTolerance = 1.5f)
+    {
+        return Vector3.Distance(
+                transform.position,
+                _desiredPosition
+            ) <= positionTolerance &&
+            Quaternion.Angle(
+                transform.rotation,
+                _desiredRotation
+            ) <= angleTolerance;
+    }
+
+    public void ApplyFollowViewOverride(
+        Vector3 followOffset,
+        Vector3 followEulerAngles)
+    {
+        _followOffset = followOffset;
+        _followEulerAngles = followEulerAngles;
+        _cameraMode = CameraMode.FollowTarget;
+    }
+
+    public void ClearFollowViewOverride()
+    {
+        _followOffset = _defaultFollowOffset;
+        _followEulerAngles = _defaultFollowEulerAngles;
+        _cameraMode = CameraMode.FollowTarget;
+    }
+
+    private void UpdateCinematicCamera()
+    {
+        if (_cinematicTarget == null)
+        {
+            ReturnToFollowTarget();
+            return;
+        }
+
+        Vector3 viewDirection = _cinematicViewer != null
+            ? _cinematicViewer.position - _cinematicTarget.position
+            : -_cinematicTarget.forward;
+        viewDirection.y = 0f;
+        if (viewDirection.sqrMagnitude < 0.001f)
+        {
+            viewDirection = Vector3.back;
+        }
+
+        viewDirection.Normalize();
+        Vector3 targetPosition =
+            _cinematicTarget.position +
+            viewDirection * _cinematicDistance +
+            Vector3.up * _cinematicHeight;
+        Vector3 lookPosition =
+            _cinematicTarget.position +
+            Vector3.up * _cinematicLookHeight;
+        Quaternion targetRotation = Quaternion.LookRotation(
+            lookPosition - targetPosition,
+            Vector3.up
+        );
+
+        MoveCamera(targetPosition, targetRotation);
     }
 }

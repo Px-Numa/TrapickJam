@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 9149048434600933559}
   - component: {fileID: 5040409619690762157}
   - component: {fileID: 5721551617338387359}
+  - component: {fileID: 781120001000000007}
   m_Layer: 8
   m_Name: KingSlimeEnemy
   m_TagString: Enemy
@@ -84,12 +85,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d80266fc2a33bd241bf5d29efefea180, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  _detectionRange: 14
-  _windupDuration: 0.7
+  _detectionRange: 1000
+  _windupDuration: 1.05
   _windupRetreatSpeed: 1.7
-  _chargeSpeed: 15
-  _chargeDuration: 1.2
-  _brakeDuration: 1.2
+  _chargeSpeed: 11.5
+  _chargeDuration: 1.15
+  _brakeDuration: 0.45
   _discoveryHopForce: 5
   _hopMinDuration: 0.2
   _turnSpeed: 10
@@ -215,8 +216,64 @@ MonoBehaviour:
   _chargeStartSpeed: 4
   _normalHitDelay: 0.35
   _normalAttackDuration: 1.1
+  _minimumDamageCombo: 3
+  _barrierEnabled: 1
+  _barrierBlockEffectPrefab: {fileID: 0}
+  _barrierBlockEffectPoint: {fileID: 0}
+  _blockedHintCooldown: 4
+  _blockedHintDisplayDuration: 4
+  _blockedHintReminderInterval: 8
+  _blockedHintReminderCount: 2
+  _ihoneHintImage: {fileID: 2800000, guid: 23bd4a726539d484680827e38cd87560, type: 3}
+  _barrierBlockSound: {fileID: 8300000, guid: ac4059f2d6ccafc45b42817b5dd800fb, type: 3}
+  _barrierBlockSoundVolume: 1.7
+  _barrierBreakSound: {fileID: 8300000, guid: bb5ea0f4024dc114c89fbd09275dffcb, type: 3}
+  _barrierBreakSoundVolume: 1.6
+  _barrierBlockColor: {r: 0.2, g: 0.95, b: 1, a: 0.85}
+  _barrierBlockDuration: 0.32
+  _bossIntroductionEnabled: 1
+  _bossBgm: {fileID: 8300000, guid: 1e0c73bb4194b8e46866edc55d1bceba, type: 3}
+  _bossTitleFont: {fileID: 11400000, guid: ffb66b5f5384dc24d92fb2de8ca4d52f, type: 2}
+  _battleAreaOverride: {fileID: 0}
+  _battleAreaGroundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  _fallbackBattleAreaSize: {x: 50, y: 6, z: 50}
   _stampTriggerRange: 8
   _stampCooldown: 6
+  _chargeAttackEnabled: 1
+  _chargeCooldown: 6
+  _chargeChance: 0.3
+  _chargeTriggerMinRange: 3
+  _chargeTriggerMaxRange: 8.5
+  _chargeDamagePadding: 0.25
+  _chargeDamageRadiusScale: 0.95
+  _chargeDamageLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  _chargeHopVfxPrefab: {fileID: 134348, guid: 491da4be801efb948b57d5aa03918aa6, type: 3}
+  _chargeHopVfxLocalOffset: {x: 0, y: 0.15, z: 0}
+  _chargeHopVfxScale: 1.25
+  _chargeWindupVfxPrefab: {fileID: 162722, guid: 1fc71432c1bd537489e1be6246b56973, type: 3}
+  _chargeWindupVfxLocalOffset: {x: 0, y: 0.15, z: 0}
+  _chargeWindupVfxScale: 1.1
+  _chargeWarningVfxPrefab: {fileID: 1501396549107500, guid: 05541640f4492734a88f2b15963e15d2, type: 3}
+  _chargeWarningVfxLocalOffset: {x: 0, y: 2.45, z: 0}
+  _chargeWarningVfxScale: 0.8
+  _stampLaunchSound: {fileID: 8300000, guid: 7301fdc2e0eaec4438fa614f772cb30a, type: 3}
+  _stampLaunchSoundVolume: 1.2
+  _stampImpactSound: {fileID: 8300000, guid: db55405cc3b4ad548b6d215bcde00adf, type: 3}
+  _stampImpactSoundVolume: 1.35
+  _chargeStartSound: {fileID: 8300000, guid: bb851723c93fa2a418d64696548881ff, type: 3}
+  _chargeStartSoundVolume: 1.15
+  _chargeWindupSound: {fileID: 8300000, guid: c5ffcd8884bcd84499150775cd804b05, type: 3}
+  _chargeWindupSoundVolume: 1.6
+  _floorTrapSensorRadius: 3.75
+  _floorTrapSensorHeight: 0.9
+  _floorTrapScanInterval: 0.08
+  _floorTrapSensorLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   _stampWindupDuration: 0.35
   _stampLaunchSpeed: 11
   _stampMaximumTravelDistance: 6
@@ -335,7 +392,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3729795784518234566}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a6874fc8d1ad4c578f8fbd6c45fb8c04, type: 3}
   m_Name: 
@@ -350,6 +407,21 @@ MonoBehaviour:
   _waitDurationRange: {x: 1.5, y: 3.5}
   _pathRetryDelay: 1
   _destinationAttempts: 8
+--- !u!114 &781120001000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3729795784518234566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7660b7c5ebe4c1d4dbe2538628289d3f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DefeatBoss
+  _boss: {fileID: 1278710884764200173}
+  _uiManager: {fileID: 0}
+  _resultWindow: {fileID: 0}
 --- !u!1 &6030522140645140805
 GameObject:
   m_ObjectHideFlags: 0

@@ -73,8 +73,8 @@ public class LaunchMovement : IEnemyMovement
         return horizontalSpeed * flightTime;
     }
 
-    // 減速ありの場合は TerminalSpeed に向けて MoveTowards で滑らかに減速し、
-    // 終端速度到達で完了を返す。等速の場合は着地（isGrounded）で完了を返す。
+    // 減速ありの場合はフレーム内の移動距離を台形積分し、終端速度到達で完了を返す。
+    // 等速の場合は着地（isGrounded）で完了を返す。
     // 減速ありで既に終端速度以下の場合は、水平移動を行わずに即完了を返す
     // （PredictHorizontalDistance が 0m を返すケースと実挙動を一致させるため）。
     public bool UpdateMovement(CharacterController controller, ref Vector3 verticalVelocity, bool isGrounded, float deltaTime)
@@ -90,24 +90,28 @@ public class LaunchMovement : IEnemyMovement
 
         if (_deceleration > 0f)
         {
-            // 速度ベクトルの向きを保ちつつ TerminalSpeed に向けて減速する
-            Vector3 targetVelocity = _horizontalVelocity.sqrMagnitude > 0.001f
-                ? _horizontalVelocity.normalized * _terminalSpeed
-                : Vector3.zero;
-            _horizontalVelocity = Vector3.MoveTowards(
-                _horizontalVelocity,
-                targetVelocity,
-                _deceleration * deltaTime
+            Vector3 direction = _horizontalVelocity.normalized;
+            float currentSpeed = _horizontalVelocity.magnitude;
+            float decelerationTime = Mathf.Min(
+                deltaTime,
+                (currentSpeed - _terminalSpeed) / _deceleration
             );
+            float nextSpeed = Mathf.Max(
+                _terminalSpeed,
+                currentSpeed - _deceleration * decelerationTime
+            );
+            float horizontalDistance =
+                (currentSpeed + nextSpeed) * 0.5f * decelerationTime;
+
+            _horizontalVelocity = direction * nextSpeed;
+            controller.Move(
+                direction * horizontalDistance + verticalVelocity * deltaTime
+            );
+
+            return nextSpeed <= _terminalSpeed + 0.01f;
         }
 
         controller.Move((_horizontalVelocity + verticalVelocity) * deltaTime);
-
-        if (_deceleration > 0f)
-        {
-            // 減速あり：終端速度到達で完了
-            return _horizontalVelocity.magnitude <= _terminalSpeed + 0.01f;
-        }
         // 等速：着地で完了（MinAirTime による最低滞空時間の保証は EnemyController 側で行う）
         return isGrounded;
     }

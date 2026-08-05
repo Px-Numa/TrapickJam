@@ -5,11 +5,15 @@ using UnityEngine;
 public class ComboTracker : MonoBehaviour
 {
     public static event Action<int> OnAnyComboChanged;
+    public event Action<int> ComboEnded;
 
     [Min(0.0f)]
     [SerializeField] private float _comboGraceDuration = 0.4f;
 
     private float _resetTimer;
+    // 死亡猶予（赤点滅）中はコンボを維持するため、リセット要求を無視する。
+    // 猶予に入る直前に開始済みのリセットタイマーも打ち切る必要があるため、フラグではなくメソッドで制御する。
+    private bool _resetHold;
 
     public int CurrentCombo { get; private set; } = 0;
 
@@ -77,8 +81,38 @@ public class ComboTracker : MonoBehaviour
         return groupCombo;
     }
 
+    /// <summary>
+    /// コンボリセットの保留を切り替える。死亡猶予（赤点滅）の開始・終了に合わせて呼ぶ。
+    /// 保留を開始した時点で、進行中のリセットタイマーも打ち切る。
+    /// </summary>
+    public void HoldReset(bool hold)
+    {
+        _resetHold = hold;
+
+        if (hold)
+        {
+            enabled = false;
+        }
+    }
+
+    /// <summary>
+    /// 保留を解除し、その場でコンボを 0 に戻す（猶予の終わり＝敵の死亡時に呼ぶ）。
+    /// 0.4秒の猶予は挟まず、死亡と同じフレームでコンボ終了を通知する。
+    /// </summary>
+    public void ReleaseHoldAndReset()
+    {
+        _resetHold = false;
+        CommitReset();
+    }
+
     public void RequestReset()
     {
+        if (_resetHold)
+        {
+            enabled = false;
+            return;
+        }
+
         if (CurrentCombo == 0)
         {
             enabled = false;
@@ -102,7 +136,9 @@ public class ComboTracker : MonoBehaviour
             return;
         }
 
+        int endedCombo = CurrentCombo;
         CurrentCombo = 0;
+        ComboEnded?.Invoke(endedCombo);
         OnAnyComboChanged?.Invoke(0);
     }
 }

@@ -74,8 +74,9 @@ MonoBehaviour:
   _icon: {fileID: 0}
   _halfExtents: {x: 0.65, y: 0.15, z: 1.25}
   _category: 1
+  _maxStack: 999
   _placementSurface: 0
-  _overview: "\u8E0F\u3080\u3068\u67C4\u304C\u8D77\u304D\u4E0A\u304C\u308A\u3001\u6575\u3092\u5439\u304D\u98DB\u3070\u3059\u30AF\u30EF\u3002"
+  _overview: "\u30AF\u30EF\u3060\u3088\u3002\n\u75DB\u305D\u3046\u3002"
   _placementDistanceOverride: 0
   _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 3021494185123162522}

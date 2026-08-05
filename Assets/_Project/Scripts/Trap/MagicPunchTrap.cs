@@ -114,15 +114,28 @@ public sealed class MagicPunchTrap : MonoBehaviour
         // 壁の設置高さと敵Collider中心の差による二重判定は行わない。
         if (enemy != null)
         {
+            Vector3 centerLinePosition = transform.position + forward * targetDistance;
+            centerLinePosition.y = enemy.transform.position.y;
+            enemy.WarpTo(centerLinePosition);
+
             Vector3 velocity = forward * _enemyLaunchSpeed + Vector3.up * _launchVerticalSpeed;
             enemy.BeginExternalMovement(new LaunchMovement(velocity, _launchDeceleration, 0f), _minAirTime);
             enemy.ComboTracker?.IncrementCombo();
             int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
             if (_hitFeedback != null) enemy.SuppressNextDamageFeedback();
-            enemy.TakeDamage(_damage, null, combo, fromTrap: true);
+            bool damageApplied = enemy.TakeDamage(
+                _damage,
+                null,
+                combo,
+                fromTrap: true
+            );
+            if (!damageApplied && _hitFeedback != null)
+            {
+                enemy.ConsumeSuppressNextDamageFeedback();
+            }
             enemy.ReserveStun(_stunDuration);
 
-            if (_hitFeedback != null)
+            if (damageApplied && _hitFeedback != null)
             {
                 FeedbackPlayer.Play(_hitFeedback, enemy.transform.position, forward, combo);
             }

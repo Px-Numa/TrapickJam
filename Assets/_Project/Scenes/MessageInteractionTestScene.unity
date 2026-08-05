@@ -1657,6 +1657,15 @@ MonoBehaviour:
   _maxVisibleWalls: 160
   _wallsRootName: Walls
   _enemiesRootName: Enemies
+  _heightMapLayerMask:
+    serializedVersion: 2
+    m_Bits: 72
+  _heightMapResolution: 96
+  _heightMapRowsPerFrame: 8
+  _heightRayPadding: 8
+  _heightShadingStrength: 0.72
+  _heightLowColor: {r: 0.5, g: 0.58, b: 0.56, a: 0.76}
+  _heightHighColor: {r: 0.16, g: 0.3, b: 0.32, a: 0.96}
   _playerDotSize: 14
   _enemyDotSize: 10
   _trapDotSize: 8

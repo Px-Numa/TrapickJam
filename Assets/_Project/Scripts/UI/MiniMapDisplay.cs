@@ -18,9 +18,11 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField] private string _enemiesRootName = "Enemies";
 
     [Header("Height Map")]
+    [SerializeField] private LayerMask _heightMapLayerMask = (1 << 3) | (1 << 6);
     [SerializeField, Range(32, 256)] private int _heightMapResolution = 96;
     [SerializeField, Range(1, 32)] private int _heightMapRowsPerFrame = 8;
     [SerializeField, Min(0.1f)] private float _heightRayPadding = 8f;
+    [SerializeField, Range(0f, 1f)] private float _heightShadingStrength = 0.72f;
     [SerializeField] private Color _heightLowColor = new(0.50f, 0.58f, 0.56f, 0.76f);
     [SerializeField] private Color _heightHighColor = new(0.16f, 0.30f, 0.32f, 0.96f);
 
@@ -43,12 +45,19 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField] private Color _enemyColor = new(1.0f, 0.30f, 0.35f, 1.0f);
     [SerializeField] private Color _trapColor = new(1.0f, 0.92f, 0.05f, 1.0f);
 
+    [Header("Tracking Alert")]
+    [SerializeField] private Color _trackingOverlayColor =
+        new(0.78f, 0.02f, 0.02f, 0.09f);
+    [SerializeField, Min(0.01f)] private float _trackingFadeInDuration = 0.2f;
+    [SerializeField, Min(0.01f)] private float _trackingFadeOutDuration = 0.35f;
+
     private RectTransform _mapRect;
     private RectTransform _clipRoot;
     private RectTransform _wallRoot;
     private RectTransform _heightRect;
     private RectTransform _dotRoot;
     private RectTransform _playerDot;
+    private CanvasGroup _trackingOverlayGroup;
     private RectTransform[] _wallRects;
     private RectTransform[] _enemyDots;
     private RectTransform[] _trapDots;
@@ -58,6 +67,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
     private readonly List<Bounds> _wallBounds = new();
     private readonly List<Bounds> _heightSurfaceBounds = new();
     private readonly HashSet<Collider> _heightMapColliders = new();
+    private readonly HashSet<EnemySightSurpriseVFX> _trackingEnemies = new();
     private readonly RaycastHit[] _heightRaycastHits = new RaycastHit[64];
     private Texture2D _heightTexture;
     private Coroutine _heightMapBuildRoutine;
@@ -75,6 +85,25 @@ public sealed class MiniMapDisplay : MonoBehaviour
         BuildUi();
     }
 
+    private void OnEnable()
+    {
+        EnemySightSurpriseVFX.TrackingPlayerChanged +=
+            HandleTrackingPlayerChanged;
+        RefreshTrackingEnemies();
+    }
+
+    private void OnDisable()
+    {
+        EnemySightSurpriseVFX.TrackingPlayerChanged -=
+            HandleTrackingPlayerChanged;
+        _trackingEnemies.Clear();
+
+        if (_trackingOverlayGroup != null)
+        {
+            _trackingOverlayGroup.alpha = 0f;
+        }
+    }
+
     private void Start()
     {
         ResolveSceneRoots();
@@ -84,12 +113,15 @@ public sealed class MiniMapDisplay : MonoBehaviour
         ApplyWallRects();
         RefreshEnemies();
         RefreshTraps();
+        RefreshTrackingEnemies();
         SetVisible(true);
         SetDotsVisible(_player != null);
     }
 
     private void Update()
     {
+        UpdateTrackingOverlay();
+
         if (_player == null)
         {
             ResolvePlayer();
@@ -116,6 +148,64 @@ public sealed class MiniMapDisplay : MonoBehaviour
         }
 
         UpdateDots();
+    }
+
+    private void HandleTrackingPlayerChanged(
+        EnemySightSurpriseVFX enemy,
+        bool isTracking)
+    {
+        if (enemy == null)
+        {
+            return;
+        }
+
+        if (isTracking && enemy.ContributesToTrackingAlert)
+        {
+            _trackingEnemies.Add(enemy);
+        }
+        else
+        {
+            _trackingEnemies.Remove(enemy);
+        }
+    }
+
+    private void RefreshTrackingEnemies()
+    {
+        _trackingEnemies.Clear();
+
+        EnemySightSurpriseVFX[] enemies =
+            FindObjectsByType<EnemySightSurpriseVFX>(
+                FindObjectsInactive.Exclude,
+                FindObjectsSortMode.None
+            );
+
+        foreach (EnemySightSurpriseVFX enemy in enemies)
+        {
+            if (enemy.IsTrackingPlayer &&
+                enemy.ContributesToTrackingAlert)
+            {
+                _trackingEnemies.Add(enemy);
+            }
+        }
+    }
+
+    private void UpdateTrackingOverlay()
+    {
+        if (_trackingOverlayGroup == null)
+        {
+            return;
+        }
+
+        float targetAlpha = _trackingEnemies.Count > 0 ? 1f : 0f;
+        float duration = targetAlpha > _trackingOverlayGroup.alpha
+            ? _trackingFadeInDuration
+            : _trackingFadeOutDuration;
+
+        _trackingOverlayGroup.alpha = Mathf.MoveTowards(
+            _trackingOverlayGroup.alpha,
+            targetAlpha,
+            Time.unscaledDeltaTime / duration
+        );
     }
 
     private void OnDestroy()
@@ -239,6 +329,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
                 if (hasHeight[index])
                 {
                     float t = Mathf.InverseLerp(minHeight, minHeight + heightRange, heights[index]);
+                    t *= _heightShadingStrength;
                     color = Color.Lerp(_heightLowColor, _heightHighColor, t);
                 }
 
@@ -279,6 +370,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
             }
 
             Collider[] colliders = surface.GetComponentsInChildren<Collider>(true);
+            bool addedSurfaceCollider = false;
             foreach (Collider collider in colliders)
             {
                 if (!IsHeightMapCollider(collider))
@@ -286,12 +378,17 @@ public sealed class MiniMapDisplay : MonoBehaviour
                     continue;
                 }
 
-                AddHeightSurfaceBounds(collider.bounds, ref sampleBounds, ref hasBounds);
-
                 if (_heightMapColliders.Add(collider))
                 {
+                    AddHeightSurfaceBounds(collider.bounds, ref sampleBounds, ref hasBounds);
+                    addedSurfaceCollider = true;
                     raycastLayerMask |= 1 << collider.gameObject.layer;
                 }
+            }
+
+            if (addedSurfaceCollider)
+            {
+                continue;
             }
 
             Renderer[] renderers = surface.GetComponentsInChildren<Renderer>(true);
@@ -306,7 +403,22 @@ public sealed class MiniMapDisplay : MonoBehaviour
             }
         }
 
-        return hasBounds;
+        Collider[] sceneColliders = FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (Collider collider in sceneColliders)
+        {
+            if (!IsHeightMapCollider(collider))
+            {
+                continue;
+            }
+
+            if (_heightMapColliders.Add(collider))
+            {
+                AddHeightSurfaceBounds(collider.bounds, ref sampleBounds, ref hasBounds);
+                raycastLayerMask |= 1 << collider.gameObject.layer;
+            }
+        }
+
+        return hasBounds && _heightMapColliders.Count > 0 && raycastLayerMask != 0;
     }
 
     private void AddHeightSurfaceBounds(Bounds bounds, ref Bounds sampleBounds, ref bool hasBounds)
@@ -455,13 +567,35 @@ public sealed class MiniMapDisplay : MonoBehaviour
             return false;
         }
 
+        if (hit.GetComponentInParent<MiniMapStair>() != null)
+        {
+            return false;
+        }
+
         Bounds bounds = hit.bounds;
         return bounds.size.y >= _minimumWallHeight;
     }
 
     private bool IsHeightMapCollider(Collider hit)
     {
-        return IsMapGeometryCollider(hit);
+        if (!IsMapGeometryCollider(hit))
+        {
+            return false;
+        }
+
+        if ((_heightMapLayerMask.value & (1 << hit.gameObject.layer)) == 0)
+        {
+            return false;
+        }
+
+        bool isStairs = hit.GetComponentInParent<MiniMapStair>() != null;
+        if (isStairs)
+        {
+            return hit is MeshCollider;
+        }
+
+        return hit.gameObject.layer == LayerMask.NameToLayer("Ground")
+            || hit.GetComponentInParent<MiniMapHeightSurface>() != null;
     }
 
     private bool IsMapGeometryCollider(Collider hit)
@@ -624,6 +758,19 @@ public sealed class MiniMapDisplay : MonoBehaviour
             dot.gameObject.SetActive(false);
             _enemyDots[i] = dot;
         }
+
+        RectTransform trackingOverlay = CreateCircle(
+            "TrackingAlertOverlay",
+            _clipRoot,
+            _size - Vector2.one * 12f,
+            _trackingOverlayColor,
+            0f
+        );
+        _trackingOverlayGroup =
+            trackingOverlay.gameObject.AddComponent<CanvasGroup>();
+        _trackingOverlayGroup.alpha = 0f;
+        _trackingOverlayGroup.interactable = false;
+        _trackingOverlayGroup.blocksRaycasts = false;
     }
 
     private void BuildWallRects()

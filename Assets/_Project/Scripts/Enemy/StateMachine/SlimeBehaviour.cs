@@ -81,7 +81,7 @@ public class SlimeBehaviour :
         }
     }
 
-    public void PlayAttackAnimation()
+    public virtual void PlayAttackAnimation()
     {
         if (_animator == null)
         {
@@ -115,7 +115,7 @@ public class SlimeBehaviour :
         FeedbackPlayer.Play(_attackFeedback, position, transform.forward);
     }
 
-    public void StopMoveAnimation()
+    public virtual void StopMoveAnimation()
     {
         if (_animator == null)
         {
@@ -125,7 +125,7 @@ public class SlimeBehaviour :
         _animator.SetBool(IsMovingHash, false);
     }
 
-    public void StartPatrolAnimation()
+    public virtual void StartPatrolAnimation()
     {
         if (_animator != null)
         {
@@ -133,7 +133,7 @@ public class SlimeBehaviour :
         }
     }
 
-    public void StopPatrolAnimation()
+    public virtual void StopPatrolAnimation()
     {
         StopMoveAnimation();
     }
@@ -179,7 +179,7 @@ public class SlimeBehaviour :
             <= attackDistance * attackDistance;
     }
 
-    public void StartHop()
+    public virtual void StartHop()
     {
         Transform target = _context.GetCurrentTarget();
 
@@ -194,7 +194,7 @@ public class SlimeBehaviour :
         }
     }
 
-    public void DoHopMovement()
+    public virtual void DoHopMovement()
     {
         Transform target = _context.GetCurrentTarget();
 
@@ -249,7 +249,7 @@ public class SlimeBehaviour :
         }
     }
 
-    public void DoWindupMovement()
+    public virtual void DoWindupMovement()
     {
         Transform target = _context.GetCurrentTarget();
 
@@ -286,7 +286,7 @@ public class SlimeBehaviour :
         );
     }
 
-    public bool StartCharge()
+    public virtual bool StartCharge()
     {
         Transform target = _context.GetCurrentTarget();
 
@@ -318,7 +318,7 @@ public class SlimeBehaviour :
         return true;
     }
 
-    public void DoChargeMovement()
+    public virtual void DoChargeMovement()
     {
         _context.RotateVisualToward(
             _context.ChargeDirection
@@ -335,7 +335,7 @@ public class SlimeBehaviour :
         );
     }
 
-    public void DoRestMovement(float progress)
+    public virtual void DoRestMovement(float progress)
     {
         _context.CurrentChargeSpeed =
             Mathf.Lerp(
@@ -405,7 +405,7 @@ public class SlimeBehaviour :
         return true;
     }
 
-    public void StopAttackAnimation()
+    public virtual void StopAttackAnimation()
     {
         if (_animator == null)
         {

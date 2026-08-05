@@ -32,9 +32,12 @@ public sealed class MessageManager : MonoBehaviour
     private int _conversationStartedFrame = -1;
     private Action _immediateHintRetryAction;
     private Action _immediateHintNextAction;
+    private bool _isImmediateHintVisible;
+    private bool _initialized;
 
     public static MessageManager Instance { get; private set; }
     public bool IsConversationActive => _activeConversation != null;
+    public RectTransform HintRoot => _view != null ? _view.HintRoot : null;
 
     public event Action<MessageSequence> SequenceStarted;
     public event Action<MessageSequence> SequenceFinished;
@@ -44,22 +47,46 @@ public sealed class MessageManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureInstance()
     {
-        if (Instance != null || FindFirstObjectByType<MessageManager>() != null)
+        GetOrCreate();
+    }
+
+    public static MessageManager GetOrCreate()
+    {
+        if (Instance != null)
         {
-            return;
+            return Instance;
         }
 
-        new GameObject(nameof(MessageManager)).AddComponent<MessageManager>();
+        MessageManager existing = FindFirstObjectByType<MessageManager>();
+        if (existing != null)
+        {
+            existing.Initialize();
+            return Instance;
+        }
+
+        return new GameObject(nameof(MessageManager))
+            .AddComponent<MessageManager>();
     }
 
     private void Awake()
     {
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (_initialized)
+        {
+            return;
+        }
+
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
+        _initialized = true;
         Instance = this;
         DontDestroyOnLoad(gameObject);
         _view = GetComponent<MessageRuntimeView>();
@@ -136,11 +163,26 @@ public sealed class MessageManager : MonoBehaviour
 
     public void ShowImmediateHint(string speaker, string text, Texture characterImage)
     {
+        ShowImmediateHint(
+            speaker,
+            text,
+            characterImage,
+            float.PositiveInfinity
+        );
+    }
+
+    public void ShowImmediateHint(
+        string speaker,
+        string text,
+        Texture characterImage,
+        float duration)
+    {
         _hintQueue.Clear();
         _activeHint = null;
         _visibleHintCharacters = GetTextLength(text);
         _hintCharacterProgress = 0f;
-        _hintRemainingSeconds = float.PositiveInfinity;
+        _hintRemainingSeconds = duration;
+        _isImmediateHintVisible = true;
         _view.ShowHint(speaker, text, _visibleHintCharacters, characterImage);
     }
 
@@ -168,6 +210,25 @@ public sealed class MessageManager : MonoBehaviour
         _view.SetHintNextVisible(false);
         _immediateHintRetryAction = null;
         _immediateHintNextAction = null;
+        _isImmediateHintVisible = false;
+        _hintRemainingSeconds = 0f;
+    }
+
+    public void HideAllHints()
+    {
+        _hintQueue.Clear();
+        _activeHint = null;
+        _hintPageIndex = 0;
+        _visibleHintCharacters = 0;
+        _hintCharacterProgress = 0f;
+        _hintRemainingSeconds = 0f;
+        _isImmediateHintVisible = false;
+        _immediateHintRetryAction = null;
+        _immediateHintNextAction = null;
+
+        _view.HideHint();
+        _view.SetHintRetryVisible(false);
+        _view.SetHintNextVisible(false);
     }
 
     private void UpdateConversation()
@@ -226,6 +287,7 @@ public sealed class MessageManager : MonoBehaviour
         {
             if (_hintQueue.Count == 0)
             {
+                UpdateImmediateHintLifetime();
                 return;
             }
 
@@ -305,6 +367,7 @@ public sealed class MessageManager : MonoBehaviour
 
     private void StartHint(MessageSequence sequence)
     {
+        _isImmediateHintVisible = false;
         _view.SetHintRetryVisible(false);
         _view.SetHintNextVisible(false);
         _immediateHintRetryAction = null;
@@ -321,6 +384,21 @@ public sealed class MessageManager : MonoBehaviour
         _activeHint = null;
         _view.HideHint();
         SequenceFinished?.Invoke(finished);
+    }
+
+    private void UpdateImmediateHintLifetime()
+    {
+        if (!_isImmediateHintVisible ||
+            float.IsPositiveInfinity(_hintRemainingSeconds))
+        {
+            return;
+        }
+
+        _hintRemainingSeconds -= Time.unscaledDeltaTime;
+        if (_hintRemainingSeconds <= 0f)
+        {
+            HideImmediateHint();
+        }
     }
 
     private void HandleHintRetryRequested()

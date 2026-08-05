@@ -6,6 +6,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 {
 
     [SerializeField] private float _detectionRange = 8.0f;     // プレイヤーを検知する半径距離
+    [SerializeField, Min(1f)] private float _chaseRangeMultiplier = 1f;
     [SerializeField] private float _windupDuration = 0.7f;      // 溜め（後退）の継続時間（秒）
     [SerializeField] protected float _windupRetreatSpeed = 1.7f;  // 溜め中の後退速度（プレイヤーと逆方向へ）
     [SerializeField] protected float _chargeSpeed = 12.0f;        // 突進速度
@@ -24,6 +25,15 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
     public bool IsDead => _isDead;
+
+    // HP が 0 になったあとの死亡猶予（赤点滅）中かどうか。
+    // この間も IsDead は false のままにしてある。トラップの発動判定・属性付与・拘束などが
+    // IsDead で対象を弾いているため、false を保つことで「コンボが続く限り殴り続けられる」状態になる。
+    public bool IsDying => _isDying;
+
+    // 死亡猶予中にトラップで与えた最終ダメージの合計。死亡時のオーバーキルボーナスの原資になる。
+    public int OverkillDamage => _overkillDamage;
+
     public ComboTracker ComboTracker => _comboTracker;
     public EnemyStateMachine StateMachine { get; private set; }
 
@@ -54,6 +64,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // 「トラップを踏んだときだけ」の演出（被弾残像 EnemyAfterimageVFX）が購読する。
     public event Action OnTrapDamaged;
     public event Action OnDied;
+    // 死亡猶予（赤点滅）に入った瞬間に発火する。EnemyVFX が赤点滅の開始に使う。
+    public event Action OnDeathGraceBegan;
     public static event Action<EnemyController> OnAnyEnemyDied;
 
     public IdleState IdleState { get; private set; }
@@ -68,13 +80,24 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         private set;
     }
     public PatrolState PatrolState { get; private set; }
+    public DyingState DyingState { get; private set; }
     public EnemyPatrol Patrol { get; private set; }
+
+    /// <summary>
+    /// 各状態が「やることを終えて待機に戻る」ときの遷移先。
+    /// 死亡猶予中の敵が吹っ飛ばしや拘束から復帰したときに、通常の待機（＝索敵・追跡の再開）へ
+    /// 戻ってしまわないよう、猶予中は <see cref="DyingState"/> を返す。
+    /// </summary>
+    public IEnemyState NeutralState => _isDying ? (IEnemyState)DyingState : IdleState;
 
     private int _currentHp;
     protected CharacterController _characterController;
     protected Transform _playerTransform;
     private ComboTracker _comboTracker;
     private EnemyElementStatus _elementStatus;
+    private IEnemyDamageGate _damageGate;
+    private IEnemyDamageModifier _damageModifier;
+    private bool _combatEnabled = true;
 
     // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
     // 敵プレハブごとに参照を持たせるとドリフトするため、静的にキャッシュして単一情報源とする。
@@ -89,18 +112,31 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected float _currentChargeSpeed;  // 突進中の現在速度（ブレーキ時に0へ向けて減衰させる）
     private bool _chargeHitWall;        // 突進中に壁へ衝突したことを示すフラグ
     private IEnemyMovement _currentMovement; // Launched 状態で使用する移動処理オブジェクト
+    // 外部移動で発生した落下だけを追跡する。通常の索敵ジャンプやボス固有ジャンプは対象外。
+    private bool _isFallDamageArmed;
+    private bool _hasLeftGroundForFallDamage;
+    private bool _fallDamageFromTrap;
+    private float _fallPeakFeetY;
     private DecoyController _trackedDecoy;
     private DecoyController _evaluatedDecoy;
     private float _lastDecoyVisibleTime = float.NegativeInfinity;
     private int _decoyEvaluationFrame = -1;
 
     private bool _isDead;
+    // 死亡猶予（赤点滅）の状態。詳細は IsDying / OverkillDamage のコメントを参照。
+    private bool _isDying;
+    private float _deathGraceTimer;
+    private int _overkillDamage;
     private bool _suppressNextDamageFeedback;
     // 吹っ飛び中の敵に掛かる重力加速度（m/s²）。
     // 吹っ飛び予告線（LaunchMovement.PredictHorizontalDistance）が放物運動の射程計算に参照するため、
     // 重力定数の単一情報源としてここで public 公開する（マジックナンバーの二重定義を避ける）。
     public const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
+    private const float MinimumFallDamageHeight = 3f;
+    // 現在のスプリング（初速20・角度80度）が平地から到達する最高点を基準にする。
+    private const float FallDamageReferenceHeight = 9.7f;
+    private const int FallDamageAtReferenceHeight = 50;
 
 
     public SlimeAttackState SlimeAttackState { get; private set; }
@@ -134,6 +170,28 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public bool IsPlayerInRange()
     {
+        return IsPlayerWithinRange(_detectionRange);
+    }
+
+    public virtual bool IsChaseTargetInRange()
+    {
+        if (GetTrackedDecoy() != null)
+        {
+            return true;
+        }
+
+        return IsPlayerInChaseRange();
+    }
+
+    public bool IsPlayerInChaseRange()
+    {
+        return IsPlayerWithinRange(
+            _detectionRange * _chaseRangeMultiplier
+        );
+    }
+
+    private bool IsPlayerWithinRange(float range)
+    {
         if (_playerTransform == null)
         {
             return false;
@@ -144,7 +202,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         toPlayer.y = 0f;
 
-        return toPlayer.magnitude <= _detectionRange;
+        return toPlayer.sqrMagnitude <= range * range;
     }
 
     public bool IsTargetInRange()
@@ -245,7 +303,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         Patrol = GetComponent<EnemyPatrol>();
 
-        if (Patrol != null)
+        if (Patrol != null && Patrol.isActiveAndEnabled)
         {
             Patrol.Initialize(this);
             PatrolState =
@@ -254,6 +312,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         SlimeAttackState = new SlimeAttackState(this);
         GolemAttackState = new GolemAttackState(this);
+
+        DyingState = new DyingState(this);
     }
 
     public bool TryStartPatrol()
@@ -276,6 +336,12 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         _comboTracker =
             GetComponent<ComboTracker>();
+
+        _damageGate =
+            GetComponent<IEnemyDamageGate>();
+
+        _damageModifier =
+            GetComponent<IEnemyDamageModifier>();
 
         // 属性状態の付与・反応判定を行うコンポーネント（任意）。Update 等のホットパスで取得しないようキャッシュする。
         _elementStatus =
@@ -315,9 +381,13 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public void InitializeHealth(int maxHp)
     {
+        CancelPendingFallDamage();
         _maxHp = Mathf.Max(1, maxHp);
         _currentHp = _maxHp;
         _isDead = false;
+        _isDying = false;
+        _deathGraceTimer = 0f;
+        _overkillDamage = 0;
         OnDamaged?.Invoke();
     }
 
@@ -339,13 +409,51 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         UpdateGravity();
 
         // インベントリ表示中などゲームプレイがロックされている間は、思考・行動を停止して重力のみ適用する。
+        // 死亡猶予のカウントダウンもこの下に置き、プレイヤーが操作できない間は進まないようにする。
         if (GameplayLock.IsLocked)
         {
             ApplyGravityOnly();
             return;
         }
 
+        // Time.deltaTime を使うため、ポーズ中（Time.timeScale = 0）は自動的に止まる。
+        //
+        // 戦闘無効（_combatEnabled）の判定より前に置く。あちらは「まだ戦闘に参加していない」を
+        // 表すフラグで、プレイヤーの操作可否とは無関係。後ろに置くと、HP0 の敵が戦闘無効にされた
+        // 瞬間に猶予が止まり、赤点滅のまま永久に固まってコンボ表示も出っぱなしになる。
+        if (_isDying)
+        {
+            _deathGraceTimer -= Time.deltaTime;
+
+            if (_deathGraceTimer <= 0f)
+            {
+                Die();
+                return;
+            }
+        }
+
+        if (!_combatEnabled)
+        {
+            ApplyGravityOnly();
+            return;
+        }
+
         StateMachine.Tick();
+    }
+
+    private void LateUpdate()
+    {
+        ResolveFallDamageLanding();
+    }
+
+    public void SetCombatEnabled(bool enabled)
+    {
+        _combatEnabled = enabled;
+        if (!enabled)
+        {
+            StopMovement();
+            Behaviour?.StopMoveAnimation();
+        }
     }
 
     private void UpdateGravity()
@@ -373,23 +481,81 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // fromTrap はプレイヤーが設置したトラップ由来のダメージかどうか。true のとき生存していれば
     // OnTrapDamaged を発火する（被弾残像など「トラップを踏んだとき限定」の演出用）。
     // スパイクなどトラップ以外のダメージ源は既定の false を使う。
-    public void TakeDamage(
+    // ignoreDamageGate は炎上・感電など、成立済みの属性反応が生む二次ダメージ専用。
+    public bool TakeDamage(
         int amount,
         ElementDefinition element = null,
         int combo = 0,
         bool fromTrap = false,
-        ElementalHitContext elementalContext = null)
+        ElementalHitContext elementalContext = null,
+        bool ignoreDamageGate = false)
     {
         if (_isDead || amount <= 0)
         {
-            return;
+            return false;
         }
 
-        float comboMultiplier = GetComboMultiplier(combo);
-        float weaknessMultiplier = IsWeakTo(element) ? _weaknessMultiplier : 1f;
+        if (!ignoreDamageGate &&
+            _damageGate != null &&
+            !_damageGate.CanTakeDamage(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext))
+        {
+            _damageGate.OnDamageBlocked(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext);
+            return false;
+        }
 
-        // 端数は四捨五入。倍率はいずれも1以上のため、finalDamage は元の amount を下回らない。
-        int finalDamage = Mathf.RoundToInt(amount * comboMultiplier * weaknessMultiplier);
+        if (!ignoreDamageGate)
+        {
+            _damageGate?.OnDamageAccepted(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext);
+        }
+
+        int elementalDamageAmount = amount;
+
+        if (!ignoreDamageGate &&
+            _damageModifier != null)
+        {
+            amount = _damageModifier.ModifyBaseDamage(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext
+            );
+
+            if (amount <= 0)
+            {
+                return false;
+            }
+        }
+
+        // 死亡猶予（赤点滅）中は HP を削るものが無いため、通常の被弾処理とは別経路で扱う。
+        if (_isDying)
+        {
+            return TakeOverkillDamage(
+                amount,
+                elementalDamageAmount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext
+            );
+        }
+
+        int finalDamage = CalculateFinalDamage(amount, element, combo);
 
         _currentHp -= finalDamage;
 
@@ -398,26 +564,32 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         // 属性攻撃の処理は死亡判定より前に行う。
         // これにより、致死ダメージで敵を倒しきった場合でも属性反応（スコア加算・効果音）が発動する。
-        // また将来「HP0でも即死せず一定時間点滅してから消滅」する仕様にした際、
-        // 死亡演出の開始時点で属性状態が付与済みになる（点滅中に属性状態を反映できる）。
+        // また「HP0でも即死せず一定時間点滅してから消滅」する死亡猶予でも、
+        // 猶予の開始時点で属性状態が付与済みになる（点滅中に属性状態を反映できる）。
         // 反応の固定ダメージ／DoT は element を渡さずに TakeDamage を呼ぶため、ここへ再入して二重発火することはない。
         // Die() は _isDead ガード付きのため、反応のバーストが先に倒しても二重死亡にはならない。
-        if (element != null)
-        {
-            elementalContext ??= new ElementalHitContext(
-                amount,
-                combo,
-                fromTrap,
-                element);
-            _elementStatus?.ApplyElementalHit(
-                element,
-                elementalContext);
-        }
+        ApplyElementalHit(
+            elementalDamageAmount,
+            element,
+            combo,
+            fromTrap,
+            elementalContext
+        );
 
         if (_currentHp <= 0)
         {
-            Die();
-            return;
+            // トラップ由来の致死打だけが死亡猶予に入る。
+            // スパイクや炎上 DoT による致死は従来どおり即死させ、オーバーキルの対象外とする。
+            if (fromTrap)
+            {
+                BeginDeathGrace();
+            }
+            else
+            {
+                Die();
+            }
+
+            return true;
         }
 
         // 死亡時は GameObject が破棄されるため、生存している場合のみ被弾アニメーションを再生する。
@@ -429,6 +601,121 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         {
             OnTrapDamaged?.Invoke();
         }
+
+        return true;
+    }
+
+    // 死亡猶予中の被弾処理。猶予をリセットし、与えたダメージを超過ダメージとして蓄積する。
+    // トラップ以外（スパイク、炎上 DoT、感電の追撃）は猶予も超過量も動かさず、演出も出さずに捨てる。
+    // HP は既に 0 で削るものが無く、そこに被弾演出だけを出すとリセットできたように見えてしまうため。
+    //
+    // 戻り値は TakeDamage と同じ「ダメージが通ったか」。トラップ被弾なら true を返すため、
+    // 猶予中でもトラップ側の被弾 SE・VFX（SpringTrap などが戻り値で出し分けている）が鳴る。
+    private bool TakeOverkillDamage(
+        int amount,
+        int elementalDamageAmount,
+        ElementDefinition element,
+        int combo,
+        bool fromTrap,
+        ElementalHitContext elementalContext)
+    {
+        if (!fromTrap)
+        {
+            return false;
+        }
+
+        // 超過量はコンボ倍率・弱点倍率を掛けた後の最終ダメージで数える。
+        // 高コンボほどオーバーキルボーナスが伸びる。
+        _overkillDamage += CalculateFinalDamage(amount, element, combo);
+        _deathGraceTimer = OverkillSettings.Resolve().DeathGraceDuration;
+
+        OnDamaged?.Invoke();
+        ApplyElementalHit(
+            elementalDamageAmount,
+            element,
+            combo,
+            fromTrap,
+            elementalContext
+        );
+        Behaviour?.PlayHitAnimation();
+        OnTrapDamaged?.Invoke();
+
+        return true;
+    }
+
+    // コンボ倍率と弱点倍率を掛けた最終ダメージを返す。両者は掛け算で重なる
+    // （例：3コンボ×弱点2倍 = 1.7×2 = 3.4倍）。
+    // 端数は四捨五入。倍率はいずれも1以上のため、戻り値は元の amount を下回らない。
+    private int CalculateFinalDamage(int amount, ElementDefinition element, int combo)
+    {
+        float comboMultiplier = GetComboMultiplier(combo);
+        float weaknessMultiplier = IsWeakTo(element) ? _weaknessMultiplier : 1f;
+
+        return Mathf.RoundToInt(amount * comboMultiplier * weaknessMultiplier);
+    }
+
+    private void ApplyElementalHit(
+        int amount,
+        ElementDefinition element,
+        int combo,
+        bool fromTrap,
+        ElementalHitContext elementalContext)
+    {
+        if (element == null)
+        {
+            return;
+        }
+
+        elementalContext ??= new ElementalHitContext(
+            amount,
+            combo,
+            fromTrap,
+            element);
+
+        _elementStatus?.ApplyElementalHit(
+            element,
+            elementalContext);
+    }
+
+    // 死亡猶予（赤点滅）を開始する。
+    // HP を 0 に切り上げて HP バーを空表示にし、行動を止め、コンボのリセットを保留する。
+    private void BeginDeathGrace()
+    {
+        if (_isDying || _isDead)
+        {
+            return;
+        }
+
+        _isDying = true;
+        _currentHp = 0;
+        // 超過ダメージは「赤点滅に入ってからの被弾」だけを数えるため、致死打の超過分はここで捨てる。
+        _overkillDamage = 0;
+        _deathGraceTimer = OverkillSettings.Resolve().DeathGraceDuration;
+
+        // 猶予のカウントダウンは Update() で進むため、このコンポーネントが無効なままだと
+        // 敵が猶予状態のまま永久に死ななくなる。
+        // チュートリアルは演出のために EnemyController を止めることがある
+        // （TutorialEnemyPathDriver.Initialize、TutorialController のガイドスライム）ので、
+        // そこへ致死トラップが当たっても必ず死にきれるよう、ここで有効化する。
+        enabled = true;
+
+        _comboTracker?.HoldReset(true);
+
+        // 吹っ飛ばし系トラップの多くは BeginExternalMovement を呼んでから TakeDamage を呼ぶ
+        // （SpringTrap / BombTrap / MagicPunchTrap / ArrowTrap / CrossbowTrap / DynamiteTrap / SpikeController）。
+        // ここで無条件に DyingState へ移すと、始まったばかりの吹っ飛びを打ち消してしまい、
+        // 敵がその場に留まって次のトラップまで届かなくなる（＝コンボが繋がらない）。
+        // 吹っ飛び中・拘束中はその状態を最後まで走らせ、終了時に NeutralState 経由で DyingState へ戻す。
+        bool isExternallyDriven =
+            StateMachine.CurrentState == LaunchedState ||
+            StateMachine.CurrentState == StunnedState;
+
+        if (!isExternallyDriven)
+        {
+            StateMachine.ChangeState(DyingState);
+        }
+
+        OnDeathGraceBegan?.Invoke();
     }
 
     public void ApplyStun(float duration)
@@ -522,8 +809,17 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         _isDead = true;
+        _isDying = false;
+
+        // OnAnyEnemyDied の購読側（GameplayResultTracker）が、維持したままのコンボ数と
+        // OverkillDamage を読む。そのためコンボの終了処理はこのイベントより後に行う。
         OnAnyEnemyDied?.Invoke(this);
         OnDied?.Invoke();
+
+        // 猶予の間ずっと保留していたコンボを、死亡と同じフレームで終了させる。
+        // これにより COMBO BONUS と DEFEAT が従来どおり1枚のメッセージにまとまる。
+        _comboTracker?.ReleaseHoldAndReset();
+
         Destroy(gameObject);
     }
 
@@ -533,6 +829,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // （同パターンの既存実装: TutorialController.TeleportPlayer）
     public void WarpTo(Vector3 destination)
     {
+        // トラップ中央への引き寄せ・チュートリアルのテレポートを落下として数えない。
+        // この直後に再発射する罠は BeginExternalMovement で新しい落下計測を開始する。
+        CancelPendingFallDamage();
+
         _characterController.enabled = false;
         transform.position = destination;
         _characterController.enabled = true;
@@ -543,10 +843,15 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     }
 
     public void BeginExternalMovement(
-    IEnemyMovement movement,
-    float minAirTime = 0f)
+        IEnemyMovement movement,
+        float minAirTime = 0f,
+        bool fallDamageFromTrap = true)
     {
         _currentMovement = movement;
+
+        // 飛行中に別の吹っ飛ばしを受けた場合、直前の落下は新しい罠が受け止めた扱いにする。
+        // そのため現在位置から新しい飛行として最高点を測り直す。
+        ArmFallDamage(fallDamageFromTrap);
 
         _currentMovement.OnBegin(
             ref _verticalVelocity
@@ -570,6 +875,23 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         );
     }
 
+    public void FaceVisualTowardImmediate(Vector3 direction)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= 0.001f)
+        {
+            return;
+        }
+
+        Transform target = _visualRoot != null
+            ? _visualRoot
+            : transform;
+        target.rotation = Quaternion.LookRotation(
+            direction.normalized,
+            Vector3.up
+        );
+    }
+
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
         RigidbodyPushUtil.Push(hit, _rigidbodyPushPower);
@@ -582,13 +904,44 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // 床・天井（法線がほぼ上下）は無視し、壁状の衝突のみを対象とする。
         if (Mathf.Abs(hit.normal.y) >= 0.5f) return;
 
-        // 同一の突進中に複数回ヒット処理が走ってデコイHPが一気に削れるのを防ぐため、
-        // この突進で最初の壁状衝突のときだけ処理する（_chargeHitWall は Rest 遷移時にリセットされる）。
-        if (_chargeHitWall) return;
-        _chargeHitWall = true;
+        if (TryApplyChargeDamage(hit.collider))
+        {
+            return;
+        }
 
-        IChargeDamageable damageable = hit.collider.GetComponentInParent<IChargeDamageable>();
-        damageable?.OnChargeHit();
+        _chargeHitWall = true;
+    }
+
+    public bool TryApplyChargeDamage(Component target)
+    {
+        if (_chargeHitWall || target == null)
+        {
+            return false;
+        }
+
+        Transform targetTransform = target.transform;
+        if (targetTransform == transform ||
+            targetTransform.IsChildOf(transform))
+        {
+            return false;
+        }
+
+        IChargeDamageable damageable =
+            target.GetComponentInParent<IChargeDamageable>();
+        if (damageable == null)
+        {
+            damageable =
+                target.GetComponentInChildren<IChargeDamageable>();
+        }
+
+        if (damageable == null)
+        {
+            return false;
+        }
+
+        _chargeHitWall = true;
+        damageable.OnChargeHit();
+        return true;
     }
 
     private void OnDrawGizmosSelected()
@@ -610,6 +963,94 @@ public class EnemyController : MonoBehaviour, IEnemyContext
             _characterController.isGrounded,
             Time.deltaTime
         );
+    }
+
+    private void ArmFallDamage(bool fromTrap)
+    {
+        _isFallDamageArmed = true;
+        _hasLeftGroundForFallDamage = false;
+        _fallDamageFromTrap = fromTrap;
+        _fallPeakFeetY = GetFeetY();
+    }
+
+    private void ResolveFallDamageLanding()
+    {
+        if (!_isFallDamageArmed ||
+            _characterController == null ||
+            !_characterController.enabled ||
+            _isDead)
+        {
+            return;
+        }
+
+        float feetY = GetFeetY();
+        _fallPeakFeetY = Mathf.Max(_fallPeakFeetY, feetY);
+
+        // 発射フレームは CharacterController.isGrounded が発射前の値を返すことがある。
+        // 上向き速度も離地扱いにすることで、そのフレームに誤って着地判定しない。
+        if (!_hasLeftGroundForFallDamage)
+        {
+            if (!_characterController.isGrounded || _verticalVelocity.y > 0f)
+            {
+                _hasLeftGroundForFallDamage = true;
+            }
+            else if (StateMachine == null || StateMachine.CurrentState != LaunchedState)
+            {
+                // 水平移動だけで離地せずに Launched が終了した場合は、後のジャンプへ持ち越さない。
+                CancelPendingFallDamage();
+            }
+
+            return;
+        }
+
+        if (!_characterController.isGrounded || _verticalVelocity.y > 0f)
+        {
+            return;
+        }
+
+        float fallHeight = Mathf.Max(0f, _fallPeakFeetY - feetY);
+        bool fromTrap = _fallDamageFromTrap;
+        CancelPendingFallDamage();
+
+        int damage = CalculateFallDamage(fallHeight);
+        if (damage <= 0)
+        {
+            return;
+        }
+
+        int combo = _comboTracker != null ? _comboTracker.CurrentCombo : 0;
+        TakeDamage(damage, null, combo, fromTrap);
+    }
+
+    private int CalculateFallDamage(float fallHeight)
+    {
+        if (fallHeight <= MinimumFallDamageHeight)
+        {
+            return 0;
+        }
+
+        float referenceDamageHeight = Mathf.Max(
+            0.01f,
+            FallDamageReferenceHeight - MinimumFallDamageHeight
+        );
+        float damagingHeight = fallHeight - MinimumFallDamageHeight;
+        float scaledDamage =
+            FallDamageAtReferenceHeight * damagingHeight / referenceDamageHeight;
+
+        return Mathf.Max(1, Mathf.RoundToInt(scaledDamage));
+    }
+
+    private float GetFeetY()
+    {
+        return _characterController.bounds.min.y;
+    }
+
+    private void CancelPendingFallDamage()
+    {
+        _isFallDamageArmed = false;
+        _hasLeftGroundForFallDamage = false;
+        _fallDamageFromTrap = false;
+        _fallPeakFeetY = 0f;
     }
 
     public void ForceStun(float duration)
@@ -643,6 +1084,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // ワープさせた位置から浮き上がってしまう
         _currentMovement = null;
         _verticalVelocity = Vector3.zero;
+        CancelPendingFallDamage();
 
         ForceStun(duration);
     }

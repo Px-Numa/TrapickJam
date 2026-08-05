@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7830475371613494642}
   - component: {fileID: 5300766324837804838}
   - component: {fileID: 8227295714249455334}
+  - component: {fileID: 6089074129302012345}
   m_Layer: 3
   m_Name: Stairs
   m_TagString: Untagged
@@ -37,6 +38,18 @@ Transform:
   - {fileID: 6801498150310606043}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6089074129302012345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6910464110736097021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7fd39e1f64d44029e1b652f31a0ca9d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &6578119432897496071
 MonoBehaviour:
   m_ObjectHideFlags: 0

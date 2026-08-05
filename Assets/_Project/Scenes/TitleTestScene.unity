@@ -1144,11 +1144,11 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: 205dacf2e48f9554ea7b18820b684fc8, type: 3}
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[0]._sceneName
-      value: TitleTestScene
+      value: TitleScene
       objectReference: {fileID: 0}
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[1]._sceneName
-      value: TutorialScene
+      value: FuseScene
       objectReference: {fileID: 0}
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[1]._sceneType

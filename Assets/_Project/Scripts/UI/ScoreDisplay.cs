@@ -342,9 +342,11 @@ public class ScoreDisplay : MonoBehaviour
         EnsureView();
         bool isLargeGain = score >= _largeGainThreshold || type == ScoreGainType.EnemyDefeat;
 
-        // EnemyDefeat と ElementReaction はそれぞれ ComboDisplay 側でまとめて演出するため、
+        // EnemyDefeat・ElementReaction・Overkill はそれぞれ ComboDisplay 側でまとめて演出するため、
         // ここでは「+N」ポップアップを二重に出さない（スコア数値のカウントアップ・発光は行う）。
-        if (type != ScoreGainType.EnemyDefeat && type != ScoreGainType.ElementReaction)
+        if (type != ScoreGainType.EnemyDefeat
+            && type != ScoreGainType.ElementReaction
+            && type != ScoreGainType.Overkill)
         {
             PlayGainPopup(score, isLargeGain);
         }
