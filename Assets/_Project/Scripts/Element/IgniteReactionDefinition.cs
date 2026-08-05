@@ -33,6 +33,13 @@ public class IgniteReactionDefinition : ReactionDefinition
 
     public override void Execute(EnemyController target)
     {
+        Execute(target, null);
+    }
+
+    public override void Execute(
+        EnemyController target,
+        ElementalHitContext context)
+    {
         if (target == null)
         {
             return;
@@ -56,6 +63,7 @@ public class IgniteReactionDefinition : ReactionDefinition
             _auraVfxPrefab,
             _vfxScale,
             _igniteFeedback,
-            _burnTickFeedback);
+            _burnTickFeedback,
+            context != null && context.FromTrap);
     }
 }

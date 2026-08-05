@@ -526,6 +526,37 @@ if (!isExternallyDriven)
 `EnemyVFX` は `CacheRenderers()` で Renderer ごとの元の基本色（`_BaseColor` / `_Color`）を保持し、
 `ApplyDeathGraceBlink()` が Renderer 単位で暗い側の色を作る。
 
+### 修正した不具合：属性反応のコンボで即死する（2026-08-05）
+
+油＋炎のトラップコンボ（炎上反応）で倒すと、猶予に入らず即死していた。
+原因は反応由来のダメージが `fromTrap: false`（既定値）で `TakeDamage` を呼んでいたこと。
+
+- `EnemyBurningEffect.cs:79` バーストダメージ（70）
+- `ElectrocutionReactionDefinition.cs:77` 感電の追撃ダメージ（22）
+
+反応は**トラップが引き起こしたもの**なので、元の攻撃がトラップ由来ならこれらもトラップ扱いにするのが筋。
+`ElementalHitContext.FromTrap` に元の攻撃の由来が入っており、`EnemyElementStatus.cs:121` が
+`reaction.Execute(_enemy, context)` で反応へ渡しているので、これを引き継ぐ。
+
+なお**感電の連鎖先への攻撃（`ElectrocutionReactionDefinition.cs:116`）は元から
+`context.FromTrap` を渡しており、最初の対象だけが例外**になっていた。今回で揃った。
+
+| ダメージ源 | 扱い | 理由 |
+|---|---|---|
+| 炎上の発動バースト | **トラップ扱い**（猶予突入・リセット・超過加算） | 油＋炎のトラップコンボの結果そのもの |
+| 感電の追撃・連鎖 | **トラップ扱い** | 同上。連鎖先とルールを揃える |
+| 炎上の毎秒 DoT | **従来どおり非トラップ** | トラップ扱いにすると毎tickで猶予がリセットされ、燃えている間（5秒）敵が死ななくなる。プレイヤーが何もしなくても超過が溜まってしまう |
+
+`IgniteReactionDefinition` は `Execute(target, context)` を override するようにし、
+`EnemyBurningEffect.Begin` へ `fromTrap` を渡す（バーストのみに適用、DoT には渡さない）。
+
+検証（Play モード実測）：
+
+- 油→炎のバースト（70）が致死打 → `IsDead=False / IsDying=True / state=DyingState`、属性状態は Fire へ遷移
+- 猶予中に反応が起きた場合もバースト分が超過ダメージに乗る（実測 72）
+- DoT は猶予を延ばさない（猶予1.2秒に対し **t=1.58 で死亡**。延びていれば約6秒になる）
+- 水→電気の追撃（22）が致死打 → `IsDying=True`
+
 ### 実機プレイでの残り確認項目（目視・体感が必要なもの）
 
 1. **赤点滅の見え方**：周期0.28秒・輝度0.6〜3.0が速すぎ／弱すぎないか。
