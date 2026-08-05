@@ -18,6 +18,9 @@ public sealed class EnemyBurningEffect : MonoBehaviour
     private float _vfxScale;
     private FeedbackCue _igniteFeedback;
     private FeedbackCue _burnTickFeedback;
+    // この炎上を引き起こした元の攻撃がプレイヤー設置トラップ由来か。
+    // 発動瞬間のバーストダメージにだけ引き継ぎ、オーバーキルの死亡猶予へ入れるようにする。
+    private bool _fromTrap;
 
     private Coroutine _routine;
     private GameObject _auraInstance;
@@ -27,6 +30,9 @@ public sealed class EnemyBurningEffect : MonoBehaviour
 
     /// <summary>
     /// 炎上を開始する。既に燃焼中の場合は進行をリセットして掛け直す（多重スタックを避ける）。
+    ///
+    /// <paramref name="fromTrap"/> には、この炎上を引き起こした元の攻撃がトラップ由来かどうかを渡す
+    /// （油＋炎トラップのコンボなら true）。発動瞬間のバーストダメージにのみ引き継ぐ。
     /// </summary>
     public void Begin(
         EnemyController enemy,
@@ -38,7 +44,8 @@ public sealed class EnemyBurningEffect : MonoBehaviour
         GameObject auraVfxPrefab,
         float vfxScale,
         FeedbackCue igniteFeedback,
-        FeedbackCue burnTickFeedback)
+        FeedbackCue burnTickFeedback,
+        bool fromTrap)
     {
         _enemy = enemy;
         _kingSlime =
@@ -52,6 +59,7 @@ public sealed class EnemyBurningEffect : MonoBehaviour
         _vfxScale = Mathf.Max(0.01f, vfxScale);
         _igniteFeedback = igniteFeedback;
         _burnTickFeedback = burnTickFeedback;
+        _fromTrap = fromTrap;
         // WaitForSeconds はコルーチンで毎回 new せず、ここで一度だけ生成して使い回す。
         _tickWait = new WaitForSeconds(_tickInterval);
 
@@ -76,8 +84,15 @@ public sealed class EnemyBurningEffect : MonoBehaviour
         // 抑制されるのは音（被弾 FeedbackCue）のみで、被弾の白フラッシュ演出は残る。
         _enemy.SuppressNextDamageFeedback();
         // 固定バーストダメージ（弱点倍率を掛けないよう属性を渡さない）。
+        // 元の攻撃がトラップ由来なら、この一撃もトラップ扱いにする。
+        // 油＋炎のトラップコンボで倒したときに即死せず、オーバーキルの死亡猶予へ入るようにするため。
+        // 成立済みの反応が生む二次ダメージなので、ボスのバリア（ダメージゲート）は通す。
         _enemy.TakeDamage(
             _burstDamage,
+            null,
+            0,
+            _fromTrap,
+            null,
             ignoreDamageGate: true
         );
 
@@ -103,6 +118,9 @@ public sealed class EnemyBurningEffect : MonoBehaviour
 
             // 汎用の被弾音を抑制し、毎秒の炎音がかき消されないようにする（被弾フラッシュは残る）。
             _enemy.SuppressNextDamageFeedback();
+            // DoT は意図的にトラップ扱いにしない。トラップ扱いにすると毎tickで死亡猶予が
+            // リセットされ、燃えている間ずっと敵が死ななくなるうえ、プレイヤーが何もしなくても
+            // 超過ダメージが溜まってしまうため。
             _enemy.TakeDamage(
                 _dotPerTick,
                 ignoreDamageGate: true

@@ -24,6 +24,15 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
     public bool IsDead => _isDead;
+
+    // HP が 0 になったあとの死亡猶予（赤点滅）中かどうか。
+    // この間も IsDead は false のままにしてある。トラップの発動判定・属性付与・拘束などが
+    // IsDead で対象を弾いているため、false を保つことで「コンボが続く限り殴り続けられる」状態になる。
+    public bool IsDying => _isDying;
+
+    // 死亡猶予中にトラップで与えた最終ダメージの合計。死亡時のオーバーキルボーナスの原資になる。
+    public int OverkillDamage => _overkillDamage;
+
     public ComboTracker ComboTracker => _comboTracker;
     public EnemyStateMachine StateMachine { get; private set; }
 
@@ -54,6 +63,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // 「トラップを踏んだときだけ」の演出（被弾残像 EnemyAfterimageVFX）が購読する。
     public event Action OnTrapDamaged;
     public event Action OnDied;
+    // 死亡猶予（赤点滅）に入った瞬間に発火する。EnemyVFX が赤点滅の開始に使う。
+    public event Action OnDeathGraceBegan;
     public static event Action<EnemyController> OnAnyEnemyDied;
 
     public IdleState IdleState { get; private set; }
@@ -68,7 +79,15 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         private set;
     }
     public PatrolState PatrolState { get; private set; }
+    public DyingState DyingState { get; private set; }
     public EnemyPatrol Patrol { get; private set; }
+
+    /// <summary>
+    /// 各状態が「やることを終えて待機に戻る」ときの遷移先。
+    /// 死亡猶予中の敵が吹っ飛ばしや拘束から復帰したときに、通常の待機（＝索敵・追跡の再開）へ
+    /// 戻ってしまわないよう、猶予中は <see cref="DyingState"/> を返す。
+    /// </summary>
+    public IEnemyState NeutralState => _isDying ? (IEnemyState)DyingState : IdleState;
 
     private int _currentHp;
     protected CharacterController _characterController;
@@ -97,6 +116,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     private int _decoyEvaluationFrame = -1;
 
     private bool _isDead;
+    // 死亡猶予（赤点滅）の状態。詳細は IsDying / OverkillDamage のコメントを参照。
+    private bool _isDying;
+    private float _deathGraceTimer;
+    private int _overkillDamage;
     private bool _suppressNextDamageFeedback;
     // 吹っ飛び中の敵に掛かる重力加速度（m/s²）。
     // 吹っ飛び予告線（LaunchMovement.PredictHorizontalDistance）が放物運動の射程計算に参照するため、
@@ -256,6 +279,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         SlimeAttackState = new SlimeAttackState(this);
         GolemAttackState = new GolemAttackState(this);
+
+        DyingState = new DyingState(this);
     }
 
     public bool TryStartPatrol()
@@ -323,6 +348,9 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _maxHp = Mathf.Max(1, maxHp);
         _currentHp = _maxHp;
         _isDead = false;
+        _isDying = false;
+        _deathGraceTimer = 0f;
+        _overkillDamage = 0;
         OnDamaged?.Invoke();
     }
 
@@ -343,14 +371,31 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     {
         UpdateGravity();
 
-        if (!_combatEnabled)
+        // インベントリ表示中などゲームプレイがロックされている間は、思考・行動を停止して重力のみ適用する。
+        // 死亡猶予のカウントダウンもこの下に置き、プレイヤーが操作できない間は進まないようにする。
+        if (GameplayLock.IsLocked)
         {
             ApplyGravityOnly();
             return;
         }
 
-        // インベントリ表示中などゲームプレイがロックされている間は、思考・行動を停止して重力のみ適用する。
-        if (GameplayLock.IsLocked)
+        // Time.deltaTime を使うため、ポーズ中（Time.timeScale = 0）は自動的に止まる。
+        //
+        // 戦闘無効（_combatEnabled）の判定より前に置く。あちらは「まだ戦闘に参加していない」を
+        // 表すフラグで、プレイヤーの操作可否とは無関係。後ろに置くと、HP0 の敵が戦闘無効にされた
+        // 瞬間に猶予が止まり、赤点滅のまま永久に固まってコンボ表示も出っぱなしになる。
+        if (_isDying)
+        {
+            _deathGraceTimer -= Time.deltaTime;
+
+            if (_deathGraceTimer <= 0f)
+            {
+                Die();
+                return;
+            }
+        }
+
+        if (!_combatEnabled)
         {
             ApplyGravityOnly();
             return;
@@ -436,11 +481,13 @@ public class EnemyController : MonoBehaviour, IEnemyContext
                 elementalContext);
         }
 
-        float comboMultiplier = GetComboMultiplier(combo);
-        float weaknessMultiplier = IsWeakTo(element) ? _weaknessMultiplier : 1f;
+        // 死亡猶予（赤点滅）中は HP を削るものが無いため、通常の被弾処理とは別経路で扱う。
+        if (_isDying)
+        {
+            return TakeOverkillDamage(amount, element, combo, fromTrap, elementalContext);
+        }
 
-        // 端数は四捨五入。倍率はいずれも1以上のため、finalDamage は元の amount を下回らない。
-        int finalDamage = Mathf.RoundToInt(amount * comboMultiplier * weaknessMultiplier);
+        int finalDamage = CalculateFinalDamage(amount, element, combo);
 
         _currentHp -= finalDamage;
 
@@ -449,25 +496,25 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         // 属性攻撃の処理は死亡判定より前に行う。
         // これにより、致死ダメージで敵を倒しきった場合でも属性反応（スコア加算・効果音）が発動する。
-        // また将来「HP0でも即死せず一定時間点滅してから消滅」する仕様にした際、
-        // 死亡演出の開始時点で属性状態が付与済みになる（点滅中に属性状態を反映できる）。
+        // また「HP0でも即死せず一定時間点滅してから消滅」する死亡猶予でも、
+        // 猶予の開始時点で属性状態が付与済みになる（点滅中に属性状態を反映できる）。
         // 反応の固定ダメージ／DoT は element を渡さずに TakeDamage を呼ぶため、ここへ再入して二重発火することはない。
         // Die() は _isDead ガード付きのため、反応のバーストが先に倒しても二重死亡にはならない。
-        if (element != null)
-        {
-            elementalContext ??= new ElementalHitContext(
-                amount,
-                combo,
-                fromTrap,
-                element);
-            _elementStatus?.ApplyElementalHit(
-                element,
-                elementalContext);
-        }
+        ApplyElementalHit(amount, element, combo, fromTrap, elementalContext);
 
         if (_currentHp <= 0)
         {
-            Die();
+            // トラップ由来の致死打だけが死亡猶予に入る。
+            // スパイクや炎上 DoT による致死は従来どおり即死させ、オーバーキルの対象外とする。
+            if (fromTrap)
+            {
+                BeginDeathGrace();
+            }
+            else
+            {
+                Die();
+            }
+
             return true;
         }
 
@@ -482,6 +529,112 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         return true;
+    }
+
+    // 死亡猶予中の被弾処理。猶予をリセットし、与えたダメージを超過ダメージとして蓄積する。
+    // トラップ以外（スパイク、炎上 DoT、感電の追撃）は猶予も超過量も動かさず、演出も出さずに捨てる。
+    // HP は既に 0 で削るものが無く、そこに被弾演出だけを出すとリセットできたように見えてしまうため。
+    //
+    // 戻り値は TakeDamage と同じ「ダメージが通ったか」。トラップ被弾なら true を返すため、
+    // 猶予中でもトラップ側の被弾 SE・VFX（SpringTrap などが戻り値で出し分けている）が鳴る。
+    private bool TakeOverkillDamage(
+        int amount,
+        ElementDefinition element,
+        int combo,
+        bool fromTrap,
+        ElementalHitContext elementalContext)
+    {
+        if (!fromTrap)
+        {
+            return false;
+        }
+
+        // 超過量はコンボ倍率・弱点倍率を掛けた後の最終ダメージで数える。
+        // 高コンボほどオーバーキルボーナスが伸びる。
+        _overkillDamage += CalculateFinalDamage(amount, element, combo);
+        _deathGraceTimer = OverkillSettings.Resolve().DeathGraceDuration;
+
+        OnDamaged?.Invoke();
+        ApplyElementalHit(amount, element, combo, fromTrap, elementalContext);
+        Behaviour?.PlayHitAnimation();
+        OnTrapDamaged?.Invoke();
+
+        return true;
+    }
+
+    // コンボ倍率と弱点倍率を掛けた最終ダメージを返す。両者は掛け算で重なる
+    // （例：3コンボ×弱点2倍 = 1.7×2 = 3.4倍）。
+    // 端数は四捨五入。倍率はいずれも1以上のため、戻り値は元の amount を下回らない。
+    private int CalculateFinalDamage(int amount, ElementDefinition element, int combo)
+    {
+        float comboMultiplier = GetComboMultiplier(combo);
+        float weaknessMultiplier = IsWeakTo(element) ? _weaknessMultiplier : 1f;
+
+        return Mathf.RoundToInt(amount * comboMultiplier * weaknessMultiplier);
+    }
+
+    private void ApplyElementalHit(
+        int amount,
+        ElementDefinition element,
+        int combo,
+        bool fromTrap,
+        ElementalHitContext elementalContext)
+    {
+        if (element == null)
+        {
+            return;
+        }
+
+        elementalContext ??= new ElementalHitContext(
+            amount,
+            combo,
+            fromTrap,
+            element);
+
+        _elementStatus?.ApplyElementalHit(
+            element,
+            elementalContext);
+    }
+
+    // 死亡猶予（赤点滅）を開始する。
+    // HP を 0 に切り上げて HP バーを空表示にし、行動を止め、コンボのリセットを保留する。
+    private void BeginDeathGrace()
+    {
+        if (_isDying || _isDead)
+        {
+            return;
+        }
+
+        _isDying = true;
+        _currentHp = 0;
+        // 超過ダメージは「赤点滅に入ってからの被弾」だけを数えるため、致死打の超過分はここで捨てる。
+        _overkillDamage = 0;
+        _deathGraceTimer = OverkillSettings.Resolve().DeathGraceDuration;
+
+        // 猶予のカウントダウンは Update() で進むため、このコンポーネントが無効なままだと
+        // 敵が猶予状態のまま永久に死ななくなる。
+        // チュートリアルは演出のために EnemyController を止めることがある
+        // （TutorialEnemyPathDriver.Initialize、TutorialController のガイドスライム）ので、
+        // そこへ致死トラップが当たっても必ず死にきれるよう、ここで有効化する。
+        enabled = true;
+
+        _comboTracker?.HoldReset(true);
+
+        // 吹っ飛ばし系トラップの多くは BeginExternalMovement を呼んでから TakeDamage を呼ぶ
+        // （SpringTrap / BombTrap / MagicPunchTrap / ArrowTrap / CrossbowTrap / DynamiteTrap / SpikeController）。
+        // ここで無条件に DyingState へ移すと、始まったばかりの吹っ飛びを打ち消してしまい、
+        // 敵がその場に留まって次のトラップまで届かなくなる（＝コンボが繋がらない）。
+        // 吹っ飛び中・拘束中はその状態を最後まで走らせ、終了時に NeutralState 経由で DyingState へ戻す。
+        bool isExternallyDriven =
+            StateMachine.CurrentState == LaunchedState ||
+            StateMachine.CurrentState == StunnedState;
+
+        if (!isExternallyDriven)
+        {
+            StateMachine.ChangeState(DyingState);
+        }
+
+        OnDeathGraceBegan?.Invoke();
     }
 
     public void ApplyStun(float duration)
@@ -575,8 +728,17 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         _isDead = true;
+        _isDying = false;
+
+        // OnAnyEnemyDied の購読側（GameplayResultTracker）が、維持したままのコンボ数と
+        // OverkillDamage を読む。そのためコンボの終了処理はこのイベントより後に行う。
         OnAnyEnemyDied?.Invoke(this);
         OnDied?.Invoke();
+
+        // 猶予の間ずっと保留していたコンボを、死亡と同じフレームで終了させる。
+        // これにより COMBO BONUS と DEFEAT が従来どおり1枚のメッセージにまとまる。
+        _comboTracker?.ReleaseHoldAndReset();
+
         Destroy(gameObject);
     }
 

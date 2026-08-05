@@ -29,6 +29,7 @@ public enum ScoreGainType
     ComboHit,
     EnemyDefeat,
     ElementReaction,
+    Overkill,
 }
 
 [DefaultExecutionOrder(-100)]
@@ -189,8 +190,29 @@ public class GameplayResultTracker : MonoBehaviour
         OnScoreAdded?.Invoke(addedScore, ScoreGainType.EnemyDefeat);
         OnEnemyDefeatScoreAdded?.Invoke(addedScore);
         OnEnemyDefeatedWithCombo?.Invoke(defeatedCombo);
+        AddOverkillBonus(enemy);
         PublishComboEnded(defeatedCombo);
         RaiseResultChanged();
+    }
+
+    // 死亡猶予（赤点滅）中に蓄積した超過ダメージをスコアへ変換する。
+    // 猶予中に一度も追撃していない敵は超過が 0 になるため、加算も表示も行わない。
+    private void AddOverkillBonus(EnemyController enemy)
+    {
+        int overkillDamage = enemy != null ? enemy.OverkillDamage : 0;
+        if (overkillDamage <= 0)
+        {
+            return;
+        }
+
+        int bonus = Mathf.RoundToInt(overkillDamage * OverkillSettings.Resolve().BonusMultiplier);
+        if (bonus <= 0)
+        {
+            return;
+        }
+
+        _totalScore += bonus;
+        OnScoreAdded?.Invoke(bonus, ScoreGainType.Overkill);
     }
 
     private void HandleElementReaction(ReactionDefinition reaction)
