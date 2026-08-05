@@ -31,6 +31,10 @@ public sealed class KingSlimeBehaviour :
     private float _blockedHintCooldown = 4f;
     [SerializeField, Min(0.1f)]
     private float _blockedHintDisplayDuration = 4f;
+    [SerializeField, Min(0.1f)]
+    private float _blockedHintReminderInterval = 8f;
+    [SerializeField, Min(0)]
+    private int _blockedHintReminderCount = 2;
     [SerializeField]
     private Texture2D _ihoneHintImage;
     [SerializeField]
@@ -247,7 +251,9 @@ public sealed class KingSlimeBehaviour :
     private float _nextChargeTime;
     private float _nextBlockedHintTime;
     private int _blockedHintStage;
+    private Coroutine _blockedHintReminderCoroutine;
     private bool _barrierBrokenForCurrentCombo;
+    private bool _hasPendingBlockedComboHint;
     private bool _hasStampAnimationReachedImpact;
     private float _nextFloorTrapScanTime;
     private Vector3 _stampDestination;
@@ -294,6 +300,12 @@ public sealed class KingSlimeBehaviour :
                 this
             );
             return;
+        }
+
+        if (_enemy.ComboTracker != null)
+        {
+            _enemy.ComboTracker.ComboEnded +=
+                HandleBlockedComboEnded;
         }
 
         _normalAttackState =
@@ -724,9 +736,16 @@ public sealed class KingSlimeBehaviour :
         ElementalHitContext elementalContext)
     {
         _barrierBrokenForCurrentCombo = false;
+        _hasPendingBlockedComboHint = true;
         SpawnBarrierBlockEffect();
         PlayBarrierBlockSound();
-        ShowBlockedHint(combo);
+
+        if (_blockedHintStage == 0)
+        {
+            ShowBlockedHint(
+                "今の一撃、バリアに弾かれた！ コンボをつないで！"
+            );
+        }
     }
 
     public void OnDamageAccepted(
@@ -744,6 +763,8 @@ public sealed class KingSlimeBehaviour :
         }
 
         _barrierBrokenForCurrentCombo = true;
+        _hasPendingBlockedComboHint = false;
+        StopBlockedHintReminders();
         Vector3 effectPosition =
             transform.position + Vector3.up * 3.5f;
         KingSlimeBarrierBreakVFX.Spawn(
@@ -1548,10 +1569,42 @@ public sealed class KingSlimeBehaviour :
         return transform;
     }
 
-    private void ShowBlockedHint(int combo)
+    private void HandleBlockedComboEnded(int endedCombo)
     {
-        if (Time.unscaledTime < _nextBlockedHintTime ||
-            MessageManager.Instance == null)
+        if (!_hasPendingBlockedComboHint)
+        {
+            return;
+        }
+
+        _hasPendingBlockedComboHint = false;
+        if (!_barrierEnabled ||
+            _barrierBrokenForCurrentCombo ||
+            endedCombo >= _minimumDamageCombo ||
+            _enemy == null ||
+            _enemy.IsDead)
+        {
+            return;
+        }
+
+        ShowFailedComboHint(true);
+        StartBlockedHintReminders();
+    }
+
+    private void ShowFailedComboHint(
+        bool ignoreCooldown = false)
+    {
+        ShowBlockedHint(
+            $"{_minimumDamageCombo}コンボ以上なら、バリアを抜けられるはず！",
+            ignoreCooldown
+        );
+    }
+
+    private void ShowBlockedHint(
+        string text,
+        bool ignoreCooldown = false)
+    {
+        if (!ignoreCooldown &&
+            Time.unscaledTime < _nextBlockedHintTime)
         {
             return;
         }
@@ -1559,30 +1612,63 @@ public sealed class KingSlimeBehaviour :
         _nextBlockedHintTime =
             Time.unscaledTime + _blockedHintCooldown;
 
-        string text;
-        if (_blockedHintStage == 0)
+        _blockedHintStage++;
+        IhoneHint.Show(
+            text,
+            _blockedHintDisplayDuration,
+            _ihoneHintImage
+        );
+    }
+
+    private void StartBlockedHintReminders()
+    {
+        if (_blockedHintReminderCoroutine != null ||
+            _blockedHintReminderCount <= 0)
         {
-            text =
-                "今の一撃、バリアに弾かれた！ コンボをつないで！";
-        }
-        else if (combo < _minimumDamageCombo)
-        {
-            text =
-                $"{_minimumDamageCombo}コンボ以上なら、バリアを抜けられるはず！";
-        }
-        else
-        {
-            text =
-                "今の手応えなら届く。次もコンボを切らさないで！";
+            return;
         }
 
-        _blockedHintStage++;
-        MessageManager.Instance.ShowImmediateHint(
-            "IHone",
-            text,
-            _ihoneHintImage,
-            _blockedHintDisplayDuration
-        );
+        _blockedHintReminderCoroutine =
+            StartCoroutine(BlockedHintReminderRoutine());
+    }
+
+    private IEnumerator BlockedHintReminderRoutine()
+    {
+        for (int i = 0; i < _blockedHintReminderCount; i++)
+        {
+            yield return new WaitForSecondsRealtime(
+                _blockedHintReminderInterval
+            );
+
+            if (!_barrierEnabled ||
+                _barrierBrokenForCurrentCombo ||
+                _enemy == null ||
+                _enemy.IsDead)
+            {
+                break;
+            }
+
+            if (_enemy.ComboTracker != null &&
+                _enemy.ComboTracker.CurrentCombo > 0)
+            {
+                continue;
+            }
+
+            ShowFailedComboHint();
+        }
+
+        _blockedHintReminderCoroutine = null;
+    }
+
+    private void StopBlockedHintReminders()
+    {
+        if (_blockedHintReminderCoroutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(_blockedHintReminderCoroutine);
+        _blockedHintReminderCoroutine = null;
     }
 
     private void HideLandingIndicator()
@@ -1760,12 +1846,20 @@ public sealed class KingSlimeBehaviour :
 
     private void OnDisable()
     {
+        _hasPendingBlockedComboHint = false;
+        StopBlockedHintReminders();
         HideLandingIndicator();
         EndChargeWindupPresentation();
     }
 
     private void OnDestroy()
     {
+        if (_enemy != null && _enemy.ComboTracker != null)
+        {
+            _enemy.ComboTracker.ComboEnded -=
+                HandleBlockedComboEnded;
+        }
+
         RestoreStampTargetCollisions();
         RestorePlayerBodyCollisions();
         EndChargeWindupPresentation();

@@ -5,6 +5,7 @@ using UnityEngine;
 public class ComboTracker : MonoBehaviour
 {
     public static event Action<int> OnAnyComboChanged;
+    public event Action<int> ComboEnded;
 
     [Min(0.0f)]
     [SerializeField] private float _comboGraceDuration = 0.4f;
@@ -102,7 +103,9 @@ public class ComboTracker : MonoBehaviour
             return;
         }
 
+        int endedCombo = CurrentCombo;
         CurrentCombo = 0;
+        ComboEnded?.Invoke(endedCombo);
         OnAnyComboChanged?.Invoke(0);
     }
 }

@@ -3,8 +3,6 @@ using UnityEngine;
 
 public sealed class TutorialHintView : MonoBehaviour
 {
-    private const string SpeakerName = "IHone";
-
     private Texture _characterImage;
 
     public event Action ResetRequested;
@@ -44,7 +42,7 @@ public sealed class TutorialHintView : MonoBehaviour
 
     public void Hide()
     {
-        MessageManager.Instance?.HideImmediateHint();
+        IhoneHint.Hide();
     }
 
     public void RequestReset()
@@ -59,11 +57,6 @@ public sealed class TutorialHintView : MonoBehaviour
 
     private void ShowGuideText(string text)
     {
-        if (MessageManager.Instance == null || string.IsNullOrWhiteSpace(text))
-        {
-            return;
-        }
-
-        MessageManager.Instance.ShowImmediateHint(SpeakerName, text, _characterImage);
+        IhoneHint.ShowPersistent(text, _characterImage);
     }
 }
