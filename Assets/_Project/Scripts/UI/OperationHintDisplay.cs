@@ -37,7 +37,7 @@ public sealed class OperationHintDisplay : MonoBehaviour
         hintObject.AddComponent<OperationHintDisplay>();
     }
 
-    private async void Awake()
+    private void Awake()
     {
         if (_instance != null && _instance != this)
         {
@@ -45,13 +45,30 @@ public sealed class OperationHintDisplay : MonoBehaviour
             return;
         }
 
-        _msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>("Assets/_Project/Fonts/DotGothic16-Regular SDF.asset").Task;
-        //_msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>("Assets/_Project/Fonts/cinecaption226 SDF.asset").Task;
         _instance = this;
         BuildView();
         RefreshReferences();
         SceneManager.sceneLoaded += HandleSceneLoaded;
     }
+
+    private async void Start()
+    {
+        _msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>(
+            "Assets/_Project/Fonts/DotGothic16-Regular SDF.asset"
+        ).Task;
+
+        ApplyFontToAllTexts();
+    }
+
+    private void ApplyFontToAllTexts()
+    {
+        foreach (var tmp in GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
+            tmp.font = _msgFont;
+        }
+    }
+
+
 
     private void OnDestroy()
     {
