@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 450cb5378584ba04ca9931d4068aa365, type: 3}
   m_Name: InventoryModel
   m_EditorClassIdentifier: Assembly-CSharp::InventoryModel
-  _rows: 3
-  _columns: 9
+  _rows: 4
+  _columns: 8
   _counts: 9
   _hotbarSlots:
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
@@ -37,6 +37,16 @@ MonoBehaviour:
   _inventorySlots:
   - _trapPrefab: {fileID: 4345109601843872836, guid: 500f66acc8875ed46b1bd53d97026bcf, type: 3}
     _count: 1
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
+  - _trapPrefab: {fileID: 0}
+    _count: 0
   - _trapPrefab: {fileID: 0}
     _count: 0
   - _trapPrefab: {fileID: 0}
