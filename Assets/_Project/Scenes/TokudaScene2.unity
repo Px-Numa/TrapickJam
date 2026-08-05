@@ -127209,6 +127209,10 @@ PrefabInstance:
       propertyPath: _moveSpeed
       value: 8
       objectReference: {fileID: 0}
+    - target: {fileID: 8688541256863211029, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
+      propertyPath: _repositionCooldown
+      value: 3
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 1120690846185795667, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
     m_RemovedGameObjects: []

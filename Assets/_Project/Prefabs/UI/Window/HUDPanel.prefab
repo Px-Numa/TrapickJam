@@ -165,6 +165,8 @@ MonoBehaviour:
   _slotSize: {x: 108, y: 108}
   _gap: 28
   _unavailableAlpha: 0.28
+  _readyPulseScale: 1.12
+  _readyPulseDuration: 0.3
   _font: {fileID: 11400000, guid: a0c2dab5fd452554883dc09867dfadc5, type: 2}
 --- !u!1 &7205311428835412932
 GameObject:

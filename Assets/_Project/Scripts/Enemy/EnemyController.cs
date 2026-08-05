@@ -89,6 +89,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected float _currentChargeSpeed;  // 突進中の現在速度（ブレーキ時に0へ向けて減衰させる）
     private bool _chargeHitWall;        // 突進中に壁へ衝突したことを示すフラグ
     private IEnemyMovement _currentMovement; // Launched 状態で使用する移動処理オブジェクト
+    private DecoyController _trackedDecoy;
+    private DecoyController _evaluatedDecoy;
+    private float _lastDecoyVisibleTime = float.NegativeInfinity;
+    private int _decoyEvaluationFrame = -1;
 
     private bool _isDead;
     private bool _suppressNextDamageFeedback;
@@ -145,7 +149,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public bool IsTargetInRange()
     {
-        if (DecoyController.GetNearestActive(transform.position, _detectionRange) != null)
+        if (GetTrackedDecoy() != null)
         {
             return true;
         }
@@ -160,7 +164,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public Transform GetCurrentTarget()
     {
-        DecoyController decoy = DecoyController.GetNearestActive(transform.position, _detectionRange);
+        DecoyController decoy = GetTrackedDecoy();
 
         if (decoy != null)
         {
@@ -168,6 +172,56 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         return _playerTransform;
+    }
+
+    private DecoyController GetTrackedDecoy()
+    {
+        // 再配置で同フレーム中に無効化された旧デコイは、キャッシュせず直ちに再評価する。
+        if (_decoyEvaluationFrame == Time.frameCount
+            && (_evaluatedDecoy == null || _evaluatedDecoy.isActiveAndEnabled))
+        {
+            return _evaluatedDecoy;
+        }
+
+        _decoyEvaluationFrame = Time.frameCount;
+        _evaluatedDecoy = EvaluateDecoyTarget();
+        return _evaluatedDecoy;
+    }
+
+    private DecoyController EvaluateDecoyTarget()
+    {
+        Vector3 sightOrigin = _characterController != null
+            ? _characterController.bounds.center
+            : transform.position + Vector3.up;
+
+        if (_trackedDecoy != null && _trackedDecoy.isActiveAndEnabled)
+        {
+            if (_trackedDecoy.IsWithinReleaseRange(transform.position))
+            {
+                if (_trackedDecoy.HasLineOfSightFrom(sightOrigin))
+                {
+                    _lastDecoyVisibleTime = Time.time;
+                    return _trackedDecoy;
+                }
+
+                if (Time.time - _lastDecoyVisibleTime <= _trackedDecoy.LostSightGraceTime)
+                {
+                    return _trackedDecoy;
+                }
+            }
+
+        }
+
+        _trackedDecoy = null;
+
+        DecoyController detectedDecoy = DecoyController.GetNearestDetectable(sightOrigin);
+        if (detectedDecoy != null)
+        {
+            _trackedDecoy = detectedDecoy;
+            _lastDecoyVisibleTime = Time.time;
+        }
+
+        return _trackedDecoy;
     }
 
     public IEnemyBehaviour Behaviour
