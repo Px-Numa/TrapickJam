@@ -96,6 +96,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     private ComboTracker _comboTracker;
     private EnemyElementStatus _elementStatus;
     private IEnemyDamageGate _damageGate;
+    private IEnemyDamageModifier _damageModifier;
     private bool _combatEnabled = true;
 
     // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
@@ -330,6 +331,9 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _damageGate =
             GetComponent<IEnemyDamageGate>();
 
+        _damageModifier =
+            GetComponent<IEnemyDamageModifier>();
+
         // 属性状態の付与・反応判定を行うコンポーネント（任意）。Update 等のホットパスで取得しないようキャッシュする。
         _elementStatus =
             GetComponent<EnemyElementStatus>();
@@ -504,10 +508,36 @@ public class EnemyController : MonoBehaviour, IEnemyContext
                 elementalContext);
         }
 
+        int elementalDamageAmount = amount;
+
+        if (!ignoreDamageGate &&
+            _damageModifier != null)
+        {
+            amount = _damageModifier.ModifyBaseDamage(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext
+            );
+
+            if (amount <= 0)
+            {
+                return false;
+            }
+        }
+
         // 死亡猶予（赤点滅）中は HP を削るものが無いため、通常の被弾処理とは別経路で扱う。
         if (_isDying)
         {
-            return TakeOverkillDamage(amount, element, combo, fromTrap, elementalContext);
+            return TakeOverkillDamage(
+                amount,
+                elementalDamageAmount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext
+            );
         }
 
         int finalDamage = CalculateFinalDamage(amount, element, combo);
@@ -523,7 +553,13 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // 猶予の開始時点で属性状態が付与済みになる（点滅中に属性状態を反映できる）。
         // 反応の固定ダメージ／DoT は element を渡さずに TakeDamage を呼ぶため、ここへ再入して二重発火することはない。
         // Die() は _isDead ガード付きのため、反応のバーストが先に倒しても二重死亡にはならない。
-        ApplyElementalHit(amount, element, combo, fromTrap, elementalContext);
+        ApplyElementalHit(
+            elementalDamageAmount,
+            element,
+            combo,
+            fromTrap,
+            elementalContext
+        );
 
         if (_currentHp <= 0)
         {
@@ -562,6 +598,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // 猶予中でもトラップ側の被弾 SE・VFX（SpringTrap などが戻り値で出し分けている）が鳴る。
     private bool TakeOverkillDamage(
         int amount,
+        int elementalDamageAmount,
         ElementDefinition element,
         int combo,
         bool fromTrap,
@@ -578,7 +615,13 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _deathGraceTimer = OverkillSettings.Resolve().DeathGraceDuration;
 
         OnDamaged?.Invoke();
-        ApplyElementalHit(amount, element, combo, fromTrap, elementalContext);
+        ApplyElementalHit(
+            elementalDamageAmount,
+            element,
+            combo,
+            fromTrap,
+            elementalContext
+        );
         Behaviour?.PlayHitAnimation();
         OnTrapDamaged?.Invoke();
 

@@ -90,6 +90,10 @@ public class TrapGhostPreview
 
         GameObject visualCopy = Object.Instantiate(trapPrefabRoot, preview.Root.transform);
 
+        // 非アクティブ複製でも Prefab 固有のマテリアル差分を反映してから、
+        // ゴースト用マテリアルの元色を採取する。
+        TrapVisualSetup.Apply(visualCopy);
+
         // ゲームロジックと物理判定を取り除き、「見た目だけ」の複製にする。
         StripNonVisualComponents(visualCopy);
 

@@ -1,5 +1,35 @@
 using UnityEngine;
 
+/// <summary>
+/// Prefab に保存された固有外観を、実体化前の見た目複製にも適用する契約。
+/// </summary>
+public interface ITrapVisualSetup
+{
+    void ApplyVisualSetup();
+}
+
+public static class TrapVisualSetup
+{
+    public static void Apply(GameObject root)
+    {
+        if (root == null)
+        {
+            return;
+        }
+
+        MonoBehaviour[] behaviours =
+            root.GetComponentsInChildren<MonoBehaviour>(true);
+
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            if (behaviours[i] is ITrapVisualSetup setup)
+            {
+                setup.ApplyVisualSetup();
+            }
+        }
+    }
+}
+
 // トラップ Prefab のルートに付けるコンポーネント。
 // ホットバー表示に必要なデータ（表示名・アイコン・設置判定サイズ）を定義
 // トラップの発動後に自身を破棄する Collect() と、

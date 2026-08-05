@@ -135,6 +135,10 @@ public static class TrapIconProvider
 
             visualCopy = Object.Instantiate(sourceRoot, captureRoot.transform);
 
+            // 非アクティブ複製では Awake が走らず、この後 MonoBehaviour も
+            // 除去される。Prefab 固有の色差分は先に明示適用して撮影へ渡す。
+            TrapVisualSetup.Apply(visualCopy);
+
             // TrapIconExcluded 付きのオブジェクトをサブツリーごと破棄して撮影範囲から除外する。
             // StripNonVisualComponents が先に走るとマーカー自体が剥がされて検索不能になるため、必ずこの順序で呼ぶ
             DestroyIconExcludedObjects(visualCopy);
