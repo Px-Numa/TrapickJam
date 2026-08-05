@@ -33,6 +33,7 @@ public sealed class MessageManager : MonoBehaviour
     private Action _immediateHintRetryAction;
     private Action _immediateHintNextAction;
     private bool _isImmediateHintVisible;
+    private bool _initialized;
 
     public static MessageManager Instance { get; private set; }
     public bool IsConversationActive => _activeConversation != null;
@@ -45,22 +46,46 @@ public sealed class MessageManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureInstance()
     {
-        if (Instance != null || FindFirstObjectByType<MessageManager>() != null)
+        GetOrCreate();
+    }
+
+    public static MessageManager GetOrCreate()
+    {
+        if (Instance != null)
         {
-            return;
+            return Instance;
         }
 
-        new GameObject(nameof(MessageManager)).AddComponent<MessageManager>();
+        MessageManager existing = FindFirstObjectByType<MessageManager>();
+        if (existing != null)
+        {
+            existing.Initialize();
+            return Instance;
+        }
+
+        return new GameObject(nameof(MessageManager))
+            .AddComponent<MessageManager>();
     }
 
     private void Awake()
     {
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (_initialized)
+        {
+            return;
+        }
+
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
+        _initialized = true;
         Instance = this;
         DontDestroyOnLoad(gameObject);
         _view = GetComponent<MessageRuntimeView>();

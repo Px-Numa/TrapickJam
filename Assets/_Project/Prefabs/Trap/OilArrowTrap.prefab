@@ -71,11 +71,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fc42406614951040a50e295a72ca315, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
-  _displayName: "\u30D5\u30A1\u30A4\u30A2\u30FC\u77E2\u5370"
+  _displayName: "\u6CB9\u77E2\u5370\u30C8\u30E9\u30C3\u30D7"
   _icon: {fileID: 21300000, guid: 6169102a59562424ca3427f8fcba1511, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
-  _overview: "\u6C7A\u307E\u3063\u3066\u306A\u3044\u3063\u3074"
+  _maxStack: 999
+  _placementSurface: 0
+  _overview: "\u77E2\u5370\u30C8\u30E9\u30C3\u30D7\u306B\u6CB9\u3092\u5857\u3063\u3066\u6575\u3092\u306C\u3081\u306C\u3081\u306B\u3059\u308B\u3088\u3002\n\u706B\u304C\u3064\u304F\u3088\u3046\u306A\u7F60\u3068\u30B3\u30F3\u30DC\u3055\u305B\u308B\u3068\u3088\u304F\u71C3\u3048\u308B\u304B\u3082\uFF01"
   _placementDistanceOverride: 0
   _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 3451622607055684007}
@@ -95,6 +97,9 @@ MonoBehaviour:
   _stunDuration: 2
   _hitEffect: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
   _hitFeedback: {fileID: 11400000, guid: 6a85157f32c84753a31fbd3ed208847d, type: 2}
+  _centerEnemy: 1
+  _launchEnemy: 1
+  _applyStun: 1
 --- !u!114 &2973449497752320231
 MonoBehaviour:
   m_ObjectHideFlags: 0

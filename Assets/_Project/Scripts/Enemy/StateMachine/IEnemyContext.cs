@@ -4,6 +4,8 @@ public interface IEnemyContext
 {
     Transform GetCurrentTarget();
 
+    bool IsChaseTargetInRange();
+
     Transform PlayerTransform { get; }
 
     CharacterController CharacterController { get; }

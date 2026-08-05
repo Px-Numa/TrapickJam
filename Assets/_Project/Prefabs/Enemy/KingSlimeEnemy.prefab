@@ -222,6 +222,8 @@ MonoBehaviour:
   _barrierBlockEffectPoint: {fileID: 0}
   _blockedHintCooldown: 4
   _blockedHintDisplayDuration: 4
+  _blockedHintReminderInterval: 8
+  _blockedHintReminderCount: 2
   _ihoneHintImage: {fileID: 2800000, guid: 23bd4a726539d484680827e38cd87560, type: 3}
   _barrierBlockSound: {fileID: 8300000, guid: ac4059f2d6ccafc45b42817b5dd800fb, type: 3}
   _barrierBlockSoundVolume: 1.7

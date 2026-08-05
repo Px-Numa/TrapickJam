@@ -28,19 +28,19 @@ MonoBehaviour:
     _count: 5
   - _trapPrefab: {fileID: 3451622607055684007, guid: 773eb2ef2b69cab438c80e16ecb62102, type: 3}
     _count: 5
-  - _trapPrefab: {fileID: 4345109601843872836, guid: 500f66acc8875ed46b1bd53d97026bcf, type: 3}
-    _count: 5
+  - _trapPrefab: {fileID: 3021494185123162522, guid: 23824b48f67f24044a8f2baa2d6ba230, type: 3}
+    _count: 999
   - _trapPrefab: {fileID: 2633297598211135446, guid: 20de95986a0867843a7f4a7df6421534, type: 3}
-    _count: 10
+    _count: 999
   - _trapPrefab: {fileID: 8690994381835579878, guid: b2fdd0fe0a7c08a4185dc361a3150db1, type: 3}
     _count: 999
   _inventorySlots:
   - _trapPrefab: {fileID: 4345109601843872836, guid: 500f66acc8875ed46b1bd53d97026bcf, type: 3}
     _count: 1
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
+  - _trapPrefab: {fileID: 5000000000000000004, guid: a4d479548da540c69c9cde51eae195f0, type: 3}
+    _count: 999
+  - _trapPrefab: {fileID: 4345109601843872836, guid: 500f66acc8875ed46b1bd53d97026bcf, type: 3}
+    _count: 1
   - _trapPrefab: {fileID: 0}
     _count: 0
   - _trapPrefab: {fileID: 0}

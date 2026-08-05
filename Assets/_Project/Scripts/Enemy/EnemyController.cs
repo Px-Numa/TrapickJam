@@ -6,6 +6,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 {
 
     [SerializeField] private float _detectionRange = 8.0f;     // プレイヤーを検知する半径距離
+    [SerializeField, Min(1f)] private float _chaseRangeMultiplier = 1f;
     [SerializeField] private float _windupDuration = 0.7f;      // 溜め（後退）の継続時間（秒）
     [SerializeField] protected float _windupRetreatSpeed = 1.7f;  // 溜め中の後退速度（プレイヤーと逆方向へ）
     [SerializeField] protected float _chargeSpeed = 12.0f;        // 突進速度
@@ -159,6 +160,28 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public bool IsPlayerInRange()
     {
+        return IsPlayerWithinRange(_detectionRange);
+    }
+
+    public virtual bool IsChaseTargetInRange()
+    {
+        if (GetTrackedDecoy() != null)
+        {
+            return true;
+        }
+
+        return IsPlayerInChaseRange();
+    }
+
+    public bool IsPlayerInChaseRange()
+    {
+        return IsPlayerWithinRange(
+            _detectionRange * _chaseRangeMultiplier
+        );
+    }
+
+    private bool IsPlayerWithinRange(float range)
+    {
         if (_playerTransform == null)
         {
             return false;
@@ -169,7 +192,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         toPlayer.y = 0f;
 
-        return toPlayer.magnitude <= _detectionRange;
+        return toPlayer.sqrMagnitude <= range * range;
     }
 
     public bool IsTargetInRange()

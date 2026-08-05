@@ -71,12 +71,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fc42406614951040a50e295a72ca315, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
-  _displayName: "\u30C0\u30A4\u30CA\u30DE\u30A4\u30C8"
+  _displayName: "\u30B9\u30D7\u30EA\u30F3\u30B0"
   _icon: {fileID: 21300000, guid: 06e36e5972197c645b44d96bb4722285, type: 3}
   _halfExtents: {x: 0.5, y: 0.15, z: 0.5}
   _category: 1
+  _maxStack: 999
   _placementSurface: 0
-  _overview: 
+  _overview: "\u6575\u304C\u4E57\u308B\u3068\u601D\u3044\u3063\u304D\u308A\u8DF3\u306D\u308B\u30B9\u30D7\u30EA\u30F3\u30B0\u3060\u3088\u3002\n\u843D\u4E0B\u30C0\u30E1\u30FC\u30B8\u3067\u82E6\u3057\u3081\u3088\u3046\uFF01"
   _placementDistanceOverride: 0
   _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 2633297598211135446}
@@ -123,7 +124,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaunchSettings
   _mode: 0
-  _launchAngleDeg: 88
+  _launchAngleDeg: 80
   _launchSpeed: 20
   _minAirTime: 0.3
   _launchDistance: 4.6944

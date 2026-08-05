@@ -82,14 +82,14 @@ MonoBehaviour:
   _predictionStartGap: 0.3
   _predictionScrollSpeed: 0.9
   _predictionBlinkPeriod: 2.8
-  _predictionMinFade: 0.1
+  _predictionMinFade: 0.35
   _predictionMaxFade: 1
   _placementDistance: 2
   _groundCheckStartHeight: 5
   _groundCheckDistance: 10
   _placedTrapLayerName: Trap
   _sensorLayerName: TrapSensor
-  _pickupDuration: 1.2
+  _pickupDuration: 0.4
   _pickupDetectionDistance: 1.3
   _pickupDetectionHalfExtents: {x: 0.7, y: 0.7, z: 0.7}
   _pickupTargetMaterial: {fileID: 2100000, guid: 6f63dfbe51a18f847a5114cdb52d378a, type: 2}

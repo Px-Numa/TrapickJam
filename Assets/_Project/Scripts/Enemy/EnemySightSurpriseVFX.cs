@@ -7,7 +7,14 @@ using UnityEngine.UI;
 public class EnemySightSurpriseVFX : MonoBehaviour
 {
     public event Action Played;
+    public static event Action<EnemySightSurpriseVFX, bool>
+        TrackingPlayerChanged;
 
+    public bool IsTrackingPlayer => _isTrackingPlayer;
+    public bool ContributesToTrackingAlert =>
+        _contributesToTrackingAlert;
+
+    [SerializeField] private bool _contributesToTrackingAlert;
     [SerializeField] private Texture2D _iconTexture;
     [SerializeField] private Shader _iconShader;
     [SerializeField] private Camera _targetCamera;
@@ -34,8 +41,14 @@ public class EnemySightSurpriseVFX : MonoBehaviour
     private RawImage _iconImage;
     private Material _iconMaterial;
     private Coroutine _effectCoroutine;
-    private bool _wasPlayerDetected;
+    private bool _isTrackingPlayer;
     private float _lastTriggeredTime = float.NegativeInfinity;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticEvents()
+    {
+        TrackingPlayerChanged = null;
+    }
 
     private void Awake()
     {
@@ -47,7 +60,7 @@ public class EnemySightSurpriseVFX : MonoBehaviour
 
     private void OnEnable()
     {
-        _wasPlayerDetected = false;
+        SetTrackingPlayer(false);
     }
 
     private void OnDisable()
@@ -59,7 +72,7 @@ public class EnemySightSurpriseVFX : MonoBehaviour
         }
 
         SetEffectVisible(false);
-        _wasPlayerDetected = false;
+        SetTrackingPlayer(false);
     }
 
     private void OnDestroy()
@@ -77,23 +90,38 @@ public class EnemySightSurpriseVFX : MonoBehaviour
 
     private void Update()
     {
-        Camera camera = GetTargetCamera();
-
         bool isPlayerDetected = _enemy != null && _enemy.IsPlayerInRange();
-        if (isPlayerDetected && !_wasPlayerDetected && Time.time - _lastTriggeredTime >= _retriggerCooldown)
+        if (_isTrackingPlayer)
         {
-            Play(camera);
+            SetTrackingPlayer(
+                _enemy != null && _enemy.IsPlayerInChaseRange()
+            );
+            return;
         }
 
-        _wasPlayerDetected = isPlayerDetected;
+        if (!isPlayerDetected)
+        {
+            return;
+        }
+
+        SetTrackingPlayer(true);
+        if (Time.time - _lastTriggeredTime >= _retriggerCooldown)
+        {
+            Play(GetTargetCamera());
+        }
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.GetComponentInParent<PlayerMovement>())
+        if (_isTrackingPlayer ||
+            !other.GetComponentInParent<PlayerMovement>() ||
+            _enemy == null ||
+            !_enemy.IsPlayerInRange())
         {
             return;
         }
+
+        SetTrackingPlayer(true);
 
         if (Time.time - _lastTriggeredTime < _retriggerCooldown)
         {
@@ -106,6 +134,17 @@ public class EnemySightSurpriseVFX : MonoBehaviour
     public void PlayNow()
     {
         Play(GetTargetCamera());
+    }
+
+    private void SetTrackingPlayer(bool isTracking)
+    {
+        if (_isTrackingPlayer == isTracking)
+        {
+            return;
+        }
+
+        _isTrackingPlayer = isTracking;
+        TrackingPlayerChanged?.Invoke(this, isTracking);
     }
 
     private void Play(Camera camera)
