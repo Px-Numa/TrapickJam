@@ -262,14 +262,14 @@ public class TrapInstance : MonoBehaviour
     // 属性状態・属性反応の発生を成立させる。各罠は enemy.TakeDamage を直接呼ばず、このメソッドを経由する。
     // combo はコンボ倍率用（各罠が計算した被弾側のコンボ数）。トラップ由来のため fromTrap:true を渡し、
     // 残像などトラップ被弾専用の演出（OnTrapDamaged）の起点にする。
-    public void DealDamage(EnemyController enemy, int amount, int combo)
+    public bool DealDamage(EnemyController enemy, int amount, int combo)
     {
         if (enemy == null)
         {
-            return;
+            return false;
         }
 
-        enemy.TakeDamage(amount, _elementComponent != null ? _elementComponent.Element : null, combo, fromTrap: true);
+        return enemy.TakeDamage(amount, _elementComponent != null ? _elementComponent.Element : null, combo, fromTrap: true);
     }
 
     // 自身および子オブジェクト全体の Renderer を取得し、

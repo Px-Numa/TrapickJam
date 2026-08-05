@@ -86,7 +86,15 @@ public sealed class EnemyBurningEffect : MonoBehaviour
         // 固定バーストダメージ（弱点倍率を掛けないよう属性を渡さない）。
         // 元の攻撃がトラップ由来なら、この一撃もトラップ扱いにする。
         // 油＋炎のトラップコンボで倒したときに即死せず、オーバーキルの死亡猶予へ入るようにするため。
-        _enemy.TakeDamage(_burstDamage, null, 0, _fromTrap);
+        // 成立済みの反応が生む二次ダメージなので、ボスのバリア（ダメージゲート）は通す。
+        _enemy.TakeDamage(
+            _burstDamage,
+            null,
+            0,
+            _fromTrap,
+            null,
+            ignoreDamageGate: true
+        );
 
         if (_enemy == null || _enemy.IsDead)
         {
@@ -113,7 +121,10 @@ public sealed class EnemyBurningEffect : MonoBehaviour
             // DoT は意図的にトラップ扱いにしない。トラップ扱いにすると毎tickで死亡猶予が
             // リセットされ、燃えている間ずっと敵が死ななくなるうえ、プレイヤーが何もしなくても
             // 超過ダメージが溜まってしまうため。
-            _enemy.TakeDamage(_dotPerTick);
+            _enemy.TakeDamage(
+                _dotPerTick,
+                ignoreDamageGate: true
+            );
 
             // 燃焼中の毎秒の炎音（ワンショット）。DoT のパルスと同期して鳴る。
             FeedbackPlayer.Play(_burnTickFeedback, transform.position);

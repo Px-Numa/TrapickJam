@@ -88,14 +88,22 @@ public sealed class HoeTrap : MonoBehaviour, ITrapArmingTarget
 
         enemy.ComboTracker?.IncrementCombo();
         int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
-        enemy.TakeDamage(_damage, null, combo, fromTrap: true);
+        bool damageApplied = enemy.TakeDamage(
+            _damage,
+            null,
+            combo,
+            fromTrap: true
+        );
         Vector3 metalForward = transform.TransformDirection(_metalForwardLocal.normalized);
         enemy.BeginExternalMovement(
             _launchSettings.BuildLaunchMovement(metalForward),
             _launchSettings.MinAirTime
         );
 
-        FeedbackPlayer.Play(_triggerFeedback, transform.position, metalForward, combo);
+        if (damageApplied)
+        {
+            FeedbackPlayer.Play(_triggerFeedback, transform.position, metalForward, combo);
+        }
         StartCoroutine(CollectAfterDelay());
     }
 

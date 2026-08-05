@@ -6,8 +6,14 @@ public class CameraFixedAreaTrigger : MonoBehaviour
     [SerializeField] private TopDownCameraController _cameraController;
     [SerializeField] private Transform _areaCenter;
     [SerializeField] private bool _returnToFollowOnExit = true;
+    [SerializeField] private bool _controlsCamera = true;
 
     private BoxCollider _boxCollider;
+
+    public Bounds AreaBounds =>
+        _boxCollider != null
+            ? _boxCollider.bounds
+            : GetComponent<BoxCollider>().bounds;
 
     private void Awake()
     {
@@ -21,18 +27,20 @@ public class CameraFixedAreaTrigger : MonoBehaviour
 
         if (_cameraController == null && Camera.main != null)
         {
-            _cameraController = Camera.main.GetComponent<TopDownCameraController>();
+            _cameraController =
+                Camera.main.GetComponent<TopDownCameraController>();
         }
+    }
+
+    public void SetCameraControlEnabled(bool enabled)
+    {
+        _controlsCamera = enabled;
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!IsPlayerBody(other))
-        {
-            return;
-        }
-
-        if (_cameraController == null)
+        if (!_controlsCamera || !IsPlayerBody(other) ||
+            _cameraController == null)
         {
             return;
         }
@@ -42,26 +50,19 @@ public class CameraFixedAreaTrigger : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (!IsPlayerBody(other))
+        if (!_controlsCamera || !_returnToFollowOnExit ||
+            !IsPlayerBody(other) || _cameraController == null)
         {
             return;
         }
 
-        if (_cameraController == null)
-        {
-            return;
-        }
-
-        if (_returnToFollowOnExit)
-        {
-            _cameraController.ReturnToFollowTarget();
-        }
+        _cameraController.ReturnToFollowTarget();
     }
 
-    private bool IsPlayerBody(Collider other)
+    private static bool IsPlayerBody(Collider other)
     {
-        return other.GetComponent<CharacterController>() != null
-            && other.GetComponent<PlayerMovement>() != null;
+        return other.GetComponent<CharacterController>() != null &&
+            other.GetComponent<PlayerMovement>() != null;
     }
 
     private void OnDrawGizmos()

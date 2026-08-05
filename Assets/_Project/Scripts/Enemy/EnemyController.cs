@@ -94,6 +94,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected Transform _playerTransform;
     private ComboTracker _comboTracker;
     private EnemyElementStatus _elementStatus;
+    private IEnemyDamageGate _damageGate;
+    private bool _combatEnabled = true;
 
     // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
     // 敵プレハブごとに参照を持たせるとドリフトするため、静的にキャッシュして単一情報源とする。
@@ -268,7 +270,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         Patrol = GetComponent<EnemyPatrol>();
 
-        if (Patrol != null)
+        if (Patrol != null && Patrol.isActiveAndEnabled)
         {
             Patrol.Initialize(this);
             PatrolState =
@@ -301,6 +303,9 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         _comboTracker =
             GetComponent<ComboTracker>();
+
+        _damageGate =
+            GetComponent<IEnemyDamageGate>();
 
         // 属性状態の付与・反応判定を行うコンポーネント（任意）。Update 等のホットパスで取得しないようキャッシュする。
         _elementStatus =
@@ -375,6 +380,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         // Time.deltaTime を使うため、ポーズ中（Time.timeScale = 0）は自動的に止まる。
+        //
+        // 戦闘無効（_combatEnabled）の判定より前に置く。あちらは「まだ戦闘に参加していない」を
+        // 表すフラグで、プレイヤーの操作可否とは無関係。後ろに置くと、HP0 の敵が戦闘無効にされた
+        // 瞬間に猶予が止まり、赤点滅のまま永久に固まってコンボ表示も出っぱなしになる。
         if (_isDying)
         {
             _deathGraceTimer -= Time.deltaTime;
@@ -386,7 +395,23 @@ public class EnemyController : MonoBehaviour, IEnemyContext
             }
         }
 
+        if (!_combatEnabled)
+        {
+            ApplyGravityOnly();
+            return;
+        }
+
         StateMachine.Tick();
+    }
+
+    public void SetCombatEnabled(bool enabled)
+    {
+        _combatEnabled = enabled;
+        if (!enabled)
+        {
+            StopMovement();
+            Behaviour?.StopMoveAnimation();
+        }
     }
 
     private void UpdateGravity()
@@ -414,23 +439,52 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // fromTrap はプレイヤーが設置したトラップ由来のダメージかどうか。true のとき生存していれば
     // OnTrapDamaged を発火する（被弾残像など「トラップを踏んだとき限定」の演出用）。
     // スパイクなどトラップ以外のダメージ源は既定の false を使う。
-    public void TakeDamage(
+    // ignoreDamageGate は炎上・感電など、成立済みの属性反応が生む二次ダメージ専用。
+    public bool TakeDamage(
         int amount,
         ElementDefinition element = null,
         int combo = 0,
         bool fromTrap = false,
-        ElementalHitContext elementalContext = null)
+        ElementalHitContext elementalContext = null,
+        bool ignoreDamageGate = false)
     {
         if (_isDead || amount <= 0)
         {
-            return;
+            return false;
+        }
+
+        if (!ignoreDamageGate &&
+            _damageGate != null &&
+            !_damageGate.CanTakeDamage(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext))
+        {
+            _damageGate.OnDamageBlocked(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext);
+            return false;
+        }
+
+        if (!ignoreDamageGate)
+        {
+            _damageGate?.OnDamageAccepted(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext);
         }
 
         // 死亡猶予（赤点滅）中は HP を削るものが無いため、通常の被弾処理とは別経路で扱う。
         if (_isDying)
         {
-            TakeOverkillDamage(amount, element, combo, fromTrap, elementalContext);
-            return;
+            return TakeOverkillDamage(amount, element, combo, fromTrap, elementalContext);
         }
 
         int finalDamage = CalculateFinalDamage(amount, element, combo);
@@ -461,7 +515,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
                 Die();
             }
 
-            return;
+            return true;
         }
 
         // 死亡時は GameObject が破棄されるため、生存している場合のみ被弾アニメーションを再生する。
@@ -473,12 +527,17 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         {
             OnTrapDamaged?.Invoke();
         }
+
+        return true;
     }
 
     // 死亡猶予中の被弾処理。猶予をリセットし、与えたダメージを超過ダメージとして蓄積する。
     // トラップ以外（スパイク、炎上 DoT、感電の追撃）は猶予も超過量も動かさず、演出も出さずに捨てる。
     // HP は既に 0 で削るものが無く、そこに被弾演出だけを出すとリセットできたように見えてしまうため。
-    private void TakeOverkillDamage(
+    //
+    // 戻り値は TakeDamage と同じ「ダメージが通ったか」。トラップ被弾なら true を返すため、
+    // 猶予中でもトラップ側の被弾 SE・VFX（SpringTrap などが戻り値で出し分けている）が鳴る。
+    private bool TakeOverkillDamage(
         int amount,
         ElementDefinition element,
         int combo,
@@ -487,7 +546,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     {
         if (!fromTrap)
         {
-            return;
+            return false;
         }
 
         // 超過量はコンボ倍率・弱点倍率を掛けた後の最終ダメージで数える。
@@ -499,6 +558,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         ApplyElementalHit(amount, element, combo, fromTrap, elementalContext);
         Behaviour?.PlayHitAnimation();
         OnTrapDamaged?.Invoke();
+
+        return true;
     }
 
     // コンボ倍率と弱点倍率を掛けた最終ダメージを返す。両者は掛け算で重なる
@@ -724,6 +785,23 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         );
     }
 
+    public void FaceVisualTowardImmediate(Vector3 direction)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= 0.001f)
+        {
+            return;
+        }
+
+        Transform target = _visualRoot != null
+            ? _visualRoot
+            : transform;
+        target.rotation = Quaternion.LookRotation(
+            direction.normalized,
+            Vector3.up
+        );
+    }
+
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
         RigidbodyPushUtil.Push(hit, _rigidbodyPushPower);
@@ -736,13 +814,44 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // 床・天井（法線がほぼ上下）は無視し、壁状の衝突のみを対象とする。
         if (Mathf.Abs(hit.normal.y) >= 0.5f) return;
 
-        // 同一の突進中に複数回ヒット処理が走ってデコイHPが一気に削れるのを防ぐため、
-        // この突進で最初の壁状衝突のときだけ処理する（_chargeHitWall は Rest 遷移時にリセットされる）。
-        if (_chargeHitWall) return;
-        _chargeHitWall = true;
+        if (TryApplyChargeDamage(hit.collider))
+        {
+            return;
+        }
 
-        IChargeDamageable damageable = hit.collider.GetComponentInParent<IChargeDamageable>();
-        damageable?.OnChargeHit();
+        _chargeHitWall = true;
+    }
+
+    public bool TryApplyChargeDamage(Component target)
+    {
+        if (_chargeHitWall || target == null)
+        {
+            return false;
+        }
+
+        Transform targetTransform = target.transform;
+        if (targetTransform == transform ||
+            targetTransform.IsChildOf(transform))
+        {
+            return false;
+        }
+
+        IChargeDamageable damageable =
+            target.GetComponentInParent<IChargeDamageable>();
+        if (damageable == null)
+        {
+            damageable =
+                target.GetComponentInChildren<IChargeDamageable>();
+        }
+
+        if (damageable == null)
+        {
+            return false;
+        }
+
+        _chargeHitWall = true;
+        damageable.OnChargeHit();
+        return true;
     }
 
     private void OnDrawGizmosSelected()

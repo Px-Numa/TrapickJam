@@ -249,7 +249,7 @@ public class SlimeBehaviour :
         }
     }
 
-    public void DoWindupMovement()
+    public virtual void DoWindupMovement()
     {
         Transform target = _context.GetCurrentTarget();
 
@@ -286,7 +286,7 @@ public class SlimeBehaviour :
         );
     }
 
-    public bool StartCharge()
+    public virtual bool StartCharge()
     {
         Transform target = _context.GetCurrentTarget();
 
@@ -318,7 +318,7 @@ public class SlimeBehaviour :
         return true;
     }
 
-    public void DoChargeMovement()
+    public virtual void DoChargeMovement()
     {
         _context.RotateVisualToward(
             _context.ChargeDirection
@@ -335,7 +335,7 @@ public class SlimeBehaviour :
         );
     }
 
-    public void DoRestMovement(float progress)
+    public virtual void DoRestMovement(float progress)
     {
         _context.CurrentChargeSpeed =
             Mathf.Lerp(

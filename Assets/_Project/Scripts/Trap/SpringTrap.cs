@@ -84,13 +84,18 @@ public class SpringTrap : MonoBehaviour, ITrapArmingTarget
         enemy.BeginExternalMovement(movement, _launchSettings.MinAirTime);
         enemy.ComboTracker?.IncrementCombo();
         int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
-        enemy.TakeDamage(_damage, null, combo, fromTrap: true);
+        bool damageApplied = enemy.TakeDamage(
+            _damage,
+            null,
+            combo,
+            fromTrap: true
+        );
 
-        if (_triggerFeedback != null)
+        if (damageApplied && _triggerFeedback != null)
         {
             FeedbackPlayer.Play(_triggerFeedback, transform.position, transform.forward, combo);
         }
-        else if (_explosionEffect != null)
+        else if (damageApplied && _explosionEffect != null)
         {
             ParticleSystem effect = Instantiate(
                 _explosionEffect,
