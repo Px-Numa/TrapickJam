@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ComboDamageTable
   _baseMultiplier: 1
   _earlyIncrements:
-  - 0.4
-  - 0.3
-  _steadyIncrement: 0.2
+  - 0.7
+  - 0.6
+  _steadyIncrement: 0.3
   _maxMultiplier: 3
