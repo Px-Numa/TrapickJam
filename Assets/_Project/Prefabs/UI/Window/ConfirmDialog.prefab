@@ -119,7 +119,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0, b: 0, a: 0}
+  m_Color: {r: 0.015, g: 0.02, b: 0.04, a: 0.58}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -197,14 +197,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 0.075, g: 0.055, b: 0.14, a: 0.92}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: b862672cba6e5624d9e9960ab6858cd6, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -279,7 +279,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u307B\u3093\u3068\u3046\u306B\u3082\u3069\u308A\u307E\u3059\u304B\uFF1F"
+  m_text: "\u4F53\u9A13\u7248\u306F\u3053\u3053\u307E\u3067\u3067\u3059\n\u30BF\u30A4\u30C8\u30EB\u306B\u623B\u308A\u307E\u3059\u304B\uFF1F"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -306,8 +306,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 72
-  m_fontSizeBase: 72
+  m_fontSize: 58
+  m_fontSizeBase: 58
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -371,6 +371,22 @@ PrefabInstance:
       propertyPath: m_fontSizeBase
       value: 72
       objectReference: {fileID: 0}
+    - target: {fileID: 1605047330258091752, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -18
+      objectReference: {fileID: 0}
+    - target: {fileID: 2673557588820168531, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: m_Sprite
+      value:
+      objectReference: {fileID: 21300000, guid: 374a91a9d1c264945a51fb6b198a8dc3, type: 3}
+    - target: {fileID: 2673557588820168531, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2673557588820168531, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_Name
       value: NoButton
@@ -429,11 +445,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 400
+      value: 443
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 200
+      value: 229
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -469,7 +485,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 120
+      value: 170
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -535,6 +551,22 @@ PrefabInstance:
       propertyPath: m_fontSizeBase
       value: 72
       objectReference: {fileID: 0}
+    - target: {fileID: 1605047330258091752, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -18
+      objectReference: {fileID: 0}
+    - target: {fileID: 2673557588820168531, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: m_Sprite
+      value:
+      objectReference: {fileID: 21300000, guid: bbaa6b81e194e6c40a6e8c30acf4d5ec, type: 3}
+    - target: {fileID: 2673557588820168531, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2673557588820168531, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7398339294561540744, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_Name
       value: YesButton
@@ -593,11 +625,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 400
+      value: 466
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 200
+      value: 272
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -633,7 +665,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 120
+      value: 170
       objectReference: {fileID: 0}
     - target: {fileID: 7899029259700770766, guid: 44ad1c09c433f3c40b1d74ade28e14c4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

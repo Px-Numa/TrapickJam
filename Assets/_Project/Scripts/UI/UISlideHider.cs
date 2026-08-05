@@ -51,6 +51,7 @@ public class UISlideHider : MonoBehaviour
         }
 
         AddExternalElement(OperationHintDisplay.Root);
+        AddExternalElement(MessageManager.Instance?.HintRoot);
         RemoveDestroyedOriginalEntries();
 
         foreach (RectTransform rt in _uiElements)

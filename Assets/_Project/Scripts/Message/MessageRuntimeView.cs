@@ -31,6 +31,10 @@ public sealed class MessageRuntimeView : MonoBehaviour
     public event Action HintRetryRequested;
     public event Action HintNextRequested;
 
+    public RectTransform HintRoot => _hintPanel != null
+        ? _hintPanel.GetComponent<RectTransform>()
+        : null;
+
     private void Awake()
     {
         BuildUi();

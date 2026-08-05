@@ -37,6 +37,7 @@ public sealed class MessageManager : MonoBehaviour
 
     public static MessageManager Instance { get; private set; }
     public bool IsConversationActive => _activeConversation != null;
+    public RectTransform HintRoot => _view != null ? _view.HintRoot : null;
 
     public event Action<MessageSequence> SequenceStarted;
     public event Action<MessageSequence> SequenceFinished;
@@ -211,6 +212,23 @@ public sealed class MessageManager : MonoBehaviour
         _immediateHintNextAction = null;
         _isImmediateHintVisible = false;
         _hintRemainingSeconds = 0f;
+    }
+
+    public void HideAllHints()
+    {
+        _hintQueue.Clear();
+        _activeHint = null;
+        _hintPageIndex = 0;
+        _visibleHintCharacters = 0;
+        _hintCharacterProgress = 0f;
+        _hintRemainingSeconds = 0f;
+        _isImmediateHintVisible = false;
+        _immediateHintRetryAction = null;
+        _immediateHintNextAction = null;
+
+        _view.HideHint();
+        _view.SetHintRetryVisible(false);
+        _view.SetHintNextVisible(false);
     }
 
     private void UpdateConversation()
