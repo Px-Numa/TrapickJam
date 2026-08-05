@@ -95,12 +95,25 @@ public class LegTrap : MonoBehaviour, ITrapArmingTarget
             // 他トラップ（ArrowTrap 等）と同様にコンボを加算し、HIT 表示・演出へコンボ数を渡す
             _capturedEnemy.ComboTracker?.IncrementCombo();
             int combo = _capturedEnemy.ComboTracker != null ? _capturedEnemy.ComboTracker.CurrentCombo : 0;
-            FeedbackPlayer.Play(_triggerFeedback, _capturedEnemy.transform.position, transform.forward, combo);
             if (_triggerFeedback != null)
             {
                 _capturedEnemy.SuppressNextDamageFeedback();
             }
-            _trapInstance?.DealDamage(_capturedEnemy, _damage, combo);
+            bool damageApplied = _trapInstance != null &&
+                _trapInstance.DealDamage(_capturedEnemy, _damage, combo);
+            if (!damageApplied && _triggerFeedback != null)
+            {
+                _capturedEnemy.ConsumeSuppressNextDamageFeedback();
+            }
+            if (damageApplied)
+            {
+                FeedbackPlayer.Play(
+                    _triggerFeedback,
+                    _capturedEnemy.transform.position,
+                    transform.forward,
+                    combo
+                );
+            }
             // OnTriggerEnter 冒頭の CenterEnemy でトラップ中央（接地点）へ寄せてあるので、
             // 吹っ飛び中でも飛行を打ち切ってその位置のまま拘束する
             _capturedEnemy.StunAtCurrentPosition(_stopDuration);

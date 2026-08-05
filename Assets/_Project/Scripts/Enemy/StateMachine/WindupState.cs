@@ -12,7 +12,13 @@ public class WindupState : EnemyStateBase
     public override void Enter()
     {
         _timer = Enemy.WindupDuration;
-        Enemy.Behaviour.StartCharge();
+        bool success = Enemy.Behaviour.StartCharge();
+
+        if (success && Enemy.Behaviour is
+            IChargeWindupPresentation presentation)
+        {
+            presentation.BeginChargeWindupPresentation();
+        }
     }
 
     public override void Tick()
@@ -29,5 +35,10 @@ public class WindupState : EnemyStateBase
 
     public override void Exit()
     {
+        if (Enemy.Behaviour is
+            IChargeWindupPresentation presentation)
+        {
+            presentation.EndChargeWindupPresentation();
+        }
     }
 }

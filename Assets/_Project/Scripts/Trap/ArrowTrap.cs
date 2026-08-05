@@ -100,13 +100,18 @@ public class ArrowTrap : MonoBehaviour, ITrapArmingTarget
         {
             enemy.SuppressNextDamageFeedback();
         }
-        _trapInstance?.DealDamage(enemy, _damage, combo);
+        bool damageApplied = _trapInstance != null &&
+            _trapInstance.DealDamage(enemy, _damage, combo);
+        if (!damageApplied && _hitFeedback != null)
+        {
+            enemy.ConsumeSuppressNextDamageFeedback();
+        }
         if (_applyStun && _stunDuration > 0f)
         {
             enemy.ReserveStun(_stunDuration);
         }
 
-        if (_hitFeedback != null)
+        if (damageApplied && _hitFeedback != null)
         {
             FeedbackPlayer.Play(_hitFeedback, enemy.transform.position, transform.forward, combo);
         }

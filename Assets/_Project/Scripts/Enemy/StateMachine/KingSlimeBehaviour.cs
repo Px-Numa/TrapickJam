@@ -1,11 +1,16 @@
+using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 /// <summary>
 /// 通常スライムの移動・知覚を引き継ぎ、キング専用の通常攻撃とStampを選択する。
 /// </summary>
 public sealed class KingSlimeBehaviour :
-    SlimeBehaviour
+    SlimeBehaviour,
+    IEnemyDamageGate,
+    IChargeStatePresentation,
+    IChargeWindupPresentation
 {
     [Header("Normal Attack")]
     [SerializeField, Min(0f)]
@@ -13,11 +18,124 @@ public sealed class KingSlimeBehaviour :
     [SerializeField, Min(0.1f)]
     private float _normalAttackDuration = 1.1f;
 
+    [Header("Boss Barrier")]
+    [SerializeField, Min(1)]
+    private int _minimumDamageCombo = 3;
+    [SerializeField]
+    private bool _barrierEnabled = true;
+    [SerializeField]
+    private GameObject _barrierBlockEffectPrefab;
+    [SerializeField]
+    private Transform _barrierBlockEffectPoint;
+    [SerializeField, Min(0f)]
+    private float _blockedHintCooldown = 4f;
+    [SerializeField, Min(0.1f)]
+    private float _blockedHintDisplayDuration = 4f;
+    [SerializeField]
+    private Texture2D _ihoneHintImage;
+    [SerializeField]
+    private AudioClip _barrierBlockSound;
+    [SerializeField, Range(0f, 2f)]
+    private float _barrierBlockSoundVolume = 1.1f;
+    [SerializeField]
+    private AudioClip _barrierBreakSound;
+    [SerializeField, Range(0f, 2f)]
+    private float _barrierBreakSoundVolume = 1.6f;
+    [SerializeField]
+    private Color _barrierBlockColor =
+        new Color(0.2f, 0.95f, 1f, 0.85f);
+    [SerializeField, Min(0.05f)]
+    private float _barrierBlockDuration = 0.32f;
+
+    [Header("Boss Introduction")]
+    [SerializeField]
+    private bool _bossIntroductionEnabled = true;
+    [SerializeField]
+    private AudioClip _bossBgm;
+    [SerializeField]
+    private TMP_FontAsset _bossTitleFont;
+    [SerializeField]
+    private BoxCollider _battleAreaOverride;
+    [SerializeField]
+    private LayerMask _battleAreaGroundLayers = ~0;
+    [SerializeField]
+    private Vector3 _fallbackBattleAreaSize =
+        new Vector3(50f, 6f, 50f);
+
     [Header("Stamp Selection")]
     [SerializeField, Min(0.1f)]
     private float _stampTriggerRange = 8f;
     [SerializeField, Min(0f)]
     private float _stampCooldown = 6f;
+
+    [Header("Charge Selection")]
+    [SerializeField]
+    private bool _chargeAttackEnabled = true;
+    [SerializeField, Min(0f)]
+    private float _chargeCooldown = 5f;
+    [SerializeField, Range(0f, 1f)]
+    private float _chargeChance = 0.35f;
+    [SerializeField, Min(0f)]
+    private float _chargeTriggerMinRange = 2.5f;
+    [SerializeField, Min(0.1f)]
+    private float _chargeTriggerMaxRange = 9f;
+    [SerializeField, Min(0f)]
+    private float _chargeDamagePadding = 0.4f;
+    [SerializeField, Range(0.5f, 1f)]
+    private float _chargeDamageRadiusScale = 0.82f;
+    [SerializeField]
+    private LayerMask _chargeDamageLayers = ~0;
+
+    [Header("Charge Telegraph")]
+    [SerializeField]
+    private GameObject _chargeHopVfxPrefab;
+    [SerializeField]
+    private Vector3 _chargeHopVfxLocalOffset =
+        new Vector3(0f, 0.15f, 0f);
+    [SerializeField, Min(0.01f)]
+    private float _chargeHopVfxScale = 1.05f;
+    [SerializeField]
+    private GameObject _chargeWindupVfxPrefab;
+    [SerializeField]
+    private Vector3 _chargeWindupVfxLocalOffset =
+        new Vector3(0f, 0.15f, 0f);
+    [SerializeField, Min(0.01f)]
+    private float _chargeWindupVfxScale = 0.9f;
+    [SerializeField]
+    private GameObject _chargeWarningVfxPrefab;
+    [SerializeField]
+    private Vector3 _chargeWarningVfxLocalOffset =
+        new Vector3(0f, 2.45f, 0f);
+    [SerializeField, Min(0.01f)]
+    private float _chargeWarningVfxScale = 0.65f;
+
+    [Header("Boss Attack Audio")]
+    [SerializeField]
+    private AudioClip _stampLaunchSound;
+    [SerializeField, Range(0f, 2f)]
+    private float _stampLaunchSoundVolume = 1.2f;
+    [SerializeField]
+    private AudioClip _stampImpactSound;
+    [SerializeField, Range(0f, 2f)]
+    private float _stampImpactSoundVolume = 1.35f;
+    [SerializeField]
+    private AudioClip _chargeStartSound;
+    [SerializeField, Range(0f, 2f)]
+    private float _chargeStartSoundVolume = 1.15f;
+    [SerializeField]
+    private AudioClip _chargeWindupSound;
+    [SerializeField, Range(0f, 2f)]
+    private float _chargeWindupSoundVolume = 1.6f;
+
+    [Header("Floor Trap Contact Assist")]
+    [SerializeField, Min(0.1f)]
+    private float _floorTrapSensorRadius = 3.75f;
+    [SerializeField, Min(0.1f)]
+    private float _floorTrapSensorHeight = 0.9f;
+    [SerializeField, Min(0.02f)]
+    private float _floorTrapScanInterval = 0.08f;
+    [SerializeField]
+    private LayerMask _floorTrapSensorLayers = ~0;
 
     [Header("Stamp Movement")]
     [SerializeField, Min(0f)]
@@ -79,6 +197,8 @@ public sealed class KingSlimeBehaviour :
 
     private const int MaximumShockwaveColliders = 32;
     private const int MaximumShockwaveTargets = 16;
+    private const int MaximumChargeHitColliders = 32;
+    private const int MaximumFloorTrapColliders = 32;
 
     private static readonly int StampHash =
         UnityEngine.Animator.StringToHash("Stamp");
@@ -94,14 +214,29 @@ public sealed class KingSlimeBehaviour :
         UnityEngine.Animator.StringToHash(
             "Base Layer.body|body|slime_Stamp"
         );
+    private static readonly int IsMovingHash =
+        UnityEngine.Animator.StringToHash("IsMoving");
+    private static readonly int IsAttackingHash =
+        UnityEngine.Animator.StringToHash("IsAttacking");
+    private static readonly int ChargeAnimationStateHash =
+        UnityEngine.Animator.StringToHash(
+            "Base Layer.body|Slime_attack"
+        );
 
     private readonly Collider[] _shockwaveColliders =
         new Collider[MaximumShockwaveColliders];
     private readonly IChargeDamageable[] _shockwaveTargets =
         new IChargeDamageable[MaximumShockwaveTargets];
+    private readonly Collider[] _chargeHitColliders =
+        new Collider[MaximumChargeHitColliders];
+    private readonly Collider[] _floorTrapColliders =
+        new Collider[MaximumFloorTrapColliders];
     private readonly List<Collider>
         _ignoredStampTargetColliders =
             new List<Collider>(4);
+    private readonly List<Collider>
+        _ignoredPlayerBodyColliders =
+            new List<Collider>(8);
 
     private EnemyController _enemy;
     private KingSlimeNormalAttackState _normalAttackState;
@@ -109,11 +244,22 @@ public sealed class KingSlimeBehaviour :
     private Vector3 _stampDirection;
     private float _stampHorizontalSpeed;
     private float _nextStampTime;
+    private float _nextChargeTime;
+    private float _nextBlockedHintTime;
+    private int _blockedHintStage;
+    private bool _barrierBrokenForCurrentCombo;
     private bool _hasStampAnimationReachedImpact;
+    private float _nextFloorTrapScanTime;
     private Vector3 _stampDestination;
     private KingSlimeLandingIndicator
         _landingIndicator;
     private Collider _stampCollisionSource;
+    private Collider _playerCollisionSource;
+    private GameObject _runtimeBattleArea;
+    private GameObject _chargeHopVfxInstance;
+    private GameObject _chargeWindupVfxInstance;
+    private GameObject _chargeWarningVfxInstance;
+    private bool _isChargeWindupPresentationActive;
 
     public float NormalHitDelay => _normalHitDelay;
     public float NormalAttackDuration =>
@@ -161,7 +307,42 @@ public sealed class KingSlimeBehaviour :
                 this
             );
 
+        if (_bossIntroductionEnabled)
+        {
+            _enemy.SetCombatEnabled(false);
+        }
+
         CreateLandingIndicator();
+        CreateBossBattleArea();
+    }
+
+    private IEnumerator Start()
+    {
+        while (_enemy != null &&
+            _enemy.PlayerTransform == null)
+        {
+            yield return null;
+        }
+
+        IgnorePlayerBodyCollisions(
+            _enemy != null
+                ? _enemy.PlayerTransform
+                : null
+        );
+    }
+
+    private void LateUpdate()
+    {
+        if (_enemy == null ||
+            _enemy.IsDead ||
+            Time.time < _nextFloorTrapScanTime)
+        {
+            return;
+        }
+
+        _nextFloorTrapScanTime =
+            Time.time + _floorTrapScanInterval;
+        DetectFloorTrapContacts();
     }
 
     public override bool TryStartAttack()
@@ -178,6 +359,18 @@ public sealed class KingSlimeBehaviour :
             StopMoveAnimation();
             _enemy.StateMachine.ChangeState(
                 _stampState
+            );
+            return true;
+        }
+
+        if (CanStartCharge())
+        {
+            _nextChargeTime =
+                Time.time + _chargeCooldown;
+            StopMoveAnimation();
+            BeginChargeWindupPresentation();
+            _enemy.StateMachine.ChangeState(
+                _enemy.WindupState
             );
             return true;
         }
@@ -308,6 +501,12 @@ public sealed class KingSlimeBehaviour :
 
     public void LaunchStamp()
     {
+        PlayTransient2D(
+            _stampLaunchSound,
+            _stampLaunchSoundVolume,
+            1f
+        );
+
         Vector3 displacement =
             _stampDestination - Context.Position;
 
@@ -363,6 +562,12 @@ public sealed class KingSlimeBehaviour :
     {
         _stampHorizontalSpeed = 0f;
         HideLandingIndicator();
+
+        PlayTransient2D(
+            _stampImpactSound,
+            _stampImpactSoundVolume,
+            1f
+        );
 
         Vector3 impactPosition =
             Context.Position;
@@ -500,6 +705,220 @@ public sealed class KingSlimeBehaviour :
         }
     }
 
+    public bool CanTakeDamage(
+        int amount,
+        ElementDefinition element,
+        int combo,
+        bool fromTrap,
+        ElementalHitContext elementalContext)
+    {
+        return !_barrierEnabled ||
+            combo >= _minimumDamageCombo;
+    }
+
+    public void OnDamageBlocked(
+        int amount,
+        ElementDefinition element,
+        int combo,
+        bool fromTrap,
+        ElementalHitContext elementalContext)
+    {
+        _barrierBrokenForCurrentCombo = false;
+        SpawnBarrierBlockEffect();
+        PlayBarrierBlockSound();
+        ShowBlockedHint(combo);
+    }
+
+    public void OnDamageAccepted(
+        int amount,
+        ElementDefinition element,
+        int combo,
+        bool fromTrap,
+        ElementalHitContext elementalContext)
+    {
+        if (!_barrierEnabled ||
+            combo < _minimumDamageCombo ||
+            _barrierBrokenForCurrentCombo)
+        {
+            return;
+        }
+
+        _barrierBrokenForCurrentCombo = true;
+        Vector3 effectPosition =
+            transform.position + Vector3.up * 3.5f;
+        KingSlimeBarrierBreakVFX.Spawn(
+            effectPosition,
+            _barrierBlockColor
+        );
+        PlayBarrierBreakSound();
+    }
+
+    public override void DoWindupMovement()
+    {
+        Transform target = Context.GetCurrentTarget();
+        if (target == null)
+        {
+            Context.ApplyGravityOnly();
+            return;
+        }
+
+        Vector3 direction =
+            target.position - Context.Position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= 0.001f)
+        {
+            Context.ApplyGravityOnly();
+            return;
+        }
+
+        direction.Normalize();
+        Context.RotateVisualToward(direction);
+        Vector3 velocity =
+            -direction *
+            Context.WindupRetreatSpeed *
+            Context.MovementSpeedMultiplier +
+            Context.VerticalVelocity;
+        Context.CharacterController.Move(
+            velocity * Time.deltaTime
+        );
+    }
+
+    public override bool StartCharge()
+    {
+        Transform target = Context.GetCurrentTarget();
+        if (target == null)
+        {
+            return false;
+        }
+
+        Vector3 direction =
+            target.position - Context.Position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= 0.001f)
+        {
+            return false;
+        }
+
+        Vector3 verticalVelocity =
+            Context.VerticalVelocity;
+        verticalVelocity.y =
+            Mathf.Min(0f, verticalVelocity.y);
+        Context.VerticalVelocity = verticalVelocity;
+        Context.ChargeDirection = direction.normalized;
+        Context.CurrentChargeSpeed = Context.ChargeSpeed;
+        return true;
+    }
+
+    public override void DoChargeMovement()
+    {
+        Context.RotateVisualToward(
+            Context.ChargeDirection
+        );
+
+        Vector3 velocity =
+            Context.ChargeDirection *
+            Context.CurrentChargeSpeed *
+            Context.MovementSpeedMultiplier +
+            Context.VerticalVelocity;
+        Context.CharacterController.Move(
+            velocity * Time.deltaTime
+        );
+
+        DetectChargeContact();
+    }
+
+    public override void DoRestMovement(float progress)
+    {
+        if (_enemy != null && _enemy.HasHitWall())
+        {
+            Context.CurrentChargeSpeed = 0f;
+            Context.ApplyGravityOnly();
+            return;
+        }
+
+        base.DoRestMovement(progress);
+    }
+
+    public void BeginChargeWindupPresentation()
+    {
+        if (_isChargeWindupPresentationActive)
+        {
+            return;
+        }
+
+        _isChargeWindupPresentationActive = true;
+        PlayTransient2D(
+            _chargeWindupSound,
+            _chargeWindupSoundVolume,
+            1f
+        );
+
+        Transform anchor = ResolveBarrierAnchor();
+        _chargeHopVfxInstance = SpawnAttachedVfx(
+            _chargeHopVfxPrefab,
+            anchor,
+            _chargeHopVfxLocalOffset,
+            _chargeHopVfxScale
+        );
+        _chargeWindupVfxInstance = SpawnAttachedVfx(
+            _chargeWindupVfxPrefab,
+            anchor,
+            _chargeWindupVfxLocalOffset,
+            _chargeWindupVfxScale
+        );
+        _chargeWarningVfxInstance = SpawnAttachedVfx(
+            _chargeWarningVfxPrefab,
+            anchor,
+            _chargeWarningVfxLocalOffset,
+            _chargeWarningVfxScale
+        );
+    }
+
+    public void EndChargeWindupPresentation()
+    {
+        _isChargeWindupPresentationActive = false;
+        DestroyRuntimeVfx(
+            ref _chargeHopVfxInstance
+        );
+        DestroyRuntimeVfx(
+            ref _chargeWindupVfxInstance
+        );
+        DestroyRuntimeVfx(
+            ref _chargeWarningVfxInstance
+        );
+    }
+
+    public void BeginChargePresentation()
+    {
+        PlayTransient2D(
+            _chargeStartSound,
+            _chargeStartSoundVolume,
+            1.04f
+        );
+
+        if (Animator == null)
+        {
+            return;
+        }
+
+        Animator.SetBool(IsMovingHash, false);
+        Animator.SetBool(IsAttackingHash, true);
+        Animator.CrossFadeInFixedTime(
+            ChargeAnimationStateHash,
+            0.08f,
+            0,
+            0f
+        );
+    }
+
+    public void EndChargePresentation()
+    {
+        if (Animator != null)
+        {
+            Animator.SetBool(IsAttackingHash, false);
+        }
+    }
+
     public void FaceStampDestination()
     {
         Vector3 direction =
@@ -550,6 +969,39 @@ public sealed class KingSlimeBehaviour :
             range * range;
     }
 
+    private bool CanStartCharge()
+    {
+        if (!_chargeAttackEnabled ||
+            Time.time < _nextChargeTime ||
+            Random.value > _chargeChance)
+        {
+            return false;
+        }
+
+        Transform target = Context.GetCurrentTarget();
+
+        if (target == null)
+        {
+            return false;
+        }
+
+        Vector3 difference =
+            target.position - Context.Position;
+        difference.y = 0f;
+
+        float sqrDistance = difference.sqrMagnitude;
+        float minRange =
+            Mathf.Max(0f, _chargeTriggerMinRange);
+        float maxRange =
+            Mathf.Max(
+                minRange,
+                _chargeTriggerMaxRange
+            );
+
+        return sqrDistance >= minRange * minRange &&
+            sqrDistance <= maxRange * maxRange;
+    }
+
     private void LockStampDestination(
         Transform target)
     {
@@ -587,10 +1039,15 @@ public sealed class KingSlimeBehaviour :
             return Context.Position;
         }
 
-        DecoyController decoy =
+        Component targetBody =
             target.GetComponentInParent<DecoyController>();
+        if (targetBody == null)
+        {
+            targetBody =
+                target.GetComponentInParent<PlayerMovement>();
+        }
 
-        if (decoy == null)
+        if (targetBody == null)
         {
             return target.position;
         }
@@ -611,18 +1068,23 @@ public sealed class KingSlimeBehaviour :
             GetWorldHorizontalRadius(
                 Context.CharacterController
             );
-        Collider decoyCollider =
-            decoy.GetComponent<Collider>();
-        float decoyRadius =
-            decoyCollider != null
+        Collider targetCollider =
+            targetBody.GetComponent<Collider>();
+        if (targetCollider == null)
+        {
+            targetCollider =
+                targetBody.GetComponentInChildren<Collider>();
+        }
+        float targetRadius =
+            targetCollider != null
                 ? Mathf.Max(
-                    decoyCollider.bounds.extents.x,
-                    decoyCollider.bounds.extents.z
+                    targetCollider.bounds.extents.x,
+                    targetCollider.bounds.extents.z
                 )
                 : 0f;
         float separation =
             kingRadius +
-            decoyRadius +
+            targetRadius +
             _stampDecoyClearance;
 
         return target.position -
@@ -695,7 +1157,432 @@ public sealed class KingSlimeBehaviour :
                 _landingIndicatorLineWidth,
                 _landingIndicatorPulsePeriod,
                 _landingIndicatorColor
+        );
+    }
+
+    private void SpawnBarrierBlockEffect()
+    {
+        Transform effectPoint =
+            _barrierBlockEffectPoint != null
+                ? _barrierBlockEffectPoint
+                : ResolveBarrierAnchor();
+
+        Vector3 effectPosition = _barrierBlockEffectPoint != null
+            ? effectPoint.position
+            : transform.position + Vector3.up * 3.5f;
+
+        KingSlimeBarrierBlockVFX.Spawn(
+            effectPosition,
+            _barrierBlockColor,
+            _barrierBlockDuration
+        );
+
+        if (_barrierBlockEffectPrefab == null)
+        {
+            return;
+        }
+
+        GameObject effect = Instantiate(
+            _barrierBlockEffectPrefab,
+            effectPosition,
+            effectPoint.rotation
+        );
+
+        ParticleSystem particle =
+            effect.GetComponentInChildren<ParticleSystem>();
+        float lifetime =
+            particle != null
+                ? particle.main.duration +
+                    particle.main.startLifetime.constantMax
+                : 2f;
+
+        Destroy(effect, lifetime);
+    }
+
+    private void PlayBarrierBlockSound()
+    {
+        PlayTransient2D(
+            _barrierBlockSound,
+            _barrierBlockSoundVolume,
+            1f
+        );
+    }
+
+    private void PlayBarrierBreakSound()
+    {
+        PlayTransient2D(
+            _barrierBreakSound,
+            _barrierBreakSoundVolume,
+            1.05f
+        );
+
+        if (_barrierBlockSound != null &&
+            _barrierBlockSound != _barrierBreakSound)
+        {
+            PlayTransient2D(
+                _barrierBlockSound,
+                _barrierBreakSoundVolume * 0.55f,
+                1.55f
             );
+        }
+    }
+
+    private static void PlayTransient2D(
+        AudioClip clip,
+        float volume,
+        float pitch)
+    {
+        if (clip == null || volume <= 0f)
+        {
+            return;
+        }
+
+        GameObject audioObject = new GameObject(
+            "KingSlimeOneShotSFX"
+        );
+        AudioSource source =
+            audioObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.pitch = pitch;
+        source.PlayOneShot(
+            clip,
+            Mathf.Clamp(volume, 0f, 2f)
+        );
+
+        float lifetime =
+            clip.length /
+            Mathf.Max(0.1f, Mathf.Abs(pitch)) +
+            0.2f;
+        Object.Destroy(audioObject, lifetime);
+    }
+
+    private static GameObject SpawnAttachedVfx(
+        GameObject prefab,
+        Transform parent,
+        Vector3 localOffset,
+        float scale)
+    {
+        if (prefab == null || parent == null)
+        {
+            return null;
+        }
+
+        GameObject instance = Instantiate(
+            prefab,
+            parent,
+            false
+        );
+        instance.transform.localPosition = localOffset;
+        instance.transform.localScale *=
+            Mathf.Max(0.01f, scale);
+        return instance;
+    }
+
+    private static void DestroyRuntimeVfx(
+        ref GameObject instance)
+    {
+        if (instance != null)
+        {
+            Destroy(instance);
+            instance = null;
+        }
+    }
+
+    private void DetectChargeContact()
+    {
+        if (_enemy == null ||
+            _enemy.HasHitWall() ||
+            Context.CharacterController == null)
+        {
+            return;
+        }
+
+        CharacterController controller =
+            Context.CharacterController;
+        Bounds bounds = controller.bounds;
+        float baseRadius = Mathf.Max(
+            bounds.extents.x,
+            bounds.extents.z
+        );
+        float radius = Mathf.Max(
+            0.1f,
+            baseRadius * _chargeDamageRadiusScale +
+            _chargeDamagePadding
+        );
+        float segmentHalfHeight = Mathf.Max(
+            0f,
+            bounds.extents.y - radius
+        );
+        Vector3 bottom =
+            bounds.center -
+            Vector3.up * segmentHalfHeight;
+        Vector3 top =
+            bounds.center +
+            Vector3.up * segmentHalfHeight;
+
+        int hitCount = Physics.OverlapCapsuleNonAlloc(
+            bottom,
+            top,
+            radius,
+            _chargeHitColliders,
+            _chargeDamageLayers,
+            QueryTriggerInteraction.Collide
+        );
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider hit = _chargeHitColliders[i];
+            _chargeHitColliders[i] = null;
+            if (_enemy.TryApplyChargeDamage(hit))
+            {
+                return;
+            }
+        }
+    }
+
+    private void DetectFloorTrapContacts()
+    {
+        if (Context == null ||
+            Context.CharacterController == null)
+        {
+            return;
+        }
+
+        float radius = Mathf.Max(
+            0.1f,
+            _floorTrapSensorRadius
+        );
+        float height = Mathf.Max(
+            0.1f,
+            _floorTrapSensorHeight
+        );
+        Vector3 center =
+            Context.Position +
+            Vector3.up * (height * 0.5f);
+        Vector3 halfExtents = new Vector3(
+            radius,
+            height * 0.5f,
+            radius
+        );
+
+        int hitCount = Physics.OverlapBoxNonAlloc(
+            center,
+            halfExtents,
+            _floorTrapColliders,
+            Quaternion.identity,
+            _floorTrapSensorLayers,
+            QueryTriggerInteraction.Collide
+        );
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider hit = _floorTrapColliders[i];
+            _floorTrapColliders[i] = null;
+            if (hit == null)
+            {
+                continue;
+            }
+
+            TrapInstance trap =
+                hit.GetComponentInParent<TrapInstance>();
+            if (trap == null ||
+                trap.Surface !=
+                    TrapInstance.PlacementSurface.Floor)
+            {
+                continue;
+            }
+
+            ITrapArmingTarget trapTarget =
+                hit.GetComponentInParent<ITrapArmingTarget>();
+            if (trapTarget == null)
+            {
+                trapTarget =
+                    trap.GetComponentInChildren<
+                        ITrapArmingTarget
+                    >();
+            }
+
+            trapTarget?.ForceActivateForOverlappingEnemy(
+                Context.CharacterController
+            );
+        }
+    }
+
+    private void CreateBossBattleArea()
+    {
+        if (!_bossIntroductionEnabled ||
+            _enemy == null ||
+            _runtimeBattleArea != null)
+        {
+            return;
+        }
+
+        Bounds areaBounds = ResolveBattleAreaBounds();
+        _runtimeBattleArea = new GameObject(
+            $"{name}_BossBattleArea"
+        );
+        BoxCollider areaCollider =
+            _runtimeBattleArea.AddComponent<BoxCollider>();
+        areaCollider.isTrigger = true;
+
+        KingSlimeBossBattleTrigger trigger =
+            _runtimeBattleArea.AddComponent<
+                KingSlimeBossBattleTrigger
+            >();
+        trigger.Configure(
+            _enemy,
+            _bossBgm,
+            _bossTitleFont,
+            areaBounds
+        );
+    }
+
+    private Bounds ResolveBattleAreaBounds()
+    {
+        CameraFixedAreaTrigger[] fixedAreas =
+            FindObjectsByType<CameraFixedAreaTrigger>(
+                FindObjectsSortMode.None
+            );
+        foreach (CameraFixedAreaTrigger fixedArea in fixedAreas)
+        {
+            Bounds bounds = fixedArea.AreaBounds;
+            if (transform.position.x >= bounds.min.x &&
+                transform.position.x <= bounds.max.x &&
+                transform.position.z >= bounds.min.z &&
+                transform.position.z <= bounds.max.z)
+            {
+                fixedArea.SetCameraControlEnabled(false);
+                if (_battleAreaOverride != null)
+                {
+                    return _battleAreaOverride.bounds;
+                }
+
+                bounds.center = new Vector3(
+                    bounds.center.x,
+                    transform.position.y + 2f,
+                    bounds.center.z
+                );
+                bounds.size = new Vector3(
+                    bounds.size.x,
+                    Mathf.Max(6f, bounds.size.y),
+                    bounds.size.z
+                );
+                return bounds;
+            }
+        }
+
+        if (_battleAreaOverride != null)
+        {
+            return _battleAreaOverride.bounds;
+        }
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            transform.position + Vector3.up * 12f,
+            Vector3.down,
+            40f,
+            _battleAreaGroundLayers,
+            QueryTriggerInteraction.Ignore
+        );
+        System.Array.Sort(
+            hits,
+            (left, right) =>
+                left.distance.CompareTo(right.distance)
+        );
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            Bounds bounds = hit.collider.bounds;
+            Renderer floorRenderer =
+                hit.collider.GetComponentInChildren<Renderer>();
+            if (floorRenderer == null)
+            {
+                floorRenderer =
+                    hit.collider.GetComponentInParent<Renderer>();
+            }
+            if (floorRenderer != null)
+            {
+                bounds.Encapsulate(floorRenderer.bounds);
+            }
+
+            if (bounds.size.x >= 12f &&
+                bounds.size.z >= 12f)
+            {
+                bounds.center = new Vector3(
+                    bounds.center.x,
+                    transform.position.y + 2f,
+                    bounds.center.z
+                );
+                bounds.size = new Vector3(
+                    bounds.size.x,
+                    Mathf.Max(6f, bounds.size.y),
+                    bounds.size.z
+                );
+                return bounds;
+            }
+        }
+
+        Vector3 fallbackSize = new Vector3(
+            Mathf.Max(12f, _fallbackBattleAreaSize.x),
+            Mathf.Max(4f, _fallbackBattleAreaSize.y),
+            Mathf.Max(12f, _fallbackBattleAreaSize.z)
+        );
+        return new Bounds(
+            transform.position + Vector3.up * 2f,
+            fallbackSize
+        );
+    }
+
+    private Transform ResolveBarrierAnchor()
+    {
+        if (_enemy != null)
+        {
+            return _enemy.VisualRoot;
+        }
+
+        return transform;
+    }
+
+    private void ShowBlockedHint(int combo)
+    {
+        if (Time.unscaledTime < _nextBlockedHintTime ||
+            MessageManager.Instance == null)
+        {
+            return;
+        }
+
+        _nextBlockedHintTime =
+            Time.unscaledTime + _blockedHintCooldown;
+
+        string text;
+        if (_blockedHintStage == 0)
+        {
+            text =
+                "今の一撃、バリアに弾かれた！ コンボをつないで！";
+        }
+        else if (combo < _minimumDamageCombo)
+        {
+            text =
+                $"{_minimumDamageCombo}コンボ以上なら、バリアを抜けられるはず！";
+        }
+        else
+        {
+            text =
+                "今の手応えなら届く。次もコンボを切らさないで！";
+        }
+
+        _blockedHintStage++;
+        MessageManager.Instance.ShowImmediateHint(
+            "IHone",
+            text,
+            _ihoneHintImage,
+            _blockedHintDisplayDuration
+        );
     }
 
     private void HideLandingIndicator()
@@ -714,6 +1601,19 @@ public sealed class KingSlimeBehaviour :
         if (target == null ||
             Context.CharacterController == null)
         {
+            return;
+        }
+
+        Transform player =
+            _enemy != null
+                ? _enemy.PlayerTransform
+                : null;
+        if (player != null &&
+            (target == player ||
+                target.IsChildOf(player) ||
+                player.IsChildOf(target)))
+        {
+            IgnorePlayerBodyCollisions(player);
             return;
         }
 
@@ -793,19 +1693,93 @@ public sealed class KingSlimeBehaviour :
         _stampCollisionSource = null;
     }
 
+    private void IgnorePlayerBodyCollisions(
+        Transform player)
+    {
+        if (player == null ||
+            Context.CharacterController == null ||
+            _ignoredPlayerBodyColliders.Count > 0)
+        {
+            return;
+        }
+
+        _playerCollisionSource =
+            Context.CharacterController;
+        player.GetComponentsInChildren(
+            true,
+            _ignoredPlayerBodyColliders
+        );
+
+        for (int i =
+                _ignoredPlayerBodyColliders.Count - 1;
+            i >= 0;
+            i--)
+        {
+            Collider playerCollider =
+                _ignoredPlayerBodyColliders[i];
+            if (playerCollider == null ||
+                playerCollider.isTrigger ||
+                playerCollider == _playerCollisionSource)
+            {
+                _ignoredPlayerBodyColliders.RemoveAt(i);
+                continue;
+            }
+
+            Physics.IgnoreCollision(
+                _playerCollisionSource,
+                playerCollider,
+                true
+            );
+        }
+    }
+
+    private void RestorePlayerBodyCollisions()
+    {
+        if (_playerCollisionSource != null)
+        {
+            for (int i = 0;
+                i < _ignoredPlayerBodyColliders.Count;
+                i++)
+            {
+                Collider playerCollider =
+                    _ignoredPlayerBodyColliders[i];
+                if (playerCollider != null)
+                {
+                    Physics.IgnoreCollision(
+                        _playerCollisionSource,
+                        playerCollider,
+                        false
+                    );
+                }
+            }
+        }
+
+        _ignoredPlayerBodyColliders.Clear();
+        _playerCollisionSource = null;
+    }
+
     private void OnDisable()
     {
         HideLandingIndicator();
+        EndChargeWindupPresentation();
     }
 
     private void OnDestroy()
     {
         RestoreStampTargetCollisions();
+        RestorePlayerBodyCollisions();
+        EndChargeWindupPresentation();
 
         if (_landingIndicator != null)
         {
             _landingIndicator.Dispose();
             _landingIndicator = null;
+        }
+
+        if (_runtimeBattleArea != null)
+        {
+            Destroy(_runtimeBattleArea);
+            _runtimeBattleArea = null;
         }
     }
 

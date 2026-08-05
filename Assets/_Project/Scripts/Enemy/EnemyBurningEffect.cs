@@ -76,7 +76,10 @@ public sealed class EnemyBurningEffect : MonoBehaviour
         // 抑制されるのは音（被弾 FeedbackCue）のみで、被弾の白フラッシュ演出は残る。
         _enemy.SuppressNextDamageFeedback();
         // 固定バーストダメージ（弱点倍率を掛けないよう属性を渡さない）。
-        _enemy.TakeDamage(_burstDamage);
+        _enemy.TakeDamage(
+            _burstDamage,
+            ignoreDamageGate: true
+        );
 
         if (_enemy == null || _enemy.IsDead)
         {
@@ -100,7 +103,10 @@ public sealed class EnemyBurningEffect : MonoBehaviour
 
             // 汎用の被弾音を抑制し、毎秒の炎音がかき消されないようにする（被弾フラッシュは残る）。
             _enemy.SuppressNextDamageFeedback();
-            _enemy.TakeDamage(_dotPerTick);
+            _enemy.TakeDamage(
+                _dotPerTick,
+                ignoreDamageGate: true
+            );
 
             // 燃焼中の毎秒の炎音（ワンショット）。DoT のパルスと同期して鳴る。
             FeedbackPlayer.Play(_burnTickFeedback, transform.position);

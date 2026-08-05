@@ -120,13 +120,18 @@ public class BombTrap : MonoBehaviour, ITrapArmingTarget
         {
             enemy.SuppressNextDamageFeedback();
         }
-        _trapInstance?.DealDamage(enemy, _damage, combo);
+        bool damageApplied = _trapInstance != null &&
+            _trapInstance.DealDamage(enemy, _damage, combo);
+        if (!damageApplied && _triggerFeedback != null)
+        {
+            enemy.ConsumeSuppressNextDamageFeedback();
+        }
 
-        if (_triggerFeedback != null)
+        if (damageApplied && _triggerFeedback != null)
         {
             FeedbackPlayer.Play(_triggerFeedback, transform.position, transform.forward, combo);
         }
-        else if (_explosionEffect != null)
+        else if (damageApplied && _explosionEffect != null)
         {
             ParticleSystem effect = Instantiate(
                 _explosionEffect,

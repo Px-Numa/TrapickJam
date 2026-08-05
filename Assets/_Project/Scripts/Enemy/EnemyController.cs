@@ -75,6 +75,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected Transform _playerTransform;
     private ComboTracker _comboTracker;
     private EnemyElementStatus _elementStatus;
+    private IEnemyDamageGate _damageGate;
+    private bool _combatEnabled = true;
 
     // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
     // 敵プレハブごとに参照を持たせるとドリフトするため、静的にキャッシュして単一情報源とする。
@@ -245,7 +247,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         Patrol = GetComponent<EnemyPatrol>();
 
-        if (Patrol != null)
+        if (Patrol != null && Patrol.isActiveAndEnabled)
         {
             Patrol.Initialize(this);
             PatrolState =
@@ -276,6 +278,9 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
         _comboTracker =
             GetComponent<ComboTracker>();
+
+        _damageGate =
+            GetComponent<IEnemyDamageGate>();
 
         // 属性状態の付与・反応判定を行うコンポーネント（任意）。Update 等のホットパスで取得しないようキャッシュする。
         _elementStatus =
@@ -338,6 +343,12 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     {
         UpdateGravity();
 
+        if (!_combatEnabled)
+        {
+            ApplyGravityOnly();
+            return;
+        }
+
         // インベントリ表示中などゲームプレイがロックされている間は、思考・行動を停止して重力のみ適用する。
         if (GameplayLock.IsLocked)
         {
@@ -346,6 +357,16 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         StateMachine.Tick();
+    }
+
+    public void SetCombatEnabled(bool enabled)
+    {
+        _combatEnabled = enabled;
+        if (!enabled)
+        {
+            StopMovement();
+            Behaviour?.StopMoveAnimation();
+        }
     }
 
     private void UpdateGravity()
@@ -373,16 +394,46 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // fromTrap はプレイヤーが設置したトラップ由来のダメージかどうか。true のとき生存していれば
     // OnTrapDamaged を発火する（被弾残像など「トラップを踏んだとき限定」の演出用）。
     // スパイクなどトラップ以外のダメージ源は既定の false を使う。
-    public void TakeDamage(
+    // ignoreDamageGate は炎上・感電など、成立済みの属性反応が生む二次ダメージ専用。
+    public bool TakeDamage(
         int amount,
         ElementDefinition element = null,
         int combo = 0,
         bool fromTrap = false,
-        ElementalHitContext elementalContext = null)
+        ElementalHitContext elementalContext = null,
+        bool ignoreDamageGate = false)
     {
         if (_isDead || amount <= 0)
         {
-            return;
+            return false;
+        }
+
+        if (!ignoreDamageGate &&
+            _damageGate != null &&
+            !_damageGate.CanTakeDamage(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext))
+        {
+            _damageGate.OnDamageBlocked(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext);
+            return false;
+        }
+
+        if (!ignoreDamageGate)
+        {
+            _damageGate?.OnDamageAccepted(
+                amount,
+                element,
+                combo,
+                fromTrap,
+                elementalContext);
         }
 
         float comboMultiplier = GetComboMultiplier(combo);
@@ -417,7 +468,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         if (_currentHp <= 0)
         {
             Die();
-            return;
+            return true;
         }
 
         // 死亡時は GameObject が破棄されるため、生存している場合のみ被弾アニメーションを再生する。
@@ -429,6 +480,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         {
             OnTrapDamaged?.Invoke();
         }
+
+        return true;
     }
 
     public void ApplyStun(float duration)
@@ -570,6 +623,23 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         );
     }
 
+    public void FaceVisualTowardImmediate(Vector3 direction)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= 0.001f)
+        {
+            return;
+        }
+
+        Transform target = _visualRoot != null
+            ? _visualRoot
+            : transform;
+        target.rotation = Quaternion.LookRotation(
+            direction.normalized,
+            Vector3.up
+        );
+    }
+
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
         RigidbodyPushUtil.Push(hit, _rigidbodyPushPower);
@@ -582,13 +652,44 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // 床・天井（法線がほぼ上下）は無視し、壁状の衝突のみを対象とする。
         if (Mathf.Abs(hit.normal.y) >= 0.5f) return;
 
-        // 同一の突進中に複数回ヒット処理が走ってデコイHPが一気に削れるのを防ぐため、
-        // この突進で最初の壁状衝突のときだけ処理する（_chargeHitWall は Rest 遷移時にリセットされる）。
-        if (_chargeHitWall) return;
-        _chargeHitWall = true;
+        if (TryApplyChargeDamage(hit.collider))
+        {
+            return;
+        }
 
-        IChargeDamageable damageable = hit.collider.GetComponentInParent<IChargeDamageable>();
-        damageable?.OnChargeHit();
+        _chargeHitWall = true;
+    }
+
+    public bool TryApplyChargeDamage(Component target)
+    {
+        if (_chargeHitWall || target == null)
+        {
+            return false;
+        }
+
+        Transform targetTransform = target.transform;
+        if (targetTransform == transform ||
+            targetTransform.IsChildOf(transform))
+        {
+            return false;
+        }
+
+        IChargeDamageable damageable =
+            target.GetComponentInParent<IChargeDamageable>();
+        if (damageable == null)
+        {
+            damageable =
+                target.GetComponentInChildren<IChargeDamageable>();
+        }
+
+        if (damageable == null)
+        {
+            return false;
+        }
+
+        _chargeHitWall = true;
+        damageable.OnChargeHit();
+        return true;
     }
 
     private void OnDrawGizmosSelected()
