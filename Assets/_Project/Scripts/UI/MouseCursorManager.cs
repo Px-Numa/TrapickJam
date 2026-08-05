@@ -68,6 +68,11 @@ public class MouseCursorManager : MonoBehaviour
             return;
         }
 
+        if (_settings.UseSoftwareCursor)
+        {
+            Cursor.visible = false;
+        }
+
         if (_settings.CycleKey != KeyCode.None && Input.GetKeyDown(_settings.CycleKey))
         {
             SelectNextCursor();
@@ -191,8 +196,7 @@ public class MouseCursorManager : MonoBehaviour
             size = new Vector2(texture.width, texture.height);
         }
 
-        Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
-        Cursor.visible = false;
+        HideSystemCursor();
 
         _softwareCursorImage.texture = texture;
         _softwareCursorImage.uvRect = new Rect(0f, 0f, 1f, 1f);
@@ -274,6 +278,24 @@ public class MouseCursorManager : MonoBehaviour
         {
             _softwareCursorRect.gameObject.SetActive(visible);
         }
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus
+            && _currentIndex >= 0
+            && _settings != null
+            && _settings.UseCustomCursor
+            && _settings.UseSoftwareCursor)
+        {
+            HideSystemCursor();
+        }
+    }
+
+    private static void HideSystemCursor()
+    {
+        Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+        Cursor.visible = false;
     }
 
     private static Vector2 ClampHotSpot(Vector2 hotSpot)
