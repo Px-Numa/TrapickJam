@@ -12,6 +12,7 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
     [SerializeField] private Vector2 _slotSize = new Vector2(108f, 108f);
     [SerializeField, Min(0f)] private float _gap = 28f;
     [SerializeField, Range(0f, 1f)] private float _unavailableAlpha = 0.28f;
+    [SerializeField] private TMP_FontAsset _font;
 
     private DecoySpawner _spawner;
     private CanvasGroup _iconCanvasGroup;
@@ -115,6 +116,7 @@ public sealed class DecoyHUDDisplay : MonoBehaviour
         _iconImage.raycastTarget = false;
 
         TextMeshProUGUI keyText = CreateText("Key", slot.transform, "Q", 24f);
+        keyText.font = _font;
         RectTransform keyRect = keyText.rectTransform;
         keyRect.anchorMin = new Vector2(0f, 0f);
         keyRect.anchorMax = new Vector2(0f, 0f);
