@@ -84,6 +84,12 @@ MonoBehaviour:
     _pulseNearComplete: 1
     _pulseThreshold: 0.85
     _pulseScale: 0.1
+  _attractionRadius: 16
+  _releaseRadiusMargin: 2
+  _lostSightGraceTime: 0.75
+  _obstacleLayerMask:
+    serializedVersion: 2
+    m_Bits: 8
   _lifetime: 8
   _lifetimePenaltyPerHit: 0.6
   _invincibleDuration: 1

@@ -32,6 +32,16 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
     // OnEnable で登録し、OnDisable で解除することで常に「生存中」のものだけが残る。
     private static readonly List<DecoyController> ActiveDecoys = new List<DecoyController>();
 
+    [Header("Enemy Attraction")]
+    [SerializeField, Min(0f), Tooltip("敵がこのデコイを新しく感知できる水平半径")]
+    private float _attractionRadius = 16f;
+    [SerializeField, Min(0f), Tooltip("感知後に追跡を解除しにくくするため、感知半径へ加える距離")]
+    private float _releaseRadiusMargin = 2f;
+    [SerializeField, Min(0f), Tooltip("壁で見失ってからデコイ追跡を解除するまでの秒数")]
+    private float _lostSightGraceTime = 0.75f;
+    [SerializeField, Tooltip("敵とデコイの間を遮るレイヤー")]
+    private LayerMask _obstacleLayerMask = 1 << 3;
+
     [Header("耐久")]
     // 寿命（秒）。被弾の有無に関わらず、この時間が経過したら必ず消滅する。
     [SerializeField, Min(0.1f)] private float _lifetime = 8.0f;
@@ -61,6 +71,11 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
     private Coroutine _invincibleCoroutine;
     // 点滅間隔の WaitForSeconds キャッシュ（毎回 new しない）。
     private WaitForSeconds _blinkWait;
+    private Collider _bodyCollider;
+
+    public float AttractionRadius => Mathf.Max(0f, _attractionRadius);
+    public float ReleaseRadius => AttractionRadius + Mathf.Max(0f, _releaseRadiusMargin);
+    public float LostSightGraceTime => Mathf.Max(0f, _lostSightGraceTime);
 
     // 消滅時に発火（スポナー側のクールダウン開始や演出に使う）。
     public event Action OnDied;
@@ -69,6 +84,7 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
     {
         _remainingLifetime = _lifetime;
         _blinkWait = new WaitForSeconds(_blinkInterval);
+        _bodyCollider = GetComponent<Collider>();
 
         // 点滅対象の Renderer をキャッシュする。ビジュアルはネストされたモデルプレハブ内にあるため、
         // 非アクティブ含め配下から全取得しておく（マテリアル構成に依存しない enabled トグル方式）。
@@ -279,15 +295,13 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
     }
 
     /// <summary>
-    /// 指定位置から maxRange 以内にある最寄りの生存デコイを返す。範囲内に無ければ null。
-    /// 敵（EnemyController）が「検知範囲内にデコイがあればそれを優先標的にする」ために使う。
+    /// 指定位置から各デコイ固有の感知半径内にあり、遮蔽物越しでない最寄りのデコイを返す。
     /// </summary>
     /// <param name="position">探索の中心（敵の位置を想定）</param>
-    /// <param name="maxRange">探索半径（敵の検知範囲を想定）。水平距離で判定する。</param>
-    public static DecoyController GetNearestActive(Vector3 position, float maxRange)
+    public static DecoyController GetNearestDetectable(Vector3 position)
     {
         DecoyController nearest = null;
-        float nearestDistanceSqr = maxRange * maxRange;
+        float nearestDistanceSqr = float.PositiveInfinity;
 
         // 毎フレーム敵ごとに呼ばれるホットパスのため、LINQ を使わず for で回す。
         for (int i = 0; i < ActiveDecoys.Count; i++)
@@ -304,7 +318,10 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
             toDecoy.y = 0f;
             float distanceSqr = toDecoy.sqrMagnitude;
 
-            if (distanceSqr <= nearestDistanceSqr)
+            float attractionRadius = decoy.AttractionRadius;
+            if (distanceSqr <= attractionRadius * attractionRadius
+                && distanceSqr <= nearestDistanceSqr
+                && decoy.HasLineOfSightFrom(position))
             {
                 nearestDistanceSqr = distanceSqr;
                 nearest = decoy;
@@ -312,5 +329,35 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
         }
 
         return nearest;
+    }
+
+    public bool IsWithinReleaseRange(Vector3 position)
+    {
+        Vector3 toDecoy = transform.position - position;
+        toDecoy.y = 0f;
+        float releaseRadius = ReleaseRadius;
+        return toDecoy.sqrMagnitude <= releaseRadius * releaseRadius;
+    }
+
+    public bool HasLineOfSightFrom(Vector3 observerPosition)
+    {
+        Vector3 targetPosition = _bodyCollider != null
+            ? _bodyCollider.bounds.center
+            : transform.position + Vector3.up;
+
+        return !Physics.Linecast(
+            observerPosition,
+            targetPosition,
+            _obstacleLayerMask,
+            QueryTriggerInteraction.Ignore);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(0.1f, 0.85f, 1f, 0.9f);
+        Gizmos.DrawWireSphere(transform.position, AttractionRadius);
+
+        Gizmos.color = new Color(1f, 0.75f, 0.1f, 0.8f);
+        Gizmos.DrawWireSphere(transform.position, ReleaseRadius);
     }
 }
