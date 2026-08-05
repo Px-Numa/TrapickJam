@@ -74,11 +74,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Normal_A:
-        m_Texture: {fileID: 2800000, guid: d4aa83b4e871bab4bbff5462ad774612, type: 3}
+        m_Texture: {fileID: 2800000, guid: 5917553cfd76f634999427adf0f4736b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Normal_B:
-        m_Texture: {fileID: 2800000, guid: e1fd0cd1a66414c43a5349e2c9435f7d, type: 3}
+        m_Texture: {fileID: 2800000, guid: eca35d82dbd9be247b8edf282928df13, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
@@ -98,7 +98,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _WaterFloor:
-        m_Texture: {fileID: 2800000, guid: fbf18abbe6daf6e499dd9076f6eb76ed, type: 3}
+        m_Texture: {fileID: 2800000, guid: 886c78d8015f71f4cada4572ff2fd3bb, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -121,6 +121,7 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
+    - _CausticsEmission: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
@@ -149,12 +150,13 @@ Material:
     - _WarpStrength: 0.06
     - _WaterTextureStrength: 1
     - _WaveSpeed: 2
-    - _WaveWidth: 0.1
+    - _WaveWidth: 0.3
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _CausticsColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _Scroll_A: {r: 0.05, g: 0, b: 0, a: 0}
