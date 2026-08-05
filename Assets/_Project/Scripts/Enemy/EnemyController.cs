@@ -112,6 +112,11 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     protected float _currentChargeSpeed;  // 突進中の現在速度（ブレーキ時に0へ向けて減衰させる）
     private bool _chargeHitWall;        // 突進中に壁へ衝突したことを示すフラグ
     private IEnemyMovement _currentMovement; // Launched 状態で使用する移動処理オブジェクト
+    // 外部移動で発生した落下だけを追跡する。通常の索敵ジャンプやボス固有ジャンプは対象外。
+    private bool _isFallDamageArmed;
+    private bool _hasLeftGroundForFallDamage;
+    private bool _fallDamageFromTrap;
+    private float _fallPeakFeetY;
     private DecoyController _trackedDecoy;
     private DecoyController _evaluatedDecoy;
     private float _lastDecoyVisibleTime = float.NegativeInfinity;
@@ -128,6 +133,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // 重力定数の単一情報源としてここで public 公開する（マジックナンバーの二重定義を避ける）。
     public const float Gravity = -20.0f;
     private const float GroundedGravity = -1.0f;
+    private const float MinimumFallDamageHeight = 3f;
+    // 現在のスプリング（初速20・角度80度）が平地から到達する最高点を基準にする。
+    private const float FallDamageReferenceHeight = 9.7f;
+    private const int FallDamageAtReferenceHeight = 50;
 
 
     public SlimeAttackState SlimeAttackState { get; private set; }
@@ -372,6 +381,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     public void InitializeHealth(int maxHp)
     {
+        CancelPendingFallDamage();
         _maxHp = Mathf.Max(1, maxHp);
         _currentHp = _maxHp;
         _isDead = false;
@@ -429,6 +439,11 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         }
 
         StateMachine.Tick();
+    }
+
+    private void LateUpdate()
+    {
+        ResolveFallDamageLanding();
     }
 
     public void SetCombatEnabled(bool enabled)
@@ -814,6 +829,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     // （同パターンの既存実装: TutorialController.TeleportPlayer）
     public void WarpTo(Vector3 destination)
     {
+        // トラップ中央への引き寄せ・チュートリアルのテレポートを落下として数えない。
+        // この直後に再発射する罠は BeginExternalMovement で新しい落下計測を開始する。
+        CancelPendingFallDamage();
+
         _characterController.enabled = false;
         transform.position = destination;
         _characterController.enabled = true;
@@ -824,10 +843,15 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     }
 
     public void BeginExternalMovement(
-    IEnemyMovement movement,
-    float minAirTime = 0f)
+        IEnemyMovement movement,
+        float minAirTime = 0f,
+        bool fallDamageFromTrap = true)
     {
         _currentMovement = movement;
+
+        // 飛行中に別の吹っ飛ばしを受けた場合、直前の落下は新しい罠が受け止めた扱いにする。
+        // そのため現在位置から新しい飛行として最高点を測り直す。
+        ArmFallDamage(fallDamageFromTrap);
 
         _currentMovement.OnBegin(
             ref _verticalVelocity
@@ -941,6 +965,94 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         );
     }
 
+    private void ArmFallDamage(bool fromTrap)
+    {
+        _isFallDamageArmed = true;
+        _hasLeftGroundForFallDamage = false;
+        _fallDamageFromTrap = fromTrap;
+        _fallPeakFeetY = GetFeetY();
+    }
+
+    private void ResolveFallDamageLanding()
+    {
+        if (!_isFallDamageArmed ||
+            _characterController == null ||
+            !_characterController.enabled ||
+            _isDead)
+        {
+            return;
+        }
+
+        float feetY = GetFeetY();
+        _fallPeakFeetY = Mathf.Max(_fallPeakFeetY, feetY);
+
+        // 発射フレームは CharacterController.isGrounded が発射前の値を返すことがある。
+        // 上向き速度も離地扱いにすることで、そのフレームに誤って着地判定しない。
+        if (!_hasLeftGroundForFallDamage)
+        {
+            if (!_characterController.isGrounded || _verticalVelocity.y > 0f)
+            {
+                _hasLeftGroundForFallDamage = true;
+            }
+            else if (StateMachine == null || StateMachine.CurrentState != LaunchedState)
+            {
+                // 水平移動だけで離地せずに Launched が終了した場合は、後のジャンプへ持ち越さない。
+                CancelPendingFallDamage();
+            }
+
+            return;
+        }
+
+        if (!_characterController.isGrounded || _verticalVelocity.y > 0f)
+        {
+            return;
+        }
+
+        float fallHeight = Mathf.Max(0f, _fallPeakFeetY - feetY);
+        bool fromTrap = _fallDamageFromTrap;
+        CancelPendingFallDamage();
+
+        int damage = CalculateFallDamage(fallHeight);
+        if (damage <= 0)
+        {
+            return;
+        }
+
+        int combo = _comboTracker != null ? _comboTracker.CurrentCombo : 0;
+        TakeDamage(damage, null, combo, fromTrap);
+    }
+
+    private int CalculateFallDamage(float fallHeight)
+    {
+        if (fallHeight <= MinimumFallDamageHeight)
+        {
+            return 0;
+        }
+
+        float referenceDamageHeight = Mathf.Max(
+            0.01f,
+            FallDamageReferenceHeight - MinimumFallDamageHeight
+        );
+        float damagingHeight = fallHeight - MinimumFallDamageHeight;
+        float scaledDamage =
+            FallDamageAtReferenceHeight * damagingHeight / referenceDamageHeight;
+
+        return Mathf.Max(1, Mathf.RoundToInt(scaledDamage));
+    }
+
+    private float GetFeetY()
+    {
+        return _characterController.bounds.min.y;
+    }
+
+    private void CancelPendingFallDamage()
+    {
+        _isFallDamageArmed = false;
+        _hasLeftGroundForFallDamage = false;
+        _fallDamageFromTrap = false;
+        _fallPeakFeetY = 0f;
+    }
+
     public void ForceStun(float duration)
     {
         _currentStunDuration = duration;
@@ -972,6 +1084,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         // ワープさせた位置から浮き上がってしまう
         _currentMovement = null;
         _verticalVelocity = Vector3.zero;
+        CancelPendingFallDamage();
 
         ForceStun(duration);
     }
