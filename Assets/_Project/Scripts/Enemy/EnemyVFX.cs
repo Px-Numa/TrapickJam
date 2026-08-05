@@ -90,7 +90,10 @@ public class EnemyVFX : MonoBehaviour
         OverkillSettings settings = OverkillSettings.Resolve();
         float elapsed = 0f;
 
-        while (true)
+        // 猶予が解けたら止める。通常は死亡＝敵の破棄で終わるが、
+        // InitializeHealth() による使い回しなど猶予だけが解除される経路でも
+        // 赤点滅が残り続けないようにする。
+        while (_enemy != null && _enemy.IsDying)
         {
             // 被弾フラッシュ中は上書きを譲り、終わり次第このループが描画を取り戻す。
             if (_flashCoroutine != null)
@@ -108,6 +111,14 @@ public class EnemyVFX : MonoBehaviour
 
             yield return null;
         }
+
+        // 被弾フラッシュが走っている最中に猶予が解けた場合は、そちらの復元に任せる。
+        if (_flashCoroutine == null)
+        {
+            RestoreOriginal();
+        }
+
+        _deathGraceCoroutine = null;
     }
 
     private void PlayHitFlash()

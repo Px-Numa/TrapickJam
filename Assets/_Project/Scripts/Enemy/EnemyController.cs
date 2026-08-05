@@ -496,6 +496,13 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _overkillDamage = 0;
         _deathGraceTimer = OverkillSettings.Resolve().DeathGraceDuration;
 
+        // 猶予のカウントダウンは Update() で進むため、このコンポーネントが無効なままだと
+        // 敵が猶予状態のまま永久に死ななくなる。
+        // チュートリアルは演出のために EnemyController を止めることがある
+        // （TutorialEnemyPathDriver.Initialize、TutorialController のガイドスライム）ので、
+        // そこへ致死トラップが当たっても必ず死にきれるよう、ここで有効化する。
+        enabled = true;
+
         _comboTracker?.HoldReset(true);
 
         // 吹っ飛ばし系トラップの多くは BeginExternalMovement を呼んでから TakeDamage を呼ぶ
