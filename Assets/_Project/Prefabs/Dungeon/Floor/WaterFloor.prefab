@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 6094240234924819702}
   - component: {fileID: 70595161952834959}
   - component: {fileID: 9015723658912470031}
+  - component: {fileID: 555800062736036819}
   m_Layer: 6
   m_Name: WaterFloor
   m_TagString: Untagged
@@ -369,7 +370,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d35aa8e567c4ad3bd5beec644b8ce01, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterStatusArea
   _waterElement: {fileID: 11400000, guid: c12b8bf52b21e874a88e952f8cb54e84, type: 2}
   _enemyLayers:
@@ -378,3 +379,32 @@ MonoBehaviour:
   _contactHeight: 0.5
   _contactDepth: 0.1
   _refreshInterval: 0.1
+--- !u!114 &555800062736036819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 126323606592576351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 634888b5d3ed48e0b9eb7ee94044130f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterSplashArea
+  _waterSplashPrefab: {fileID: 186206, guid: 6933e03d0b272f54bb5208ae3a2dbffa, type: 3}
+  _actorLayers:
+    serializedVersion: 2
+    m_Bits: 257
+  _contactHeight: 0.5
+  _contactDepth: 0.1
+  _detectionInterval: 0.05
+  _splashInterval: 0.4
+  _minimumMovementDistance: 0.03
+  _spawnOffset: {x: 0, y: 0, z: 0}
+  _rotationOffset: {x: 0, y: 0, z: 0}
+  _effectScale: 2
+  _effectLifetime: 3
+  _splashFeedback: {fileID: 11400000, guid: da5b6be55f4f8d940b2fa8bb7d6d10eb, type: 2}
+  _playerSoundInterval: 0.4
+  _enemySoundInterval: 1
+  _feedbackInterval: 0.15
