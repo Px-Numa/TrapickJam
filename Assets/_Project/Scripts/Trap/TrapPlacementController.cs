@@ -80,7 +80,7 @@ public class TrapPlacementController : MonoBehaviour
     [SerializeField] private string _sensorLayerName = "TrapSensor";
 
     [Header("Pickup")]
-    [SerializeField] private float _pickupDuration = 1.2f;
+    [SerializeField] private float _pickupDuration = 0.4f;
     [SerializeField] private float _pickupDetectionDistance = 1.3f;
     [SerializeField] private Vector3 _pickupDetectionHalfExtents = new Vector3(0.7f, 0.7f, 0.7f);
     [SerializeField] private Material _pickupTargetMaterial;
