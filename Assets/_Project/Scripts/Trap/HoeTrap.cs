@@ -80,6 +80,7 @@ public sealed class HoeTrap : MonoBehaviour, ITrapArmingTarget
 
         _hasTriggered = true;
         _triggerCollider.enabled = false;
+        _trapInstance?.CenterEnemy(enemy);
 
         if (_animator != null)
         {

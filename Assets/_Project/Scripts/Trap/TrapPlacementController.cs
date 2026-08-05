@@ -64,7 +64,7 @@ public class TrapPlacementController : MonoBehaviour
     [Min(0f)] [SerializeField] private float _predictionBlinkPeriod = 2.0f;
     // 明滅時の最小・最大不透明度（0〜1）。半透明オレンジをゆっくり脈動させる。
     // 最小を深めに取り、明滅のコントラストを強くして視認性を上げる。
-    [Range(0f, 1f)] [SerializeField] private float _predictionMinFade = 0.1f;
+    [Range(0f, 1f)] [SerializeField] private float _predictionMinFade = 0.35f;
     [Range(0f, 1f)] [SerializeField] private float _predictionMaxFade = 1.0f;
 
     [Header("Placement")]
