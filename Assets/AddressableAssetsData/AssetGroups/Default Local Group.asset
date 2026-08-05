@@ -14,7 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Default Local Group
   m_GUID: abb10c2f0ec014d44bf61c5d7d615d11
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: a0c2dab5fd452554883dc09867dfadc5
+    m_Address: Assets/_Project/Fonts/DotGothic16-Regular SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ffb66b5f5384dc24d92fb2de8ca4d52f
+    m_Address: Assets/_Project/Fonts/cinecaption226 SDF.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: efb92d43392caff4cbdcb674d2079788, type: 2}
   m_SchemaSet:
