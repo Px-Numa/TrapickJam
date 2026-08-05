@@ -12,8 +12,8 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/UITestScene.unity
     guid: 7495c51c7e7f3804fa1a5deff5b01872
   - enabled: 1
-    path: Assets/_Project/Scenes/TitleTestScene.unity
-    guid: 6d3d33781d7748743962307ea1a21907
+    path: Assets/_Project/Scenes/TitleScene.unity
+    guid: 80b2612b310ed074ebc49a82e1c566b6
   - enabled: 1
     path: Assets/_Project/Scenes/ShindoTestScene.unity
     guid: 511c2fe3c8054804ba65df3364a70f1f

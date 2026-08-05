@@ -232,6 +232,7 @@ public class PlayerHealth : MonoBehaviour, IChargeDamageable
         Debug.Log("プレイヤーが死亡した。タイトルへ戻る。");
 
         OnDied?.Invoke();
+        MessageManager.Instance?.HideAllHints();
 
         // シーン単体再生などで SceneController が存在しない場合は警告のみ出して遷移しない。
         // その場合はロックも取得しない（遷移が起きないため解放機会がなく、ロックが残り続けるのを防ぐ）。
