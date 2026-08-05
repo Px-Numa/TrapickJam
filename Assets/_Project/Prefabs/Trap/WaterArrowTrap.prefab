@@ -77,7 +77,7 @@ MonoBehaviour:
   _category: 1
   _maxStack: 999
   _placementSurface: 0
-  _overview: "\u6C7A\u307E\u3063\u3066\u306A\u3044\u304A"
+  _overview: "\u6575\u3092\u6C34\u6D78\u3057\u306B\u3057\u3061\u3083\u3046\u6C34\u307E\u307F\u308C\u306E\u77E2\u5370\u30C8\u30E9\u30C3\u30D7\u3060\u3088\u3002\n\u96FB\u6C17\u7CFB\u306E\u30C8\u30E9\u30C3\u30D7\u3068\u5408\u308F\u305B\u308B\u3068\u3044\u3044\u304B\u3082\uFF1F"
   _placementDistanceOverride: 0
   _placementFeedback: {fileID: 0}
   _sourcePrefab: {fileID: 3451622607055684007}
