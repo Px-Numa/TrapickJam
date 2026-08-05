@@ -147,6 +147,8 @@ MonoBehaviour:
   _canvas: {fileID: 0}
   _duration: 0.5
   _ease: 7
+  _margin: 30
+  _collectRecursively: 1
 --- !u!114 &9100000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -157,12 +159,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d35b5106a7414fd8a85c1d57a4f09e11, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DecoyHUDDisplay
   _itemBar: {fileID: 4199737386629858829}
   _slotSize: {x: 108, y: 108}
   _gap: 28
   _unavailableAlpha: 0.28
+  _readyPulseScale: 1.12
+  _readyPulseDuration: 0.3
+  _font: {fileID: 11400000, guid: a0c2dab5fd452554883dc09867dfadc5, type: 2}
 --- !u!1 &7205311428835412932
 GameObject:
   m_ObjectHideFlags: 0
