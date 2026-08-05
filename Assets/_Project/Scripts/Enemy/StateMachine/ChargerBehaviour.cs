@@ -235,7 +235,9 @@ public sealed class ChargerBehaviour :
     {
         StopMoveAnimation();
         _context.StateMachine.ChangeState(
-            _context.IdleState
+            _context.IsChaseTargetInRange()
+                ? _context.HopState
+                : _context.IdleState
         );
     }
 

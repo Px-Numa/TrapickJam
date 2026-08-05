@@ -85,6 +85,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   _detectionRange: 12
+  _chaseRangeMultiplier: 1.4
   _windupDuration: 0.7
   _windupRetreatSpeed: 1.7
   _chargeSpeed: 15
@@ -262,6 +263,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77b89c5166ef41e0a1b7db16e4e7a17d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySightSurpriseVFX
+  _contributesToTrackingAlert: 1
   _iconTexture: {fileID: 2800000, guid: fa0a72a428fcd1146845b902106851ab, type: 3}
   _iconShader: {fileID: 4800000, guid: b3d082999b914fe8b66da424f0a1a31c, type: 3}
   _targetCamera: {fileID: 0}
