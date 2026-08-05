@@ -34,14 +34,30 @@ public sealed class MessageRuntimeView : MonoBehaviour
     public event Action HintRetryRequested;
     public event Action HintNextRequested;
 
-    private async void Awake()
+    private void Awake()
     {
-        _msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>("Assets/_Project/Fonts/DotGothic16-Regular SDF.asset").Task;
-        //_msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>("Assets/_Project/Fonts/cinecaption226 SDF.asset").Task;
         BuildUi();
         HideConversation();
         HideHint();
     }
+
+    private async void Start()
+    {
+        _msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>(
+            "Assets/_Project/Fonts/DotGothic16-Regular SDF.asset"
+        ).Task;
+
+        ApplyFontToAllTexts();
+    }
+
+    private void ApplyFontToAllTexts()
+    {
+        foreach (var tmp in GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
+            tmp.font = _msgFont;
+        }
+    }
+
 
     public void ShowConversation(string speaker, string text, int visibleCharacters, Texture characterImage)
     {
