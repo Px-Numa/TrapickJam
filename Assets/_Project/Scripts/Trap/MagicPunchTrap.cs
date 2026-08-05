@@ -119,10 +119,19 @@ public sealed class MagicPunchTrap : MonoBehaviour
             enemy.ComboTracker?.IncrementCombo();
             int combo = enemy.ComboTracker != null ? enemy.ComboTracker.CurrentCombo : 0;
             if (_hitFeedback != null) enemy.SuppressNextDamageFeedback();
-            enemy.TakeDamage(_damage, null, combo, fromTrap: true);
+            bool damageApplied = enemy.TakeDamage(
+                _damage,
+                null,
+                combo,
+                fromTrap: true
+            );
+            if (!damageApplied && _hitFeedback != null)
+            {
+                enemy.ConsumeSuppressNextDamageFeedback();
+            }
             enemy.ReserveStun(_stunDuration);
 
-            if (_hitFeedback != null)
+            if (damageApplied && _hitFeedback != null)
             {
                 FeedbackPlayer.Play(_hitFeedback, enemy.transform.position, forward, combo);
             }

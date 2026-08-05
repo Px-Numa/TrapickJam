@@ -244,7 +244,12 @@ public class CrossbowTrap : MonoBehaviour
         {
             enemy.SuppressNextDamageFeedback();
         }
-        _trapInstance?.DealDamage(enemy, _damage, combo);
+        bool damageApplied = _trapInstance != null &&
+            _trapInstance.DealDamage(enemy, _damage, combo);
+        if (!damageApplied && _hitFeedback != null)
+        {
+            enemy.ConsumeSuppressNextDamageFeedback();
+        }
         enemy.ReserveStun(_stunDuration);
 
         // --- 矢の軌跡（光の線）を発射口→ワープ位置へ表示 ---
@@ -258,7 +263,7 @@ public class CrossbowTrap : MonoBehaviour
         }
 
         // --- ヒット演出（SE・パーティクル・ヒットストップ等。コンボ数で演出が強化される） ---
-        if (_hitFeedback != null)
+        if (damageApplied && _hitFeedback != null)
         {
             FeedbackPlayer.Play(_hitFeedback, warpPosition, forward, combo);
         }

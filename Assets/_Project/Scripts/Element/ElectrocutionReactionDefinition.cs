@@ -74,7 +74,10 @@ public sealed class ElectrocutionReactionDefinition : ReactionDefinition
 
         if (_bonusDamage > 0)
         {
-            target.TakeDamage(_bonusDamage);
+            target.TakeDamage(
+                _bonusDamage,
+                ignoreDamageGate: true
+            );
         }
 
         if (!target.IsDead && _stunDuration > 0f)
