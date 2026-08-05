@@ -18,9 +18,11 @@ public sealed class MiniMapDisplay : MonoBehaviour
     [SerializeField] private string _enemiesRootName = "Enemies";
 
     [Header("Height Map")]
+    [SerializeField] private LayerMask _heightMapLayerMask = (1 << 3) | (1 << 6);
     [SerializeField, Range(32, 256)] private int _heightMapResolution = 96;
     [SerializeField, Range(1, 32)] private int _heightMapRowsPerFrame = 8;
     [SerializeField, Min(0.1f)] private float _heightRayPadding = 8f;
+    [SerializeField, Range(0f, 1f)] private float _heightShadingStrength = 0.72f;
     [SerializeField] private Color _heightLowColor = new(0.50f, 0.58f, 0.56f, 0.76f);
     [SerializeField] private Color _heightHighColor = new(0.16f, 0.30f, 0.32f, 0.96f);
 
@@ -327,6 +329,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
                 if (hasHeight[index])
                 {
                     float t = Mathf.InverseLerp(minHeight, minHeight + heightRange, heights[index]);
+                    t *= _heightShadingStrength;
                     color = Color.Lerp(_heightLowColor, _heightHighColor, t);
                 }
 
@@ -367,6 +370,7 @@ public sealed class MiniMapDisplay : MonoBehaviour
             }
 
             Collider[] colliders = surface.GetComponentsInChildren<Collider>(true);
+            bool addedSurfaceCollider = false;
             foreach (Collider collider in colliders)
             {
                 if (!IsHeightMapCollider(collider))
@@ -374,12 +378,17 @@ public sealed class MiniMapDisplay : MonoBehaviour
                     continue;
                 }
 
-                AddHeightSurfaceBounds(collider.bounds, ref sampleBounds, ref hasBounds);
-
                 if (_heightMapColliders.Add(collider))
                 {
+                    AddHeightSurfaceBounds(collider.bounds, ref sampleBounds, ref hasBounds);
+                    addedSurfaceCollider = true;
                     raycastLayerMask |= 1 << collider.gameObject.layer;
                 }
+            }
+
+            if (addedSurfaceCollider)
+            {
+                continue;
             }
 
             Renderer[] renderers = surface.GetComponentsInChildren<Renderer>(true);
@@ -394,7 +403,22 @@ public sealed class MiniMapDisplay : MonoBehaviour
             }
         }
 
-        return hasBounds;
+        Collider[] sceneColliders = FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (Collider collider in sceneColliders)
+        {
+            if (!IsHeightMapCollider(collider))
+            {
+                continue;
+            }
+
+            if (_heightMapColliders.Add(collider))
+            {
+                AddHeightSurfaceBounds(collider.bounds, ref sampleBounds, ref hasBounds);
+                raycastLayerMask |= 1 << collider.gameObject.layer;
+            }
+        }
+
+        return hasBounds && _heightMapColliders.Count > 0 && raycastLayerMask != 0;
     }
 
     private void AddHeightSurfaceBounds(Bounds bounds, ref Bounds sampleBounds, ref bool hasBounds)
@@ -543,13 +567,35 @@ public sealed class MiniMapDisplay : MonoBehaviour
             return false;
         }
 
+        if (hit.GetComponentInParent<MiniMapStair>() != null)
+        {
+            return false;
+        }
+
         Bounds bounds = hit.bounds;
         return bounds.size.y >= _minimumWallHeight;
     }
 
     private bool IsHeightMapCollider(Collider hit)
     {
-        return IsMapGeometryCollider(hit);
+        if (!IsMapGeometryCollider(hit))
+        {
+            return false;
+        }
+
+        if ((_heightMapLayerMask.value & (1 << hit.gameObject.layer)) == 0)
+        {
+            return false;
+        }
+
+        bool isStairs = hit.GetComponentInParent<MiniMapStair>() != null;
+        if (isStairs)
+        {
+            return hit is MeshCollider;
+        }
+
+        return hit.gameObject.layer == LayerMask.NameToLayer("Ground")
+            || hit.GetComponentInParent<MiniMapHeightSurface>() != null;
     }
 
     private bool IsMapGeometryCollider(Collider hit)
