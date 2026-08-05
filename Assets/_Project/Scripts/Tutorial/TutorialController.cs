@@ -93,8 +93,8 @@ public sealed class TutorialController : MonoBehaviour
     };
     [SerializeField] [TextArea(3, 8)] private string[] _decoyIntroMessages =
     {
-        "次は、スライムの気を引くためのデコイを置いてみよう。",
-        "デコイは一定時間、近くの敵を引きつけてくれるんだ。"
+        "次は、スライムの気を引くための身代わり人形を置いてみよう。",
+        "身代わり人形は一定時間、近くの敵を引きつけてくれるんだ。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _decoyNoticeMessages =
     {
@@ -828,7 +828,7 @@ public sealed class TutorialController : MonoBehaviour
         _decoySpawner.SpawnPositionOverride = GetDecoyGuidePosition;
         ShowDecoyGuideMarker();
         _hintView.SetResetButtonVisible(true);
-        _hintView.Show("デコイ", "光っている場所に近づいて、Qキーでデコイを出してみよう。");
+        _hintView.Show("身代わり人形", "光っている場所に近づいて、Qキーで身代わり人形を出してみよう。");
     }
 
     private void UpdateDecoyStep()
@@ -855,7 +855,7 @@ public sealed class TutorialController : MonoBehaviour
         if (_decoyObserveRemaining <= 0f)
         {
             _decoyObserveComplete = true;
-            _hintView.Show("デコイ", "デコイ誘導OK。次はこの流れでスライムを罠にかける処理へつなげる。");
+            _hintView.Show("身代わり人形", "身代わり人形での誘導OK。次はこの流れでスライムを罠にかける処理へつなげる。");
         }
     }
 
@@ -1242,7 +1242,7 @@ public sealed class TutorialController : MonoBehaviour
             TrapBasicsPhase.OpenInventory => "Eキーでインベントリを開こう。",
             TrapBasicsPhase.MoveTrapsToHotbar => "インベントリ左上のArrow x2 / Bomb x1をスロットへドラッグしよう。",
             TrapBasicsPhase.CloseInventory => "Eキーでインベントリを閉じよう。",
-            TrapBasicsPhase.PlaceComboTraps => "数字キーかマウスホイールで罠を選択。左クリックで設置、右クリック / R / Spaceで回転。失敗したら左クリック長押しで回収できるよ。",
+            TrapBasicsPhase.PlaceComboTraps => "数字キーかマウスホイールで罠を選択。左クリックで設置、マウスフリックで回転。失敗したら左クリック長押しで回収できるよ。",
             TrapBasicsPhase.ComboReadyMessage => "コンボ配置OK！",
             _ => string.Empty
         };
@@ -1415,7 +1415,7 @@ public sealed class TutorialController : MonoBehaviour
                 ShowTrapBasicsMessage(
                     "TutorialDecoyIntro",
                     _decoyIntroMessages,
-                    "次はQキーでデコイを置いて、スライムを誘導してみよう。");
+                    "次はQキーで身代わり人形を置いて、スライムを誘導してみよう。");
                 break;
 
             case TrapBasicsPhase.DecoyIntroMessage:
