@@ -149,7 +149,7 @@ public sealed class KingSlimeBossBattleTrigger : MonoBehaviour
 
         if (_titleHoldDuration > 0f)
         {
-            yield return new WaitForSecondsRealtime(
+            yield return new WaitForSeconds(
                 _titleHoldDuration
             );
         }
@@ -184,7 +184,7 @@ public sealed class KingSlimeBossBattleTrigger : MonoBehaviour
 
         Canvas canvas = _introCanvas.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 1000;
+        canvas.sortingOrder = (int)CanvasLayer.PauseDisplay - 1;
 
         CanvasScaler scaler = _introCanvas.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -396,7 +396,7 @@ public sealed class KingSlimeBossBattleTrigger : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += Time.deltaTime;
             float t = Mathf.SmoothStep(
                 0f,
                 1f,

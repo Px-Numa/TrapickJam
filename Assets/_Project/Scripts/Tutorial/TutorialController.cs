@@ -2283,7 +2283,6 @@ public sealed class TutorialController : MonoBehaviour
         }
 
         _tutorialPlacedTraps.Clear();
-        DestroyTrapsRemainingInTutorialArea();
         DestroyIfPresent(_activeEnemy);
         DestroyIfPresent(_basicPlacedTrap);
         DestroyIfPresent(_singlePlacedTrap);
@@ -2520,22 +2519,6 @@ public sealed class TutorialController : MonoBehaviour
     private static string Check(bool complete)
     {
         return complete ? "■" : "□";
-    }
-
-    private void DestroyTrapsRemainingInTutorialArea()
-    {
-        TrapInstance[] traps = FindObjectsByType<TrapInstance>(FindObjectsSortMode.None);
-
-        foreach (TrapInstance trap in traps)
-        {
-            Vector3 position = trap.transform.position;
-
-            if (position.x >= -20f && position.x <= 20f
-                && position.z >= 20f && position.z <= 60f)
-            {
-                Destroy(trap.transform.root.gameObject);
-            }
-        }
     }
 
     private static bool WasExplanationAdvancePressed()
