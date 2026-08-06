@@ -12,6 +12,8 @@ public sealed class RuntimeNavigation : MonoBehaviour
 {
     private const string GroundLayerName = "Ground";
     private const string ObstacleLayerName = "Obstacle";
+    private const string EnemyDoorBlockerLayerName =
+        "DoorEnemyBlocker";
     private const float SpikeExclusionSafetyMargin = 0.1f;
     private static RuntimeNavigation _instance;
 
@@ -57,6 +59,9 @@ public sealed class RuntimeNavigation : MonoBehaviour
         int obstacleLayer = LayerMask.NameToLayer(
             ObstacleLayerName
         );
+        int enemyDoorBlockerLayer = LayerMask.NameToLayer(
+            EnemyDoorBlockerLayerName
+        );
 
         if (groundLayer < 0 || obstacleLayer < 0)
         {
@@ -65,6 +70,25 @@ public sealed class RuntimeNavigation : MonoBehaviour
                 this
             );
             return;
+        }
+
+        int navigationLayerMask =
+            (1 << groundLayer) |
+            (1 << obstacleLayer);
+
+        if (enemyDoorBlockerLayer < 0)
+        {
+            Debug.LogError(
+                $"[RuntimeNavigation] " +
+                $"{EnemyDoorBlockerLayerName} layer is missing. " +
+                "Closed doors will not affect enemy navigation.",
+                this
+            );
+        }
+        else
+        {
+            navigationLayerMask |=
+                1 << enemyDoorBlockerLayer;
         }
 
         if (!HasGroundCollider(groundLayer))
@@ -78,9 +102,7 @@ public sealed class RuntimeNavigation : MonoBehaviour
         _surface.collectObjects = CollectObjects.All;
         _surface.useGeometry =
             NavMeshCollectGeometry.PhysicsColliders;
-        _surface.layerMask =
-            (1 << groundLayer) |
-            (1 << obstacleLayer);
+        _surface.layerMask = navigationLayerMask;
         _surface.defaultArea =
             NavMesh.GetAreaFromName("Walkable");
         _surface.buildHeightMesh = false;
