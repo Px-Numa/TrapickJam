@@ -97,6 +97,11 @@ public static class TutorialSceneBootstrap
             enemy.gameObject.SetActive(false);
         }
 
+        foreach (TrapInstance trap in Object.FindObjectsByType<TrapInstance>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            Object.Destroy(trap.transform.root.gameObject);
+        }
+
         MessageSequencePlayer[] sequencePlayers = Object.FindObjectsByType<MessageSequencePlayer>(
             FindObjectsInactive.Include,
             FindObjectsSortMode.None);

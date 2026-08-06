@@ -55,7 +55,6 @@ public class UIWindowInputController : MonoBehaviour
     private void HandleInventoryInput(Keyboard keyboard)
     {
         if (!keyboard.eKey.wasPressedThisFrame) return;
-        if (GameplayLock.IsLocked) return;
 
         // 他のウィンドウが最前面にあるなら開けない
         if (_uiManager.CurrentWindow != null && !_uiManager.IsTopWindow(_inventoryWindow)) return;
