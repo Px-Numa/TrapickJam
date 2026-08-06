@@ -23,6 +23,12 @@ public sealed class MetalSlimeFleeState : EnemyStateBase
     {
         if (_behaviour.HasFinishedFleeRoute())
         {
+            if (_behaviour.CanBeDiscovered())
+            {
+                _behaviour.StartHop();
+                return;
+            }
+
             Enemy.StateMachine.ChangeState(Enemy.IdleState);
             return;
         }

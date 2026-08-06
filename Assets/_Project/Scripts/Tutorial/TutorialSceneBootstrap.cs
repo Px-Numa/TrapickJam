@@ -149,6 +149,7 @@ public static class TutorialSceneBootstrap
         hintView.SetCharacterImage(ihoneImage);
         TutorialController controller = root.AddComponent<TutorialController>();
         controller.ApplyDialogueOverrides(tutorialAssets);
+        controller.ApplyPostTutorialLoadout(tutorialAssets);
         controller.Configure(
             player,
             trapPlacement,

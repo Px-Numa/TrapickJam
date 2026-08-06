@@ -169,7 +169,6 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] [Min(0f)] private float _dropPromptDelayAfterDefeat = 3.2f;
     [SerializeField] [Min(1)] private int _finishDropPickupCount = 6;
     [SerializeField] [Min(0)] private int _finishArrowExtraDropCount = 3;
-    [SerializeField] [Min(0)] private int _finishHotbarStackCount = 5;
     [SerializeField] [Min(0f)] private float _finishDropScatterRadius = 1.6f;
     [SerializeField] [Min(0f)] private float _finishDropLaunchSpeed = 2.5f;
 
@@ -240,6 +239,8 @@ public sealed class TutorialController : MonoBehaviour
     private bool _suppressInventoryOpenChanged;
     private EnemyController _guideSlime;
     private readonly HashSet<TrapInstance> _tutorialPlacedTraps = new();
+    private TrapSlot[] _postTutorialHotbarSlots;
+    private TrapSlot[] _postTutorialInventorySlots;
 
     public TutorialStep CurrentStep => _currentStep;
 
@@ -263,6 +264,12 @@ public sealed class TutorialController : MonoBehaviour
         ApplyMessagesIfPresent(ref _decoyNoticeMessages, assets.DecoyNoticeMessages);
         ApplyMessagesIfPresent(ref _dropPromptMessages, assets.DropPromptMessages);
         ApplyMessagesIfPresent(ref _tutorialFinishMessages, assets.TutorialFinishMessages);
+    }
+
+    public void ApplyPostTutorialLoadout(TutorialStageAssets assets)
+    {
+        _postTutorialHotbarSlots = assets != null ? assets.PostTutorialHotbarSlots : null;
+        _postTutorialInventorySlots = assets != null ? assets.PostTutorialInventorySlots : null;
     }
 
     private static void ApplyMessagesIfPresent(ref string[] target, string[] source)
@@ -1073,21 +1080,6 @@ public sealed class TutorialController : MonoBehaviour
 
         rewards.Add(prefab);
         added.Add(prefab);
-    }
-
-    private TrapInstance GetFinishDropPrefab(int index)
-    {
-        if (_finishDropPrefabs != null && _finishDropPrefabs.Length > 0)
-        {
-            TrapInstance prefab = _finishDropPrefabs[index % _finishDropPrefabs.Length];
-
-            if (prefab != null)
-            {
-                return prefab;
-            }
-        }
-
-        return index % 2 == 0 ? _arrowPrefab : _bombPrefab;
     }
 
     private void ClearFinishDrops()
@@ -2422,8 +2414,39 @@ public sealed class TutorialController : MonoBehaviour
 
         for (int i = 0; i < inventory.HotbarSlotCount; i++)
         {
-            TrapInstance prefab = GetFinishDropPrefab(i);
-            inventory.SetSlot(true, i, prefab, _finishHotbarStackCount);
+            inventory.SetSlot(true, i, null, 0);
+        }
+
+        for (int i = 0; i < inventory.InventorySlotCount; i++)
+        {
+            inventory.SetSlot(false, i, null, 0);
+        }
+
+        ApplyConfiguredSlots(inventory, true, _postTutorialHotbarSlots, inventory.HotbarSlotCount);
+        ApplyConfiguredSlots(inventory, false, _postTutorialInventorySlots, inventory.InventorySlotCount);
+    }
+
+    private static void ApplyConfiguredSlots(
+        InventoryModel inventory,
+        bool isHotbar,
+        TrapSlot[] configuredSlots,
+        int slotCount)
+    {
+        if (configuredSlots == null)
+        {
+            return;
+        }
+
+        int count = Mathf.Min(configuredSlots.Length, slotCount);
+
+        for (int i = 0; i < count; i++)
+        {
+            TrapSlot slot = configuredSlots[i];
+
+            if (slot != null && !slot.IsEmpty)
+            {
+                inventory.SetSlot(isHotbar, i, slot.TrapPrefab, slot.Count);
+            }
         }
     }
 
