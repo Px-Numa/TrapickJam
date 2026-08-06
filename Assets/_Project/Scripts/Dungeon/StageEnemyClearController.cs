@@ -7,8 +7,13 @@ public sealed class StageEnemyClearController : MonoBehaviour
     [Header("Clear Targets")]
     [SerializeField] private EnemyController[] _targetEnemies;
 
-    [Header("Exit")]
-    [SerializeField] private GameObject _exitBlocker;
+    [Header("Door")]
+    [SerializeField] private Animator _doorAnimator;
+    [SerializeField] private string _openTriggerName = "Open";
+
+    [Header("Door Collision")]
+    [SerializeField] private Collider _playerBlocker;
+    [SerializeField] private Collider _enemyBlocker;
 
     private readonly HashSet<EnemyController> _remainingEnemies =
         new HashSet<EnemyController>();
@@ -28,11 +33,11 @@ public sealed class StageEnemyClearController : MonoBehaviour
 
         if (_isCleared)
         {
-            SetExitBlocked(false);
+            OpenDoor();
             return;
         }
 
-        SetExitBlocked(true);
+        SetDoorCollisionForClosedState();
         RegisterTargetEnemies();
         EvaluateClearCondition();
     }
@@ -44,21 +49,47 @@ public sealed class StageEnemyClearController : MonoBehaviour
 
     private bool ValidateReferences()
     {
-        if (_exitBlocker == null)
+        if (_doorAnimator == null)
         {
             Debug.LogError(
                 $"[{nameof(StageEnemyClearController)}] " +
-                "出口を塞ぐGameObjectが設定されていません。",
+                "ドアのAnimatorが設定されていません。",
                 this);
             return false;
         }
 
-        if (_exitBlocker == gameObject)
+        if (string.IsNullOrWhiteSpace(_openTriggerName))
         {
             Debug.LogError(
                 $"[{nameof(StageEnemyClearController)}] " +
-                "Controller自身を出口の壁として指定できません。" +
-                "別のステージ管理用GameObjectに配置してください。",
+                "ドアを開くAnimator Trigger名が設定されていません。",
+                this);
+            return false;
+        }
+
+        if (!HasAnimatorTrigger(_openTriggerName))
+        {
+            Debug.LogError(
+                $"[{nameof(StageEnemyClearController)}] " +
+                $"AnimatorにTrigger '{_openTriggerName}' がありません。",
+                this);
+            return false;
+        }
+
+        if (_playerBlocker == null || _enemyBlocker == null)
+        {
+            Debug.LogError(
+                $"[{nameof(StageEnemyClearController)}] " +
+                "プレイヤー用とモンスター用のColliderを設定してください。",
+                this);
+            return false;
+        }
+
+        if (_playerBlocker == _enemyBlocker)
+        {
+            Debug.LogError(
+                $"[{nameof(StageEnemyClearController)}] " +
+                "プレイヤー用とモンスター用には別々のColliderが必要です。",
                 this);
             return false;
         }
@@ -141,15 +172,71 @@ public sealed class StageEnemyClearController : MonoBehaviour
         }
 
         _isCleared = true;
-        SetExitBlocked(false);
+        OpenDoor();
     }
 
-    private void SetExitBlocked(bool blocked)
+    private void OpenDoor()
     {
-        if (_exitBlocker != null)
+        // ドアが完全に開くまでは両方のColliderを残す。
+        if (_playerBlocker != null)
         {
-            _exitBlocker.SetActive(blocked);
+            _playerBlocker.enabled = true;
         }
+
+        if (_enemyBlocker != null)
+        {
+            _enemyBlocker.enabled = true;
+        }
+
+        if (_doorAnimator != null)
+        {
+            int openTriggerHash =
+                Animator.StringToHash(_openTriggerName);
+
+            _doorAnimator.ResetTrigger(openTriggerHash);
+            _doorAnimator.SetTrigger(openTriggerHash);
+        }
+    }
+
+    private void SetDoorCollisionForClosedState()
+    {
+        if (_playerBlocker != null)
+        {
+            _playerBlocker.enabled = true;
+        }
+
+        if (_enemyBlocker != null)
+        {
+            _enemyBlocker.enabled = true;
+        }
+    }
+
+    private void SetDoorCollisionForOpenState()
+    {
+        if (_playerBlocker != null)
+        {
+            _playerBlocker.enabled = false;
+        }
+
+        if (_enemyBlocker != null)
+        {
+            _enemyBlocker.enabled = true;
+        }
+    }
+
+    private bool HasAnimatorTrigger(string triggerName)
+    {
+        foreach (AnimatorControllerParameter parameter in
+            _doorAnimator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Trigger &&
+                parameter.name == triggerName)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void UnsubscribeFromEnemies()
@@ -163,5 +250,23 @@ public sealed class StageEnemyClearController : MonoBehaviour
         }
 
         _remainingEnemies.Clear();
+    }
+
+    public void CompleteDoorOpening()
+    {
+        if (!_isCleared)
+        {
+            return;
+        }
+
+        if (_playerBlocker != null)
+        {
+            _playerBlocker.enabled = false;
+        }
+
+        if (_enemyBlocker != null)
+        {
+            _enemyBlocker.enabled = true;
+        }
     }
 }
