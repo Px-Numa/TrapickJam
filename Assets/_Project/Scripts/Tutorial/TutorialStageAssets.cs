@@ -9,6 +9,10 @@ public sealed class TutorialStageAssets : ScriptableObject
     [SerializeField] private EnemyController _slimeEnemyPrefab;
     [SerializeField] private TrapDropPickup _dropPickupPrefab;
 
+    [Header("Post Tutorial Loadout")]
+    [SerializeField] private TrapSlot[] _postTutorialHotbarSlots;
+    [SerializeField] private TrapSlot[] _postTutorialInventorySlots;
+
     [Header("Dialogue Overrides")]
     [SerializeField] [TextArea(3, 8)] private string[] _openingMessages;
     [SerializeField] [TextArea(3, 8)] private string[] _approachCompleteMessages;
@@ -27,6 +31,8 @@ public sealed class TutorialStageAssets : ScriptableObject
     public TrapInstance[] FinishDropPrefabs => _finishDropPrefabs;
     public EnemyController SlimeEnemyPrefab => _slimeEnemyPrefab;
     public TrapDropPickup DropPickupPrefab => _dropPickupPrefab;
+    public TrapSlot[] PostTutorialHotbarSlots => _postTutorialHotbarSlots;
+    public TrapSlot[] PostTutorialInventorySlots => _postTutorialInventorySlots;
     public string[] OpeningMessages => _openingMessages;
     public string[] ApproachCompleteMessages => _approachCompleteMessages;
     public string[] CombatIntroMessages => _combatIntroMessages;
