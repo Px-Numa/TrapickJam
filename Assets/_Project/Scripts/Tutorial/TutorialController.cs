@@ -1331,6 +1331,78 @@ public sealed class TutorialController : MonoBehaviour
         _hintView.Hide();
     }
 
+    /// <summary>
+    /// 開発者コマンド用に、進行中のステップを打ち切ってチュートリアルを完了状態にする。
+    /// 通常クリアと同じ <see cref="ResumeAfterTutorial"/> を通すため、完了フラグの保存・
+    /// 出口ゲートの破棄・本編用の敵の有効化・各種ガイドの後始末もまとめて実行される。
+    /// </summary>
+    public void SkipToComplete()
+    {
+        // 完了後に押されても何も起きないようにする。
+        // BeginStep を再実行すると本編用の敵が二重に有効化されるため、ここで止める。
+        if (_currentStep == TutorialStep.Complete)
+        {
+            return;
+        }
+
+        // オープニング待ち・デコイ通知・ドロップ催促など、時間差で進行を動かすコルーチンを全て止める。
+        StopAllCoroutines();
+        _decoyNoticeRoutine = null;
+        _dropPromptRoutine = null;
+
+        // 表示中の会話とヒントを閉じる。会話が握っている GameplayLock もここで解放される。
+        if (MessageManager.Instance != null)
+        {
+            MessageManager.Instance.CancelConversation();
+            MessageManager.Instance.HideAllHints();
+        }
+
+        // 保持中のシーケンス参照を切っておくと、後から SequenceFinished が届いても
+        // HandleMessageSequenceFinished のどの分岐にも一致せず、勝手にステップが進まない。
+        ClearPendingMessageState();
+
+        // カメラが誘導スライムなどの一時対象を追っていると、直後の BeginStep(Complete) が
+        // その対象を破棄するため、追従先を失ってカメラが停止してしまう。
+        // 完了ステップへ入る前にプレイヤー追従へ戻し、その場へスナップさせる。
+        // SetFollowTarget は _cameraMode も FollowTarget に戻すので、
+        // CameraFixedAreaTrigger による固定に入っていた場合もここで解除される。
+        if (_cameraController != null && _player != null)
+        {
+            _cameraController.SetFollowTarget(_player.transform);
+            _cameraController.SnapToCurrentMode();
+        }
+
+        // 通常クリアと同じ順序で、ホットバーを本編用に整えてから完了ステップへ入る。
+        FillHotbarForPostTutorial();
+        ResumeAfterTutorial();
+
+        Debug.Log("[TutorialController] 開発者コマンドによりチュートリアルをスキップしました。", this);
+    }
+
+    /// <summary>
+    /// 進行中メッセージのフラグと、保持しているシーケンス参照をまとめて初期化する。
+    /// </summary>
+    private void ClearPendingMessageState()
+    {
+        _waitingForOpeningClick = false;
+        _openingMessageActive = false;
+        _openingSequence = null;
+        _approachCompleteMessageActive = false;
+        _approachCompleteSequence = null;
+        _combatIntroMessageActive = false;
+        _combatIntroSequence = null;
+        _trapBasicsMessageActive = false;
+        _trapBasicsSequence = null;
+        _decoyNoticeMessageActive = false;
+        _decoyNoticeSequence = null;
+        _dropPromptMessageActive = false;
+        _dropPromptSequence = null;
+        _tutorialFinishMessageActive = false;
+        _tutorialFinishSequence = null;
+        _pendingStep = null;
+        _dropExplanationActive = false;
+    }
+
     private void HandleHotbarChanged(int index)
     {
         if (_currentStep != TutorialStep.TrapBasics

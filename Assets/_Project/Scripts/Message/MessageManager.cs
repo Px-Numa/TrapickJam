@@ -326,6 +326,35 @@ public sealed class MessageManager : MonoBehaviour
         ResetHintPage();
     }
 
+    /// <summary>
+    /// 表示中の会話と待機中の会話キューを強制的に破棄する。
+    /// デバッグ操作や演出の割り込みから呼ぶ想定で、通常の読み終わりとは区別するため
+    /// SequenceFinished は発火させない（購読側が続きの進行を始めてしまうため）。
+    /// </summary>
+    public void CancelConversation()
+    {
+        _conversationQueue.Clear();
+
+        if (_activeConversation == null)
+        {
+            return;
+        }
+
+        _activeConversation = null;
+        _conversationPageIndex = 0;
+        _visibleConversationCharacters = 0;
+        _conversationCharacterProgress = 0f;
+
+        if (_view != null)
+        {
+            _view.HideConversation();
+        }
+
+        // 会話開始時に取得したロックを必ず返し、操作不能のまま取り残されないようにする。
+        _gameplayLockToken?.Dispose();
+        _gameplayLockToken = null;
+    }
+
     private void StartConversation(MessageSequence sequence)
     {
         if (_activeHint != null)
