@@ -251,6 +251,60 @@ MonoBehaviour:
   _maxConbo: {fileID: 3646235941942819433}
   _nDefeatedEnemies: {fileID: 3272207467217702989}
   _clearTime: {fileID: 3839950541691747991}
+  _rankSettings:
+    _totalScoreSteps:
+    - _minimumValue: 1000
+      _points: 5
+    - _minimumValue: 5000
+      _points: 10
+    - _minimumValue: 15000
+      _points: 20
+    _maxComboSteps:
+    - _minimumValue: 3
+      _points: 5
+    - _minimumValue: 5
+      _points: 10
+    - _minimumValue: 8
+      _points: 20
+    _defeatedEnemySteps:
+    - _minimumValue: 3
+      _points: 5
+    - _minimumValue: 5
+      _points: 10
+    - _minimumValue: 8
+      _points: 20
+    _clearTimeSteps:
+    - _maximumSeconds: 180
+      _points: 5
+    - _maximumSeconds: 120
+      _points: 10
+    - _maximumSeconds: 60
+      _points: 20
+    _sMinimumPoints: 20
+    _ssMinimumPoints: 40
+    _sssMinimumPoints: 60
+  _rankStampPosition: {x: -600, y: 320}
+  _rankStampSize: {x: 340, y: 340}
+  _rankStampAngle: -10
+  _rankStampDelayAfterResults: 0.3
+  _rankStampDuration: 0.4
+  _rankStampStartScale: 2.8
+  _rankFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  _rankSingleFontSize: 135
+  _rankDoubleFontSize: 110
+  _rankTripleFontSize: 86
+  _rankAOffset: {x: 0, y: 20}
+  _rankSOffset: {x: 0, y: 20}
+  _rankSSOffset: {x: 0, y: 18}
+  _rankSSSOffset: {x: 0, y: 20}
+  _rankSSCharacterSpacing: -10
+  _rankSSSCharacterSpacing: -14
+  _rankABadge: {fileID: 21300000, guid: 244f1838030848eebda9a05577ca8ded, type: 3}
+  _rankSBadge: {fileID: 21300000, guid: e0e54aeaffb845e1a7b09057a44f57c4, type: 3}
+  _rankSSBadge: {fileID: 21300000, guid: 9df1bd779d2e438cb8cfb8fbb3b1563f, type: 3}
+  _rankSSSBadge: {fileID: 21300000, guid: 1f4b38ad0020454c88fdd4e6797e05cc, type: 3}
+  _rankStampSound: {fileID: 0}
+  _rankStampImpactFeedback: {fileID: 11400000, guid: f002b202f92a4dc8ab0c961c00020002, type: 2}
 --- !u!82 &6410185620625072601
 AudioSource:
   m_ObjectHideFlags: 0
