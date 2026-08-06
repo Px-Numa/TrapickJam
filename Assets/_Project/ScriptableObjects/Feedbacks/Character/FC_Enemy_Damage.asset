@@ -19,6 +19,15 @@ MonoBehaviour:
   _effectPrefab: {fileID: 19822996, guid: 1a7868672810683468c479a7861993ac, type: 3}
   _effectOffset: {x: 0, y: 0.6, z: 0}
   _rotateEffectToDirection: 1
+  _applyHitEmphasis: 1
+  _spawnLightPulse: 0
+  _lightPulseColor: {r: 1, g: 1, b: 1, a: 1}
+  _lightPulseIntensity: 0
+  _lightPulseRange: 4
+  _lightPulseDuration: 0.14
+  _lightPulseOffset: {x: 0, y: 0.65, z: 0}
+  _lightPulseBonusPerCombo: 0
+  _maxLightPulseBonus: 0
   _hitStopDuration: 0.04
   _hitStopTimeScale: 0.08
   _cameraShakeDuration: 0.07

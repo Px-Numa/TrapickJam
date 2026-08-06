@@ -19,6 +19,7 @@ MonoBehaviour:
   _effectPrefab: {fileID: 0}
   _effectOffset: {x: 0, y: 0, z: 0}
   _rotateEffectToDirection: 1
+  _applyHitEmphasis: 1
   _spawnLightPulse: 1
   _lightPulseColor: {r: 1, g: 0.82, b: 0.46, a: 1}
   _lightPulseIntensity: 0.65

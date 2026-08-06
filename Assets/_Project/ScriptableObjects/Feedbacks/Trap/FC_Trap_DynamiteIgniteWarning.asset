@@ -15,10 +15,11 @@ MonoBehaviour:
   _audioClip: {fileID: 8300000, guid: c9886c304fd8792468adc9018b7f60ba, type: 3}
   _volume: 0.9
   _spatialBlend: 0
-  _pitchRange: {x: 0.98, y: 1.04}
+  _pitchRange: {x: 1, y: 1}
   _effectPrefab: {fileID: 0}
   _effectOffset: {x: 0, y: 0, z: 0}
   _rotateEffectToDirection: 1
+  _applyHitEmphasis: 1
   _spawnLightPulse: 0
   _lightPulseColor: {r: 1, g: 1, b: 1, a: 1}
   _lightPulseIntensity: 0

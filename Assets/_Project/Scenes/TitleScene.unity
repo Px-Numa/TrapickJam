@@ -1116,7 +1116,7 @@ VideoPlayer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1319315358}
   m_Enabled: 1
-  m_VideoClip: {fileID: 32900000, guid: c6d66cbf77fac0e47bbf8d6413607aff, type: 3}
+  m_VideoClip: {fileID: 32900000, guid: 1e334c6f995c5e242b1a6e9ba3bad1e6, type: 3}
   m_TargetCameraAlpha: 1
   m_TargetCamera3DLayout: 0
   m_TargetCamera: {fileID: 0}
@@ -1543,7 +1543,7 @@ RectTransform:
   m_GameObject: {fileID: 1538088958}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1296237849}
@@ -1925,7 +1925,7 @@ PrefabInstance:
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[0]._bgm
       value: 
-      objectReference: {fileID: 8300000, guid: 5e039064ed6acbf489fd11ee3b9c4b3f, type: 3}
+      objectReference: {fileID: 8300000, guid: 791ff622c69b50b4dae1b9a53f0e2436, type: 3}
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[1]._bgm
       value: 
