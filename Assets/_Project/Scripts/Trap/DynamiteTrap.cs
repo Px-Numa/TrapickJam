@@ -29,6 +29,11 @@ public class DynamiteTrap : MonoBehaviour
     [SerializeField] private bool _autoIgniteOnPlaced = false;
     [SerializeField] private Animator _animator;
     [SerializeField] private FeedbackCue _igniteWarningFeedback;
+    // 警告音の鳴らし始めの微調整（秒）。
+    // 0 なら音の鳴り終わりが爆発とちょうど重なる。耳で合わせたいときだけ触る。
+    [Tooltip("0 で音の終わりが爆発に重なる。プラスにすると早く鳴り始め、マイナスにすると遅く鳴り始める。")]
+    [InspectorLabel("警告音の前倒し（秒）")]
+    [SerializeField] private float _igniteWarningLeadAdjust = 0f;
     [SerializeField] private FeedbackCue _explosionFeedback;
     [Header("Explosion Warning")]
     [SerializeField, Min(0.1f)] private float _warningCenterRadius = 0.8f;
@@ -87,9 +92,56 @@ public class DynamiteTrap : MonoBehaviour
         }
 
         UpdateExplosionGaugeDurationFromAnimatorState();
+        TryPlayIgniteWarning();
 
         float elapsed = Time.time - _igniteTime;
         _progressGauge?.SetProgress(elapsed / _explosionGaugeDuration);
+    }
+
+    /// <summary>
+    /// 爆発前の「カチカチ」音を、鳴り終わりが爆発と重なる時刻に鳴らす。
+    ///
+    /// 音は単発クリップなので、鳴らし始めた時刻とクリップ長で終わりが決まる。
+    /// 一方で爆発の時刻はアニメーション側が決めるため、
+    /// 「爆発までの残り時間 ＝ 音の長さ」になった瞬間が正しい開始位置になる。
+    ///
+    /// 以前はアニメーションイベントの位置に手で埋め込んでいたが、
+    /// Ignite ステートの Speed（現在3）でクリップ上の秒数と実時間が食い違うため、
+    /// 速度やクリップを変えるたびに手計算し直す必要があり、実際ズレていた。
+    /// <see cref="_explosionGaugeDuration"/> は再生速度で割った実時間なので、
+    /// これを基準にすれば速度やクリップを変えても自動で追従する。
+    /// </summary>
+    private void TryPlayIgniteWarning()
+    {
+        if (_hasPlayedIgniteWarning || _igniteWarningFeedback == null)
+        {
+            return;
+        }
+
+        float remaining = _explosionGaugeDuration - (Time.time - _igniteTime);
+        if (remaining > GetIgniteWarningLeadTime())
+        {
+            return;
+        }
+
+        _hasPlayedIgniteWarning = true;
+        FeedbackPlayer.Play(_igniteWarningFeedback, transform.position, transform.forward);
+    }
+
+    // 爆発の何秒前に鳴らし始めるか。音の実際の長さ（ピッチで伸縮する）に微調整を足したもの。
+    private float GetIgniteWarningLeadTime()
+    {
+        AudioClip clip = _igniteWarningFeedback.AudioClip;
+        if (clip == null)
+        {
+            return Mathf.Max(0f, _igniteWarningLeadAdjust);
+        }
+
+        // FeedbackPlayer はピッチを掛けて再生するため、鳴っている実時間はクリップ長÷ピッチになる。
+        Vector2 pitchRange = _igniteWarningFeedback.PitchRange;
+        float pitch = Mathf.Max(0.01f, (pitchRange.x + pitchRange.y) * 0.5f);
+
+        return Mathf.Max(0f, clip.length / pitch + _igniteWarningLeadAdjust);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -153,12 +205,6 @@ public class DynamiteTrap : MonoBehaviour
         if (_blinkCoroutine != null)
         {
             return;
-        }
-
-        if (!_hasPlayedIgniteWarning)
-        {
-            _hasPlayedIgniteWarning = true;
-            FeedbackPlayer.Play(_igniteWarningFeedback, transform.position, transform.forward);
         }
 
         _blinkCoroutine = StartCoroutine(BlinkUntilExplosion());
