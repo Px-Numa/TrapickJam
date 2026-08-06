@@ -4085,6 +4085,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 39b182389f9466f469db3e02bd304f2a, type: 3}
+--- !u!114 &287161870 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6434757860264845828, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 2003184759}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640727d300157024fa3d56ad6ab3d718, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIManager
 --- !u!4 &287234294 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8341175509475391939, guid: 68895f86f02748c44a288289c69322c9, type: 3}
@@ -15301,6 +15312,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 581493754}
     m_Modifications:
+    - target: {fileID: 781120001000000007, guid: e96b18a42f7c45d1a3086e59b24fc701, type: 3}
+      propertyPath: _uiManager
+      value: 
+      objectReference: {fileID: 287161870}
+    - target: {fileID: 781120001000000007, guid: e96b18a42f7c45d1a3086e59b24fc701, type: 3}
+      propertyPath: _resultWindow
+      value: 
+      objectReference: {fileID: 1972615126}
     - target: {fileID: 3729795784518234566, guid: e96b18a42f7c45d1a3086e59b24fc701, type: 3}
       propertyPath: m_Name
       value: KingSlimeEnemy
@@ -25955,7 +25974,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 48
+      value: 45
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalRotation.w
@@ -38417,11 +38436,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 143
+      value: 140
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.0000128943675
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.z
@@ -43918,6 +43937,17 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!114 &1972615126 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1806152566007995394, guid: 365b8e844653e1e499f34cbc0b1ff1d2, type: 3}
+  m_PrefabInstance: {fileID: 2003184759}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60da4ca70d9ab4c4d8584479a4a22e7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResultWindow
 --- !u!43 &1975210736
 Mesh:
   m_ObjectHideFlags: 0
@@ -50477,7 +50507,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 29.9
+      value: 140.2
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -50485,7 +50515,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 42.6
+      value: 140.2
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalRotation.w

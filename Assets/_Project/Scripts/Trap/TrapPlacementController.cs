@@ -6,6 +6,7 @@ public class TrapPlacementController : MonoBehaviour
 {
     private const float MaxPlacementHeightAbovePlayer = 0.3f;
     private const string EnemyLayerName = "Enemy";
+    private const string ObstacleLayerName = "Obstacle";
 
     public event Action<TrapInstance> TrapPlaced;
     public event Action<TrapInstance> TrapRecovered;
@@ -411,9 +412,11 @@ public class TrapPlacementController : MonoBehaviour
             return;
         }
 
+        Vector3 halfExtents = CurrentHalfExtents;
         Vector3 candidatePosition = _playerMovement.transform.position + direction * placementDistance;
 
-        if (!TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
+        if (IsWallBlockingFloorPlacement(direction, placementDistance, halfExtents.y)
+            || !TryFindGroundPoint(candidatePosition, out Vector3 groundPoint))
         {
             _canPlace = false;
             _hasPlacementPosition = false;
@@ -421,7 +424,6 @@ public class TrapPlacementController : MonoBehaviour
             return;
         }
 
-        Vector3 halfExtents = CurrentHalfExtents;
         float playerGroundHeight = _playerMovement.transform.position.y;
         bool isWithinPlacementHeight =
             groundPoint.y <= playerGroundHeight + MaxPlacementHeightAbovePlayer;
@@ -463,6 +465,34 @@ public class TrapPlacementController : MonoBehaviour
 
         // 設置可否に応じてゴーストの見た目（素の半透明／赤Tint）を切り替える。
         _ghostPreview.SetPlacementValid(_canPlace);
+    }
+
+    private bool IsWallBlockingFloorPlacement(
+        Vector3 direction,
+        float placementDistance,
+        float trapHalfHeight)
+    {
+        int wallMask = _wallLayerMask.value;
+
+        if (wallMask == 0)
+        {
+            wallMask = LayerMask.GetMask(ObstacleLayerName);
+        }
+
+        if (wallMask == 0)
+        {
+            wallMask = _blockingLayerMask.value;
+        }
+
+        Vector3 origin = _playerMovement.transform.position
+            + Vector3.up * Mathf.Max(trapHalfHeight, 0.5f);
+
+        return Physics.Raycast(
+            origin,
+            direction,
+            placementDistance,
+            wallMask,
+            QueryTriggerInteraction.Ignore);
     }
 
     private void UpdateWallPlacementPreview(Vector3 direction, float placementDistance)
