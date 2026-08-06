@@ -14,7 +14,7 @@ public sealed class RuntimeNavigation : MonoBehaviour
     private const string ObstacleLayerName = "Obstacle";
     private const string EnemyDoorBlockerLayerName =
         "DoorEnemyBlocker";
-    private const float SpikeExclusionSafetyMargin = 0.1f;
+    private const float ExclusionSafetyMargin = 0.1f;
     private static RuntimeNavigation _instance;
 
     public static bool IsReady =>
@@ -107,9 +107,16 @@ public sealed class RuntimeNavigation : MonoBehaviour
             NavMesh.GetAreaFromName("Walkable");
         _surface.buildHeightMesh = false;
 
+        int notWalkableArea =
+            NavMesh.GetAreaFromName("Not Walkable");
+
         CreateSpikeExclusionVolumes(
             obstacleLayer,
-            NavMesh.GetAreaFromName("Not Walkable")
+            notWalkableArea
+        );
+        CreateDoorExclusionVolumes(
+            enemyDoorBlockerLayer,
+            notWalkableArea
         );
 
         _surface.BuildNavMesh();
@@ -157,7 +164,7 @@ public sealed class RuntimeNavigation : MonoBehaviour
                 FindObjectsSortMode.None
             );
         float horizontalPadding =
-            CalculateSpikeExclusionPadding();
+            CalculateExclusionPadding();
 
         for (int i = 0; i < spikes.Length; i++)
         {
@@ -202,14 +209,66 @@ public sealed class RuntimeNavigation : MonoBehaviour
                 bounds.size +
                 new Vector3(
                     horizontalPadding * 2f,
-                    SpikeExclusionSafetyMargin * 2f,
+                    ExclusionSafetyMargin * 2f,
                     horizontalPadding * 2f
                 );
             volume.area = notWalkableArea;
         }
     }
 
-    private float CalculateSpikeExclusionPadding()
+    private void CreateDoorExclusionVolumes(
+        int blockerLayer,
+        int notWalkableArea)
+    {
+        if (blockerLayer < 0)
+        {
+            return;
+        }
+
+        Collider[] colliders =
+            FindObjectsByType<Collider>(
+                FindObjectsInactive.Exclude,
+                FindObjectsSortMode.None
+            );
+        float horizontalPadding =
+            CalculateExclusionPadding();
+        int exclusionIndex = 0;
+
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            Collider blocker = colliders[i];
+
+            if (blocker == null ||
+                !blocker.enabled ||
+                blocker.isTrigger ||
+                blocker.gameObject.layer != blockerLayer)
+            {
+                continue;
+            }
+
+            Bounds bounds = blocker.bounds;
+            GameObject exclusionObject = new GameObject(
+                $"DoorNavMeshExclusion_{exclusionIndex++}"
+            );
+
+            exclusionObject.layer = blockerLayer;
+            exclusionObject.transform.SetParent(transform, false);
+            exclusionObject.transform.position = bounds.center;
+
+            NavMeshModifierVolume volume =
+                exclusionObject.AddComponent<NavMeshModifierVolume>();
+
+            volume.center = Vector3.zero;
+            volume.size = bounds.size + new Vector3(
+                horizontalPadding * 2f,
+                ExclusionSafetyMargin * 2f,
+                horizontalPadding * 2f
+            );
+            volume.area = notWalkableArea;
+        }
+    }
+
+    private float CalculateExclusionPadding()
     {
         NavMeshBuildSettings buildSettings =
             NavMesh.GetSettingsByID(
@@ -256,7 +315,7 @@ public sealed class RuntimeNavigation : MonoBehaviour
                 maximumEnemyRadius -
                 buildSettings.agentRadius
             ) +
-            SpikeExclusionSafetyMargin;
+            ExclusionSafetyMargin;
     }
 
     private void OnDestroy()
