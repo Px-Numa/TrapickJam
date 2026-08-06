@@ -1784,6 +1784,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8080388055655214114, guid: dd25a15326c7eb344a1f2e4eb7a0ff5e, type: 3}
   m_PrefabInstance: {fileID: 1688233158}
   m_PrefabAsset: {fileID: 0}
+--- !u!134 &123750848
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!4 &125018074 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6644883295146186311, guid: 56e2e8dd33c1d7347a9791356a1dff1f, type: 3}
@@ -2902,7 +2915,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3729795784518234566, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_Name
-      value: SlimeBlueEnemy (2)
+      value: Stage1Slime3
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.x
@@ -14263,6 +14276,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8080388055655214114, guid: dd25a15326c7eb344a1f2e4eb7a0ff5e, type: 3}
   m_PrefabInstance: {fileID: 1678954750}
   m_PrefabAsset: {fileID: 0}
+--- !u!134 &702332135
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!4 &703503767 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1783239720449851408, guid: 9e89cb4a5f31f5c49b57a04e2a6dab35, type: 3}
@@ -18523,7 +18549,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 810000000000000001, guid: ec894b129c4d45b289cdaee001fd56b3, type: 3}
       propertyPath: m_Name
-      value: IhoneHintTrigger
+      value: Floor_IhoneHintTrigger
       objectReference: {fileID: 0}
     - target: {fileID: 810000000000000002, guid: ec894b129c4d45b289cdaee001fd56b3, type: 3}
       propertyPath: m_LocalScale.x
@@ -18577,13 +18603,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 810000000000000003, guid: ec894b129c4d45b289cdaee001fd56b3, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 702332135}
     - target: {fileID: 810000000000000004, guid: ec894b129c4d45b289cdaee001fd56b3, type: 3}
       propertyPath: _message
-      value: "\u30C0\u30F3\u30B8\u30E7\u30F3\u306E\u5E8A\u306B\u653E\u7F6E\u3055\u308C\u305F\u30C8\u30E9\u30C3\u30D7\u304C\u3042\u308B\u307F\u305F\u3044...\n\u3046\u307E\u304F\u5229\u7528\u3057\u3066\u30B3\u30F3\u30DC\u306B\u3067\u304D\u306A\u3044\u304B\u306A\uFF1F"
+      value: "\u30C0\u30F3\u30B8\u30E7\u30F3\u306E<color=#FFB838>\u5E8A\u306B\u653E\u7F6E\u3055\u308C\u305F\u30C8\u30E9\u30C3\u30D7</color>\u304C\u3042\u308B\u307F\u305F\u3044...\n\u3046\u307E\u304F<color=#33F0FF>\u5229\u7528\u3057\u3066\u30B3\u30F3\u30DC</color>\u306B\u3067\u304D\u306A\u3044\u304B\u306A\uFF1F"
       objectReference: {fileID: 0}
     - target: {fileID: 810000000000000004, guid: ec894b129c4d45b289cdaee001fd56b3, type: 3}
       propertyPath: _displayDurationOverride
-      value: 4
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18969,7 +18999,7 @@ PrefabInstance:
       objectReference: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
     - target: {fileID: 3729795784518234566, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_Name
-      value: SlimeBlueEnemy
+      value: Stage1Slime1
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.x
@@ -19068,6 +19098,17 @@ MonoBehaviour:
   _openTriggerName: Open
   _playerBlocker: {fileID: 2062047058}
   _enemyBlocker: {fileID: 1207492577}
+  _playClearCutscene: 1
+  _cameraController: {fileID: 0}
+  _cameraFocusTarget: {fileID: 0}
+  _cameraArrivalTimeout: 2
+  _doorOpenDelay: 0.7
+  _doorOpenedHoldDuration: 1
+  _doorOpenTimeout: 1.5
+  _lockGameplayDuringCutscene: 1
+  _clearHintMessage: "\u3053\u306E\u90E8\u5C4B\u306E\u30E2\u30F3\u30B9\u30BF\u30FC\u306F\u307F\u3093\u306A\u5012\u3057\u305F\u307F\u305F\u3044\u3060\u306D...\n\u5E8A\u306E\u4F59\u3063\u305F\u30C8\u30E9\u30C3\u30D7\u306F<color=#FFB838>\u9577\u62BC\u3057\u3067\u56DE\u53CE</color>\u3057\u3061\u3083\u304A\u3046\uFF01"
+  _clearHintCharacterImage: {fileID: 0}
+  _clearHintDisplayDuration: 8
 --- !u!1001 &748099266
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23276,6 +23317,8 @@ GameObject:
   m_Component:
   - component: {fileID: 945351452}
   - component: {fileID: 945351453}
+  - component: {fileID: 945351455}
+  - component: {fileID: 945351454}
   m_Layer: 0
   m_Name: StageClearSystem_2
   m_TagString: Untagged
@@ -23317,6 +23360,59 @@ MonoBehaviour:
   _openTriggerName: Open
   _playerBlocker: {fileID: 598140142}
   _enemyBlocker: {fileID: 685970551}
+  _playClearCutscene: 1
+  _cameraController: {fileID: 0}
+  _cameraFocusTarget: {fileID: 0}
+  _cameraArrivalTimeout: 2
+  _doorOpenDelay: 0.7
+  _doorOpenedHoldDuration: 1
+  _doorOpenTimeout: 1.5
+  _lockGameplayDuringCutscene: 1
+  _clearHintMessage: 
+  _clearHintCharacterImage: {fileID: 0}
+  _clearHintDisplayDuration: 0
+--- !u!114 &945351454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 945351451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ef91ebab132ef438845e587b9cce24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyEventHint
+  _trigger: 1
+  _watchedEnemies:
+  - {fileID: 1139708733}
+  - {fileID: 1492598865}
+  _message: "\u30CA\u30A4\u30B9\u8A98\u5C0E\uFF01\u305D\u306E\u8ABF\u5B50\uFF01"
+  _delaySeconds: 0
+  _displayDuration: 0
+  _characterImageOverride: {fileID: 0}
+  _showOnce: 1
+--- !u!114 &945351455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 945351451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ef91ebab132ef438845e587b9cce24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyEventHint
+  _trigger: 0
+  _watchedEnemies:
+  - {fileID: 1139708733}
+  - {fileID: 1492598865}
+  _message: "\u3061\u3087\u3053\u307E\u304B\u3068\u9B31\u9676\u3057\u3044\u30E2\u30F3\u30B9\u30BF\u30FC\u3060\u306D...\n\u4E88\u3081<color=#33F0FF>\u30C8\u30E9\u30C3\u30D7\u30B3\u30F3\u30DC</color>\u3092\u7D44\u3093\u3067\u3001\u3046\u307E\u304F<color=#FFB838>\u8A98\u5C0E</color>\u3067\u304D\u306A\u3044\u304B\u306A\uFF1F"
+  _delaySeconds: 3
+  _displayDuration: 6
+  _characterImageOverride: {fileID: 0}
+  _showOnce: 1
 --- !u!4 &947793732 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1783239720449851408, guid: eb445d89f042ba64e9a7023b49cd8f1a, type: 3}
@@ -23591,6 +23687,7 @@ GameObject:
   m_Component:
   - component: {fileID: 969285301}
   - component: {fileID: 969285302}
+  - component: {fileID: 969285303}
   m_Layer: 0
   m_Name: StageClearSystem_3
   m_TagString: Untagged
@@ -23635,6 +23732,39 @@ MonoBehaviour:
   _openTriggerName: Open
   _playerBlocker: {fileID: 2071003247}
   _enemyBlocker: {fileID: 1704804847}
+  _playClearCutscene: 1
+  _cameraController: {fileID: 0}
+  _cameraFocusTarget: {fileID: 0}
+  _cameraArrivalTimeout: 2
+  _doorOpenDelay: 0.7
+  _doorOpenedHoldDuration: 1
+  _doorOpenTimeout: 1.5
+  _lockGameplayDuringCutscene: 1
+  _clearHintMessage: "\u6B21\u306E\u90E8\u5C4B\u304B\u3089\u306F<color=#F0566E>\u305F\u3060\u306A\u3089\u306C\u6C17\u914D</color>\u3092\u611F\u3058\u308B\u6C17\u304C\u3059\u308B...\n\u5FC3\u306E\u6E96\u5099\u306F\u3044\u3044\uFF1F"
+  _clearHintCharacterImage: {fileID: 0}
+  _clearHintDisplayDuration: 6
+--- !u!114 &969285303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 969285300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ef91ebab132ef438845e587b9cce24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyEventHint
+  _trigger: 0
+  _watchedEnemies:
+  - {fileID: 1469412452}
+  - {fileID: 1927539752}
+  - {fileID: 728453006}
+  _message: "\u308F\u3041\uFF01\u653B\u6483\u7684\u306A\u30E2\u30F3\u30B9\u30BF\u30FC\u3060\u306D\n<color=#33F0FF>\u8EAB\u4EE3\u308F\u308A\u4EBA\u5F62(Q)</color>\u3092\u76FE\u306B\u3057\u3066\u3001<color=#FFB838>\u30C8\u30E9\u30C3\u30D7\u3092\u7F6E\u304F\u9699</color>\u3092\u4F5C\u308D\u3046\uFF01"
+  _delaySeconds: 4
+  _displayDuration: 8
+  _characterImageOverride: {fileID: 0}
+  _showOnce: 1
 --- !u!43 &976532969
 Mesh:
   m_ObjectHideFlags: 0
@@ -27018,6 +27148,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MetalSlimeEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 3801363090694802312, guid: 7264a8a9b20940c68dbe6ef7c8443fc9, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 123750848}
     - target: {fileID: 5494043968990295802, guid: 7264a8a9b20940c68dbe6ef7c8443fc9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 128
@@ -41809,7 +41943,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2184133991479945835, guid: 03fbce6676c15d446b52910d025917b5, type: 3}
       propertyPath: m_Name
-      value: Door
+      value: Door1
       objectReference: {fileID: 0}
     - target: {fileID: 8391983653303212803, guid: 03fbce6676c15d446b52910d025917b5, type: 3}
       propertyPath: _stageClearController
@@ -46317,7 +46451,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3729795784518234566, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_Name
-      value: SlimeBlueEnemy (1)
+      value: Stage1Slime2
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.x
