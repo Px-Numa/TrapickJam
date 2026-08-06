@@ -173,7 +173,111 @@ public class FeedbackPlayer : MonoBehaviour
             rotation
         );
 
+        if (cue.ApplyHitEmphasis)
+        {
+            ApplyHitEmphasis(effect);
+        }
+
+        // 寿命倍率を掛けたあとに破棄時間を測る必要があるため、強調の適用より後で計算する。
         Destroy(effect.gameObject, GetParticleLifetime(effect));
+    }
+
+    // 生成したインスタンスにだけ FeedbackEffectSettings の倍率を掛ける。
+    // 共有されているプレハブ・マテリアルには触らないため、他の演出へ波及しない。
+    private static void ApplyHitEmphasis(ParticleSystem effect)
+    {
+        FeedbackEffectSettings settings = FeedbackEffectSettings.Resolve();
+
+        // 対象パーティクルはすべて scalingMode = Hierarchy のため、
+        // ルートを拡大すれば粒のサイズも一緒に大きくなる。
+        effect.transform.localScale *= settings.ScaleMultiplier;
+
+        ParticleSystem[] systems = effect.GetComponentsInChildren<ParticleSystem>(true);
+        for (int i = 0; i < systems.Length; i++)
+        {
+            ParticleSystem system = systems[i];
+
+            ParticleSystem.MainModule main = system.main;
+            main.startColor = BoostGradient(main.startColor, settings);
+
+            if (!Mathf.Approximately(settings.LifetimeMultiplier, 1f))
+            {
+                main.startLifetimeMultiplier *= settings.LifetimeMultiplier;
+            }
+
+            ParticleSystem.ColorOverLifetimeModule colorOverLifetime = system.colorOverLifetime;
+            if (colorOverLifetime.enabled)
+            {
+                colorOverLifetime.color = BoostGradient(colorOverLifetime.color, settings);
+            }
+        }
+    }
+
+    // MinMaxGradient は色1つ・色2つ・グラデーション1つ・グラデーション2つの4形態を取りうるため、
+    // 形態ごとに中身を取り出して倍率を掛け直す。
+    private static ParticleSystem.MinMaxGradient BoostGradient(
+        ParticleSystem.MinMaxGradient source,
+        FeedbackEffectSettings settings)
+    {
+        switch (source.mode)
+        {
+            case ParticleSystemGradientMode.Color:
+                return new ParticleSystem.MinMaxGradient(BoostColor(source.color, settings));
+
+            case ParticleSystemGradientMode.TwoColors:
+                return new ParticleSystem.MinMaxGradient(
+                    BoostColor(source.colorMin, settings),
+                    BoostColor(source.colorMax, settings));
+
+            case ParticleSystemGradientMode.Gradient:
+                return new ParticleSystem.MinMaxGradient(BoostGradientKeys(source.gradient, settings));
+
+            case ParticleSystemGradientMode.TwoGradients:
+                return new ParticleSystem.MinMaxGradient(
+                    BoostGradientKeys(source.gradientMin, settings),
+                    BoostGradientKeys(source.gradientMax, settings));
+
+            default:
+                return source;
+        }
+    }
+
+    private static Color BoostColor(Color color, FeedbackEffectSettings settings)
+    {
+        // アルファは 1 で頭打ち。RGB は加算合成のパーツを濃く見せるための明るさ調整。
+        return new Color(
+            color.r * settings.BrightnessBoost,
+            color.g * settings.BrightnessBoost,
+            color.b * settings.BrightnessBoost,
+            Mathf.Clamp01(color.a * settings.OpacityBoost)
+        );
+    }
+
+    private static Gradient BoostGradientKeys(Gradient source, FeedbackEffectSettings settings)
+    {
+        if (source == null)
+        {
+            return null;
+        }
+
+        GradientColorKey[] colorKeys = source.colorKeys;
+        for (int i = 0; i < colorKeys.Length; i++)
+        {
+            Color boosted = colorKeys[i].color * settings.BrightnessBoost;
+            colorKeys[i] = new GradientColorKey(boosted, colorKeys[i].time);
+        }
+
+        GradientAlphaKey[] alphaKeys = source.alphaKeys;
+        for (int i = 0; i < alphaKeys.Length; i++)
+        {
+            float boosted = Mathf.Clamp01(alphaKeys[i].alpha * settings.OpacityBoost);
+            alphaKeys[i] = new GradientAlphaKey(boosted, alphaKeys[i].time);
+        }
+
+        Gradient result = new Gradient();
+        result.mode = source.mode;
+        result.SetKeys(colorKeys, alphaKeys);
+        return result;
     }
 
     private void PlayLightPulse(FeedbackCue cue, Vector3 position, int combo)

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b276edae2cea41758405fc2d5db62efe, type: 3}
   m_Name: FC_Trap_CrossbowHit
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   _audioClip: {fileID: 8300000, guid: d50cd40e0ed97784584cf137b99236b2, type: 3}
   _volume: 1.35
   _spatialBlend: 0
@@ -19,6 +19,15 @@ MonoBehaviour:
   _effectPrefab: {fileID: 19821506, guid: b2d14bec7e924cee9ac25ba45c7209a2, type: 3}
   _effectOffset: {x: 0, y: 0.2, z: 0}
   _rotateEffectToDirection: 1
+  _applyHitEmphasis: 1
+  _spawnLightPulse: 0
+  _lightPulseColor: {r: 1, g: 1, b: 1, a: 1}
+  _lightPulseIntensity: 0
+  _lightPulseRange: 4
+  _lightPulseDuration: 0.14
+  _lightPulseOffset: {x: 0, y: 0.65, z: 0}
+  _lightPulseBonusPerCombo: 0
+  _maxLightPulseBonus: 0
   _hitStopDuration: 0.035
   _hitStopTimeScale: 0.12
   _cameraShakeDuration: 0.045

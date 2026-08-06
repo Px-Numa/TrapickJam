@@ -20,6 +20,10 @@ public class FeedbackCue : ScriptableObject
     [SerializeField] private Vector3 _effectOffset;
     [Tooltip("Align the spawned effect to the caller-provided direction.")]
     [SerializeField] private bool _rotateEffectToDirection = true;
+    [Tooltip("生成したパーティクルに FeedbackEffectSettings の倍率（大きさ・不透明度など）を掛ける。" +
+             "ヒットエフェクトを見やすくするための強調で、プレハブ側は変更しない。")]
+    [InspectorLabel("ヒット強調を適用")]
+    [SerializeField] private bool _applyHitEmphasis;
 
     [Header("Light Pulse")]
     [Tooltip("Short-lived point light spawned at the feedback position.")]
@@ -78,6 +82,7 @@ public class FeedbackCue : ScriptableObject
     public ParticleSystem EffectPrefab => _effectPrefab;
     public Vector3 EffectOffset => _effectOffset;
     public bool RotateEffectToDirection => _rotateEffectToDirection;
+    public bool ApplyHitEmphasis => _applyHitEmphasis;
     public Color LightPulseColor => _lightPulseColor;
     public float LightPulseRange => _lightPulseRange;
     public float LightPulseDuration => _lightPulseDuration;
