@@ -13,4 +13,13 @@ MonoBehaviour:
   m_Name: IhoneHintSettings
   m_EditorClassIdentifier: Assembly-CSharp::IhoneHintSettings
   _defaultCharacterImage: {fileID: 2800000, guid: 23bd4a726539d484680827e38cd87560, type: 3}
-  _defaultDisplayDuration: 4
+  _defaultDisplayDuration: 6
+  _panelAnchorMin: {x: 0.34, y: 0.77}
+  _panelAnchorMax: {x: 0.78, y: 0.94}
+  _bodyAnchorMin: {x: 0.28, y: 0.13}
+  _bodyAnchorMax: {x: 0.95, y: 0.77}
+  _bodyFontSizeMin: 22
+  _bodyFontSizeMax: 25
+  _speakerAnchorMin: {x: 0.28, y: 0.67}
+  _speakerAnchorMax: {x: 0.95, y: 0.9}
+  _speakerFontSize: 23
