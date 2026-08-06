@@ -1543,7 +1543,7 @@ RectTransform:
   m_GameObject: {fileID: 1538088958}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1296237849}
@@ -1925,7 +1925,7 @@ PrefabInstance:
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[0]._bgm
       value: 
-      objectReference: {fileID: 8300000, guid: 5e039064ed6acbf489fd11ee3b9c4b3f, type: 3}
+      objectReference: {fileID: 8300000, guid: 791ff622c69b50b4dae1b9a53f0e2436, type: 3}
     - target: {fileID: 8184040767443379371, guid: 5ffc1cc3ffe9bde4f895586f9b6cec9f, type: 3}
       propertyPath: _sceneDefinitions.Array.data[1]._bgm
       value: 
