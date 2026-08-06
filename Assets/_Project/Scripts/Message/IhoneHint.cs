@@ -2,16 +2,7 @@ using UnityEngine;
 
 public static class IhoneHint
 {
-    private const string SettingsResourcePath = "IhoneHintSettings";
     private const string SpeakerName = "IHone";
-
-    private static IhoneHintSettings _settings;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetCachedSettings()
-    {
-        _settings = null;
-    }
 
     public static bool Show(string text, Texture characterImage = null)
     {
@@ -88,13 +79,8 @@ public static class IhoneHint
 
     private static IhoneHintSettings GetSettings()
     {
-        if (_settings == null)
-        {
-            _settings = Resources.Load<IhoneHintSettings>(
-                SettingsResourcePath
-            );
-        }
-
-        return _settings;
+        // 読み込みとキャッシュは設定アセット側に集約している。
+        // MessageRuntimeView も同じ経路を使うため、実体は常に1つになる。
+        return IhoneHintSettings.GetOrLoad();
     }
 }

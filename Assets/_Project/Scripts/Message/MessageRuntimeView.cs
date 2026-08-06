@@ -8,8 +8,17 @@ public sealed class MessageRuntimeView : MonoBehaviour
     private static readonly Vector2 ReferenceResolution = new(1920f, 1080f);
     private static readonly Vector2 ConversationAnchorMin = new(0.08f, 0.05f);
     private static readonly Vector2 ConversationAnchorMax = new(0.92f, 0.30f);
+    // ヒントのレイアウト既定値。Resources の IhoneHintSettings が見つからない場合の
+    // フォールバックとして使う。通常は設定アセット側の値で上書きされる。
     private static readonly Vector2 HintAnchorMin = new(0.48f, 0.77f);
     private static readonly Vector2 HintAnchorMax = new(0.78f, 0.94f);
+    private static readonly Vector2 HintSpeakerAnchorMin = new(0.28f, 0.67f);
+    private static readonly Vector2 HintSpeakerAnchorMax = new(0.76f, 0.90f);
+    private static readonly Vector2 HintBodyAnchorMin = new(0.28f, 0.13f);
+    private static readonly Vector2 HintBodyAnchorMax = new(0.76f, 0.77f);
+    private const float HintSpeakerFontSize = 23f;
+    private const float HintBodyFontSizeMin = 18f;
+    private const float HintBodyFontSizeMax = 25f;
     private const float HintCharacterWidthScale = 1.2f;
 
     private GameObject _conversationPanel;
@@ -19,6 +28,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
     private TextMeshProUGUI _conversationBody;
     private TextMeshProUGUI _conversationAdvanceIndicator;
     private GameObject _hintPanel;
+    private RectTransform _hintPanelRect;
     private GameObject _hintImageFrame;
     private RawImage _hintImage;
     private TextMeshProUGUI _hintSpeaker;
@@ -31,9 +41,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
     public event Action HintRetryRequested;
     public event Action HintNextRequested;
 
-    public RectTransform HintRoot => _hintPanel != null
-        ? _hintPanel.GetComponent<RectTransform>()
-        : null;
+    public RectTransform HintRoot => _hintPanelRect;
 
     private void Awake()
     {
@@ -64,6 +72,14 @@ public sealed class MessageRuntimeView : MonoBehaviour
 
     public void ShowHint(string speaker, string text, int visibleCharacters, Texture characterImage)
     {
+        // 非表示から表示に切り替わる瞬間だけ設定を読み直す。
+        // 表示中は毎フレームこのメソッドが呼ばれるため、そこで毎回適用すると無駄になる。
+        // この作りのおかげで、再生中に IhoneHintSettings を編集すると次の表示から反映される。
+        if (!_hintPanel.activeSelf)
+        {
+            ApplyHintLayout();
+        }
+
         _hintPanel.SetActive(true);
         SetImage(_hintImageFrame, _hintImage, characterImage, HintCharacterWidthScale);
         _hintSpeaker.gameObject.SetActive(!string.IsNullOrWhiteSpace(speaker));
@@ -207,6 +223,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
             HintAnchorMax,
             new Color(0.012f, 0.016f, 0.026f, 0.94f)
         );
+        _hintPanelRect = _hintPanel.GetComponent<RectTransform>();
 
         _hintImageFrame = CreatePanel(
             "CharacterImageFrame",
@@ -225,9 +242,9 @@ public sealed class MessageRuntimeView : MonoBehaviour
         _hintSpeaker = CreateText(
             "Speaker",
             _hintPanel.transform,
-            new Vector2(0.28f, 0.67f),
-            new Vector2(0.76f, 0.90f),
-            23f,
+            HintSpeakerAnchorMin,
+            HintSpeakerAnchorMax,
+            HintSpeakerFontSize,
             FontStyles.Bold
         );
         _hintSpeaker.color = new Color(1f, 0.86f, 0.48f);
@@ -235,14 +252,14 @@ public sealed class MessageRuntimeView : MonoBehaviour
         _hintBody = CreateText(
             "Body",
             _hintPanel.transform,
-            new Vector2(0.28f, 0.13f),
-            new Vector2(0.76f, 0.77f),
-            25f,
+            HintBodyAnchorMin,
+            HintBodyAnchorMax,
+            HintBodyFontSizeMax,
             FontStyles.Bold
         );
         _hintBody.enableAutoSizing = true;
-        _hintBody.fontSizeMin = 18f;
-        _hintBody.fontSizeMax = 25f;
+        _hintBody.fontSizeMin = HintBodyFontSizeMin;
+        _hintBody.fontSizeMax = HintBodyFontSizeMax;
 
         _hintRetryButton = CreateHintButton(
             "HintRetryButton",
@@ -262,6 +279,69 @@ public sealed class MessageRuntimeView : MonoBehaviour
 
         _hintRetryButton.gameObject.SetActive(false);
         _hintNextButton.gameObject.SetActive(false);
+
+        // 設定アセットがあれば、組み上げた直後にその値で上書きする。
+        ApplyHintLayout();
+    }
+
+    /// <summary>
+    /// IhoneHintSettings のレイアウト設定をヒントUIへ反映する。
+    /// 設定アセットが見つからない場合は、コード側の既定値のままにする。
+    /// </summary>
+    public void ApplyHintLayout()
+    {
+        IhoneHintSettings settings = IhoneHintSettings.GetOrLoad();
+
+        if (settings == null)
+        {
+            return;
+        }
+
+        // パネルのアンカーを戻すと anchoredPosition もゼロに戻るため、
+        // UISlideHider がスライドさせている最中に触らないよう、
+        // 呼び出し側では非表示のタイミングに限定している。
+        SetAnchors(
+            _hintPanelRect,
+            settings.PanelAnchorMin,
+            settings.PanelAnchorMax
+        );
+
+        if (_hintSpeaker != null)
+        {
+            SetAnchors(
+                _hintSpeaker.rectTransform,
+                settings.SpeakerAnchorMin,
+                settings.SpeakerAnchorMax
+            );
+            _hintSpeaker.fontSize = settings.SpeakerFontSize;
+        }
+
+        if (_hintBody != null)
+        {
+            SetAnchors(
+                _hintBody.rectTransform,
+                settings.BodyAnchorMin,
+                settings.BodyAnchorMax
+            );
+            _hintBody.fontSizeMin = settings.BodyFontSizeMin;
+            _hintBody.fontSizeMax = settings.BodyFontSizeMax;
+        }
+    }
+
+    private static void SetAnchors(
+        RectTransform rect,
+        Vector2 anchorMin,
+        Vector2 anchorMax)
+    {
+        if (rect == null)
+        {
+            return;
+        }
+
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
     }
 
     private Button CreateHintButton(
