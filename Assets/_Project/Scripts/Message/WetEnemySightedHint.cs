@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 水の属性状態になっている敵に初めて見つかったとき、IHone のヒントを一度だけ表示する。
+/// 水の属性状態になっている敵に見つかっているとき、IHone のヒントを一度だけ表示する。
+/// 「見つかった瞬間」ではなく「水属性状態の敵に追跡されている」状態を条件にするため、
+/// 先に見つかっていた敵が後から水属性になった場合にも表示できる。
 /// 他のメッセージを上書きしないよう、表示中は出さず、
 /// 直前のメッセージが終わってから一定秒数空いている場合にだけ表示する。
 /// シーンへの配置は不要で、起動時に自身を生成して常駐する（<see cref="FirstComboHint"/> と同じ方式）。
@@ -9,6 +12,31 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class WetEnemySightedHint : MonoBehaviour
 {
+    /// <summary>
+    /// 追跡中の敵1体分の参照。属性状態は追跡開始時に一度だけ解決してキャッシュし、
+    /// 毎フレームの判定で GetComponent を呼ばないようにする。
+    /// </summary>
+    private readonly struct TrackedEnemy
+    {
+        public TrackedEnemy(
+            EnemySightSurpriseVFX sight,
+            EnemyElementStatus status)
+        {
+            Sight = sight;
+            Status = status;
+        }
+
+        public EnemySightSurpriseVFX Sight { get; }
+        public EnemyElementStatus Status { get; }
+
+        /// <summary>破棄されておらず、まだプレイヤーを追跡しているか。</summary>
+        public bool IsAlive => Sight != null && Sight.IsTrackingPlayer;
+
+        /// <summary>追跡中かつ、水の属性状態になっているか。</summary>
+        public bool IsWetAndTracking =>
+            IsAlive && Status != null && Status.IsWaterStatus;
+    }
+
     private static WetEnemySightedHint _instance;
 
     // セッション中に一度表示したら二度と出さない。リスポーンやシーン移動でも復活させない。
@@ -26,17 +54,20 @@ public sealed class WetEnemySightedHint : MonoBehaviour
     [SerializeField] private Texture2D _characterImageOverride;
 
     [Header("Timing")]
+    // 「水属性状態の敵に追跡されている」が成立してから、この秒数は表示を待つ。
+    // 敵ごとの発見ヒント（EnemyEventHint）は発見から数秒遅れて出るため、
+    // その猶予より長く取っておかないと、こちらが先に割り込んでしまう。
+    [SerializeField, Min(0f)] private float _showDelaySeconds = 5f;
+
     // 直前のメッセージが終わってからこの秒数以上空いていないと表示しない。
     [SerializeField, Min(0f)] private float _requiredIdleSeconds = 6f;
 
-    // 見つかった時点で条件を満たしていない場合に、条件が整うのを待つ猶予。
-    // ここを過ぎたら一旦諦め、次に水属性の敵へ見つかったときに再挑戦する。
-    // （待ち続けると、状況と関係ないタイミングで急に表示されてしまうため。）
-    [SerializeField, Min(0f)] private float _pendingTimeoutSeconds = 12f;
+    // 追跡中の敵。TrackingPlayerChanged の通知で出入りを管理する。
+    private readonly List<TrackedEnemy> _trackedEnemies = new List<TrackedEnemy>();
 
-    // 表示待ちかどうかと、その期限（Time.unscaledTime 基準）。
-    private bool _isPending;
-    private float _pendingExpireTime;
+    // 「水属性状態の敵に追跡されている」が成立し始めた時刻（Time.unscaledTime 基準）。
+    // 成立していない間は負の値にして、猶予を測り直せるようにする。
+    private float _wetTrackingStartTime = -1f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetRuntimeState()
@@ -79,7 +110,8 @@ public sealed class WetEnemySightedHint : MonoBehaviour
     {
         EnemySightSurpriseVFX.TrackingPlayerChanged -=
             HandleTrackingPlayerChanged;
-        _isPending = false;
+        _trackedEnemies.Clear();
+        _wetTrackingStartTime = -1f;
     }
 
     private void OnDestroy()
@@ -91,49 +123,65 @@ public sealed class WetEnemySightedHint : MonoBehaviour
     }
 
     /// <summary>
-    /// 敵がプレイヤーの追跡を開始／終了したときの通知。開始（isTracking = true）だけを拾う。
+    /// 敵がプレイヤーの追跡を開始／終了したときの通知。追跡中の一覧へ反映する。
+    /// 属性状態はこの時点で解決しておき、判定側では読み取るだけにする。
     /// </summary>
     private void HandleTrackingPlayerChanged(
-        EnemySightSurpriseVFX vfx,
+        EnemySightSurpriseVFX sight,
         bool isTracking)
     {
-        if (_hasShown || _isPending || !isTracking || vfx == null)
+        if (_hasShown || sight == null)
         {
             return;
         }
 
-        if (!IsWetEnemy(vfx))
+        RemoveTrackedEnemy(sight);
+
+        if (!isTracking)
         {
             return;
         }
 
-        // 見つかった瞬間に出せるとは限らないため、まず予約してから Update で条件を待つ。
-        _isPending = true;
-        _pendingExpireTime = Time.unscaledTime + _pendingTimeoutSeconds;
+        // EnemySightSurpriseVFX は EnemyController と同じ GameObject に付く前提。
+        _trackedEnemies.Add(
+            new TrackedEnemy(
+                sight,
+                sight.GetComponent<EnemyElementStatus>()));
     }
 
-    /// <summary>
-    /// 通知元の敵が、水の属性状態かどうかを返す。
-    /// EnemySightSurpriseVFX は EnemyController と同じ GameObject に付く前提。
-    /// </summary>
-    private static bool IsWetEnemy(EnemySightSurpriseVFX vfx)
+    private void RemoveTrackedEnemy(EnemySightSurpriseVFX sight)
     {
-        EnemyElementStatus status =
-            vfx.GetComponent<EnemyElementStatus>();
-
-        return status != null && status.IsWaterStatus;
+        for (int i = _trackedEnemies.Count - 1; i >= 0; i--)
+        {
+            if (_trackedEnemies[i].Sight == sight)
+            {
+                _trackedEnemies.RemoveAt(i);
+            }
+        }
     }
 
     private void Update()
     {
-        if (!_isPending)
+        if (_hasShown)
         {
             return;
         }
 
-        if (_hasShown || Time.unscaledTime > _pendingExpireTime)
+        if (!HasWetTrackingEnemy())
         {
-            _isPending = false;
+            // 見失った・属性が切れた場合は猶予を測り直す。
+            _wetTrackingStartTime = -1f;
+            return;
+        }
+
+        if (_wetTrackingStartTime < 0f)
+        {
+            _wetTrackingStartTime = Time.unscaledTime;
+        }
+
+        // 敵ごとの発見ヒントが先に出るのを待つ。
+        if (Time.unscaledTime - _wetTrackingStartTime < _showDelaySeconds)
+        {
             return;
         }
 
@@ -143,11 +191,39 @@ public sealed class WetEnemySightedHint : MonoBehaviour
                 _displayDuration,
                 _characterImageOverride))
         {
-            // 他のメッセージが出ている、または間隔が足りない。猶予内なら次のフレームで再挑戦する。
+            // 他のメッセージが出ている、または間隔が足りない。
+            // 追跡され続けている限り条件は生きているので、次のフレームで再挑戦する。
             return;
         }
 
         _hasShown = true;
-        _isPending = false;
+        _trackedEnemies.Clear();
+    }
+
+    /// <summary>
+    /// 水の属性状態の敵に追跡されているかを返す。
+    /// 破棄済み・追跡をやめた敵はここで一覧から取り除く。
+    /// </summary>
+    private bool HasWetTrackingEnemy()
+    {
+        bool hasWetEnemy = false;
+
+        for (int i = _trackedEnemies.Count - 1; i >= 0; i--)
+        {
+            TrackedEnemy tracked = _trackedEnemies[i];
+
+            if (!tracked.IsAlive)
+            {
+                _trackedEnemies.RemoveAt(i);
+                continue;
+            }
+
+            if (tracked.IsWetAndTracking)
+            {
+                hasWetEnemy = true;
+            }
+        }
+
+        return hasWetEnemy;
     }
 }
