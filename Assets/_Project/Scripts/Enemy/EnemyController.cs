@@ -24,6 +24,7 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     [SerializeField] private float _rigidbodyPushPower = 2.0f;      // 接触した動かせるオブジェクト（デコイ等）を押し出す目標速度（体当たりは少し強め。Inspectorで微調整可）
 
     public float HpRatio => _maxHp > 0 ? Mathf.Clamp01((float)_currentHp / _maxHp) : 0f;
+    public int CurrentHp => _currentHp;
     public bool IsDead => _isDead;
 
     // HP が 0 になったあとの死亡猶予（赤点滅）中かどうか。
@@ -335,6 +336,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
     protected virtual void Awake()
     {
+        RespawnSession.RegisterEnemy(
+            gameObject.scene.name,
+            CheckpointObjectKey.For(transform));
+
         _characterController =
     GetComponent<CharacterController>();
 
@@ -392,6 +397,44 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _isDying = false;
         _deathGraceTimer = 0f;
         _overkillDamage = 0;
+        _isInitializingHealth = true;
+        try
+        {
+            OnDamaged?.Invoke();
+        }
+        finally
+        {
+            _isInitializingHealth = false;
+        }
+    }
+
+    public void RestoreCheckpointState(
+        int health,
+        Vector3 position,
+        Quaternion rotation,
+        ElementDefinition element,
+        float elementRemainingDuration)
+    {
+        CancelPendingFallDamage();
+        _isDead = false;
+        _isDying = false;
+        _deathGraceTimer = 0f;
+        _overkillDamage = 0;
+        _combatEnabled = true;
+        _currentHp = Mathf.Clamp(health, 1, _maxHp);
+
+        WarpTo(position);
+        transform.rotation = rotation;
+
+        if (StateMachine != null && IdleState != null)
+        {
+            StateMachine.ChangeState(IdleState);
+        }
+
+        _elementStatus?.RestoreCheckpointStatus(
+            element,
+            elementRemainingDuration);
+
         _isInitializingHealth = true;
         try
         {

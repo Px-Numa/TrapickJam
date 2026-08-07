@@ -59,6 +59,9 @@ public sealed class StageEnemyClearController : MonoBehaviour
 
     private void Awake()
     {
+        // Capture the fallback ID before a sibling enemy can be destroyed.
+        CheckpointObjectKey.For(transform);
+
         // コルーチン内で毎回 new しないよう、待機オブジェクトを先に作っておく。
         // 秒数はインスペクタ値から決まり、実行中に変化しない。
         if (_doorOpenDelay > 0f)
@@ -245,6 +248,54 @@ public sealed class StageEnemyClearController : MonoBehaviour
 
         _isCleared = true;
         BeginClearSequence();
+    }
+
+    public void RestoreClearedCheckpointState()
+    {
+        StopClearCutscene();
+        UnsubscribeFromEnemies();
+        DestroyRemainingTargetEnemies();
+        _remainingEnemies.Clear();
+        _hasValidTargets = true;
+        _isCleared = true;
+
+        // リトライ時はクリア演出や報酬を再生せず、扉だけを開いた状態へ戻す。
+        OpenDoor();
+    }
+
+    public void RefreshAfterCheckpointRestore()
+    {
+        if (_isCleared)
+        {
+            return;
+        }
+
+        UnsubscribeFromEnemies();
+        _remainingEnemies.Clear();
+        _hasValidTargets = false;
+
+        foreach (EnemyController enemy in _targetEnemies)
+        {
+            if (enemy == null
+                || !enemy.gameObject.activeInHierarchy
+                || enemy.IsDead)
+            {
+                continue;
+            }
+
+            _hasValidTargets = true;
+            if (_remainingEnemies.Add(enemy))
+            {
+                enemy.OnDied += HandleEnemyDied;
+            }
+        }
+
+        if (_remainingEnemies.Count == 0)
+        {
+            _hasValidTargets = true;
+        }
+
+        EvaluateClearCondition();
     }
 
     private void DestroyRemainingTargetEnemies()

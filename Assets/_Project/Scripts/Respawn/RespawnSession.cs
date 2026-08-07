@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class RespawnSession
@@ -8,6 +9,10 @@ public static class RespawnSession
     private static bool _respawnRequested;
     private static bool _tutorialCompleted;
     private static bool _tutorialSkipRequested;
+    private static readonly Dictionary<string, HashSet<string>> _knownEnemyKeysByScene =
+        new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+    private static readonly Dictionary<string, HashSet<string>> _knownSceneTrapKeysByScene =
+        new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
     public static bool HasCheckpoint => _hasCheckpoint;
     public static bool IsRespawnRequested => _respawnRequested;
@@ -34,7 +39,8 @@ public static class RespawnSession
             sceneName,
             position,
             rotation,
-            _tutorialCompleted);
+            _tutorialCompleted,
+            CheckpointStateSnapshot.Capture(sceneName));
         _hasCheckpoint = true;
     }
 
@@ -48,7 +54,8 @@ public static class RespawnSession
                 _checkpoint.SceneName,
                 _checkpoint.Position,
                 _checkpoint.Rotation,
-                true);
+                true,
+                _checkpoint.StateSnapshot);
         }
     }
 
@@ -69,6 +76,19 @@ public static class RespawnSession
         _respawnRequested = true;
         _tutorialSkipRequested = _checkpoint.TutorialCompleted;
         return true;
+    }
+
+    public static bool TryGetRequestedRespawnSceneName(out string sceneName)
+    {
+        sceneName = null;
+
+        if (!_respawnRequested || !_hasCheckpoint)
+        {
+            return false;
+        }
+
+        sceneName = _checkpoint.SceneName;
+        return !string.IsNullOrWhiteSpace(sceneName);
     }
 
     public static bool TryConsumeTutorialSkip()
@@ -106,6 +126,60 @@ public static class RespawnSession
         return true;
     }
 
+    public static void RegisterEnemy(string sceneName, string enemyKey)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName)
+            || string.IsNullOrWhiteSpace(enemyKey))
+        {
+            return;
+        }
+
+        if (!_knownEnemyKeysByScene.TryGetValue(sceneName, out HashSet<string> keys))
+        {
+            keys = new HashSet<string>(StringComparer.Ordinal);
+            _knownEnemyKeysByScene.Add(sceneName, keys);
+        }
+
+        keys.Add(enemyKey);
+    }
+
+    public static HashSet<string> GetKnownEnemyKeys(string sceneName)
+    {
+        if (!_knownEnemyKeysByScene.TryGetValue(sceneName, out HashSet<string> keys))
+        {
+            return new HashSet<string>(StringComparer.Ordinal);
+        }
+
+        return new HashSet<string>(keys, StringComparer.Ordinal);
+    }
+
+    public static void RegisterSceneTrap(string sceneName, string trapKey)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName)
+            || string.IsNullOrWhiteSpace(trapKey))
+        {
+            return;
+        }
+
+        if (!_knownSceneTrapKeysByScene.TryGetValue(sceneName, out HashSet<string> keys))
+        {
+            keys = new HashSet<string>(StringComparer.Ordinal);
+            _knownSceneTrapKeysByScene.Add(sceneName, keys);
+        }
+
+        keys.Add(trapKey);
+    }
+
+    public static HashSet<string> GetKnownSceneTrapKeys(string sceneName)
+    {
+        if (!_knownSceneTrapKeysByScene.TryGetValue(sceneName, out HashSet<string> keys))
+        {
+            return new HashSet<string>(StringComparer.Ordinal);
+        }
+
+        return new HashSet<string>(keys, StringComparer.Ordinal);
+    }
+
     public static void ClearCheckpoint()
     {
         _checkpoint = default;
@@ -113,5 +187,7 @@ public static class RespawnSession
         _respawnRequested = false;
         _tutorialCompleted = false;
         _tutorialSkipRequested = false;
+        _knownEnemyKeysByScene.Clear();
+        _knownSceneTrapKeysByScene.Clear();
     }
 }

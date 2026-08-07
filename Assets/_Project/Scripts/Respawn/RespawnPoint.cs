@@ -78,6 +78,12 @@ public sealed class RespawnPoint : MonoBehaviour
             other.GetComponentInParent<PlayerHealth>();
         playerHealth?.RestoreFullHealth();
 
+        // 同じセーブポイントへ戻った場合も、その時点の所持罠・敵・扉などを更新する。
+        RespawnSession.SaveCheckpoint(
+            SceneManager.GetActiveScene().name,
+            spawnTransform.position,
+            spawnTransform.rotation);
+
         if (_activeRespawnPoint == this)
         {
             return;
@@ -89,11 +95,6 @@ public sealed class RespawnPoint : MonoBehaviour
             Vector3.up,
             0,
             false);
-
-        RespawnSession.SaveCheckpoint(
-            SceneManager.GetActiveScene().name,
-            spawnTransform.position,
-            spawnTransform.rotation);
 
         if (MessageManager.Instance != null
             && _saveMessageSequence != null)

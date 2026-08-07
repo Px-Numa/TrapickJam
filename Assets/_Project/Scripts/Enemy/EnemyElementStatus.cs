@@ -35,6 +35,7 @@ public sealed class EnemyElementStatus : MonoBehaviour
 
     /// <summary>現在「水」の属性状態（濡れて点滅している状態）かどうか。</summary>
     public bool IsWaterStatus => IsWater(_currentElement);
+    public float RemainingDuration => Mathf.Max(0f, _remaining);
     public float MovementSpeedMultiplier =>
         _currentElement != null
             ? _currentElement.MovementSpeedMultiplier
@@ -179,6 +180,22 @@ public sealed class EnemyElementStatus : MonoBehaviour
         }
 
         SetStatus(incoming, incoming.StatusDuration);
+    }
+
+    public void RestoreCheckpointStatus(
+        ElementDefinition element,
+        float remainingDuration)
+    {
+        _suppressedElement = null;
+        _suppressedUntil = 0f;
+
+        if (element == null || remainingDuration <= 0f)
+        {
+            ClearStatus();
+            return;
+        }
+
+        SetStatus(element, remainingDuration);
     }
 
     private void Update()

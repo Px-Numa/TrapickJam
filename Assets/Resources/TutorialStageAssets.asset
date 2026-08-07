@@ -30,66 +30,8 @@ MonoBehaviour:
   _ihoneImage: {fileID: 2800000, guid: 23bd4a726539d484680827e38cd87560, type: 3}
   _postTutorialHotbarSlots:
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
-    _count: 2
-  _postTutorialInventorySlots:
-  - _trapPrefab: {fileID: 7189087718735058201, guid: dd25a15326c7eb344a1f2e4eb7a0ff5e, type: 3}
-    _count: 2
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 7189087718735058201, guid: dd25a15326c7eb344a1f2e4eb7a0ff5e, type: 3}
-    _count: 1
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 2835406284528670405, guid: fd4baebe1564cee49a1e4206171ab05b, type: 3}
-    _count: 3
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 7189087718735058201, guid: dd25a15326c7eb344a1f2e4eb7a0ff5e, type: 3}
-    _count: 1
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 0}
-    _count: 0
-  - _trapPrefab: {fileID: 7189087718735058201, guid: dd25a15326c7eb344a1f2e4eb7a0ff5e, type: 3}
-    _count: 2
+    _count: 5
+  _postTutorialInventorySlots: []
   _openingMessages: []
   _approachCompleteMessages: []
   _combatIntroMessages: []
