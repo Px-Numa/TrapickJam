@@ -23,6 +23,8 @@ public sealed class MetalSlimeBehaviour :
     private const int DirectionSamples = 16;
     private const float DirectionEpsilon = 0.001f;
     private const float BlockedReplanDuration = 0.2f;
+    private const float FollowStopGapRatio = 0.1f;
+    private const float FollowFullSpeedGapRatio = 1.5f;
 
     private MetalSlimeController _controller;
     private IEnemyContext _context;
@@ -282,7 +284,13 @@ public sealed class MetalSlimeBehaviour :
 
         for (int i = 0; i < directions.Length; i++)
         {
-            if (clearances[i] < minimumClearance ||
+            float fleeAlignment =
+                Vector3.Dot(directions[i], away);
+
+            // 別個体や行き止まりを避ける場合でも、
+            // プレイヤーへ近づく方向は逃走候補にしない。
+            if (fleeAlignment < -DirectionEpsilon ||
+                clearances[i] < minimumClearance ||
                 (excludeAvoidedDirection &&
                  avoidDirection.sqrMagnitude > DirectionEpsilon &&
                  Vector3.Dot(directions[i], avoidDirection) > 0.65f))
@@ -290,7 +298,7 @@ public sealed class MetalSlimeBehaviour :
                 continue;
             }
 
-            float score = Vector3.Dot(directions[i], away) * 2f;
+            float score = fleeAlignment * 2f;
 
             if (maximumClearance > DirectionEpsilon)
             {
@@ -309,21 +317,19 @@ public sealed class MetalSlimeBehaviour :
 
     private float GetTravelClearance(Vector3 origin, Vector3 direction)
     {
-        float clearance = GetNavMeshClearance(
+        // 他のメタルスライムは一時的な先行車として扱う。
+        // 経路の空き距離には含めず、Moveで追従速度だけを調整する。
+        return GetNavMeshClearance(
             origin,
             direction,
             _navigationExtent
         );
-
-        return Mathf.Min(
-            clearance,
-            GetOtherSlimeClearance(direction, clearance)
-        );
     }
 
-    private float GetOtherSlimeClearance(
+    private bool TryGetOtherSlimeAhead(
         Vector3 direction,
-        float maximumDistance)
+        float maximumDistance,
+        out float nearestDistance)
     {
         CharacterController characterController =
             _context.CharacterController;
@@ -343,23 +349,37 @@ public sealed class MetalSlimeBehaviour :
             _enemyMask,
             QueryTriggerInteraction.Ignore
         );
-        float nearestDistance = maximumDistance;
+        nearestDistance = maximumDistance;
+        bool found = false;
 
         for (int i = 0; i < hitCount; i++)
         {
             MetalSlimeController other =
                 _enemyHits[i].collider.GetComponentInParent<MetalSlimeController>();
 
-            if (other != null && other != _controller)
+            if (other == null || other == _controller)
             {
-                nearestDistance = Mathf.Min(
-                    nearestDistance,
-                    _enemyHits[i].distance
-                );
+                continue;
             }
+
+            Vector3 toOther =
+                other.transform.position - _context.Position;
+            toOther.y = 0f;
+
+            if (Vector3.Dot(toOther, direction) <=
+                GetWorldDiameter() * FollowStopGapRatio)
+            {
+                continue;
+            }
+
+            found = true;
+            nearestDistance = Mathf.Min(
+                nearestDistance,
+                _enemyHits[i].distance
+            );
         }
 
-        return nearestDistance;
+        return found;
     }
 
     private bool IsJunction(Vector3 origin)
@@ -462,6 +482,8 @@ public sealed class MetalSlimeBehaviour :
 
     private void Move(Vector3 direction)
     {
+        direction = RemovePlayerApproach(direction);
+
         if (direction.sqrMagnitude <= DirectionEpsilon)
         {
             _context.ApplyGravityOnly();
@@ -470,8 +492,11 @@ public sealed class MetalSlimeBehaviour :
 
         _context.RotateVisualToward(direction);
 
+        float followSpeedMultiplier =
+            GetFollowSpeedMultiplier(direction, out bool isFollowing);
         float horizontalSpeed =
-            _moveSpeed * _context.MovementSpeedMultiplier;
+            _moveSpeed * _context.MovementSpeedMultiplier *
+            followSpeedMultiplier;
         Vector3 velocity =
             direction * horizontalSpeed + _context.VerticalVelocity;
         Vector3 previousPosition = _context.Position;
@@ -484,7 +509,9 @@ public sealed class MetalSlimeBehaviour :
             (flags & CollisionFlags.Sides) != 0 ||
             (expected > DirectionEpsilon && travelled < expected * 0.15f);
 
-        _blockedDuration = blocked
+        // 先行個体に追いついた停止は壁詰まりではない。
+        // 同じ逃走路を保ったまま、先行個体が進むのを待つ。
+        _blockedDuration = blocked && !isFollowing
             ? _blockedDuration + Time.deltaTime
             : 0f;
 
@@ -492,6 +519,67 @@ public sealed class MetalSlimeBehaviour :
         {
             Replan(_travelDirection);
         }
+    }
+
+    private float GetFollowSpeedMultiplier(
+        Vector3 direction,
+        out bool isFollowing)
+    {
+        float diameter = GetWorldDiameter();
+        float fullSpeedGap =
+            diameter * FollowFullSpeedGapRatio;
+
+        if (!TryGetOtherSlimeAhead(
+                direction,
+                fullSpeedGap,
+                out float gap))
+        {
+            isFollowing = false;
+            return 1f;
+        }
+
+        isFollowing = true;
+        float stopGap = Mathf.Max(
+            diameter * FollowStopGapRatio,
+            _context.CharacterController.skinWidth * 2f
+        );
+
+        return Mathf.InverseLerp(stopGap, fullSpeedGap, gap);
+    }
+
+    private Vector3 RemovePlayerApproach(Vector3 direction)
+    {
+        if (_controller == null ||
+            _controller.PlayerTransform == null)
+        {
+            return direction;
+        }
+
+        Vector3 away =
+            _context.Position - _controller.PlayerTransform.position;
+        away.y = 0f;
+
+        if (away.sqrMagnitude <= DirectionEpsilon)
+        {
+            return direction;
+        }
+
+        away.Normalize();
+        float fleeAlignment = Vector3.Dot(direction, away);
+
+        if (fleeAlignment >= 0f)
+        {
+            return direction;
+        }
+
+        // 中央補正によって僅かにプレイヤー側へ向く場合も、
+        // 接近成分だけを取り除いて横方向の移動は維持する。
+        Vector3 nonApproachingDirection =
+            direction - away * fleeAlignment;
+
+        return nonApproachingDirection.sqrMagnitude > DirectionEpsilon
+            ? nonApproachingDirection.normalized
+            : Vector3.zero;
     }
 
     private void Replan(Vector3 blockedDirection)
