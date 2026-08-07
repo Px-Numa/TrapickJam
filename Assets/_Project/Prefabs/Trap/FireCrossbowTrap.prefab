@@ -74,11 +74,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fc42406614951040a50e295a72ca315, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrapInstance
-  _displayName: "クロスボウ（火）"
+  _displayName: "\u30AF\u30ED\u30B9\u30DC\u30A6\uFF08\u706B\uFF09"
   _icon: {fileID: 21300000, guid: 1007fbb79af11324bb1dc89659362265, type: 3}
   _halfExtents: {x: 0.75, y: 0.15, z: 0.75}
-  _category: 1
-  _overview: "前方の敵を炎の矢で撃ち抜き、吹き飛ばしながら火属性を与えるクロスボウ。何度でも発動する。"
+  _category: 0
+  _maxStack: 999
+  _placementSurface: 0
+  _overview: "\u524D\u65B9\u306E\u6575\u3092\u708E\u306E\u77E2\u3067\u6483\u3061\u629C\u304D\u3001\u5439\u304D\u98DB\u3070\u3057\u306A\u304C\u3089\u706B\u5C5E\u6027\u3092\u4E0E\u3048\u308B\u30AF\u30ED\u30B9\u30DC\u30A6\u3002\u4F55\u5EA6\u3067\u3082\u767A\u52D5\u3059\u308B\u3002"
   _placementDistanceOverride: 0
   _placementFeedback: {fileID: 11400000, guid: 4d5f8c68b67a497783c1b1d78f0d3eca, type: 2}
   _sourcePrefab: {fileID: 5000000000000000004}
