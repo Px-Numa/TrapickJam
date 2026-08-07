@@ -41730,9 +41730,9 @@ MonoBehaviour:
   _doorOpenedHoldDuration: 1
   _doorOpenTimeout: 1.5
   _lockGameplayDuringCutscene: 1
-  _clearHintMessage: 
+  _clearHintMessage: "\u305F\u304F\u3055\u3093\u30C8\u30E9\u30C3\u30D7\u3092\u624B\u306B\u5165\u308C\u305F\u306D\uFF01\n\u30A4\u30F3\u30D9\u30F3\u30C8\u30EA(E)\u3092\u958B\u3051\u3070\u6301\u3063\u3066\u3044\u308B\n\u30C8\u30E9\u30C3\u30D7\u306E\u6027\u80FD\u3092\u3058\u3063\u304F\u308A\u78BA\u8A8D\u3067\u304D\u308B\u3088"
   _clearHintCharacterImage: {fileID: 0}
-  _clearHintDisplayDuration: 0
+  _clearHintDisplayDuration: 8
 --- !u!114 &945351454
 MonoBehaviour:
   m_ObjectHideFlags: 0
