@@ -27,5 +27,6 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/TutorialScene.unity
     guid: 8db298c9e7ee4c45a2c67ab285cba941
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 8a697904a4c9e4b4e96484b05c0fc60b, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

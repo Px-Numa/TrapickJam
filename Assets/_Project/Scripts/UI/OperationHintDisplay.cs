@@ -2,6 +2,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.Threading.Tasks;
+using UnityEngine.AddressableAssets;
 
 [DefaultExecutionOrder(-80)]
 public sealed class OperationHintDisplay : MonoBehaviour
@@ -18,6 +20,7 @@ public sealed class OperationHintDisplay : MonoBehaviour
     private TrapPlacementController _trapPlacement;
     private PlayerMovement _player;
     private float _nextReferenceRefreshTime;
+    private static TMP_FontAsset _msgFont;
 
     public static RectTransform Root => _instance != null ? _instance._root : null;
 
@@ -48,6 +51,25 @@ public sealed class OperationHintDisplay : MonoBehaviour
         SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
+    private async void Start()
+    {
+        _msgFont = await Addressables.LoadAssetAsync<TMP_FontAsset>(
+            "Assets/_Project/Fonts/DotGothic16-Regular SDF.asset"
+        ).Task;
+
+        ApplyFontToAllTexts();
+    }
+
+    private void ApplyFontToAllTexts()
+    {
+        foreach (var tmp in GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
+            tmp.font = _msgFont;
+        }
+    }
+
+
+
     private void OnDestroy()
     {
         SceneManager.sceneLoaded -= HandleSceneLoaded;
@@ -66,6 +88,7 @@ public sealed class OperationHintDisplay : MonoBehaviour
         }
 
         bool hasGameplayContext = _player != null || _trapPlacement != null;
+        if (_root == null) return;
         if (_root.gameObject.activeSelf != hasGameplayContext)
         {
             _root.gameObject.SetActive(hasGameplayContext);
@@ -210,12 +233,14 @@ public sealed class OperationHintDisplay : MonoBehaviour
     {
         Vector2 shadowOffset = new Vector2(1.1f, -1.1f);
         TextMeshProUGUI shadow = CreateText(parent, $"{name}Shadow", size, style);
+        shadow.font = _msgFont;
         shadow.text = value;
         shadow.alignment = alignment;
         shadow.color = new Color(0f, 0f, 0f, 0.78f);
         FillRect(shadow.rectTransform, offsetMin + shadowOffset, offsetMax + shadowOffset);
 
         TextMeshProUGUI text = CreateText(parent, name, size, style);
+        text.font = _msgFont;
         text.text = value;
         text.alignment = alignment;
         text.color = Color.white;
