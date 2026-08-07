@@ -2185,6 +2185,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
+--- !u!114 &101560939 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1278710884764200173, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
+  m_PrefabInstance: {fileID: 101560938}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d80266fc2a33bd241bf5d29efefea180, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
 --- !u!43 &101988382
 Mesh:
   m_ObjectHideFlags: 0
@@ -32159,6 +32170,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1923890289}
     m_Modifications:
+    - target: {fileID: 681230000100000001, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1278710884764200173, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: _maxHp
       value: 200
@@ -42553,8 +42568,9 @@ MonoBehaviour:
   _targetEnemies:
   - {fileID: 1469412452}
   - {fileID: 1927539752}
-  - {fileID: 0}
+  - {fileID: 1170946869}
   - {fileID: 2106285950}
+  - {fileID: 101560939}
   - {fileID: 2003142185}
   _doorAnimator: {fileID: 1917900754}
   _openTriggerName: Open
@@ -46509,6 +46525,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+--- !u!114 &1170946869 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1278710884764200173, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+  m_PrefabInstance: {fileID: 1170946857}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d80266fc2a33bd241bf5d29efefea180, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
 --- !u!4 &1171837805 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1783239720449851408, guid: 9e89cb4a5f31f5c49b57a04e2a6dab35, type: 3}
@@ -72424,7 +72451,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 30
+      value: 27.13
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalRotation.w
