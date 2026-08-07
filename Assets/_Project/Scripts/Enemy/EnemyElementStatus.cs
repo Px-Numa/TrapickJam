@@ -32,6 +32,9 @@ public sealed class EnemyElementStatus : MonoBehaviour
 
     /// <summary>現在の属性状態。無ければ null。</summary>
     public ElementDefinition CurrentElement => _currentElement;
+
+    /// <summary>現在「水」の属性状態（濡れて点滅している状態）かどうか。</summary>
+    public bool IsWaterStatus => IsWater(_currentElement);
     public float MovementSpeedMultiplier =>
         _currentElement != null
             ? _currentElement.MovementSpeedMultiplier
