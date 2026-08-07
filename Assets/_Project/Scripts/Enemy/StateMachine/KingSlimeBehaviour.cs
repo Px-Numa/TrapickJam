@@ -284,6 +284,7 @@ public sealed class KingSlimeBehaviour :
         _enemy != null &&
         _enemy.StateMachine.CurrentState ==
             _stampState;
+    public bool ApplyElementOnBlockedDamage => true;
 
     public override void Initialize(
         IEnemyContext context)

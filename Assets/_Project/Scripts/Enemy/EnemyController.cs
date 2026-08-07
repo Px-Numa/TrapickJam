@@ -510,6 +510,18 @@ public class EnemyController : MonoBehaviour, IEnemyContext
                 combo,
                 fromTrap,
                 elementalContext);
+
+            if (_damageGate.ApplyElementOnBlockedDamage)
+            {
+                ApplyElementalHit(
+                    amount,
+                    element,
+                    combo,
+                    fromTrap,
+                    elementalContext
+                );
+            }
+
             return false;
         }
 
