@@ -7,10 +7,10 @@ public sealed class MessageManager : MonoBehaviour
 {
     [Header("Typewriter Sound")]
     [SerializeField] private bool _typewriterSoundEnabled = true;
-    [SerializeField] [Range(0f, 1f)] private float _typewriterVolume = 0.12f;
-    [SerializeField] [Min(0.01f)] private float _typewriterMinimumInterval = 0.035f;
-    [SerializeField] [Min(100f)] private float _typewriterFrequency = 880f;
-    [SerializeField] [Min(0.005f)] private float _typewriterClipDuration = 0.025f;
+    [SerializeField] [Range(0f, 1f)] private float _typewriterVolume = 0.075f;
+    [SerializeField] [Min(0.01f)] private float _typewriterMinimumInterval = 0.045f;
+    [SerializeField] [Min(100f)] private float _typewriterFrequency = 520f;
+    [SerializeField] [Min(0.005f)] private float _typewriterClipDuration = 0.032f;
 
     private readonly Queue<MessageSequence> _conversationQueue = new();
     private readonly Queue<MessageSequence> _hintQueue = new();
@@ -246,7 +246,8 @@ public sealed class MessageManager : MonoBehaviour
             page.Speaker,
             page.Text,
             _visibleConversationCharacters,
-            _activeConversation.GetCharacterImage(page)
+            _activeConversation.GetCharacterImage(page),
+            page.Layout
         );
 
         if (Time.frameCount == _conversationStartedFrame || !WasAdvancePressed())
@@ -264,7 +265,8 @@ public sealed class MessageManager : MonoBehaviour
                 page.Speaker,
                 page.Text,
                 _visibleConversationCharacters,
-                _activeConversation.GetCharacterImage(page)
+                _activeConversation.GetCharacterImage(page),
+                page.Layout
             );
             return;
         }
@@ -278,6 +280,7 @@ public sealed class MessageManager : MonoBehaviour
         }
 
         ResetConversationPage();
+        PlayActiveConversationPageEmphasis();
         ConversationPageChanged?.Invoke(_activeConversation, _conversationPageIndex);
     }
 
@@ -367,6 +370,7 @@ public sealed class MessageManager : MonoBehaviour
         _conversationStartedFrame = Time.frameCount;
         _gameplayLockToken = GameplayLock.Acquire();
         ResetConversationPage();
+        PlayActiveConversationPageEmphasis();
         SequenceStarted?.Invoke(sequence);
         ConversationPageChanged?.Invoke(sequence, _conversationPageIndex);
     }
@@ -446,6 +450,18 @@ public sealed class MessageManager : MonoBehaviour
         _conversationCharacterProgress = 0f;
     }
 
+    private void PlayActiveConversationPageEmphasis()
+    {
+        if (_activeConversation == null
+            || _conversationPageIndex < 0
+            || _conversationPageIndex >= _activeConversation.Pages.Count)
+        {
+            return;
+        }
+
+        _view.PlayConversationEmphasis(_activeConversation.Pages[_conversationPageIndex].Emphasis);
+    }
+
     private void ResetHintPage()
     {
         _visibleHintCharacters = 0;
@@ -492,7 +508,7 @@ public sealed class MessageManager : MonoBehaviour
             return;
         }
 
-        _typewriterAudioSource.pitch = UnityEngine.Random.Range(0.96f, 1.04f);
+        _typewriterAudioSource.pitch = UnityEngine.Random.Range(0.9f, 1.08f);
         _typewriterAudioSource.PlayOneShot(_typewriterClip, _typewriterVolume);
         _nextTypewriterSoundTime = Time.unscaledTime + _typewriterMinimumInterval;
     }
@@ -504,14 +520,41 @@ public sealed class MessageManager : MonoBehaviour
             return false;
         }
 
-        int endIndex = Mathf.Min(text.Length, startIndex + length);
+        int visibleIndex = 0;
+        int start = Mathf.Max(0, startIndex);
+        int end = start + length;
+        bool insideTag = false;
 
-        for (int i = Mathf.Max(0, startIndex); i < endIndex; i++)
+        for (int i = 0; i < text.Length; i++)
         {
-            if (!char.IsWhiteSpace(text[i]))
+            char character = text[i];
+            if (character == '<')
+            {
+                insideTag = true;
+                continue;
+            }
+
+            if (insideTag)
+            {
+                if (character == '>')
+                {
+                    insideTag = false;
+                }
+
+                continue;
+            }
+
+            if (visibleIndex >= end)
+            {
+                break;
+            }
+
+            if (visibleIndex >= start && !char.IsWhiteSpace(character))
             {
                 return true;
             }
+
+            visibleIndex++;
         }
 
         return false;
@@ -542,7 +585,9 @@ public sealed class MessageManager : MonoBehaviour
             float t = (float)i / sampleRate;
             float progress = (float)i / sampleCount;
             float envelope = 1f - progress;
-            samples[i] = Mathf.Sin(t * frequency * Mathf.PI * 2f) * envelope;
+            float wave = Mathf.Sin(t * frequency * Mathf.PI * 2f);
+            float square = wave >= 0f ? 1f : -1f;
+            samples[i] = (wave * 0.42f + square * 0.58f) * envelope * envelope;
         }
 
         AudioClip clip = AudioClip.Create(name, sampleCount, 1, sampleRate, false);
@@ -572,6 +617,30 @@ public sealed class MessageManager : MonoBehaviour
 
     private static int GetTextLength(string text)
     {
-        return string.IsNullOrEmpty(text) ? 0 : text.Length;
+        if (string.IsNullOrEmpty(text))
+        {
+            return 0;
+        }
+
+        int count = 0;
+        bool insideTag = false;
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '<')
+            {
+                insideTag = true;
+            }
+            else if (insideTag && text[i] == '>')
+            {
+                insideTag = false;
+            }
+            else if (!insideTag)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 }

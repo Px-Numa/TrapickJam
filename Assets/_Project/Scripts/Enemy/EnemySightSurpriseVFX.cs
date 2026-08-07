@@ -13,6 +13,9 @@ public class EnemySightSurpriseVFX : MonoBehaviour
     public bool IsTrackingPlayer => _isTrackingPlayer;
     public bool ContributesToTrackingAlert =>
         _contributesToTrackingAlert;
+    public Texture2D IconTexture => _iconTexture;
+    public Shader IconShader => _iconShader;
+    public AudioClip AppearSound => _appearSound;
 
     [SerializeField] private bool _contributesToTrackingAlert;
     [SerializeField] private Texture2D _iconTexture;

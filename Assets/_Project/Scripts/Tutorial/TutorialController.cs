@@ -54,66 +54,85 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] private EnemyController[] _postTutorialEnemies;
     private bool _openExitDoorImmediately;
 
+    [Header("Story Intro")]
+    [SerializeField] private TutorialStoryStage _storyStage;
+    [SerializeField] private Texture2D _meguNormalImage;
+    [SerializeField] private Texture2D _meguPinchImage;
+    [SerializeField] private Texture2D _meguVictoryImage;
+    [SerializeField] private Texture2D _ihoneImage;
+    [SerializeField] [Min(0f)] private float _storyFadeOutDuration = 0.75f;
+    [SerializeField] [Min(0f)] private float _storyFadeInDuration = 1.4f;
+    [SerializeField] [Min(0f)] private float _doorCameraLeadSeconds = 0.5f;
+    [SerializeField] [Min(0f)] private float _surpriseHoldSeconds = 0.65f;
+    [SerializeField] private string[] _shopOpeningMessages =
+    {
+        "メグ|pinch|small|今日も、トラップがひとつも売れなかった……",
+        "IHone||none|今日のお客さんはゼロ。売り上げもゼロだね……。",
+        "メグ|pinch|small|数字にしなくていいから！ どうにかして<color=#FFB838>トラップ</color>が売れないかなぁ。"
+    };
+    [SerializeField] private string[] _shopAfterNoiseMessages =
+    {
+        "IHone||small|わっ、店の外から何か聞こえたよ！",
+        "メグ|normal|none|何、今の音!? 扉の外を見に行こう！"
+    };
+
     [Header("Opening Message")]
     [SerializeField] private Texture2D _messageCharacterImage;
     [SerializeField] [Min(1f)] private float _messageCharactersPerSecond = 28f;
     [SerializeField] [Min(0)] private int _openingGuideSlimeFocusPageIndex = 1;
     [SerializeField] [TextArea(3, 8)] private string[] _openingMessages =
     {
-        "ようやく目的のダンジョンについたね...\nちょっと怖いけど、トラップを宣伝するために全力でサポートするよ！",
-        "あ、あそこにスライムがいるね。試しに近づいてみようか。"
+        "メグ|normal|none|なあんだ……ただのスライムか。",
+        "IHone||none|お店の前に居座られたら、お客さんがもっと来なくなっちゃうね。",
+        "メグ|pinch|small|ああもう！ これ以上店を邪魔しないで！ さっさと追い払うよ！"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _approachCompleteMessages =
     {
-        "どうやらこのスライム、こっちにはまだ気づいてないみたい...",
-        "今のうちにトラップを上手においてぶっ倒しちゃおう！"
+        "メグ|victory|big|在庫ならいくらでもあるんだから、遠慮なく使ってやる！"
     };
 
     [SerializeField] [TextArea(3, 8)] private string[] _combatIntroMessages =
     {
-        "って、まだトラップが手元になかったね。",
-        "まずはインベントリからトラップを取り出してみよう。"
+        "IHone||none|それなら、<color=#FFB838>トラップ</color>の出番だね。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _trapInventoryIntroMessages =
     {
-        "インベントリの左上に、矢印トラップが2つとボムトラップが1つ入っているよ。",
-        "これらを画面下のスロットへドラッグして、設置ができるようにしてみよう。"
+        "メグ|normal|none|まずは、このあたりを持っていこう。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _hotbarReadyMessages =
     {
-        "いいね。スロットに入ったトラップは、数字キーかマウスホイールで選べるよ。",
-        "さて、準備できたら、もう一度Eキーでインベントリを閉じよう。"
+        "IHone||none|準備できたね。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _comboPlacementIntroMessages =
     {
-        "今度はトラップを組み合わせて置いてみよう。",
-        "床に出ているトラップの影と同じ種類・向きになるように、矢印を2つ、ボムを1つ置いてみて。"
+        "メグ|victory|small|まだこっちには気づいてないね。今のうちに、たくさん罠を置いて一気に倒しちゃおう！"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _comboReadyMessages =
     {
-        "よし、うまくトラップを設置できたね。",
-        "この形なら、スライムを誘導したときに気持ちよくトラップコンボがつながるはずだよ！"
+        "メグ|victory|none|いい感じ！",
+        "IHone||none|複数のトラップが連続すれば、<color=#33F0FF>コンボ</color>になるよ！"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _decoyIntroMessages =
     {
-        "次は、スライムの気を引くための身代わり人形を置いてみよう。",
-        "身代わり人形は一定時間、近くの敵を引きつけてくれるんだ。"
+        "IHone||none|でも、このままじゃ罠の方へ来てくれないよ。",
+        "メグ|normal|none|それなら、<color=#FFB838>身代わり人形</color>で誘い込もう。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _decoyNoticeMessages =
     {
-        "お！こちらに気づいたみたいだよ。",
-        "静かに、スライムとトラップの動きを見てみよう。"
+        "IHone||small|食いついた！ 身代わり人形に向かってるよ！",
+        "メグ|normal|none|そのまま、そのまま……！"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _dropPromptMessages =
     {
-        "いい感じにコンボが決まったね！\nコンボをすればするほどいいことが起きるから、どんどん試すといいかもね！",
-        "...おや、さっそく倒したスライムが、何かを落としたみたい。",
-        "近づいて拾ってみよう。新しいトラップが手に入るはずだよ。"
+        "メグ|victory|big|聞いた!? 今の歓声！",
+        "IHone||small|<color=#33F0FF>コンボ</color>が、ずいぶん注目を集めたみたい。",
+        "メグ|victory|big|これなら、店の宣伝になるかも……！",
+        "IHone||none|あれ？ スライムが何か落としたよ。"
     };
     [SerializeField] [TextArea(3, 8)] private string[] _tutorialFinishMessages =
     {
-        "たくさんトラップが拾えたね！",
-        "これでここから先も怖くないかな。\nここからは、いろんなトラップで自由にコンボを組んで敵を倒しちゃおう！"
+        "IHone||small|この調子なら、もっと店を注目させられそうだね。",
+        "メグ|victory|big|だったら決まり。<color=#33F0FF>コンボ</color>で店を立て直すよ！"
     };
 
     [Header("Prefabs")]
@@ -170,8 +189,6 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] [Min(0f)] private float _decoyGuideMarkerHeightOffset = 0.03f;
     [SerializeField] [Min(0f)] private float _decoyNoticeDelayAfterSurprise = 0.35f;
     [SerializeField] [Min(0f)] private float _dropPromptDelayAfterDefeat = 3.2f;
-    [SerializeField] [Min(1)] private int _finishDropPickupCount = 6;
-    [SerializeField] [Min(0)] private int _finishArrowExtraDropCount = 3;
     [SerializeField] [Min(0f)] private float _finishDropScatterRadius = 1.6f;
     [SerializeField] [Min(0f)] private float _finishDropLaunchSpeed = 2.5f;
 
@@ -187,7 +204,6 @@ public sealed class TutorialController : MonoBehaviour
     [Header("Progress")]
     [SerializeField] [Min(0.1f)] private float _movementDistancePerDirection = 0.6f;
     [SerializeField] [Min(0.1f)] private float _guideSlimeApproachDistance = 4f;
-    [SerializeField] [Min(0.1f)] private float _strafeDistance = 1.2f;
     [SerializeField] [Min(0.1f)] private float _decoyObserveSeconds = 6f;
     [SerializeField] [Min(0f)] private float _dropExplanationMinimumSeconds = 1f;
     [SerializeField] [Min(0f)] private float _completionHintSeconds = 2.5f;
@@ -199,7 +215,6 @@ public sealed class TutorialController : MonoBehaviour
     private readonly float[] _movementProgress = new float[4];
     private TrapBasicsPhase _basicPhase;
     private int _requiredHotbarIndex;
-    private float _strafeProgress;
     private TrapInstance _basicPlacedTrap;
     private TrapInstance _singlePlacedTrap;
     private TrapInstance _comboMoveTrap;
@@ -231,10 +246,16 @@ public sealed class TutorialController : MonoBehaviour
     private float _completionHintRemaining;
     private bool _completionHintVisible;
     private MessageSequence _openingSequence;
+    private MessageSequence _shopOpeningSequence;
+    private MessageSequence _shopNoiseSequence;
+    private MessageSequence _shopAfterNoiseSequence;
     private MessageSequence _approachCompleteSequence;
     private MessageSequence _combatIntroSequence;
     private MessageSequence _trapBasicsSequence;
     private bool _openingMessageActive;
+    private bool _shopOpeningMessageActive;
+    private bool _waitingForShopExit;
+    private bool _storyTransitionActive;
     private bool _approachCompleteMessageActive;
     private bool _combatIntroMessageActive;
     private bool _trapBasicsMessageActive;
@@ -244,6 +265,9 @@ public sealed class TutorialController : MonoBehaviour
     private readonly HashSet<TrapInstance> _tutorialPlacedTraps = new();
     private TrapSlot[] _postTutorialHotbarSlots;
     private TrapSlot[] _postTutorialInventorySlots;
+    private IhoneCompanionLight _ihoneCompanion;
+    private TutorialStoryEffects _storyEffects;
+    private TutorialMessageHudPresenter _hudPresenter;
 
     public TutorialStep CurrentStep => _currentStep;
 
@@ -295,6 +319,11 @@ public sealed class TutorialController : MonoBehaviour
         DecoySpawner decoySpawner,
         TopDownCameraController cameraController,
         TutorialHintView hintView,
+        TutorialStoryStage storyStage,
+        Texture2D meguNormalImage,
+        Texture2D meguPinchImage,
+        Texture2D meguVictoryImage,
+        Texture2D ihoneImage,
         Texture2D messageCharacterImage,
         TrapInstance arrowPrefab,
         TrapInstance bombPrefab,
@@ -325,6 +354,11 @@ public sealed class TutorialController : MonoBehaviour
         _decoySpawner = decoySpawner;
         _cameraController = cameraController;
         _hintView = hintView;
+        _storyStage = storyStage;
+        _meguNormalImage = meguNormalImage;
+        _meguPinchImage = meguPinchImage;
+        _meguVictoryImage = meguVictoryImage;
+        _ihoneImage = ihoneImage;
         _messageCharacterImage = messageCharacterImage;
         _arrowPrefab = arrowPrefab;
         _bombPrefab = bombPrefab;
@@ -345,6 +379,27 @@ public sealed class TutorialController : MonoBehaviour
         _comboEnemyGoal = comboEnemyGoal;
         _exitDoor = exitDoor;
         _postTutorialEnemies = postTutorialEnemies;
+        _ihoneCompanion = player != null ? player.GetComponent<IhoneCompanionLight>() : null;
+        _storyEffects = player != null ? player.GetComponent<TutorialStoryEffects>() : null;
+        if (_storyEffects == null && player != null)
+        {
+            _storyEffects = player.gameObject.AddComponent<TutorialStoryEffects>();
+        }
+
+        EnemySightSurpriseVFX surpriseStyle = enemyPrefab != null
+            ? enemyPrefab.GetComponent<EnemySightSurpriseVFX>()
+            : null;
+        if (_storyEffects != null && surpriseStyle != null)
+        {
+            _storyEffects.ConfigureSurpriseStyle(
+                surpriseStyle.IconTexture,
+                surpriseStyle.IconShader,
+                surpriseStyle.AppearSound);
+        }
+
+        _hudPresenter = hud != null
+            ? hud.GetComponentInParent<TutorialMessageHudPresenter>()
+            : null;
     }
 
     private void Start()
@@ -370,8 +425,12 @@ public sealed class TutorialController : MonoBehaviour
             MessageManager.Instance.ConversationPageChanged += HandleConversationPageChanged;
         }
 
+        PrepareStoryStage();
+
         if (RespawnSession.TryConsumeTutorialSkip())
         {
+            _storyStage?.SetInteriorVisible(false);
+            MovePlayerTo(_movementPlayerStart);
             ResumeAfterTutorial();
             return;
         }
@@ -424,11 +483,28 @@ public sealed class TutorialController : MonoBehaviour
         }
 
         ReleaseEnemySubscriptions();
+        _hudPresenter?.SetHudSuppressed(false);
         SetPlayerControlsLocked(false);
     }
 
     private void Update()
     {
+        if (_shopOpeningMessageActive || _storyTransitionActive)
+        {
+            return;
+        }
+
+        if (_waitingForShopExit)
+        {
+            if (_storyStage != null && _storyStage.IsPlayerAtExit(_player.transform))
+            {
+                _waitingForShopExit = false;
+                StartCoroutine(TransitionFromShopRoutine());
+            }
+
+            return;
+        }
+
         if (_waitingForOpeningClick)
         {
             if (WasExplanationAdvancePressed())
@@ -566,6 +642,9 @@ public sealed class TutorialController : MonoBehaviour
     {
         _waitingForOpeningClick = false;
         _openingMessageActive = false;
+        ClearInventory();
+        MessageManager.Instance?.HideAllHints();
+        _hudPresenter?.SetHudSuppressed(true);
         _hintView.Hide();
         _cameraController?.SetFollowTarget(_player.transform);
         _cameraController?.SnapToCurrentMode();
@@ -576,16 +655,214 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
+    private void PrepareStoryStage()
+    {
+        if (_storyStage == null || _storyStage.PlayerStart == null)
+        {
+            return;
+        }
+
+        _storyStage.SetInteriorVisible(true);
+        MovePlayerTo(_storyStage.PlayerStart);
+        FacePlayerAwayFromShopDoor();
+        _cameraController?.SetFollowTarget(_player.transform);
+        _cameraController?.SnapToCurrentMode();
+    }
+
     private IEnumerator BeginOpeningWhenSceneTransitionReadyRoutine()
     {
         yield return null;
+
+        if (_storyStage != null)
+        {
+            ShowShopOpeningMessage();
+        }
+        else
+        {
+            ShowOpeningMessage();
+        }
+    }
+
+    private void ShowShopOpeningMessage()
+    {
+        if (MessageManager.Instance == null)
+        {
+            BeginShopExitWalk();
+            return;
+        }
+
+        _shopOpeningSequence = CreateTutorialConversation(
+            "TutorialShopOpening",
+            _shopOpeningMessages,
+            "店の外の音を見に行こう。");
+        _shopOpeningMessageActive = true;
+        SetPlayerControlsLocked(true);
+        _hintView.Hide();
+        MessageManager.Instance.Enqueue(_shopOpeningSequence);
+    }
+
+    private IEnumerator PlayShopDoorNoiseRoutine()
+    {
+        if (_storyStage != null && _storyStage.ExitPoint != null && _cameraController != null)
+        {
+            Vector3 focus = _storyStage.ExitPoint.position;
+            focus.y = _player.transform.position.y;
+            _cameraController.FocusTemporaryWorldPoint(focus);
+        }
+
+        if (_doorCameraLeadSeconds > 0f)
+        {
+            yield return new WaitForSecondsRealtime(_doorCameraLeadSeconds);
+        }
+
+        _storyEffects?.PlayDoorBang();
+
+        if (MessageManager.Instance == null)
+        {
+            yield return ReactToShopNoiseRoutine();
+            yield break;
+        }
+
+        _shopNoiseSequence = CreateTutorialConversation(
+            "TutorialShopDoorBang",
+            new[] { "SE||impact|<size=260%><b>ガタン！！！</b></size>" },
+            "ガタン！！");
+        MessageManager.Instance.Enqueue(_shopNoiseSequence);
+    }
+
+    private IEnumerator ReactToShopNoiseRoutine()
+    {
+        _cameraController?.ReturnToFollowTarget();
+        yield return new WaitForSecondsRealtime(0.2f);
+
+        FacePlayerTowardShopDoor();
+        _storyEffects?.PlaySurprise();
+
+        if (_surpriseHoldSeconds > 0f)
+        {
+            yield return new WaitForSecondsRealtime(_surpriseHoldSeconds);
+        }
+
+        ShowShopAfterNoiseMessage();
+    }
+
+    private void ShowShopAfterNoiseMessage()
+    {
+        if (MessageManager.Instance == null)
+        {
+            BeginShopExitWalk();
+            return;
+        }
+
+        _shopAfterNoiseSequence = CreateTutorialConversation(
+            "TutorialShopAfterNoise",
+            _shopAfterNoiseMessages,
+            "何、今の音!? 見に行こう！");
+        MessageManager.Instance.Enqueue(_shopAfterNoiseSequence);
+    }
+
+    private void BeginShopExitWalk()
+    {
+        _shopOpeningMessageActive = false;
+        _waitingForShopExit = true;
+        SetPlayerControlsLocked(false);
+        _trapPlacement.SetInputEnabled(false);
+        _inventoryWindow.InputEnabled = false;
+        _hintView.Show(
+            "店の外へ",
+            "<color=#8EEBFF>WASD</color>で扉まで移動しよう。");
+        _hudPresenter?.ShowHintWhileHudSuppressed();
+    }
+
+    private IEnumerator TransitionFromShopRoutine()
+    {
+        _storyTransitionActive = true;
+        SetPlayerControlsLocked(true);
+        _hintView.Hide();
+
+        SceneFader fader = SceneFader.Instance;
+        if (fader != null)
+        {
+            yield return fader.FadeOutAsync(_storyFadeOutDuration);
+        }
+
+        // 暗転中に生成を済ませ、フェードイン時には最初からそこにいるように見せる。
+        SpawnGuideSlime();
+
+        if (_storyEffects != null)
+        {
+            yield return _storyEffects.PlayTravelFootsteps(2, 0.2f);
+        }
+
+        _storyStage?.SetInteriorVisible(false);
+        MovePlayerTo(_movementPlayerStart);
+        FacePlayerTowardGuideSlime();
+        _cameraController?.SetFollowTarget(_player.transform);
+        _cameraController?.SnapToCurrentMode();
+
+        if (_storyEffects != null)
+        {
+            yield return _storyEffects.PlayTravelFootsteps(2, 0.2f);
+        }
+
+        if (fader != null)
+        {
+            yield return fader.FadeInAsync(_storyFadeInDuration);
+        }
+
+        _storyTransitionActive = false;
         ShowOpeningMessage();
+    }
+
+    private void MovePlayerTo(Transform destination)
+    {
+        if (_player == null || destination == null)
+        {
+            return;
+        }
+
+        TeleportPlayer(destination);
+        _player.ForceIdle();
+    }
+
+    private void FacePlayerAwayFromShopDoor()
+    {
+        if (_storyStage == null || _storyStage.ExitPoint == null || _player == null)
+        {
+            return;
+        }
+
+        Vector3 awayFromDoor = _player.transform.position - _storyStage.ExitPoint.position;
+        _player.SetFacingDirection(awayFromDoor);
+    }
+
+    private void FacePlayerTowardShopDoor()
+    {
+        if (_storyStage == null || _storyStage.ExitPoint == null || _player == null)
+        {
+            return;
+        }
+
+        Vector3 towardDoor = _storyStage.ExitPoint.position - _player.transform.position;
+        _player.SetFacingDirection(towardDoor);
+    }
+
+    private void FacePlayerTowardGuideSlime()
+    {
+        if (_guideSlimeSpawn == null || _player == null)
+        {
+            return;
+        }
+
+        Vector3 towardSlime = _guideSlimeSpawn.position - _player.transform.position;
+        _player.SetFacingDirection(towardSlime);
     }
 
     private void ShowOpeningMessage()
     {
         if (MessageManager.Instance == null)
         {
+            _hudPresenter?.SetHudSuppressed(false);
             BeginStep(TutorialStep.Movement);
             return;
         }
@@ -604,11 +881,33 @@ public sealed class TutorialController : MonoBehaviour
 
     private void HandleMessageSequenceFinished(MessageSequence sequence)
     {
+        if (sequence == _shopOpeningSequence)
+        {
+            _shopOpeningSequence = null;
+            StartCoroutine(PlayShopDoorNoiseRoutine());
+            return;
+        }
+
+        if (sequence == _shopNoiseSequence)
+        {
+            _shopNoiseSequence = null;
+            StartCoroutine(ReactToShopNoiseRoutine());
+            return;
+        }
+
+        if (sequence == _shopAfterNoiseSequence)
+        {
+            _shopAfterNoiseSequence = null;
+            BeginShopExitWalk();
+            return;
+        }
+
         if (sequence == _openingSequence)
         {
             _openingMessageActive = false;
             _openingSequence = null;
             _cameraController?.ReturnToFollowTarget();
+            _hudPresenter?.SetHudSuppressed(false);
             BeginStep(TutorialStep.Movement);
             return;
         }
@@ -670,6 +969,14 @@ public sealed class TutorialController : MonoBehaviour
 
     private void HandleConversationPageChanged(MessageSequence sequence, int pageIndex)
     {
+        if (sequence != null
+            && pageIndex >= 0
+            && pageIndex < sequence.Pages.Count
+            && sequence.Pages[pageIndex].Speaker == "IHone")
+        {
+            _ihoneCompanion?.PlayTalkReaction();
+        }
+
         if (sequence == _openingSequence && pageIndex == _openingGuideSlimeFocusPageIndex)
         {
             FocusCameraOnGuideSlime();
@@ -686,7 +993,7 @@ public sealed class TutorialController : MonoBehaviour
             {
                 if (!string.IsNullOrWhiteSpace(message))
                 {
-                    pages.Add(MessagePage.Create("IHone", message));
+                    pages.Add(CreateDialoguePage(message));
                 }
             }
         }
@@ -703,6 +1010,48 @@ public sealed class TutorialController : MonoBehaviour
             _messageCharactersPerSecond,
             4f,
             pages);
+    }
+
+    private MessagePage CreateDialoguePage(string encodedMessage)
+    {
+        string[] parts = encodedMessage.Split('|', 4);
+        if (parts.Length < 4)
+        {
+            return MessagePage.Create("IHone", encodedMessage, _ihoneImage ?? _messageCharacterImage);
+        }
+
+        string speaker = string.IsNullOrWhiteSpace(parts[0]) ? "IHone" : parts[0].Trim();
+        bool isSoundEffect = speaker.Equals("SE", System.StringComparison.OrdinalIgnoreCase);
+        Texture2D portrait = ResolveDialoguePortrait(speaker, parts[1]);
+        MessageEmphasis emphasis = parts[2].Trim().ToLowerInvariant() switch
+        {
+            "small" => MessageEmphasis.SmallShake,
+            "big" => MessageEmphasis.BigShake,
+            "impact" => MessageEmphasis.ImpactShake,
+            _ => MessageEmphasis.None
+        };
+
+        return MessagePage.Create(
+            isSoundEffect ? string.Empty : speaker,
+            parts[3],
+            isSoundEffect ? null : portrait,
+            emphasis,
+            isSoundEffect ? MessagePageLayout.FullWidth : MessagePageLayout.Character);
+    }
+
+    private Texture2D ResolveDialoguePortrait(string speaker, string expression)
+    {
+        if (speaker == "IHone")
+        {
+            return _ihoneImage ?? _messageCharacterImage;
+        }
+
+        return expression.Trim().ToLowerInvariant() switch
+        {
+            "pinch" => _meguPinchImage ?? _meguNormalImage,
+            "victory" => _meguVictoryImage ?? _meguNormalImage,
+            _ => _meguNormalImage ?? _messageCharacterImage
+        };
     }
 
     private void SpawnGuideSlime()
@@ -800,7 +1149,7 @@ public sealed class TutorialController : MonoBehaviour
     {
         _hintView.Show(
             "移動",
-            "WASDで少し動き回ってみて！");
+            "<color=#8EEBFF>WASD</color>でスライムに近づこう。<color=#8EEBFF>Shiftを押しながら移動</color>すると、向きを変えずにカニ歩きできるよ！");
     }
 
     private bool IsPlayerNearGuideSlime()
@@ -838,7 +1187,7 @@ public sealed class TutorialController : MonoBehaviour
         _decoySpawner.SpawnPositionOverride = GetDecoyGuidePosition;
         ShowDecoyGuideMarker();
         _hintView.SetResetButtonVisible(true);
-        _hintView.Show("身代わり人形", "光っている場所に近づいて、Qキーで身代わり人形を出してみよう。");
+        _hintView.Show("身代わり人形", "光っている場所に近づいて、<color=#8EEBFF>Qキー</color>で<color=#FFB838>身代わり人形</color>を出してみよう。");
     }
 
     private void UpdateDecoyStep()
@@ -966,6 +1315,7 @@ public sealed class TutorialController : MonoBehaviour
         _cameraController?.ReturnToFollowTarget();
         _decoyObserveComplete = true;
         _pendingFinishDropCenter = _activeEnemy != null ? _activeEnemy.transform.position : GetDecoyGuidePosition();
+        SpawnFinishDrops(_pendingFinishDropCenter);
         ScheduleDropPromptMessage();
     }
 
@@ -1010,7 +1360,19 @@ public sealed class TutorialController : MonoBehaviour
     private void BeginFinishDropCollection()
     {
         SetPlayerControlsLocked(false);
-        SpawnFinishDrops(_pendingFinishDropCenter);
+        _finishDropCollectionActive = true;
+
+        foreach (TrapDropPickup pickup in _finishDrops)
+        {
+            pickup?.SetAttractionEnabled(true);
+        }
+
+        if (_finishDrops.Count == 0)
+        {
+            FinishTutorialAfterDrops();
+            return;
+        }
+
         _hintView.Show("ドロップ", "落ちた罠を拾ってみよう。");
     }
 
@@ -1018,7 +1380,7 @@ public sealed class TutorialController : MonoBehaviour
     {
         ClearFinishDrops();
         _finishDropsCollected = 0;
-        _finishDropCollectionActive = true;
+        _finishDropCollectionActive = false;
         List<TrapInstance> rewards = BuildFinishDropRewards();
 
         for (int i = 0; i < rewards.Count; i++)
@@ -1036,53 +1398,39 @@ public sealed class TutorialController : MonoBehaviour
             Vector3 launchVelocity = horizontal * _finishDropLaunchSpeed + Vector3.up * _finishDropLaunchSpeed;
             TrapDropPickup pickup = Instantiate(_dropPickupPrefab, position, Quaternion.identity);
             pickup.Initialize(prefab, launchVelocity);
+            pickup.SetAttractionEnabled(false);
             _finishDrops.Add(pickup);
-        }
-
-        if (_finishDrops.Count == 0)
-        {
-            FinishTutorialAfterDrops();
         }
     }
 
     private List<TrapInstance> BuildFinishDropRewards()
     {
         List<TrapInstance> rewards = new();
-        HashSet<TrapInstance> added = new();
 
-        if (_finishDropPrefabs != null)
+        if (_postTutorialHotbarSlots != null)
         {
-            foreach (TrapInstance prefab in _finishDropPrefabs)
+            foreach (TrapSlot slot in _postTutorialHotbarSlots)
             {
-                AddUniqueReward(rewards, added, prefab);
+                if (slot == null || slot.IsEmpty)
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < slot.Count; i++)
+                {
+                    rewards.Add(slot.TrapPrefab);
+                }
             }
         }
 
-        AddUniqueReward(rewards, added, _arrowPrefab);
-        AddUniqueReward(rewards, added, _bombPrefab);
-
-        int arrowExtras = Mathf.Max(_finishArrowExtraDropCount, _finishDropPickupCount - rewards.Count);
-
-        for (int i = 0; i < arrowExtras; i++)
+        // 設定がない開発用シーンでも、既定の開始ロードアウトと同じ矢印×2にする。
+        if (rewards.Count == 0 && _arrowPrefab != null)
         {
-            if (_arrowPrefab != null)
-            {
-                rewards.Insert(0, _arrowPrefab);
-            }
+            rewards.Add(_arrowPrefab);
+            rewards.Add(_arrowPrefab);
         }
 
         return rewards;
-    }
-
-    private static void AddUniqueReward(List<TrapInstance> rewards, HashSet<TrapInstance> added, TrapInstance prefab)
-    {
-        if (prefab == null || added.Contains(prefab))
-        {
-            return;
-        }
-
-        rewards.Add(prefab);
-        added.Add(prefab);
     }
 
     private void ClearFinishDrops()
@@ -1188,7 +1536,6 @@ public sealed class TutorialController : MonoBehaviour
         ClearInventory();
         ClearComboTrapGuides();
         _basicPhase = TrapBasicsPhase.OpenInventory;
-        _strafeProgress = 0f;
         Inventory.SetSlot(false, 0, _arrowPrefab, 2);
         Inventory.SetSlot(false, 1, _bombPrefab, 1);
         _basicPlacementZone.SetAvailable(false);
@@ -1214,7 +1561,7 @@ public sealed class TutorialController : MonoBehaviour
             ShowTrapBasicsMessage(
                 "TutorialHotbarReady",
                 _hotbarReadyMessages,
-                "スロットへの移動OK。Eキーでインベントリを閉じよう。");
+                "スロットへの移動OK。<color=#8EEBFF>Eキー</color>でインベントリを閉じよう。");
         }
     }
 
@@ -1232,12 +1579,14 @@ public sealed class TutorialController : MonoBehaviour
 
     private void ShowTrapBasicsHint()
     {
+        string arrowName = _arrowPrefab != null ? _arrowPrefab.DisplayName : "矢印トラップ";
+        string bombName = _bombPrefab != null ? _bombPrefab.DisplayName : "ボムトラップ";
         string instruction = _basicPhase switch
         {
-            TrapBasicsPhase.OpenInventory => "Eキーでインベントリを開こう。",
-            TrapBasicsPhase.MoveTrapsToHotbar => "インベントリ左上のArrow x2 / Bomb x1をスロットへドラッグしよう。",
-            TrapBasicsPhase.CloseInventory => "Eキーでインベントリを閉じよう。",
-            TrapBasicsPhase.PlaceComboTraps => "数字キーかマウスホイールで罠を選択。左クリックで設置、マウスフリックで回転。失敗したら左クリック長押しで回収できるよ。",
+            TrapBasicsPhase.OpenInventory => "<color=#8EEBFF>Eキー</color>でインベントリを開こう。",
+            TrapBasicsPhase.MoveTrapsToHotbar => $"インベントリにある<color=#FFB838>{arrowName}×2</color>と<color=#FFB838>{bombName}×1</color>をスロットへドラッグしよう。",
+            TrapBasicsPhase.CloseInventory => "<color=#8EEBFF>Eキー</color>でインベントリを閉じよう。",
+            TrapBasicsPhase.PlaceComboTraps => "<color=#8EEBFF>数字キーかマウスホイール</color>で罠を選択。<color=#8EEBFF>左クリック</color>で設置、マウスフリックで回転。失敗したら左クリック長押しで回収できるよ。",
             TrapBasicsPhase.ComboReadyMessage => "コンボ配置OK！",
             _ => string.Empty
         };
@@ -1255,7 +1604,7 @@ public sealed class TutorialController : MonoBehaviour
         _singlePlacementZone.SetAvailable(true);
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
         SpawnTutorialEnemy(_singleEnemySpawn, _singleEnemyGoal, SingleAttackEnemyHealth);
-        _hintView.Show("単発攻撃", "数字キー（1〜9）かマウスホイールでBombを選んで、光っている場所に置こう。");
+        _hintView.Show("単発攻撃", "<color=#8EEBFF>数字キー（1〜9）かマウスホイール</color>で<color=#FFB838>ボムトラップ</color>を選んで、光っている場所に置こう。");
     }
 
     private void BeginComboAttackStep()
@@ -1278,7 +1627,7 @@ public sealed class TutorialController : MonoBehaviour
         _comboPlacementZone.SetAvailable(true);
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
         SpawnTutorialEnemy(_comboEnemySpawn, _comboEnemyGoal, ComboAttackEnemyHealth);
-        _hintView.Show("トラップコンボ", "Bombの方へArrowを向けて、スライムを飛ばそう。");
+        _hintView.Show("トラップコンボ", "ボムトラップの方へ矢印トラップを向けて、スライムを飛ばそう。");
     }
 
     private void BeginInventoryStep()
@@ -1289,7 +1638,7 @@ public sealed class TutorialController : MonoBehaviour
         Inventory.SetSlot(false, 0, _arrowPrefab, 5);
         Inventory.SetSlot(false, 1, _bombPrefab, 3);
         _trapPlacement.SetInputEnabled(false);
-        _hintView.Show("インベントリ", "Eキーでインベントリを開いてみよう。");
+        _hintView.Show("インベントリ", "<color=#8EEBFF>Eキー</color>でインベントリを開いてみよう。");
     }
 
     private void BeginCompleteStep()
@@ -1371,6 +1720,8 @@ public sealed class TutorialController : MonoBehaviour
         StopAllCoroutines();
         _decoyNoticeRoutine = null;
         _dropPromptRoutine = null;
+        _storyStage?.SetInteriorVisible(false);
+        MovePlayerTo(_movementPlayerStart);
 
         // 表示中の会話とヒントを閉じる。会話が握っている GameplayLock もここで解放される。
         if (MessageManager.Instance != null)
@@ -1406,6 +1757,12 @@ public sealed class TutorialController : MonoBehaviour
     /// </summary>
     private void ClearPendingMessageState()
     {
+        _shopOpeningMessageActive = false;
+        _shopOpeningSequence = null;
+        _shopNoiseSequence = null;
+        _shopAfterNoiseSequence = null;
+        _waitingForShopExit = false;
+        _storyTransitionActive = false;
         _waitingForOpeningClick = false;
         _openingMessageActive = false;
         _openingSequence = null;
@@ -1423,6 +1780,7 @@ public sealed class TutorialController : MonoBehaviour
         _tutorialFinishSequence = null;
         _pendingStep = null;
         _dropExplanationActive = false;
+        _hudPresenter?.SetHudSuppressed(false);
     }
 
     private void HandleHotbarChanged(int index)
@@ -1509,7 +1867,7 @@ public sealed class TutorialController : MonoBehaviour
                 ShowTrapBasicsMessage(
                     "TutorialDecoyIntro",
                     _decoyIntroMessages,
-                    "次はQキーで身代わり人形を置いて、スライムを誘導してみよう。");
+                    "次は<color=#8EEBFF>Qキー</color>で<color=#FFB838>身代わり人形</color>を置いて、スライムを誘導してみよう。");
                 break;
 
             case TrapBasicsPhase.DecoyIntroMessage:
@@ -2184,8 +2542,8 @@ public sealed class TutorialController : MonoBehaviour
         SetPlayerControlsLocked(false);
         _hintView.Show(
             "単発攻撃",
-            "落ちたArrowの球に近づいて拾ってみよう。",
-            "Arrowを拾おう");
+            "落ちた矢印トラップの球に近づいて拾ってみよう。",
+            "矢印トラップを拾おう");
     }
 
     private void HandleTrapAdded(TrapInstance trap, int amount)
@@ -2207,7 +2565,7 @@ public sealed class TutorialController : MonoBehaviour
             _ownedDrop = null;
             _hintView.Show(
                 "単発攻撃",
-                "Arrow回収OK！");
+                "矢印トラップ回収OK！");
             CompleteStep(TutorialStep.ComboAttack, "OK！");
         }
     }
@@ -2234,7 +2592,7 @@ public sealed class TutorialController : MonoBehaviour
                 ShowTrapBasicsMessage(
                     "TutorialTrapInventoryIntro",
                     _trapInventoryIntroMessages,
-                    "インベントリ左上のArrow x2とBomb x1をスロットへ移そう。");
+                    "インベントリにある矢印トラップ×2とボムトラップ×1をスロットへ移そう。");
                 return;
             }
 
@@ -2245,7 +2603,7 @@ public sealed class TutorialController : MonoBehaviour
                 ShowTrapBasicsMessage(
                     "TutorialComboPlacementIntro",
                     _comboPlacementIntroMessages,
-                    "床の影に合わせて、Arrow x2とBomb x1を置いてみよう。");
+                    "床の影に合わせて、矢印トラップ×2とボムトラップ×1を置いてみよう。");
                 return;
             }
         }

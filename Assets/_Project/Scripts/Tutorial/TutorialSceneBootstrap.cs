@@ -108,7 +108,10 @@ public static class TutorialSceneBootstrap
             FindObjectsInactive.Include,
             FindObjectsSortMode.None);
         MessageSequence guideMessage = Resources.Load<MessageSequence>("TutorialGuideMessage");
-        Texture2D ihoneImage = guideMessage != null ? guideMessage.CharacterImage : null;
+        Texture2D ihoneImage = tutorialAssets != null && tutorialAssets.IhoneImage != null
+            ? tutorialAssets.IhoneImage
+            : guideMessage != null ? guideMessage.CharacterImage : null;
+        TutorialStoryStage storyStage = Object.FindFirstObjectByType<TutorialStoryStage>(FindObjectsInactive.Include);
 
         foreach (MessageSequencePlayer sequencePlayer in sequencePlayers)
         {
@@ -175,6 +178,11 @@ public static class TutorialSceneBootstrap
             decoySpawner,
             cameraController,
             hintView,
+            storyStage,
+            tutorialAssets != null ? tutorialAssets.MeguNormalImage : null,
+            tutorialAssets != null ? tutorialAssets.MeguPinchImage : null,
+            tutorialAssets != null ? tutorialAssets.MeguVictoryImage : null,
+            ihoneImage,
             ihoneImage,
             arrowPrefab,
             bombPrefab,
