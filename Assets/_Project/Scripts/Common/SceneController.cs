@@ -177,13 +177,49 @@ public class SceneController : MonoBehaviour
             return;
         }
 
-        StartCoroutine(TransitionCoroutine(targetDefinition, fadeOutDuration, fadeInDuration));
+        StartCoroutine(TransitionCoroutine(
+            targetDefinition.SceneName,
+            targetDefinition.Bgm,
+            fadeOutDuration,
+            fadeInDuration));
+    }
+
+    public void GoToScene(string sceneName, float? fadeOutDuration=null, float? fadeInDuration=null)
+    {
+        if (_isTransitioning) return;
+        if (string.IsNullOrWhiteSpace(sceneName))
+        {
+            Debug.LogError("SceneController: 遷移先のシーン名が空です。", this);
+            return;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError(
+                $"SceneController: シーン '{sceneName}' を読み込めません。Build Settingsを確認してください。",
+                this);
+            return;
+        }
+
+        AudioClip nextBgm = TryGetDefinitionBySceneName(sceneName, out SceneDefinition definition)
+            ? definition.Bgm
+            : null;
+
+        StartCoroutine(TransitionCoroutine(
+            sceneName,
+            nextBgm,
+            fadeOutDuration,
+            fadeInDuration));
     }
 
     /// <summary>
     /// 一連の画面遷移処理を行うコルーチン。
     /// </summary>
-    private IEnumerator TransitionCoroutine(SceneDefinition targetDefinition, float? fadeOutDuration=null, float? fadeInDuration=null)
+    private IEnumerator TransitionCoroutine(
+        string sceneName,
+        AudioClip nextBgm,
+        float? fadeOutDuration=null,
+        float? fadeInDuration=null)
     {
         _isTransitioning = true; //画面遷移開始
 
@@ -198,7 +234,7 @@ public class SceneController : MonoBehaviour
         );
 
         // 第二段階: 非同期でシーンを読み込む
-        var asyncOp = SceneManager.LoadSceneAsync(targetDefinition.SceneName);
+        var asyncOp = SceneManager.LoadSceneAsync(sceneName);
         // シーンがアクティブになるまで待つ
         // ここでロード画面を導入するか？
         while (!asyncOp.isDone)
@@ -208,7 +244,6 @@ public class SceneController : MonoBehaviour
 
         // 第三段階: シーン読み込み完了後にフェードイン
         TimeController.Reset();
-        AudioClip nextBgm = targetDefinition.Bgm;
         yield return RunParallel(
             _fader.FadeInAsync(fadeInDuration),
             nextBgm != null ? BGMManager.Instance.FadeInAsync(nextBgm, fadeInDuration) : null
@@ -280,4 +315,3 @@ public class SceneController : MonoBehaviour
         return _sceneDefinitionByType.TryGetValue(sceneType, out definition);
     }
 }
-

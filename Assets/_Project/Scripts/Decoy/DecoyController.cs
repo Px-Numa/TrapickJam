@@ -76,6 +76,7 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
     public float AttractionRadius => Mathf.Max(0f, _attractionRadius);
     public float ReleaseRadius => AttractionRadius + Mathf.Max(0f, _releaseRadiusMargin);
     public float LostSightGraceTime => Mathf.Max(0f, _lostSightGraceTime);
+    public float RemainingLifetime => Mathf.Max(0f, _remainingLifetime);
 
     // 消滅時に発火（スポナー側のクールダウン開始や演出に使う）。
     public event Action OnDied;
@@ -158,6 +159,16 @@ public class DecoyController : MonoBehaviour, IChargeDamageable
             CompleteLifetimeGauge();
             DestroySelf();
         }
+    }
+
+    public void RestoreCheckpointLifetime(float remainingLifetime)
+    {
+        _isDestroyed = false;
+        _remainingLifetime = Mathf.Clamp(
+            remainingLifetime,
+            0.01f,
+            _lifetime);
+        UpdateLifetimeGauge();
     }
 
     /// <summary>

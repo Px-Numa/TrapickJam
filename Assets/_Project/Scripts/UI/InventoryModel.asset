@@ -18,7 +18,7 @@ MonoBehaviour:
   _hotbarSlots:
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
     _count: 10
-  - _trapPrefab: {fileID: 0}
+  - _trapPrefab: {fileID: 3021494185123162522, guid: 23824b48f67f24044a8f2baa2d6ba230, type: 3}
     _count: 10
   - _trapPrefab: {fileID: 0}
     _count: 10

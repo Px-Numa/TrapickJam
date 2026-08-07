@@ -46,7 +46,9 @@ public class UIWindowInputController : MonoBehaviour
 
         HandleInventoryInput(keyboard);
         HandlePauseInput(keyboard);
+#if UNITY_EDITOR
         HandleResultInput(keyboard);
+#endif
     }
 
     /// <summary>
@@ -99,6 +101,7 @@ public class UIWindowInputController : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
     /// <summary>
     /// (デバッグ用)ゲームクリアにしてリザルト画面を表示する。
     /// </summary>
@@ -112,6 +115,7 @@ public class UIWindowInputController : MonoBehaviour
         }
         else return;
     }
+#endif
 
     private void PlaySound(AudioClip clip)
     {

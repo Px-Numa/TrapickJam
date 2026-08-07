@@ -179,6 +179,56 @@ public class DecoySpawner : MonoBehaviour
         NotifyAvailabilityIfChanged();
     }
 
+    public void RestoreCheckpointDecoy(
+        Vector3 position,
+        Quaternion rotation,
+        float remainingLifetime,
+        float cooldownRemaining)
+    {
+        RemoveActiveDecoyImmediately();
+
+        if (_decoyPrefab == null)
+        {
+            return;
+        }
+
+        _activeDecoy = Instantiate(_decoyPrefab, position, rotation);
+        _activeDecoy.RestoreCheckpointLifetime(remainingLifetime);
+        _activeDecoy.OnDied += HandleDecoyDied;
+        _nextSpawnTime = Time.time + Mathf.Max(0f, cooldownRemaining);
+        NotifyAvailabilityIfChanged();
+    }
+
+    public void RestoreCheckpointWithoutDecoy(float cooldownRemaining)
+    {
+        RemoveActiveDecoyImmediately();
+        _nextSpawnTime = Time.time + Mathf.Max(0f, cooldownRemaining);
+        NotifyAvailabilityIfChanged();
+    }
+
+    private void RemoveActiveDecoyImmediately()
+    {
+        if (_activeDecoy != null)
+        {
+            _activeDecoy.OnDied -= HandleDecoyDied;
+            _activeDecoy.gameObject.SetActive(false);
+            Destroy(_activeDecoy.gameObject);
+            _activeDecoy = null;
+        }
+
+        foreach (DecoyController decoy in
+                 UnityEngine.Object.FindObjectsByType<DecoyController>(
+                     FindObjectsInactive.Include,
+                     FindObjectsSortMode.None))
+        {
+            if (decoy != null)
+            {
+                decoy.gameObject.SetActive(false);
+                Destroy(decoy.gameObject);
+            }
+        }
+    }
+
     // 生成したデコイを、コライダーの下端が接地点の高さ（groundY）に乗るよう持ち上げる。
     // コライダーの実寸（bounds）から補正量を算出するため、Prefabの大きさやピボット位置に依存しない。
     private static void SnapToGround(DecoyController decoy, float groundY)

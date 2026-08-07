@@ -13,6 +13,7 @@ public class PlayerDamageReaction : MonoBehaviour
     private Coroutine _damageCoroutine;
     private IDisposable _controlLock;
 
+#if UNITY_EDITOR
     private void Update()
     {
         // テスト用：Hキーを押したらGetting_Hitを再生する
@@ -23,6 +24,7 @@ public class PlayerDamageReaction : MonoBehaviour
             PlayGettingHit();
         }
     }
+#endif
 
     public void PlayGettingHit()
     {

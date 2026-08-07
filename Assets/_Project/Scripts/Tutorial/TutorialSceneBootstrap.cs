@@ -204,8 +204,8 @@ public static class TutorialSceneBootstrap
             exitDoor,
             enemies);
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        // 開発者向けの即クリアコマンド。製品ビルドでは付与しない。
+#if UNITY_EDITOR
+        // 開発者向けの即クリアコマンド。エディタ以外では付与しない。
         root.AddComponent<TutorialSkipDevCommand>().Configure(controller);
 #endif
     }

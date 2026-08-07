@@ -49,8 +49,10 @@ public class GameplayResultTracker : MonoBehaviour
     [SerializeField, Min(0)] private int _elementReactionScore = 300;   // 属性反応1回あたりの定数スコア
     [SerializeField] private float[] _comboScoreMultipliers = { 1f, 3f, 6f, 10f, 20f, 30f, 50f, 80f, 100f };
 
+#if UNITY_EDITOR
     [Header("Debug")]
     [SerializeField] private KeyCode _debugResultLogKey = KeyCode.F9;
+#endif
 
     private int _totalScore;
     private int _maxCombo;
@@ -65,6 +67,14 @@ public class GameplayResultTracker : MonoBehaviour
     public GameplayResultSnapshot CurrentResult => _isCompleted
         ? _completedResult
         : BuildSnapshot(GetElapsedTime());
+
+#if !UNITY_EDITOR
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void DisableRuntimeDebugUi()
+    {
+        UnityEngine.Rendering.DebugManager.instance.enableRuntimeUI = false;
+    }
+#endif
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void CreateInstance()
@@ -107,6 +117,7 @@ public class GameplayResultTracker : MonoBehaviour
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
+#if UNITY_EDITOR
     private void Update()
     {
         if (Input.GetKeyDown(_debugResultLogKey))
@@ -114,6 +125,7 @@ public class GameplayResultTracker : MonoBehaviour
             LogCurrentResult();
         }
     }
+#endif
 
     public void BeginRun()
     {
@@ -131,6 +143,20 @@ public class GameplayResultTracker : MonoBehaviour
         }
 
         return _completedResult;
+    }
+
+    public void RestoreCheckpoint(GameplayResultSnapshot snapshot)
+    {
+        _totalScore = snapshot.TotalScore;
+        _maxCombo = snapshot.MaxCombo;
+        _lastActiveCombo = 0;
+        _lastEndedComboFrame = -1;
+        _lastEndedComboInFrame = 0;
+        _defeatedEnemyCount = snapshot.DefeatedEnemyCount;
+        _runStartTime = Time.time - Mathf.Max(0f, snapshot.ClearTime);
+        _completedResult = default;
+        _isCompleted = false;
+        RaiseResultChanged();
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)

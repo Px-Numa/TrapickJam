@@ -169,6 +169,24 @@ public class HUDController : MonoBehaviour
         UpdateDescriptionPanel();
     }
 
+    public void RestoreSelectedSlot(int index)
+    {
+        if (_slots == null || _slots.Length == 0)
+        {
+            return;
+        }
+
+        int safeIndex = Mathf.Clamp(index, 0, _slots.Length - 1);
+        if (safeIndex != _currentSlotIndex)
+        {
+            ChangeSlot(safeIndex);
+            return;
+        }
+
+        OnCurrentSlotChanged?.Invoke(_currentSlotIndex);
+        UpdateDescriptionPanel();
+    }
+
     private int GetPreviousSlotIndex()
     {
         return _currentSlotIndex <= 0 ? _slotCount - 1 : _currentSlotIndex - 1;

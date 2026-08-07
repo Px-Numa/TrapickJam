@@ -20,6 +20,16 @@ public class UIButtonSceneTransitioner : MonoBehaviour
             RespawnSession.ClearCheckpoint();
         }
 
+        if (_sceneType == SceneType.MainGame
+            && RespawnSession.TryGetRequestedRespawnSceneName(out string respawnSceneName))
+        {
+            SceneController.Instance.GoToScene(
+                respawnSceneName,
+                fadeOutDuration: resolvedFadeOutDuration,
+                fadeInDuration: resolvedFadeInDuration);
+            return;
+        }
+
         SceneController.Instance.GoTo(_sceneType, fadeOutDuration: resolvedFadeOutDuration, fadeInDuration: resolvedFadeInDuration);
     }
 }
