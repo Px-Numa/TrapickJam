@@ -39,6 +39,51 @@ public static class IhoneHint
         return true;
     }
 
+    /// <summary>
+    /// 他のメッセージを上書きせず、直前の表示が終わってから
+    /// <paramref name="requiredIdleSeconds"/> 以上空いているときだけ表示する。
+    /// 表示できたときだけ true を返すので、呼び出し側で再挑戦の判断ができる。
+    /// </summary>
+    /// <param name="duration">
+    /// 表示秒数。0以下なら <see cref="IhoneHintSettings.DefaultDisplayDuration"/> を使う。
+    /// </param>
+    public static bool TryShowWhenIdle(
+        string text,
+        float requiredIdleSeconds,
+        float duration = 0f,
+        Texture characterImage = null)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        MessageManager manager = MessageManager.Instance;
+
+        // MessageManager がまだ無い＝これまで何も表示していないので、間隔の条件は満たしている。
+        // ここで GetOrCreate せず Show 側の生成に任せることで、判定だけで常駐物を作らないようにする。
+        if (manager != null)
+        {
+            if (manager.IsMessageVisible)
+            {
+                return false;
+            }
+
+            if (Time.unscaledTime - manager.LastMessageEndUnscaledTime
+                < requiredIdleSeconds)
+            {
+                return false;
+            }
+        }
+
+        if (duration > 0f)
+        {
+            return Show(text, duration, characterImage);
+        }
+
+        return Show(text, characterImage);
+    }
+
     public static bool ShowPersistent(
         string text,
         Texture characterImage = null)

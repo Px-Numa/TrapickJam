@@ -39,6 +39,23 @@ public sealed class MessageManager : MonoBehaviour
     public bool IsConversationActive => _activeConversation != null;
     public RectTransform HintRoot => _view != null ? _view.HintRoot : null;
 
+    /// <summary>
+    /// 会話・ヒント（キュー経由／即時のいずれか）を表示中かどうか。
+    /// 割り込みたくないヒントの表示可否判定に使う。
+    /// </summary>
+    public bool IsMessageVisible =>
+        _activeConversation != null
+        || _activeHint != null
+        || _isImmediateHintVisible;
+
+    /// <summary>
+    /// 最後に会話・ヒントの表示が終わった時刻（<see cref="Time.unscaledTime"/> 基準）。
+    /// 一度も表示していない場合は <see cref="float.NegativeInfinity"/> のままなので、
+    /// 「終了から何秒空いたか」を測る側は常に十分な間隔が空いている扱いになる。
+    /// </summary>
+    public float LastMessageEndUnscaledTime { get; private set; } =
+        float.NegativeInfinity;
+
     public event Action<MessageSequence> SequenceStarted;
     public event Action<MessageSequence> SequenceFinished;
     public event Action<MessageSequence, int> ConversationPageChanged;
@@ -205,6 +222,9 @@ public sealed class MessageManager : MonoBehaviour
             return;
         }
 
+        // 何も出ていない状態で呼ばれることもあるため、実際に消えたときだけ終了時刻を更新する。
+        bool wasVisible = _isImmediateHintVisible;
+
         _view.HideHint();
         _view.SetHintRetryVisible(false);
         _view.SetHintNextVisible(false);
@@ -212,10 +232,18 @@ public sealed class MessageManager : MonoBehaviour
         _immediateHintNextAction = null;
         _isImmediateHintVisible = false;
         _hintRemainingSeconds = 0f;
+
+        if (wasVisible)
+        {
+            StampMessageEndTime();
+        }
     }
 
     public void HideAllHints()
     {
+        // 何も出ていない状態で呼ばれることもあるため、実際に消えたときだけ終了時刻を更新する。
+        bool wasVisible = _activeHint != null || _isImmediateHintVisible;
+
         _hintQueue.Clear();
         _activeHint = null;
         _hintPageIndex = 0;
@@ -229,6 +257,20 @@ public sealed class MessageManager : MonoBehaviour
         _view.HideHint();
         _view.SetHintRetryVisible(false);
         _view.SetHintNextVisible(false);
+
+        if (wasVisible)
+        {
+            StampMessageEndTime();
+        }
+    }
+
+    /// <summary>
+    /// 会話・ヒントの表示が終わった時刻を記録する。
+    /// 「前のメッセージから何秒空いたか」を条件にするヒントが参照する。
+    /// </summary>
+    private void StampMessageEndTime()
+    {
+        LastMessageEndUnscaledTime = Time.unscaledTime;
     }
 
     private void UpdateConversation()
@@ -356,6 +398,7 @@ public sealed class MessageManager : MonoBehaviour
         // 会話開始時に取得したロックを必ず返し、操作不能のまま取り残されないようにする。
         _gameplayLockToken?.Dispose();
         _gameplayLockToken = null;
+        StampMessageEndTime();
     }
 
     private void StartConversation(MessageSequence sequence)
@@ -382,6 +425,7 @@ public sealed class MessageManager : MonoBehaviour
         _view.HideConversation();
         _gameplayLockToken?.Dispose();
         _gameplayLockToken = null;
+        StampMessageEndTime();
         SequenceFinished?.Invoke(finished);
 
         if (_activeConversation != null)
@@ -416,6 +460,7 @@ public sealed class MessageManager : MonoBehaviour
         MessageSequence finished = _activeHint;
         _activeHint = null;
         _view.HideHint();
+        StampMessageEndTime();
         SequenceFinished?.Invoke(finished);
     }
 
