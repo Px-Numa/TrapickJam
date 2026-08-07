@@ -5,16 +5,18 @@ using UnityEngine.InputSystem.Controls;
 /// <summary>
 /// 開発者向けのチュートリアル即クリアコマンド。
 /// 既定では Y + G + V の同時押しで <see cref="TutorialController.SkipToComplete"/> を呼ぶ。
-/// エディタと開発ビルドでのみ入力を受け付け、製品ビルドでは Update ごと除外される。
+/// エディタでのみ入力を受け付け、ビルドでは Update ごと除外される。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class TutorialSkipDevCommand : MonoBehaviour
 {
+#if UNITY_EDITOR
     [Header("Dev Command Keys")]
     // 3つとも押されている間だけ発火させる。通常操作で同時に押さない組み合わせを既定値にしている。
     [SerializeField] private Key _skipKey0 = Key.Y;
     [SerializeField] private Key _skipKey1 = Key.G;
     [SerializeField] private Key _skipKey2 = Key.V;
+#endif
 
     [Header("Scene References")]
     // 通常は TutorialSceneBootstrap から Configure() で渡される。
@@ -39,7 +41,7 @@ public sealed class TutorialSkipDevCommand : MonoBehaviour
         }
     }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR
     private void Update()
     {
         if (_controller == null)
@@ -81,6 +83,7 @@ public sealed class TutorialSkipDevCommand : MonoBehaviour
     }
 #endif
 
+#if UNITY_EDITOR
     /// <summary>
     /// キー割り当てから <see cref="KeyControl"/> を取得する。
     /// Keyboard のインデクサは範囲外の値で例外を投げるため、事前に範囲を確認する。
@@ -99,4 +102,5 @@ public sealed class TutorialSkipDevCommand : MonoBehaviour
 
         return keyboard[key];
     }
+#endif
 }

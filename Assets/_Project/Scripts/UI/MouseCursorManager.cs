@@ -73,6 +73,7 @@ public class MouseCursorManager : MonoBehaviour
             Cursor.visible = false;
         }
 
+#if UNITY_EDITOR
         if (_settings.CycleKey != KeyCode.None && Input.GetKeyDown(_settings.CycleKey))
         {
             SelectNextCursor();
@@ -92,6 +93,7 @@ public class MouseCursorManager : MonoBehaviour
                 SetCursor(i);
             }
         }
+#endif
 
         RefreshCurrentCursorIfNeeded();
         UpdateSoftwareCursorPosition();

@@ -27,6 +27,7 @@ public class RootMotionPunchTest : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
@@ -41,6 +42,7 @@ public class RootMotionPunchTest : MonoBehaviour
             PlayPunching();
         }
     }
+#endif
 
     private void PlayPunching()
     {
