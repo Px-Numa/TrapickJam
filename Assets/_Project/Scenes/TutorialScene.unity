@@ -2171,7 +2171,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1923890289}
     m_Modifications:
     - target: {fileID: 3050370449324846192, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
       propertyPath: _drops.Array.size
@@ -2215,7 +2215,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.00000008597419
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2227,7 +2227,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
       propertyPath: m_LocalRotation.y
@@ -2235,7 +2235,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2286,6 +2286,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CheckpointObjectId
   _value: d1a5b9dc73f0408e85b34665c8eaf9f4
+--- !u!4 &101560942 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5494043968990295802, guid: 7c8d9e0f1a2b4345c6d7e8f901234567, type: 3}
+  m_PrefabInstance: {fileID: 101560938}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &101988382
 Mesh:
   m_ObjectHideFlags: 0
@@ -46865,7 +46870,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1923890289}
     m_Modifications:
     - target: {fileID: 3050370449324846192, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: _drops.Array.size
@@ -46897,7 +46902,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.9999998
+      value: -3
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalPosition.z
@@ -46909,15 +46914,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -46942,6 +46947,11 @@ PrefabInstance:
 --- !u!1 &1170946858 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3729795784518234566, guid: dbcb65ea21a4591408804f892e735700, type: 3}
+  m_PrefabInstance: {fileID: 1170946857}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1170946859 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5494043968990295802, guid: dbcb65ea21a4591408804f892e735700, type: 3}
   m_PrefabInstance: {fileID: 1170946857}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &1170946869 stripped
@@ -74507,6 +74517,8 @@ Transform:
   - {fileID: 2106285938}
   - {fileID: 341082370}
   - {fileID: 1406224535}
+  - {fileID: 1170946859}
+  - {fileID: 101560942}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1926387857
@@ -93917,8 +93929,6 @@ SceneRoots:
   - {fileID: 479119420}
   - {fileID: 348641694}
   - {fileID: 1153489174}
-  - {fileID: 101560938}
-  - {fileID: 1170946857}
   - {fileID: 1211062418}
   - {fileID: 794876110}
   - {fileID: 35142461}
