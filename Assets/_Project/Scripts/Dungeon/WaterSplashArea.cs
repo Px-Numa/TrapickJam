@@ -33,6 +33,8 @@ public sealed class WaterSplashArea : MonoBehaviour
     [SerializeField, Min(0.01f)] private float _enemySoundInterval = 1f;
     [Tooltip("Short global interval that prevents nearly simultaneous sounds from stacking.")]
     [SerializeField, Min(0.01f)] private float _feedbackInterval = 0.15f;
+    [Tooltip("Enemy splashes are audible while the player is on this water floor or within this distance.")]
+    [SerializeField, Min(0f)] private float _audibleDistance = 10f;
 
     private static readonly Dictionary<CharacterController, float>
         NextSplashTimes = new();
@@ -46,6 +48,8 @@ public sealed class WaterSplashArea : MonoBehaviour
     private readonly HashSet<CharacterController> _detectedActors = new();
     private readonly List<CharacterController> _actorsToRemove = new();
     private Collider _areaCollider;
+    private PlayerMovement _player;
+    private CharacterController _playerController;
     private float _nextDetectionTime;
 
     private void Awake()
@@ -70,19 +74,11 @@ public sealed class WaterSplashArea : MonoBehaviour
     private void DetectActors()
     {
         Bounds bounds = _areaCollider.bounds;
-        float detectionHeight = _contactHeight + _contactDepth;
-        Vector3 center = bounds.center;
-        center.y =
-            bounds.max.y
-            + (_contactHeight - _contactDepth) * 0.5f;
-        Vector3 halfExtents = new Vector3(
-            bounds.extents.x,
-            detectionHeight * 0.5f,
-            bounds.extents.z);
+        Bounds detectionBounds = GetDetectionBounds(bounds);
 
         int count = Physics.OverlapBoxNonAlloc(
-            center,
-            halfExtents,
+            detectionBounds.center,
+            detectionBounds.extents,
             _overlaps,
             Quaternion.identity,
             _actorLayers,
@@ -196,6 +192,7 @@ public sealed class WaterSplashArea : MonoBehaviour
         Vector3 position)
     {
         if (_splashFeedback == null
+            || !IsSplashAudibleToPlayer(controller, position)
             || Time.time < _nextFeedbackTime)
         {
             return;
@@ -222,6 +219,63 @@ public sealed class WaterSplashArea : MonoBehaviour
 
         _nextFeedbackTime = Time.time + _feedbackInterval;
         FeedbackPlayer.Play(_splashFeedback, position);
+    }
+
+    private bool IsSplashAudibleToPlayer(
+        CharacterController source,
+        Vector3 position)
+    {
+        // The player's own footsteps should never be suppressed by a
+        // listener-distance check.
+        if (source.GetComponentInParent<PlayerMovement>() != null)
+        {
+            return true;
+        }
+
+        ResolvePlayer();
+        if (_player == null || _playerController == null)
+        {
+            return false;
+        }
+
+        float audibleDistanceSqr = _audibleDistance * _audibleDistance;
+        if ((_player.transform.position - position).sqrMagnitude
+            <= audibleDistanceSqr)
+        {
+            return true;
+        }
+
+        Bounds detectionBounds = GetDetectionBounds(_areaCollider.bounds);
+        return detectionBounds.Intersects(_playerController.bounds);
+    }
+
+    private void ResolvePlayer()
+    {
+        if (_player != null && _playerController != null)
+        {
+            return;
+        }
+
+        _player = FindFirstObjectByType<PlayerMovement>();
+        _playerController = _player != null
+            ? _player.GetComponent<CharacterController>()
+            : null;
+    }
+
+    private Bounds GetDetectionBounds(Bounds areaBounds)
+    {
+        float detectionHeight = _contactHeight + _contactDepth;
+        Vector3 center = areaBounds.center;
+        center.y =
+            areaBounds.max.y
+            + (_contactHeight - _contactDepth) * 0.5f;
+
+        return new Bounds(
+            center,
+            new Vector3(
+                areaBounds.size.x,
+                detectionHeight,
+                areaBounds.size.z));
     }
 
     private void RemoveActorsThatLeft()
@@ -262,19 +316,11 @@ public sealed class WaterSplashArea : MonoBehaviour
             return;
         }
 
-        Bounds bounds = area.bounds;
-        float detectionHeight = _contactHeight + _contactDepth;
-        Vector3 center = bounds.center;
-        center.y =
-            bounds.max.y
-            + (_contactHeight - _contactDepth) * 0.5f;
+        Bounds detectionBounds = GetDetectionBounds(area.bounds);
 
         Gizmos.color = new Color(0.2f, 0.75f, 1f, 0.35f);
         Gizmos.DrawWireCube(
-            center,
-            new Vector3(
-                bounds.size.x,
-                detectionHeight,
-                bounds.size.z));
+            detectionBounds.center,
+            detectionBounds.size);
     }
 }
