@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 
 public sealed class TutorialController : MonoBehaviour
 {
+    private const string ExitDoorOpenStateName = "Open";
+    private const string ExitDoorOpenTriggerName = "Open";
     private const int SingleAttackEnemyHealth = 100;
     private const int ComboAttackEnemyHealth = 110;
     private const int TransparentRenderQueue = 3000;
@@ -48,8 +50,9 @@ public sealed class TutorialController : MonoBehaviour
     [SerializeField] private DecoySpawner _decoySpawner;
     [SerializeField] private TopDownCameraController _cameraController;
     [SerializeField] private TutorialHintView _hintView;
-    [SerializeField] private GameObject _exitGate;
+    [SerializeField] private GameObject _exitDoor;
     [SerializeField] private EnemyController[] _postTutorialEnemies;
+    private bool _openExitDoorImmediately;
 
     [Header("Story Intro")]
     [SerializeField] private TutorialStoryStage _storyStage;
@@ -339,7 +342,7 @@ public sealed class TutorialController : MonoBehaviour
         Transform singleEnemyGoal,
         Transform comboEnemySpawn,
         Transform comboEnemyGoal,
-        GameObject exitGate,
+        GameObject exitDoor,
         EnemyController[] postTutorialEnemies)
     {
         _player = player;
@@ -374,7 +377,7 @@ public sealed class TutorialController : MonoBehaviour
         _singleEnemyGoal = singleEnemyGoal;
         _comboEnemySpawn = comboEnemySpawn;
         _comboEnemyGoal = comboEnemyGoal;
-        _exitGate = exitGate;
+        _exitDoor = exitDoor;
         _postTutorialEnemies = postTutorialEnemies;
         _ihoneCompanion = player != null ? player.GetComponent<IhoneCompanionLight>() : null;
         _storyEffects = player != null ? player.GetComponent<TutorialStoryEffects>() : null;
@@ -1641,12 +1644,8 @@ public sealed class TutorialController : MonoBehaviour
     private void BeginCompleteStep()
     {
         RespawnSession.MarkTutorialCompleted();
-
-        if (_exitGate != null)
-        {
-            Destroy(_exitGate);
-            _exitGate = null;
-        }
+        OpenExitDoor(_openExitDoorImmediately);
+        _openExitDoorImmediately = false;
 
         if (_postTutorialEnemies != null)
         {
@@ -1667,9 +1666,40 @@ public sealed class TutorialController : MonoBehaviour
 
     private void ResumeAfterTutorial()
     {
+        _openExitDoorImmediately = true;
         BeginStep(TutorialStep.Complete);
         _completionHintVisible = false;
         _hintView.Hide();
+    }
+
+    private void OpenExitDoor(bool immediately)
+    {
+        if (_exitDoor == null)
+        {
+            return;
+        }
+
+        foreach (Collider blocker in _exitDoor.GetComponentsInChildren<Collider>(true))
+        {
+            blocker.enabled = false;
+        }
+
+        Animator doorAnimator = _exitDoor.GetComponentInChildren<Animator>(true);
+
+        if (doorAnimator == null)
+        {
+            Debug.LogError("Tutorial exit door is missing its Animator.", _exitDoor);
+            return;
+        }
+
+        if (immediately)
+        {
+            doorAnimator.Play(ExitDoorOpenStateName, 0, 1f);
+            doorAnimator.Update(0f);
+            return;
+        }
+
+        doorAnimator.SetTrigger(ExitDoorOpenTriggerName);
     }
 
     /// <summary>
