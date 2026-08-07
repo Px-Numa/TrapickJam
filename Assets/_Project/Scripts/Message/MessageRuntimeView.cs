@@ -19,7 +19,8 @@ public sealed class MessageRuntimeView : MonoBehaviour
     private const float HintSpeakerFontSize = 23f;
     private const float HintBodyFontSizeMin = 18f;
     private const float HintBodyFontSizeMax = 25f;
-    private const float HintCharacterWidthScale = 1.2f;
+    private const float IhoneConversationWidthScale = 1.12f;
+    private const float HintCharacterWidthScale = 1.30f;
 
     private GameObject _conversationPanel;
     private GameObject _conversationImageFrame;
@@ -27,6 +28,9 @@ public sealed class MessageRuntimeView : MonoBehaviour
     private TextMeshProUGUI _conversationSpeaker;
     private TextMeshProUGUI _conversationBody;
     private TextMeshProUGUI _conversationAdvanceIndicator;
+    private RectTransform _conversationRect;
+    private Coroutine _conversationEmphasisRoutine;
+    private MessagePageLayout _conversationLayout = (MessagePageLayout)(-1);
     private GameObject _hintPanel;
     private RectTransform _hintPanelRect;
     private GameObject _hintImageFrame;
@@ -50,14 +54,64 @@ public sealed class MessageRuntimeView : MonoBehaviour
         HideHint();
     }
 
-    public void ShowConversation(string speaker, string text, int visibleCharacters, Texture characterImage)
+    public void ShowConversation(
+        string speaker,
+        string text,
+        int visibleCharacters,
+        Texture characterImage,
+        MessagePageLayout layout)
     {
         _conversationPanel.SetActive(true);
-        SetImage(_conversationImageFrame, _conversationImage, characterImage);
+        ApplyConversationLayout(layout);
+        SetImage(
+            _conversationImageFrame,
+            _conversationImage,
+            layout == MessagePageLayout.FullWidth ? null : characterImage,
+            string.Equals(speaker, "IHone", StringComparison.OrdinalIgnoreCase)
+                ? IhoneConversationWidthScale
+                : 1f);
         _conversationSpeaker.gameObject.SetActive(!string.IsNullOrWhiteSpace(speaker));
         _conversationSpeaker.text = speaker;
         SetText(_conversationBody, text, visibleCharacters);
         SetConversationAdvanceIndicatorVisible(visibleCharacters >= GetTextLength(text));
+    }
+
+    private void ApplyConversationLayout(MessagePageLayout layout)
+    {
+        if (_conversationLayout == layout)
+        {
+            return;
+        }
+
+        _conversationLayout = layout;
+        bool fullWidth = layout == MessagePageLayout.FullWidth;
+        SetAnchors(
+            _conversationSpeaker.rectTransform,
+            fullWidth ? new Vector2(0.045f, 0.70f) : new Vector2(0.23f, 0.70f),
+            new Vector2(0.96f, 0.94f));
+        SetAnchors(
+            _conversationBody.rectTransform,
+            fullWidth ? new Vector2(0.045f, 0.12f) : new Vector2(0.23f, 0.12f),
+            fullWidth ? new Vector2(0.94f, 0.88f) : new Vector2(0.91f, 0.70f));
+
+        _conversationBody.alignment = fullWidth
+            ? TextAlignmentOptions.Center
+            : TextAlignmentOptions.TopLeft;
+    }
+
+    public void PlayConversationEmphasis(MessageEmphasis emphasis)
+    {
+        if (_conversationRect == null || emphasis == MessageEmphasis.None)
+        {
+            return;
+        }
+
+        if (_conversationEmphasisRoutine != null)
+        {
+            StopCoroutine(_conversationEmphasisRoutine);
+        }
+
+        _conversationEmphasisRoutine = StartCoroutine(ConversationEmphasisRoutine(emphasis));
     }
 
     public void HideConversation()
@@ -68,6 +122,45 @@ public sealed class MessageRuntimeView : MonoBehaviour
         }
 
         SetConversationAdvanceIndicatorVisible(false);
+
+        if (_conversationEmphasisRoutine != null)
+        {
+            StopCoroutine(_conversationEmphasisRoutine);
+            _conversationEmphasisRoutine = null;
+        }
+
+        if (_conversationRect != null)
+        {
+            _conversationRect.anchoredPosition = Vector2.zero;
+        }
+    }
+
+    private System.Collections.IEnumerator ConversationEmphasisRoutine(MessageEmphasis emphasis)
+    {
+        float duration = emphasis switch
+        {
+            MessageEmphasis.ImpactShake => 0.58f,
+            MessageEmphasis.BigShake => 0.34f,
+            _ => 0.22f
+        };
+        float strength = emphasis switch
+        {
+            MessageEmphasis.ImpactShake => 42f,
+            MessageEmphasis.BigShake => 18f,
+            _ => 8f
+        };
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float fade = 1f - Mathf.Clamp01(elapsed / duration);
+            _conversationRect.anchoredPosition = UnityEngine.Random.insideUnitCircle * strength * fade;
+            yield return null;
+        }
+
+        _conversationRect.anchoredPosition = Vector2.zero;
+        _conversationEmphasisRoutine = null;
     }
 
     public void ShowHint(string speaker, string text, int visibleCharacters, Texture characterImage)
@@ -169,6 +262,7 @@ public sealed class MessageRuntimeView : MonoBehaviour
             ConversationAnchorMax,
             new Color(0.015f, 0.018f, 0.028f, 0.96f)
         );
+        _conversationRect = _conversationPanel.GetComponent<RectTransform>();
 
         _conversationImageFrame = CreatePanel(
             "CharacterImageFrame",
@@ -386,7 +480,31 @@ public sealed class MessageRuntimeView : MonoBehaviour
 
     private static int GetTextLength(string text)
     {
-        return string.IsNullOrEmpty(text) ? 0 : text.Length;
+        if (string.IsNullOrEmpty(text))
+        {
+            return 0;
+        }
+
+        int count = 0;
+        bool insideTag = false;
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '<')
+            {
+                insideTag = true;
+            }
+            else if (insideTag && text[i] == '>')
+            {
+                insideTag = false;
+            }
+            else if (!insideTag)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     private static GameObject CreatePanel(

@@ -24,6 +24,10 @@ MonoBehaviour:
   - {fileID: 7189087718735058201, guid: dd25a15326c7eb344a1f2e4eb7a0ff5e, type: 3}
   _slimeEnemyPrefab: {fileID: 1278710884764200173, guid: dbcb65ea21a4591408804f892e735700, type: 3}
   _dropPickupPrefab: {fileID: 741205836910274305, guid: d45a7f1b3c5e48d0a2b3c4d5e6f7a819, type: 3}
+  _meguNormalImage: {fileID: 2800000, guid: a75ce38bebd006147a5af96373a539e5, type: 3}
+  _meguPinchImage: {fileID: 2800000, guid: fe3f2a1b00c8eaa4bab6e68a626d2c96, type: 3}
+  _meguVictoryImage: {fileID: 2800000, guid: 18a5b6f2b3f52de43bce1187b8b3157d, type: 3}
+  _ihoneImage: {fileID: 2800000, guid: 23bd4a726539d484680827e38cd87560, type: 3}
   _postTutorialHotbarSlots:
   - _trapPrefab: {fileID: 3451622607055684007, guid: 9d8ce04dbbc091746b7694af852eb1e8, type: 3}
     _count: 2

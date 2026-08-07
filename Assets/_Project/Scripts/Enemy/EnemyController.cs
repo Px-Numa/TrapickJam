@@ -98,6 +98,10 @@ public class EnemyController : MonoBehaviour, IEnemyContext
     private IEnemyDamageGate _damageGate;
     private IEnemyDamageModifier _damageModifier;
     private bool _combatEnabled = true;
+    private bool _isInitializingHealth;
+
+    /// <summary>HP再設定中か。UI更新は許可しつつ、被弾VFXだけを抑止するために使う。</summary>
+    public bool IsInitializingHealth => _isInitializingHealth;
 
     // コンボ数からダメージ倍率を引くテーブル。全敵で共有するため Resources から一度だけ読み込む。
     // 敵プレハブごとに参照を持たせるとドリフトするため、静的にキャッシュして単一情報源とする。
@@ -388,7 +392,15 @@ public class EnemyController : MonoBehaviour, IEnemyContext
         _isDying = false;
         _deathGraceTimer = 0f;
         _overkillDamage = 0;
-        OnDamaged?.Invoke();
+        _isInitializingHealth = true;
+        try
+        {
+            OnDamaged?.Invoke();
+        }
+        finally
+        {
+            _isInitializingHealth = false;
+        }
     }
 
     private void Start()

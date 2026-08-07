@@ -66,7 +66,7 @@ public class UISlideHider : MonoBehaviour
     /// <summary>
     /// 上半分は上へ、下半分は下へスライドアウト
     /// </summary>
-    public void HideAllChildren()
+    public void HideAllChildren(bool immediate = false)
     {
         if (_canvasRect == null || _isHidden)
         {
@@ -101,10 +101,18 @@ public class UISlideHider : MonoBehaviour
                 delta = -canvasHalfHeight - bounds.max.y - _margin;
             }
 
+            Vector2 hiddenPosition = new(originalPosition.x, originalPosition.y + delta);
             rt.DOKill();
 
-            rt.DOAnchorPos(new Vector2(originalPosition.x, originalPosition.y + delta), _duration)
-              .SetEase(_ease);
+            if (immediate)
+            {
+                rt.anchoredPosition = hiddenPosition;
+            }
+            else
+            {
+                rt.DOAnchorPos(hiddenPosition, _duration)
+                  .SetEase(_ease);
+            }
         }
     }
 
@@ -134,6 +142,33 @@ public class UISlideHider : MonoBehaviour
         _isHidden = false;
     }
 
+    /// <summary>HUD全体を隠したまま、指定した要素だけを元の位置へ戻す。</summary>
+    public void ShowElement(RectTransform element, bool immediate = false)
+    {
+        if (element == null)
+        {
+            return;
+        }
+
+        if (!_originalPositions.TryGetValue(element, out Vector2 originalPosition))
+        {
+            CacheUIElements();
+            if (!_originalPositions.TryGetValue(element, out originalPosition))
+            {
+                return;
+            }
+        }
+
+        element.DOKill();
+        if (immediate)
+        {
+            element.anchoredPosition = originalPosition;
+            return;
+        }
+
+        element.DOAnchorPos(originalPosition, _duration).SetEase(_ease);
+    }
+
     public void SetCollectRecursively(bool collectRecursively)
     {
         _collectRecursively = collectRecursively;
@@ -160,6 +195,10 @@ public class UISlideHider : MonoBehaviour
             if (child.TryGetComponent(out RectTransform rt))
             {
                 _uiElements.Add(rt);
+                // 親RectTransformを動かせば配下も一緒に動く。
+                // LayoutGroup管理下のスロットまで個別に保存・復元すると、
+                // レイアウト確定前の同一座標へ全スロットが重なるため掘り下げない。
+                continue;
             }
 
             CollectChildren(child);

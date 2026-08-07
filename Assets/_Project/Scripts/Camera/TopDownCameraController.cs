@@ -4,9 +4,10 @@ public class TopDownCameraController : MonoBehaviour
 {
     public enum CameraMode
     {
-        FollowTarget,
-        FixedArea,
-        CinematicTarget
+        FollowTarget = 0,
+        FixedArea = 1,
+        CinematicTarget = 2,
+        TemporaryWorldPoint = 3
     }
 
     [Header("Mode")]
@@ -31,6 +32,7 @@ public class TopDownCameraController : MonoBehaviour
     private Vector3 _defaultFollowOffset;
     private Vector3 _defaultFollowEulerAngles;
     private Transform _cinematicTarget;
+    private Vector3 _temporaryWorldPoint;
     private Transform _cinematicViewer;
     private float _cinematicDistance;
     private float _cinematicHeight;
@@ -55,6 +57,10 @@ public class TopDownCameraController : MonoBehaviour
 
             case CameraMode.FixedArea:
                 UpdateFixedAreaCamera();
+                break;
+
+            case CameraMode.TemporaryWorldPoint:
+                UpdateTemporaryWorldPointCamera();
                 break;
 
             case CameraMode.CinematicTarget:
@@ -82,6 +88,13 @@ public class TopDownCameraController : MonoBehaviour
         Quaternion targetRotation = Quaternion.Euler(_fixedAreaEulerAngles);
 
         MoveCamera(targetPosition, targetRotation);
+    }
+
+    private void UpdateTemporaryWorldPointCamera()
+    {
+        MoveCamera(
+            _temporaryWorldPoint + _defaultFollowOffset,
+            Quaternion.Euler(_defaultFollowEulerAngles));
     }
 
     private void MoveCamera(Vector3 targetPosition, Quaternion targetRotation)
@@ -123,6 +136,11 @@ public class TopDownCameraController : MonoBehaviour
                 transform.position = _fixedAreaCenter + _fixedAreaOffset;
                 transform.rotation = Quaternion.Euler(_fixedAreaEulerAngles);
                 break;
+
+            case CameraMode.TemporaryWorldPoint:
+                transform.position = _temporaryWorldPoint + _defaultFollowOffset;
+                transform.rotation = Quaternion.Euler(_defaultFollowEulerAngles);
+                break;
         }
     }
 
@@ -148,6 +166,15 @@ public class TopDownCameraController : MonoBehaviour
     {
         _fixedAreaCenter = areaCenter;
         _cameraMode = CameraMode.FixedArea;
+    }
+
+    /// <summary>
+    /// 通常追従時と同じ画角のまま、指定したワールド座標を一時的な注視中心にする。
+    /// </summary>
+    public void FocusTemporaryWorldPoint(Vector3 worldPoint)
+    {
+        _temporaryWorldPoint = worldPoint;
+        _cameraMode = CameraMode.TemporaryWorldPoint;
     }
 
     public void ReturnToFollowTarget()

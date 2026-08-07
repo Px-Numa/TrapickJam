@@ -19,11 +19,19 @@ public sealed class IhoneCompanionLight : MonoBehaviour
     [Min(0f)] [SerializeField] private float _lightRange = 2.2f;
     [Min(0f)] [SerializeField] private float _lightIntensity = 1.1f;
 
+    [Header("Talk Reaction")]
+    [SerializeField] [Min(0.05f)] private float _talkBounceDuration = 1.05f;
+    [SerializeField] [Min(0f)] private float _talkBounceHeight = 0.95f;
+    [SerializeField] [Min(0f)] private float _talkSideMovement = 0.42f;
+    [SerializeField] [Min(1f)] private float _talkScale = 2.6f;
+    [SerializeField] [Min(0)] private int _talkSparkCount = 50;
+
     private Transform _orbRoot;
     private Light _pointLight;
     private ParticleSystem _sparkles;
     private Vector3 _followVelocity;
     private float _phase;
+    private float _talkBounceRemaining;
 
     private void Awake()
     {
@@ -42,6 +50,16 @@ public sealed class IhoneCompanionLight : MonoBehaviour
         }
 
         Vector3 desiredPosition = GetDesiredWorldPosition();
+        if (_talkBounceRemaining > 0f)
+        {
+            _talkBounceRemaining = Mathf.Max(0f, _talkBounceRemaining - Time.unscaledDeltaTime);
+            float progress = 1f - _talkBounceRemaining / Mathf.Max(0.01f, _talkBounceDuration);
+            float tripleHop = Mathf.Abs(Mathf.Sin(progress * Mathf.PI * 3f));
+            float sideWiggle = Mathf.Sin(progress * Mathf.PI * 6f);
+            desiredPosition += Vector3.up * tripleHop * _talkBounceHeight;
+            desiredPosition += transform.right * sideWiggle * _talkSideMovement;
+        }
+
         _orbRoot.position = Vector3.SmoothDamp(
             _orbRoot.position,
             desiredPosition,
@@ -50,11 +68,39 @@ public sealed class IhoneCompanionLight : MonoBehaviour
         );
 
         float pulse = 1f + Mathf.Sin((Time.time + _phase) * Mathf.PI * 2f * _floatFrequency * 0.6f) * _pulseAmount;
-        _orbRoot.localScale = Vector3.one * (_orbSize * pulse);
+        float talkScale = 1f;
+        if (_talkBounceRemaining > 0f)
+        {
+            float progress = 1f - _talkBounceRemaining / Mathf.Max(0.01f, _talkBounceDuration);
+            talkScale = Mathf.Lerp(1f, _talkScale, Mathf.Sin(progress * Mathf.PI));
+        }
+
+        _orbRoot.localScale = Vector3.one * (_orbSize * pulse * talkScale);
+        if (_talkBounceRemaining > 0f)
+        {
+            float progress = 1f - _talkBounceRemaining / Mathf.Max(0.01f, _talkBounceDuration);
+            _orbRoot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(progress * Mathf.PI * 6f) * 24f);
+        }
+        else
+        {
+            _orbRoot.localRotation = Quaternion.identity;
+        }
 
         if (_pointLight != null)
         {
-            _pointLight.intensity = _lightIntensity * (0.9f + (pulse - 1f) * 0.8f);
+            float talkIntensity = _talkBounceRemaining > 0f ? 2.2f : 1f;
+            _pointLight.intensity = _lightIntensity * (0.9f + (pulse - 1f) * 0.8f) * talkIntensity;
+        }
+    }
+
+    public void PlayTalkReaction()
+    {
+        EnsureVisual();
+        _talkBounceRemaining = _talkBounceDuration;
+
+        if (_sparkles != null && _talkSparkCount > 0)
+        {
+            _sparkles.Emit(_talkSparkCount);
         }
     }
 
@@ -162,7 +208,7 @@ public sealed class IhoneCompanionLight : MonoBehaviour
         main.startSpeed = new ParticleSystem.MinMaxCurve(0.02f, 0.08f);
         main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.07f);
         main.startColor = new ParticleSystem.MinMaxGradient(_coreColor, _sparkColor);
-        main.maxParticles = 18;
+        main.maxParticles = 90;
 
         ParticleSystem.EmissionModule emission = particles.emission;
         emission.rateOverTime = 8f;

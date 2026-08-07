@@ -9,6 +9,12 @@ public sealed class TutorialStageAssets : ScriptableObject
     [SerializeField] private EnemyController _slimeEnemyPrefab;
     [SerializeField] private TrapDropPickup _dropPickupPrefab;
 
+    [Header("Story Portraits")]
+    [SerializeField] private Texture2D _meguNormalImage;
+    [SerializeField] private Texture2D _meguPinchImage;
+    [SerializeField] private Texture2D _meguVictoryImage;
+    [SerializeField] private Texture2D _ihoneImage;
+
     [Header("Post Tutorial Loadout")]
     [SerializeField] private TrapSlot[] _postTutorialHotbarSlots;
     [SerializeField] private TrapSlot[] _postTutorialInventorySlots;
@@ -31,6 +37,10 @@ public sealed class TutorialStageAssets : ScriptableObject
     public TrapInstance[] FinishDropPrefabs => _finishDropPrefabs;
     public EnemyController SlimeEnemyPrefab => _slimeEnemyPrefab;
     public TrapDropPickup DropPickupPrefab => _dropPickupPrefab;
+    public Texture2D MeguNormalImage => _meguNormalImage;
+    public Texture2D MeguPinchImage => _meguPinchImage;
+    public Texture2D MeguVictoryImage => _meguVictoryImage;
+    public Texture2D IhoneImage => _ihoneImage;
     public TrapSlot[] PostTutorialHotbarSlots => _postTutorialHotbarSlots;
     public TrapSlot[] PostTutorialInventorySlots => _postTutorialInventorySlots;
     public string[] OpeningMessages => _openingMessages;

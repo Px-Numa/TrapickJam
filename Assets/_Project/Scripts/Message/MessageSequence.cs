@@ -8,6 +8,20 @@ public enum MessageDisplayMode
     Hint
 }
 
+public enum MessageEmphasis
+{
+    None,
+    SmallShake,
+    BigShake,
+    ImpactShake
+}
+
+public enum MessagePageLayout
+{
+    Character,
+    FullWidth
+}
+
 [Serializable]
 public sealed class MessagePage
 {
@@ -17,18 +31,29 @@ public sealed class MessagePage
     // 未設定ならMessageSequence側のデフォルト画像を使う。
     // 表情差分が必要なページだけここに画像を入れる。
     [SerializeField] private Texture2D _characterImageOverride;
+    [SerializeField] private MessageEmphasis _emphasis;
+    [SerializeField] private MessagePageLayout _layout;
 
     public string Speaker => _speaker;
     public string Text => _text;
     public Texture2D CharacterImageOverride => _characterImageOverride;
+    public MessageEmphasis Emphasis => _emphasis;
+    public MessagePageLayout Layout => _layout;
 
-    public static MessagePage Create(string speaker, string text, Texture2D characterImageOverride = null)
+    public static MessagePage Create(
+        string speaker,
+        string text,
+        Texture2D characterImageOverride = null,
+        MessageEmphasis emphasis = MessageEmphasis.None,
+        MessagePageLayout layout = MessagePageLayout.Character)
     {
         return new MessagePage
         {
             _speaker = speaker,
             _text = text,
-            _characterImageOverride = characterImageOverride
+            _characterImageOverride = characterImageOverride,
+            _emphasis = emphasis,
+            _layout = layout
         };
     }
 }

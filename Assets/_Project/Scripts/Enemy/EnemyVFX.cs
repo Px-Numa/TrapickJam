@@ -123,6 +123,13 @@ public class EnemyVFX : MonoBehaviour
 
     private void PlayHitFlash()
     {
+        // HPバー更新のため InitializeHealth も OnDamaged を通知するが、
+        // それは被弾ではないため赤フラッシュとのけぞりを再生しない。
+        if (_enemy.IsInitializingHealth)
+        {
+            return;
+        }
+
         int combo = _enemy.ComboTracker != null ? _enemy.ComboTracker.CurrentCombo : 0;
         if (!_enemy.ConsumeSuppressNextDamageFeedback())
         {
