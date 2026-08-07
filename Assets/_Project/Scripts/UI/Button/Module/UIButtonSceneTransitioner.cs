@@ -14,6 +14,12 @@ public class UIButtonSceneTransitioner : MonoBehaviour
         float? resolvedFadeInDuration = null;
         if(_useFadeOutDuration) resolvedFadeOutDuration = _fadeOutDuration;
         if(_useFadeInDuration)  resolvedFadeInDuration  = _fadeInDuration;
+
+        if (_sceneType == SceneType.Title)
+        {
+            RespawnSession.ClearCheckpoint();
+        }
+
         SceneController.Instance.GoTo(_sceneType, fadeOutDuration: resolvedFadeOutDuration, fadeInDuration: resolvedFadeInDuration);
     }
 }
