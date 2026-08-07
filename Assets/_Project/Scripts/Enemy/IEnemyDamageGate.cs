@@ -2,6 +2,8 @@ using UnityEngine;
 
 public interface IEnemyDamageGate
 {
+    bool ApplyElementOnBlockedDamage { get; }
+
     bool CanTakeDamage(
         int amount,
         ElementDefinition element,
