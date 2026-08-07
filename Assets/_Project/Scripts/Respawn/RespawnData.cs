@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -32,6 +33,8 @@ public sealed class CheckpointStateSnapshot
     private readonly InventorySlotSnapshot[] _inventorySlots;
     private readonly int _selectedHotbarSlot;
     private readonly List<PlacedTrapSnapshot> _placedTraps;
+    private readonly HashSet<string> _existingSceneTrapKeys;
+    private readonly HashSet<string> _knownSceneTrapKeys;
     private readonly List<TrapDropSnapshot> _trapDrops;
     private readonly Dictionary<string, EnemySnapshot> _aliveEnemies;
     private readonly HashSet<string> _knownEnemyKeys;
@@ -46,6 +49,8 @@ public sealed class CheckpointStateSnapshot
         InventorySlotSnapshot[] inventorySlots,
         int selectedHotbarSlot,
         List<PlacedTrapSnapshot> placedTraps,
+        HashSet<string> existingSceneTrapKeys,
+        HashSet<string> knownSceneTrapKeys,
         List<TrapDropSnapshot> trapDrops,
         Dictionary<string, EnemySnapshot> aliveEnemies,
         HashSet<string> knownEnemyKeys,
@@ -59,6 +64,8 @@ public sealed class CheckpointStateSnapshot
         _inventorySlots = inventorySlots;
         _selectedHotbarSlot = selectedHotbarSlot;
         _placedTraps = placedTraps;
+        _existingSceneTrapKeys = existingSceneTrapKeys;
+        _knownSceneTrapKeys = knownSceneTrapKeys;
         _trapDrops = trapDrops;
         _aliveEnemies = aliveEnemies;
         _knownEnemyKeys = knownEnemyKeys;
@@ -73,6 +80,7 @@ public sealed class CheckpointStateSnapshot
     {
         InventoryModel inventory = FindInventory();
         List<PlacedTrapSnapshot> placedTraps = new();
+        HashSet<string> existingSceneTrapKeys = new(StringComparer.Ordinal);
         List<TrapDropSnapshot> trapDrops = new();
         Dictionary<string, EnemySnapshot> aliveEnemies = new(StringComparer.Ordinal);
         HashSet<string> clearedStages = new(StringComparer.Ordinal);
@@ -81,16 +89,23 @@ public sealed class CheckpointStateSnapshot
                      FindObjectsInactive.Include,
                      FindObjectsSortMode.None))
         {
-            if (trap != null
-                && trap.WasPlacedByPlayer
-                && trap.SourcePrefab != null
-                && IsInScene(trap.gameObject, sceneName))
+            if (trap == null
+                || trap.SourcePrefab == null
+                || !IsInScene(trap.gameObject, sceneName))
+            {
+                continue;
+            }
+
+            if (trap.WasPlacedByPlayer)
             {
                 placedTraps.Add(new PlacedTrapSnapshot(
                     trap.SourcePrefab,
                     trap.transform.position,
                     trap.transform.rotation));
+                continue;
             }
+
+            existingSceneTrapKeys.Add(CheckpointObjectKey.For(trap.transform));
         }
 
         foreach (TrapDropPickup drop in UnityEngine.Object.FindObjectsByType<TrapDropPickup>(
@@ -117,7 +132,10 @@ public sealed class CheckpointStateSnapshot
                      FindObjectsInactive.Include,
                      FindObjectsSortMode.None))
         {
-            if (enemy == null || !IsInScene(enemy.gameObject, sceneName))
+            if (enemy == null
+                || enemy.IsDead
+                || enemy.CurrentHp <= 0
+                || !IsInScene(enemy.gameObject, sceneName))
             {
                 continue;
             }
@@ -158,6 +176,8 @@ public sealed class CheckpointStateSnapshot
             CaptureSlots(inventory != null ? inventory.InventorySlots : null),
             hud != null ? hud.CurrentSlotIndex : 0,
             placedTraps,
+            existingSceneTrapKeys,
+            RespawnSession.GetKnownSceneTrapKeys(sceneName),
             trapDrops,
             aliveEnemies,
             RespawnSession.GetKnownEnemyKeys(sceneName),
@@ -173,6 +193,7 @@ public sealed class CheckpointStateSnapshot
         RestoreInventory();
         RestoreEnemies(sceneName);
         RestoreClearedStages(sceneName);
+        RestoreSceneTraps(sceneName);
         RestorePlacedTraps();
         RestoreTrapDrops(sceneName);
         RestoreDecoy();
@@ -271,6 +292,29 @@ public sealed class CheckpointStateSnapshot
         foreach (PlacedTrapSnapshot trap in _placedTraps)
         {
             placement.RestorePlacedTrap(trap.Prefab, trap.Position, trap.Rotation);
+        }
+    }
+
+    private void RestoreSceneTraps(string sceneName)
+    {
+        foreach (TrapInstance trap in UnityEngine.Object.FindObjectsByType<TrapInstance>(
+                     FindObjectsInactive.Include,
+                     FindObjectsSortMode.None))
+        {
+            if (trap == null
+                || trap.WasPlacedByPlayer
+                || !IsInScene(trap.gameObject, sceneName))
+            {
+                continue;
+            }
+
+            string key = CheckpointObjectKey.For(trap.transform);
+            if (_knownSceneTrapKeys.Contains(key)
+                && !_existingSceneTrapKeys.Contains(key))
+            {
+                trap.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(trap.gameObject);
+            }
         }
     }
 
@@ -505,6 +549,24 @@ public sealed class CheckpointStateSnapshot
 
 internal static class CheckpointObjectKey
 {
+    private sealed class RuntimeKey
+    {
+        public RuntimeKey(string value)
+        {
+            Value = value;
+        }
+
+        public string Value { get; }
+    }
+
+    private static ConditionalWeakTable<Transform, RuntimeKey> _runtimeKeys = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRuntimeKeys()
+    {
+        _runtimeKeys = new ConditionalWeakTable<Transform, RuntimeKey>();
+    }
+
     public static string For(Transform target)
     {
         if (target == null)
@@ -512,6 +574,17 @@ internal static class CheckpointObjectKey
             return string.Empty;
         }
 
+        CheckpointObjectId persistentId = target.GetComponent<CheckpointObjectId>();
+        if (persistentId != null && !string.IsNullOrWhiteSpace(persistentId.Value))
+        {
+            return $"persistent:{persistentId.Value}";
+        }
+
+        return _runtimeKeys.GetValue(target, CreateRuntimeKey).Value;
+    }
+
+    private static RuntimeKey CreateRuntimeKey(Transform target)
+    {
         List<string> segments = new();
         Transform current = target;
         while (current != null)
@@ -521,6 +594,6 @@ internal static class CheckpointObjectKey
         }
 
         segments.Reverse();
-        return string.Join("/", segments);
+        return new RuntimeKey($"runtime:{string.Join("/", segments)}");
     }
 }

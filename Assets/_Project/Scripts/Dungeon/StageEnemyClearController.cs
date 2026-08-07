@@ -59,6 +59,9 @@ public sealed class StageEnemyClearController : MonoBehaviour
 
     private void Awake()
     {
+        // Capture the fallback ID before a sibling enemy can be destroyed.
+        CheckpointObjectKey.For(transform);
+
         // コルーチン内で毎回 new しないよう、待機オブジェクトを先に作っておく。
         // 秒数はインスペクタ値から決まり、実行中に変化しない。
         if (_doorOpenDelay > 0f)

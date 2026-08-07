@@ -268,6 +268,9 @@ public class TrapInstance : MonoBehaviour
 
     private void Awake()
     {
+        // Capture the fallback ID while the original scene hierarchy is intact.
+        CheckpointObjectKey.For(transform);
+
         // ホットパスで GetComponent しないよう、属性コンポーネントは Awake で一度だけ取得する。
         _elementComponent = GetComponent<ElementComponent>();
     }
@@ -283,6 +286,13 @@ public class TrapInstance : MonoBehaviour
     // それが済んだ後（＝同フレームの Start）でないと読み書きの順序が保証されない。
     private void Start()
     {
+        if (!WasPlacedByPlayer && _sourcePrefab != null)
+        {
+            RespawnSession.RegisterSceneTrap(
+                gameObject.scene.name,
+                CheckpointObjectKey.For(transform));
+        }
+
         ApplyOutline();
     }
 

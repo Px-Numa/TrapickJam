@@ -11,6 +11,8 @@ public static class RespawnSession
     private static bool _tutorialSkipRequested;
     private static readonly Dictionary<string, HashSet<string>> _knownEnemyKeysByScene =
         new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+    private static readonly Dictionary<string, HashSet<string>> _knownSceneTrapKeysByScene =
+        new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 
     public static bool HasCheckpoint => _hasCheckpoint;
     public static bool IsRespawnRequested => _respawnRequested;
@@ -151,6 +153,33 @@ public static class RespawnSession
         return new HashSet<string>(keys, StringComparer.Ordinal);
     }
 
+    public static void RegisterSceneTrap(string sceneName, string trapKey)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName)
+            || string.IsNullOrWhiteSpace(trapKey))
+        {
+            return;
+        }
+
+        if (!_knownSceneTrapKeysByScene.TryGetValue(sceneName, out HashSet<string> keys))
+        {
+            keys = new HashSet<string>(StringComparer.Ordinal);
+            _knownSceneTrapKeysByScene.Add(sceneName, keys);
+        }
+
+        keys.Add(trapKey);
+    }
+
+    public static HashSet<string> GetKnownSceneTrapKeys(string sceneName)
+    {
+        if (!_knownSceneTrapKeysByScene.TryGetValue(sceneName, out HashSet<string> keys))
+        {
+            return new HashSet<string>(StringComparer.Ordinal);
+        }
+
+        return new HashSet<string>(keys, StringComparer.Ordinal);
+    }
+
     public static void ClearCheckpoint()
     {
         _checkpoint = default;
@@ -159,5 +188,6 @@ public static class RespawnSession
         _tutorialCompleted = false;
         _tutorialSkipRequested = false;
         _knownEnemyKeysByScene.Clear();
+        _knownSceneTrapKeysByScene.Clear();
     }
 }
