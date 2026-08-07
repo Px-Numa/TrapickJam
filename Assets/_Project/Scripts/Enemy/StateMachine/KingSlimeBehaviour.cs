@@ -12,6 +12,9 @@ public sealed class KingSlimeBehaviour :
     IChargeStatePresentation,
     IChargeWindupPresentation
 {
+    // バリア突破に必要なコンボ数をヒント内で強調するための色（リッチテキスト用）。
+    private const string ComboRequirementHighlightColor = "#33F0FF";
+
     [Header("Normal Attack")]
     [SerializeField, Min(0f)]
     private float _normalHitDelay = 0.35f;
@@ -31,6 +34,10 @@ public sealed class KingSlimeBehaviour :
     private float _blockedHintCooldown = 4f;
     [SerializeField, Min(0.1f)]
     private float _blockedHintDisplayDuration = 4f;
+    // バリアに弾かれたことを伝える初撃ヒントだけは長めに出す。
+    // この秒数が経過するまでは、続く「Nコンボ以上なら〜」のヒントで上書きしない。
+    [SerializeField, Min(0.1f)]
+    private float _blockedFirstHintDisplayDuration = 5f;
     [SerializeField, Min(0.1f)]
     private float _blockedHintReminderInterval = 8f;
     [SerializeField, Min(0)]
@@ -251,7 +258,12 @@ public sealed class KingSlimeBehaviour :
     private float _nextChargeTime;
     private float _nextBlockedHintTime;
     private int _blockedHintStage;
+    // 初撃ヒントを表示し終える時刻（Time.unscaledTime 基準）。
+    // これを過ぎるまでは次のヒントを出さず、5秒間の表示を保証する。
+    private float _blockedFirstHintEndTime;
     private Coroutine _blockedHintReminderCoroutine;
+    // 初撃ヒントの表示が終わるのを待って「Nコンボ以上なら〜」を出すためのコルーチン。
+    private Coroutine _delayedFailedComboHintCoroutine;
     private bool _barrierBrokenForCurrentCombo;
     private bool _hasPendingBlockedComboHint;
     private bool _hasStampAnimationReachedImpact;
@@ -741,11 +753,17 @@ public sealed class KingSlimeBehaviour :
         SpawnBarrierBlockEffect();
         PlayBarrierBlockSound();
 
-        if (_blockedHintStage == 0)
-        {
+        // 初撃の告知は専用の表示時間で出し、実際に表示できたときだけ終了時刻を控える。
+        // ここで控えた時刻までは、続く「Nコンボ以上なら〜」のヒントを待たせる。
+        if (_blockedHintStage == 0 &&
             ShowBlockedHint(
-                "今の一撃、バリアに弾かれた！ コンボをつないで！"
-            );
+                "今の一撃、バリアに弾かれた！ コンボをつないで！",
+                false,
+                _blockedFirstHintDisplayDuration
+            ))
+        {
+            _blockedFirstHintEndTime =
+                Time.unscaledTime + _blockedFirstHintDisplayDuration;
         }
     }
 
@@ -766,6 +784,7 @@ public sealed class KingSlimeBehaviour :
         _barrierBrokenForCurrentCombo = true;
         _hasPendingBlockedComboHint = false;
         StopBlockedHintReminders();
+        StopDelayedFailedComboHint();
         Vector3 effectPosition =
             transform.position + Vector3.up * 3.5f;
         KingSlimeBarrierBreakVFX.Spawn(
@@ -1594,29 +1613,102 @@ public sealed class KingSlimeBehaviour :
     private void ShowFailedComboHint(
         bool ignoreCooldown = false)
     {
+        // 初撃ヒントの表示時間が残っている間は上書きせず、終わってから改めて出す。
+        if (Time.unscaledTime < _blockedFirstHintEndTime)
+        {
+            if (_delayedFailedComboHintCoroutine == null)
+            {
+                _delayedFailedComboHintCoroutine =
+                    StartCoroutine(
+                        DelayedFailedComboHintRoutine(ignoreCooldown)
+                    );
+            }
+
+            return;
+        }
+
         ShowBlockedHint(
-            $"{_minimumDamageCombo}コンボ以上なら、バリアを抜けられるはず！",
+            BuildFailedComboHintText(),
             ignoreCooldown
         );
     }
 
-    private void ShowBlockedHint(
+    /// <summary>
+    /// 初撃ヒントを出し終えるのを待ってから、コンボ条件のヒントを表示する。
+    /// 待機中にバリアを抜けた・ボスが倒れた場合は、案内が不要になるため表示しない。
+    /// </summary>
+    private IEnumerator DelayedFailedComboHintRoutine(
+        bool ignoreCooldown)
+    {
+        // 待ち時間が可変のため WaitForSeconds は使わず、経過時刻の判定だけで待つ。
+        while (Time.unscaledTime < _blockedFirstHintEndTime)
+        {
+            yield return null;
+        }
+
+        _delayedFailedComboHintCoroutine = null;
+
+        if (!_barrierEnabled ||
+            _barrierBrokenForCurrentCombo ||
+            _enemy == null ||
+            _enemy.IsDead)
+        {
+            yield break;
+        }
+
+        ShowBlockedHint(
+            BuildFailedComboHintText(),
+            ignoreCooldown
+        );
+    }
+
+    private void StopDelayedFailedComboHint()
+    {
+        if (_delayedFailedComboHintCoroutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(_delayedFailedComboHintCoroutine);
+        _delayedFailedComboHintCoroutine = null;
+    }
+
+    /// <summary>
+    /// バリア突破に必要なコンボ数を強調したヒント文を組み立てる。
+    /// </summary>
+    private string BuildFailedComboHintText()
+    {
+        return $"<color={ComboRequirementHighlightColor}>" +
+            $"{_minimumDamageCombo}コンボ以上</color>なら、\n" +
+            "ボスのバリアを貫通してダメージを与えられるはず！";
+    }
+
+    /// <summary>
+    /// バリア関連のヒントを表示する。実際に表示したかどうかを返す。
+    /// </summary>
+    /// <param name="displayDuration">
+    /// 表示時間。0以下なら既定の <see cref="_blockedHintDisplayDuration"/> を使う。
+    /// </param>
+    private bool ShowBlockedHint(
         string text,
-        bool ignoreCooldown = false)
+        bool ignoreCooldown = false,
+        float displayDuration = 0f)
     {
         if (!ignoreCooldown &&
             Time.unscaledTime < _nextBlockedHintTime)
         {
-            return;
+            return false;
         }
 
         _nextBlockedHintTime =
             Time.unscaledTime + _blockedHintCooldown;
 
         _blockedHintStage++;
-        IhoneHint.Show(
+        return IhoneHint.Show(
             text,
-            _blockedHintDisplayDuration,
+            displayDuration > 0f
+                ? displayDuration
+                : _blockedHintDisplayDuration,
             _ihoneHintImage
         );
     }
@@ -1849,6 +1941,7 @@ public sealed class KingSlimeBehaviour :
     {
         _hasPendingBlockedComboHint = false;
         StopBlockedHintReminders();
+        StopDelayedFailedComboHint();
         HideLandingIndicator();
         EndChargeWindupPresentation();
     }
