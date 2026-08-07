@@ -153,13 +153,14 @@ MonoBehaviour:
   _contactHeight: 0.5
   _contactDepth: 0.1
   _detectionInterval: 0.05
-  _splashInterval: 0.4
+  _splashInterval: 1
   _minimumMovementDistance: 0.03
   _spawnOffset: {x: 0, y: 0, z: 0}
   _rotationOffset: {x: 0, y: 0, z: 0}
   _effectScale: 2
   _effectLifetime: 3
   _splashFeedback: {fileID: 11400000, guid: da5b6be55f4f8d940b2fa8bb7d6d10eb, type: 2}
-  _playerSoundInterval: 0.4
-  _enemySoundInterval: 1
-  _feedbackInterval: 0.15
+  _playerSoundInterval: 0.6
+  _enemySoundInterval: 1.5
+  _feedbackInterval: 1
+  _audibleDistance: 10

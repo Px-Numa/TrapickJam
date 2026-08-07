@@ -5035,7 +5035,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d0c77be92cd4e7ea369d8f361652f41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElectricTrap
-  _detectionRadius: 3
+  _detectionRadius: 5
   _pickupRadius: 0.5
   _enemyLayers:
     serializedVersion: 2
@@ -5043,10 +5043,10 @@ MonoBehaviour:
   _showDetectionRange: 1
   _detectionRangeColor: {r: 0.1, g: 0.7, b: 1, a: 0.7}
   _detectionRangeWidth: 0.045
-  _chargeDuration: 1
+  _chargeDuration: 2
   _dischargeDuration: 1
   _cooldownDuration: 5
-  _readyDuration: 0.8
+  _readyDuration: 1.5
   _damage: 30
   _stunDuration: 1
   _electricElement: {fileID: 11400000, guid: 45a751e47f1a47d58c27d33c2bc010a4, type: 2}
