@@ -17,6 +17,12 @@ public class InventoryModel: ScriptableObject
     [SerializeField] private TrapSlot[] _hotbarSlots;
     [SerializeField] private TrapSlot[] _inventorySlots;
 
+    [Header("展示用トラップカタログ")]
+    [Tooltip("展示用コマンドで20個（上限が20未満なら上限まで）補充する罠Prefabの一覧。")]
+    [SerializeField] private TrapInstance[] _exhibitionTrapCatalog;
+
+    private const int ExhibitionTrapCount = 20;
+
     ///<summary>
     /// フィニッシュトラップ用の枠画像。スロットの分類枠 Image に差し込まれる（赤系）。
     /// </summary>
@@ -39,6 +45,63 @@ public class InventoryModel: ScriptableObject
     public int InventorySlotCount => _rows*_columns;
     public int InventorySlotRow => _rows;
     public int InventorySlotColumn => _columns;
+
+    /// <summary>
+    /// 展示用カタログに登録された全罠を20個ずつ所持させる。
+    /// 最大スタックが20未満の罠は、その最大数まで補充する。
+    /// 既存内容を消去してからホットバー、インベントリの順に配置する。
+    /// </summary>
+    public int FillExhibitionInventory()
+    {
+        EnsureSlots();
+
+        if (_exhibitionTrapCatalog == null || _exhibitionTrapCatalog.Length == 0)
+        {
+            return 0;
+        }
+
+        for (int i = 0; i < _hotbarSlots.Length; i++)
+        {
+            SetSlot(true, i, null, 0);
+        }
+
+        for (int i = 0; i < _inventorySlots.Length; i++)
+        {
+            SetSlot(false, i, null, 0);
+        }
+
+        int totalSlotCount = _hotbarSlots.Length + _inventorySlots.Length;
+        int filledCount = 0;
+
+        for (int i = 0; i < _exhibitionTrapCatalog.Length && i < totalSlotCount; i++)
+        {
+            TrapInstance trapPrefab = _exhibitionTrapCatalog[i];
+
+            if (trapPrefab == null)
+            {
+                continue;
+            }
+
+            int count = Mathf.Min(ExhibitionTrapCount, trapPrefab.MaxStack);
+
+            if (filledCount < _hotbarSlots.Length)
+            {
+                SetSlot(true, filledCount, trapPrefab, count);
+            }
+            else
+            {
+                SetSlot(
+                    false,
+                    filledCount - _hotbarSlots.Length,
+                    trapPrefab,
+                    count);
+            }
+
+            filledCount++;
+        }
+
+        return filledCount;
+    }
 
     //インデックスを指定して特定のアイテムを読み取る
     public TrapSlot GetHotbarSlot(int index) => _hotbarSlots[index];
@@ -293,6 +356,7 @@ public class InventoryModel: ScriptableObject
         clone._counts = _counts;
         clone._hotbarSlots = CloneSlots(_hotbarSlots);
         clone._inventorySlots = CloneSlots(_inventorySlots);
+        clone._exhibitionTrapCatalog = _exhibitionTrapCatalog;
         //上記ItemSlot複製と共にCategoryborderSprite複製
         clone._finishBorderSprite = _finishBorderSprite;
         clone._moveBorderSprite = _moveBorderSprite;
