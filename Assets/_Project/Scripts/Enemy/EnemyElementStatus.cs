@@ -152,6 +152,32 @@ public sealed class EnemyElementStatus : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// ダメージゲートで攻撃自体が無効化された場合に、属性反応を起こさず
+    /// 属性状態だけを更新する。反応由来のバーストや DoT は発生しない。
+    /// </summary>
+    public void ApplyStatusWithoutReaction(
+        ElementDefinition incoming)
+    {
+        if (incoming == null || _enemy == null || _enemy.IsDead)
+        {
+            return;
+        }
+
+        if (incoming == _suppressedElement
+            && Time.time < _suppressedUntil)
+        {
+            return;
+        }
+
+        if (!incoming.PersistsAsStatus)
+        {
+            return;
+        }
+
+        SetStatus(incoming, incoming.StatusDuration);
+    }
+
     private void Update()
     {
         if (_currentElement == null)

@@ -513,12 +513,8 @@ public class EnemyController : MonoBehaviour, IEnemyContext
 
             if (_damageGate.ApplyElementOnBlockedDamage)
             {
-                ApplyElementalHit(
-                    amount,
-                    element,
-                    combo,
-                    fromTrap,
-                    elementalContext
+                _elementStatus?.ApplyStatusWithoutReaction(
+                    element
                 );
             }
 
