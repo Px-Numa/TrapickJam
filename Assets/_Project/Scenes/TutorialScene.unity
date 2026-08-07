@@ -33380,8 +33380,20 @@ PrefabInstance:
       value: SaveCircle (1)
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 143.24556
+      value: 140.09
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.y
@@ -33418,6 +33430,10 @@ PrefabInstance:
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -42288,7 +42304,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 82ef91ebab132ef438845e587b9cce24, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyEventHint
   _trigger: 1
   _watchedEnemies:
@@ -42831,6 +42847,7 @@ GameObject:
   - component: {fileID: 969285301}
   - component: {fileID: 969285302}
   - component: {fileID: 969285303}
+  - component: {fileID: 969285305}
   - component: {fileID: 969285304}
   m_Layer: 0
   m_Name: StageClearSystem_3
@@ -42923,6 +42940,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CheckpointObjectId
   _value: 07723f4818694333bfa4e0787483eeea
+--- !u!114 &969285305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 969285300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ef91ebab132ef438845e587b9cce24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyEventHint
+  _trigger: 1
+  _watchedEnemies:
+  - {fileID: 101560939}
+  _message: "\u308F\u3063\u3001\u3082\u306E\u3059\u3054\u304F\u304B\u305F\u3044\u306D\u2026\uFF01\n<color=#33F0FF>\u305F\u304F\u3055\u3093\u30B3\u30F3\u30DC</color>\u3092\u3064\u306A\u3050\u304B\u3001\n<color=#FFB838>\u5C5E\u6027\u3092\u6301\u3064\u653B\u6483</color>\u306A\u3089\u52B9\u304F\u304B\u3082\uFF01"
+  _delaySeconds: 0
+  _displayDuration: 8
+  _characterImageOverride: {fileID: 0}
+  _showOnce: 1
 --- !u!43 &976532969
 Mesh:
   m_ObjectHideFlags: 0
@@ -47902,7 +47939,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 43.178417
+      value: 39.94
       objectReference: {fileID: 0}
     - target: {fileID: 8752910195372488278, guid: e9e3aa27f0fe47a4f80e01e8915e5296, type: 3}
       propertyPath: m_LocalRotation.w
@@ -92637,7 +92674,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -92645,7 +92682,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 9.4
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2323914163614178887, guid: 275906b9ff9b4d348942b9a0fc9b664b, type: 3}
       propertyPath: m_LocalRotation.w
