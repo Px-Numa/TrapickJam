@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public static class TutorialSceneBootstrap
 {
+    private static readonly Vector3 TutorialExitDoorPosition = new(20.5f, 0f, 45f);
+    private const float TutorialExitDoorSearchRadius = 2f;
     private const string TutorialSceneName = "TutorialScene";
     private const string TutorialStageAssetsName = "TutorialStageAssets";
     private const string ArrowTrapName = "ArrowTrap";
@@ -86,9 +88,14 @@ public static class TutorialSceneBootstrap
             ? tutorialAssets.DropPickupPrefab
             : FindDropPickupPrefab(enemies);
 
-        if (arrowPrefab == null || bombPrefab == null || enemyTemplate == null || dropPickupPrefab == null)
+        if (arrowPrefab == null
+            || bombPrefab == null
+            || enemyTemplate == null
+            || dropPickupPrefab == null)
         {
-            Debug.LogError("TutorialScene could not resolve ArrowTrap, BombTrap, Slime enemy, or drop pickup references.");
+            Debug.LogError(
+                "TutorialScene could not resolve ArrowTrap, BombTrap, Slime enemy, " +
+                "or drop pickup references.");
             return;
         }
 
@@ -142,7 +149,15 @@ public static class TutorialSceneBootstrap
         Transform decoyEnemySpawnRight = CreatePose(root.transform, "DecoyEnemySpawnRight", new Vector3(5f, 0f, 34f), Vector3.left);
         Transform comboEnemySpawn = CreatePose(root.transform, "ComboEnemySpawn", new Vector3(10f, 0f, 44.5f), Vector3.forward);
         Transform comboEnemyGoal = CreatePose(root.transform, "ComboEnemyGoal", new Vector3(10f, 0f, 52f), Vector3.forward);
-        GameObject exitGate = CreateExitGate(root.transform);
+        GameObject exitDoor = FindExitDoor(root.transform);
+
+        if (exitDoor == null)
+        {
+            Debug.LogError(
+                $"TutorialScene has no Door prefab near {TutorialExitDoorPosition}.");
+            Object.Destroy(root);
+            return;
+        }
 
         GameObject hintObject = new("TutorialHintView");
         TutorialHintView hintView = hintObject.AddComponent<TutorialHintView>();
@@ -178,7 +193,7 @@ public static class TutorialSceneBootstrap
             singleEnemyGoal,
             comboEnemySpawn,
             comboEnemyGoal,
-            exitGate,
+            exitDoor,
             enemies);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -302,21 +317,31 @@ public static class TutorialSceneBootstrap
         return pose.transform;
     }
 
-    private static GameObject CreateExitGate(Transform parent)
+    private static GameObject FindExitDoor(Transform parent)
     {
-        GameObject gate = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        gate.name = "TutorialExitGate";
-        gate.transform.SetParent(parent);
-        gate.transform.position = new Vector3(20f, 1.5f, 45f);
-        gate.transform.localScale = new Vector3(1f, 3f, 9f);
-        Renderer renderer = gate.GetComponent<Renderer>();
+        DoorAnimationEventRelay relay = Object.FindObjectsByType<DoorAnimationEventRelay>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None)
+            .Where(candidate => candidate != null)
+            .OrderBy(candidate =>
+                (candidate.transform.position - TutorialExitDoorPosition).sqrMagnitude)
+            .FirstOrDefault();
 
-        if (renderer != null)
+        if (relay == null
+            || (relay.transform.position - TutorialExitDoorPosition).sqrMagnitude
+                > TutorialExitDoorSearchRadius * TutorialExitDoorSearchRadius)
         {
-            renderer.material.color = new Color(0.12f, 0.16f, 0.24f);
+            return null;
         }
 
-        return gate;
+        GameObject door = relay.gameObject;
+        door.name = "TutorialExitDoor";
+        door.transform.SetParent(parent, true);
+
+        // Keep the relay because the animation clip sends its completion event to this component.
+        // The tutorial already releases collision itself and does not use StageEnemyClearController.
+        relay.IgnoreStageClearNotification();
+        return door;
     }
 
     private static void ApplyInventoryBackgroundAlpha(UIController uiController, float alpha)
