@@ -9,6 +9,9 @@ public sealed class TutorialController : MonoBehaviour
     private const string ExitDoorOpenTriggerName = "Open";
     private const int SingleAttackEnemyHealth = 100;
     private const int ComboAttackEnemyHealth = 110;
+    // 罠の基本操作ステップで配る罠の個数。全て回収し終えたかの判定にも使う。
+    private const int ComboArrowTrapCount = 2;
+    private const int ComboBombTrapCount = 1;
     private const int TransparentRenderQueue = 3000;
     private const int DirectionIndicatorPointCount = 5;
     private const int DirectionChevronPointCount = 3;
@@ -68,7 +71,7 @@ public sealed class TutorialController : MonoBehaviour
     {
         "メグ|pinch|small|今日も、トラップがひとつも売れなかった……",
         "IHone||none|今日のお客さんはゼロ。売り上げもゼロだね……。",
-        "メグ|pinch|small|数字にしなくていいから！ どうにかして<color=#FFB838>トラップ</color>が売れないかなぁ。"
+        "メグ|pinch|small|数字にしなくていいから！\nどうにかして<color=#FFB838>トラップ</color>を売れないかなぁ。"
     };
     [SerializeField] private string[] _shopAfterNoiseMessages =
     {
@@ -223,6 +226,9 @@ public sealed class TutorialController : MonoBehaviour
     private TutorialEnemyPathDriver _enemyPathDriver;
     private TrapDropPickup _ownedDrop;
     private readonly List<ComboTrapGuide> _comboTrapGuides = new();
+    // 「影に合わせて置き直そう」ヒントを表示中かどうか。
+    // 罠を全て回収し終えたときに、通常の操作説明へ戻すかどうかの判断に使う。
+    private bool _comboPlacementMissHintActive;
     private readonly List<EnemyController> _decoyEnemies = new();
     private bool _decoyEnemiesSpawned;
     private bool _decoyObserveComplete;
@@ -1187,7 +1193,7 @@ public sealed class TutorialController : MonoBehaviour
         _decoySpawner.SpawnPositionOverride = GetDecoyGuidePosition;
         ShowDecoyGuideMarker();
         _hintView.SetResetButtonVisible(true);
-        _hintView.Show("身代わり人形", "光っている場所に近づいて、<color=#8EEBFF>Qキー</color>で<color=#FFB838>身代わり人形</color>を出してみよう。");
+        _hintView.Show("身代わり人形", "光っている場所に近づいて、\n<color=#8EEBFF>Qキー</color>で<color=#FFB838>身代わり人形</color>を出してみよう。");
     }
 
     private void UpdateDecoyStep()
@@ -1373,7 +1379,7 @@ public sealed class TutorialController : MonoBehaviour
             return;
         }
 
-        _hintView.Show("ドロップ", "落ちた罠を拾ってみよう。");
+        _hintView.Show("ドロップ", "落ちたトラップを拾ってみよう。");
     }
 
     private void SpawnFinishDrops(Vector3 center)
@@ -1536,8 +1542,8 @@ public sealed class TutorialController : MonoBehaviour
         ClearInventory();
         ClearComboTrapGuides();
         _basicPhase = TrapBasicsPhase.OpenInventory;
-        Inventory.SetSlot(false, 0, _arrowPrefab, 2);
-        Inventory.SetSlot(false, 1, _bombPrefab, 1);
+        Inventory.SetSlot(false, 0, _arrowPrefab, ComboArrowTrapCount);
+        Inventory.SetSlot(false, 1, _bombPrefab, ComboBombTrapCount);
         _basicPlacementZone.SetAvailable(false);
         _trapPlacement.SetInputEnabled(false);
         _trapPlacement.AdditionalPlacementValidator = null;
@@ -1553,7 +1559,7 @@ public sealed class TutorialController : MonoBehaviour
             return;
         }
 
-        if (HasHotbarTrapCount(_arrowPrefab, 2) && HasHotbarTrapCount(_bombPrefab, 1))
+        if (HasAllComboTrapsInHotbar())
         {
             _basicPhase = TrapBasicsPhase.HotbarReadyMessage;
             _inventoryWindow.InputEnabled = false;
@@ -1584,9 +1590,9 @@ public sealed class TutorialController : MonoBehaviour
         string instruction = _basicPhase switch
         {
             TrapBasicsPhase.OpenInventory => "<color=#8EEBFF>Eキー</color>でインベントリを開こう。",
-            TrapBasicsPhase.MoveTrapsToHotbar => $"インベントリにある<color=#FFB838>{arrowName}×2</color>と<color=#FFB838>{bombName}×1</color>をスロットへドラッグしよう。",
+            TrapBasicsPhase.MoveTrapsToHotbar => $"インベントリにある<color=#FFB838>{arrowName}×2</color>と\n<color=#FFB838>{bombName}×1</color>をスロットへドラッグしよう。",
             TrapBasicsPhase.CloseInventory => "<color=#8EEBFF>Eキー</color>でインベントリを閉じよう。",
-            TrapBasicsPhase.PlaceComboTraps => "<color=#8EEBFF>数字キーかマウスホイール</color>で罠を選択。<color=#8EEBFF>左クリック</color>で設置、マウスフリックで回転。失敗したら左クリック長押しで回収できるよ。",
+            TrapBasicsPhase.PlaceComboTraps => "<color=#8EEBFF>数字キーかマウスホイール</color>で罠を選択。\n<color=#8EEBFF>左クリック</color>で設置、マウスフリックで回転。\n失敗したら左クリック長押しで回収できるよ。",
             TrapBasicsPhase.ComboReadyMessage => "コンボ配置OK！",
             _ => string.Empty
         };
@@ -1595,6 +1601,19 @@ public sealed class TutorialController : MonoBehaviour
             "罠の準備",
             string.Empty,
             instruction);
+
+        // 通常の操作説明を出した時点で、置き直しヒントは表示されていない状態に戻る。
+        _comboPlacementMissHintActive = false;
+    }
+
+    /// <summary>
+    /// コンボ配置用に配った罠（矢印×<see cref="ComboArrowTrapCount"/>・ボム×<see cref="ComboBombTrapCount"/>）が
+    /// 全てホットバーへ戻っているか、つまり床に1つも残っていないかを返す。
+    /// </summary>
+    private bool HasAllComboTrapsInHotbar()
+    {
+        return HasHotbarTrapCount(_arrowPrefab, ComboArrowTrapCount)
+            && HasHotbarTrapCount(_bombPrefab, ComboBombTrapCount);
     }
 
     private void BeginSingleAttackStep()
@@ -1836,6 +1855,13 @@ public sealed class TutorialController : MonoBehaviour
 
         _tutorialPlacedTraps.Remove(recoveredTrap);
         ReleaseComboTrapPlacement(recoveredTrap);
+
+        // 置き直しヒントを出した後、配った罠を全て回収し終えたら通常の操作説明へ戻す。
+        // TrapRecovered はインベントリへ戻し終えてから発火するため、この時点の所持数で判定してよい。
+        if (_comboPlacementMissHintActive && HasAllComboTrapsInHotbar())
+        {
+            ShowTrapBasicsHint();
+        }
     }
 
     private void HandleTrapBasicsMessageFinished()
@@ -1933,7 +1959,10 @@ public sealed class TutorialController : MonoBehaviour
             _hintView.Show(
                 "罠の準備",
                 "そこにも置けるけど、指定された影の位置じゃないとコンボにはならないよ。",
-                "回収して、影に合わせて置き直そう。");
+                "トラップに近づいて、長押しで回収しよう\nその後、影に合わせて置き直そう");
+
+            // 罠を全て回収し終えたときに通常の操作説明へ戻せるよう、表示中であることを覚えておく。
+            _comboPlacementMissHintActive = true;
             return;
         }
 
