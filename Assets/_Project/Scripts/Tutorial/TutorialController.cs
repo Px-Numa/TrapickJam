@@ -425,12 +425,17 @@ public sealed class TutorialController : MonoBehaviour
             MessageManager.Instance.ConversationPageChanged += HandleConversationPageChanged;
         }
 
-        PrepareStoryStage();
+        bool resumeFromCheckpoint =
+            RespawnSession.TryConsumeTutorialSkip();
 
-        if (RespawnSession.TryConsumeTutorialSkip())
+        // PlayerRespawner と Start の実行順が前後しても、復元した位置を
+        // オープニング開始地点で上書きしないようにする。
+        PrepareStoryStage(movePlayer: !resumeFromCheckpoint);
+
+        if (resumeFromCheckpoint)
         {
             _storyStage?.SetInteriorVisible(false);
-            MovePlayerTo(_movementPlayerStart);
+            // PlayerRespawnerが最後のセーブ位置を復元するため、開始地点へ移動させない。
             ResumeAfterTutorial();
             return;
         }
@@ -655,7 +660,7 @@ public sealed class TutorialController : MonoBehaviour
         }
     }
 
-    private void PrepareStoryStage()
+    private void PrepareStoryStage(bool movePlayer)
     {
         if (_storyStage == null || _storyStage.PlayerStart == null)
         {
@@ -663,8 +668,12 @@ public sealed class TutorialController : MonoBehaviour
         }
 
         _storyStage.SetInteriorVisible(true);
-        MovePlayerTo(_storyStage.PlayerStart);
-        FacePlayerAwayFromShopDoor();
+        if (movePlayer)
+        {
+            MovePlayerTo(_storyStage.PlayerStart);
+            FacePlayerAwayFromShopDoor();
+        }
+
         _cameraController?.SetFollowTarget(_player.transform);
         _cameraController?.SnapToCurrentMode();
     }

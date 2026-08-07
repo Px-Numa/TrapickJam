@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -36,12 +37,20 @@ public sealed class PlayerRespawner : MonoBehaviour
             return;
         }
 
+        StartCoroutine(RestoreAfterSceneInitialization(data));
+    }
+
+    private IEnumerator RestoreAfterSceneInitialization(RespawnData data)
+    {
+        // TutorialController や各部屋の Start が初期状態を構築してから、
+        // チェックポイント時点の状態を最後に上書きする。
+        yield return null;
+
+        data.StateSnapshot?.Restore(SceneManager.GetActiveScene().name);
+
         _characterController.enabled = false;
-        transform.SetPositionAndRotation(
-            data.Position,
-            data.Rotation);
-        _playerMovement.SetFacingDirection(
-            data.Rotation * Vector3.forward);
+        transform.SetPositionAndRotation(data.Position, data.Rotation);
+        _playerMovement.SetFacingDirection(data.Rotation * Vector3.forward);
         _characterController.enabled = true;
         RestorePlayerCamera();
 

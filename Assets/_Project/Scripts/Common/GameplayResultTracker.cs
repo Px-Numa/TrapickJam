@@ -133,6 +133,20 @@ public class GameplayResultTracker : MonoBehaviour
         return _completedResult;
     }
 
+    public void RestoreCheckpoint(GameplayResultSnapshot snapshot)
+    {
+        _totalScore = snapshot.TotalScore;
+        _maxCombo = snapshot.MaxCombo;
+        _lastActiveCombo = 0;
+        _lastEndedComboFrame = -1;
+        _lastEndedComboInFrame = 0;
+        _defeatedEnemyCount = snapshot.DefeatedEnemyCount;
+        _runStartTime = Time.time - Mathf.Max(0f, snapshot.ClearTime);
+        _completedResult = default;
+        _isCompleted = false;
+        RaiseResultChanged();
+    }
+
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         bool hasGameplayHud = FindFirstObjectByType<PlayerFaceFeedback>(FindObjectsInactive.Include) != null;

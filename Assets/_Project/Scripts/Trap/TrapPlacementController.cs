@@ -826,6 +826,7 @@ public class TrapPlacementController : MonoBehaviour
             // Scene上の配置済み罠へ元Prefab参照を記録し、
             // 回収時にScene実体ではなくPrefab種別として在庫へ戻せるようにする。
             placedTrap.InitializeSourcePrefab(trapPrefab);
+            placedTrap.MarkPlacedByPlayer();
         }
 
         int trapLayer = LayerMask.NameToLayer(_placedTrapLayerName);
@@ -863,6 +864,42 @@ public class TrapPlacementController : MonoBehaviour
 
         // 設置後もワールド角（_placementYawDeg）はリセットしない。
         // 次に表示されるプレビューも同じ角度を維持し、連続設置時の向き合わせの手間を減らす。
+    }
+
+    public TrapInstance RestorePlacedTrap(
+        TrapInstance trapPrefab,
+        Vector3 position,
+        Quaternion rotation)
+    {
+        if (trapPrefab == null)
+        {
+            return null;
+        }
+
+        GameObject trapObject = Instantiate(
+            trapPrefab.transform.root.gameObject,
+            position,
+            rotation);
+        TrapInstance placedTrap =
+            trapObject.GetComponentInChildren<TrapInstance>();
+
+        if (placedTrap == null)
+        {
+            Destroy(trapObject);
+            return null;
+        }
+
+        placedTrap.InitializeSourcePrefab(trapPrefab);
+        placedTrap.MarkPlacedByPlayer();
+
+        int trapLayer = LayerMask.NameToLayer(_placedTrapLayerName);
+        if (trapLayer >= 0)
+        {
+            int sensorLayer = LayerMask.NameToLayer(_sensorLayerName);
+            SetLayerRecursively(trapObject, trapLayer, sensorLayer);
+        }
+
+        return placedTrap;
     }
 
     private void StartPickup(TrapInstance pickupTarget)
