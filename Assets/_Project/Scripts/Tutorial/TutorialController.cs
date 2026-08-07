@@ -227,8 +227,11 @@ public sealed class TutorialController : MonoBehaviour
     private TrapDropPickup _ownedDrop;
     private readonly List<ComboTrapGuide> _comboTrapGuides = new();
     // 「影に合わせて置き直そう」ヒントを表示中かどうか。
-    // 罠を全て回収し終えたときに、通常の操作説明へ戻すかどうかの判断に使う。
+    // 置きミス分を回収し終えたときに、通常の操作説明へ戻すかどうかの判断に使う。
     private bool _comboPlacementMissHintActive;
+    // 指定された影の位置以外に置かれている（＝置きミスしている）トラップ。
+    // このセットが空になった時点で通常の操作説明へ戻す。
+    private readonly HashSet<TrapInstance> _misplacedComboTraps = new();
     private readonly List<EnemyController> _decoyEnemies = new();
     private bool _decoyEnemiesSpawned;
     private bool _decoyObserveComplete;
@@ -1854,14 +1857,26 @@ public sealed class TutorialController : MonoBehaviour
         }
 
         _tutorialPlacedTraps.Remove(recoveredTrap);
+        _misplacedComboTraps.Remove(recoveredTrap);
         ReleaseComboTrapPlacement(recoveredTrap);
 
-        // 置き直しヒントを出した後、配った罠を全て回収し終えたら通常の操作説明へ戻す。
-        // TrapRecovered はインベントリへ戻し終えてから発火するため、この時点の所持数で判定してよい。
-        if (_comboPlacementMissHintActive && HasAllComboTrapsInHotbar())
+        // 置き直しヒントを出した後、置きミスしたトラップが床から無くなったら
+        // 通常の操作説明へ戻す。影の上に正しく置けている分は残っていてよい。
+        if (_comboPlacementMissHintActive && !HasMisplacedComboTrap())
         {
             ShowTrapBasicsHint();
         }
+    }
+
+    /// <summary>
+    /// 置きミスしたトラップが床に残っているかを返す。
+    /// 回収以外の経路で消えたトラップが数に残らないよう、破棄済みの参照はここで取り除く。
+    /// </summary>
+    private bool HasMisplacedComboTrap()
+    {
+        _misplacedComboTraps.RemoveWhere(trap => trap == null);
+
+        return _misplacedComboTraps.Count > 0;
     }
 
     private void HandleTrapBasicsMessageFinished()
@@ -1919,6 +1934,8 @@ public sealed class TutorialController : MonoBehaviour
 
     private void BeginComboTrapPlacementTask()
     {
+        // 前回の挑戦で残った置きミスの記録を持ち越さない。
+        _misplacedComboTraps.Clear();
         _basicPhase = TrapBasicsPhase.PlaceComboTraps;
         _trapPlacement.AdditionalPlacementValidator = ValidatePlacement;
         _trapPlacement.SetInputEnabled(true);
@@ -1961,8 +1978,10 @@ public sealed class TutorialController : MonoBehaviour
                 "そこにも置けるけど、指定された影の位置じゃないとコンボにはならないよ。",
                 "トラップに近づいて、長押しで回収しよう\nその後、影に合わせて置き直そう");
 
-            // 罠を全て回収し終えたときに通常の操作説明へ戻せるよう、表示中であることを覚えておく。
+            // 置きミス分を回収し終えたときに通常の操作説明へ戻せるよう、
+            // 表示中であることと、対象のトラップを覚えておく。
             _comboPlacementMissHintActive = true;
+            _misplacedComboTraps.Add(placedTrap);
             return;
         }
 
