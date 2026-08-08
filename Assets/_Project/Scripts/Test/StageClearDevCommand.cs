@@ -7,20 +7,18 @@ using UnityEngine.InputSystem.Controls;
 /// 開発者向けのステージ即クリアコマンド。
 /// 既定では B + H + U の同時押しで、未クリアのステージを1つだけクリア状態にする。
 /// 押すたびに名前順で次のステージへ進む。
-/// エディタでのみ入力を受け付け、ビルドでは Update ごと除外される。
+/// エディタ・製品ビルドを問わず有効。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class StageClearDevCommand : MonoBehaviour
 {
     private static StageClearDevCommand _instance;
 
-#if UNITY_EDITOR
     [Header("Dev Command Keys")]
     // 3つとも押されている間だけ発火させる。通常操作で同時に押さない組み合わせを既定値にしている。
     [SerializeField] private Key _clearKey0 = Key.B;
     [SerializeField] private Key _clearKey1 = Key.H;
     [SerializeField] private Key _clearKey2 = Key.U;
-#endif
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetRuntimeState()
@@ -28,7 +26,6 @@ public sealed class StageClearDevCommand : MonoBehaviour
         _instance = null;
     }
 
-#if UNITY_EDITOR
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureInstance()
     {
@@ -40,7 +37,6 @@ public sealed class StageClearDevCommand : MonoBehaviour
         new GameObject(nameof(StageClearDevCommand))
             .AddComponent<StageClearDevCommand>();
     }
-#endif
 
     private void Awake()
     {
@@ -62,7 +58,6 @@ public sealed class StageClearDevCommand : MonoBehaviour
         }
     }
 
-#if UNITY_EDITOR
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
@@ -97,7 +92,6 @@ public sealed class StageClearDevCommand : MonoBehaviour
 
         ClearNextStage();
     }
-#endif
 
     /// <summary>
     /// 未クリアのステージのうち、名前順で最も先頭のものを1つクリアする。
@@ -140,7 +134,6 @@ public sealed class StageClearDevCommand : MonoBehaviour
             "[StageClearDevCommand] 未クリアのステージはありません。");
     }
 
-#if UNITY_EDITOR
     /// <summary>
     /// キー割り当てから <see cref="KeyControl"/> を取得する。
     /// Keyboard のインデクサは範囲外の値で例外を投げるため、事前に範囲を確認する。
@@ -157,5 +150,4 @@ public sealed class StageClearDevCommand : MonoBehaviour
 
         return keyboard[key];
     }
-#endif
 }
