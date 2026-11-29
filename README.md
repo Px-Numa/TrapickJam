@@ -240,17 +240,7 @@ public IEnemyState NeutralState => _isDying ? (IEnemyState)DyingState : IdleStat
 
 ## リポジトリを試す場合の注意
 
-画像・音声・3Dモデル・フォントは Git LFS で管理しているが、**LFS オブジェクトの実体を取得できない状態**になっている。そのため clone しても、Unity プロジェクトとしては正しく開くことができない。
-
-```
-Error downloading object: ... [404] Object does not exist on the server
-```
-
-clone 時にこのエラーが出る場合は、以下のコマンドでソースコードだけを取得することができる。
-
-```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/Px-Numa/TrapickJam.git
-```
+画像・音声・3Dモデル・フォントは Git LFS で管理しているが、LFS オブジェクトの実体を取得できない状態になっている。
 
 ゲームの内容は、上のプレイ動画か unityroom の公開版で確かめることができる。
 
